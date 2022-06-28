@@ -1,0 +1,363 @@
+import 'dart:convert';
+
+import 'package:fem_api/fem_api.dart';
+import 'package:femfields/com/hydrologis/femfields/core/models.dart';
+import 'package:femfields/com/hydrologis/femfields/utils/utils.dart';
+import 'package:femfields/com/hydrologis/femfields/widgets/about.dart';
+import 'package:femfields/com/hydrologis/femfields/widgets/fields_widgets.dart';
+import 'package:femfields/com/hydrologis/femfields/widgets/settings.dart';
+import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
+import 'package:provider/provider.dart';
+import 'package:smashlibs/smashlibs.dart';
+
+void main() {
+  runApp(getMainWidget());
+}
+
+MultiProvider getMainWidget() {
+  return MultiProvider(
+    providers: [
+      ChangeNotifierProvider(create: (_) => ProjectState()),
+      ChangeNotifierProvider(create: (_) => GpsState())
+    ],
+    child: const FemFieldsApp(),
+  );
+}
+
+/// Main Application entry point.
+///
+/// Defines themes and general configurations.
+class FemFieldsApp extends StatelessWidget {
+  const FemFieldsApp({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = ThemeData();
+    return MaterialApp(
+      title: APP_NAME,
+      theme: theme.copyWith(
+        colorScheme: theme.colorScheme.copyWith(
+          primary: FemColors.mainDecorations,
+          secondary: FemColors.mainSelection,
+          background: FemColors.mainBackground,
+        ),
+        dividerColor: FemColors.mainDecorationsDarker,
+        visualDensity: VisualDensity.adaptivePlatformDensity,
+        primaryTextTheme:
+            const TextTheme(headline6: TextStyle(color: Colors.white)),
+      ),
+      debugShowMaterialGrid: false,
+      debugShowCheckedModeBanner: false,
+      showPerformanceOverlay: false,
+      home: const WelcomeWidget(),
+    );
+  }
+}
+
+/// The welcome widget uses [ProgressTile]s to give a feedback on mandatory
+/// actions that need to take place in async mode for the app to work properly.
+/// Once all actions are passed, the main application page is loaded.
+class WelcomeWidget extends StatefulWidget {
+  const WelcomeWidget({Key? key}) : super(key: key);
+
+  @override
+  WelcomeWidgetState createState() => WelcomeWidgetState();
+}
+
+class WelcomeWidgetState extends State<WelcomeWidget> {
+  ValueNotifier<int> orderNotifier = ValueNotifier<int>(0);
+  var finalOrder = 3;
+
+  bool _initFinished = false;
+
+  @override
+  void initState() {
+    super.initState();
+    orderNotifier.addListener(() {
+      if (orderNotifier.value == finalOrder) {
+        _initFinished = true;
+        setState(() {});
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    Widget widgetToLoad;
+    if (_initFinished) {
+      // load projects page
+      widgetToLoad = const FemHomePage(title: APP_NAME);
+    } else {
+      // show ongoing progress
+      widgetToLoad = Scaffold(
+        appBar: AppBar(
+          title: const Text(
+            "Welcome",
+            textAlign: TextAlign.center,
+          ),
+        ),
+        body: ListView(
+          children: <Widget>[
+            ProgressTile(
+                MdiIcons.crosshairsGps,
+                "Checking location permission...",
+                "Location permission handled.",
+                orderNotifier,
+                0,
+                _handleLocationPermission),
+            ProgressTile(
+              MdiIcons.cog,
+              "Loading preferences...",
+              "Preferences loaded.",
+              orderNotifier,
+              1,
+              _handlePreferences,
+            ),
+            ProgressTile(
+              MdiIcons.crosshairsGps,
+              "Enable gps...",
+              "GPS handled.",
+              orderNotifier,
+              2,
+              _enableGps,
+            ),
+          ],
+        ),
+      );
+    }
+
+    return widgetToLoad;
+  }
+
+  Future<String?> _handleLocationPermission(BuildContext context) async {
+    try {
+      if (!SmashPlatform.isDesktop()) {
+        LocationPermission permission = await Geolocator.checkPermission();
+        if (permission != LocationPermission.whileInUse) {
+          LocationPermission permission = await Geolocator.requestPermission();
+          if (permission != LocationPermission.whileInUse) {
+            return null;
+          }
+        }
+      }
+      return null;
+    } on Exception catch (e) {
+      var msg = "Error during permission handling.";
+      return msg;
+    }
+  }
+
+  Future<String?> _handlePreferences(BuildContext context) async {
+    try {
+      await GpPreferences().initialize();
+      return null;
+    } on Exception catch (e, s) {
+      var msg = "Error while reading preferences.";
+      return msg;
+    }
+  }
+
+  Future<String?> _enableGps(BuildContext context) async {
+    try {
+      GpsState gpsState = Provider.of<GpsState>(context, listen: false);
+      gpsState.init();
+    } on Exception catch (e, s) {
+      var msg = "Error while activating GPS.";
+      return msg;
+    }
+    return null;
+  }
+}
+
+/// The Main Page of the application.
+///
+/// Shows the list of available farm objects.
+class FemHomePage extends StatefulWidget {
+  const FemHomePage({Key? key, required this.title}) : super(key: key);
+  final String title;
+
+  @override
+  State<FemHomePage> createState() => _FemHomePageState();
+}
+
+class _FemHomePageState extends State<FemHomePage> {
+  late double _screenWidth;
+
+  @override
+  Widget build(BuildContext context) {
+    ProjectState projectState =
+        Provider.of<ProjectState>(context, listen: true);
+    _screenWidth = ScreenUtilities.getWidth(context);
+    Widget? mainWidget;
+    if (projectState.getToken() == null) {
+      mainWidget = Center(
+        child: SmashUI.errorWidget(
+            "Please login to the server in the settings page to use the app."),
+      );
+    } else {
+      mainWidget = farmWidget(projectState);
+    }
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Padding(
+          padding: const EdgeInsets.only(top: 5.0, bottom: 5.0),
+          child: SmashUI.titleText(APP_NAME,
+              bold: true, color: FemColors.mainBackground),
+        ),
+      ),
+      body: mainWidget,
+      drawer: Drawer(
+          child: ListView(
+        children: [
+          Container(
+            margin: const EdgeInsets.only(bottom: 20),
+            color: FemColors.mainBackground,
+            child: DrawerHeader(child: Image.asset("assets/logo.png")),
+          ),
+          Column(children: getDrawerTilesList(context)),
+        ],
+      )),
+    );
+  }
+
+  Widget farmWidget(ProjectState projectState) {
+    return FutureBuilder(
+      builder: (context, projectSnap) {
+        if (projectSnap.hasError) {
+          return SmashUI.errorWidget(projectSnap.error.toString());
+        } else if (projectSnap.connectionState == ConnectionState.none ||
+            projectSnap.data == null) {
+          return SmashCircularProgress(label: "Loading data...");
+        }
+
+        List<Widget> rows = projectSnap.data! as List<Widget>;
+        return SingleChildScrollView(
+          child: Column(
+            children: rows,
+          ),
+        );
+      },
+      future: getFarms(context, projectState),
+    );
+  }
+
+  Future<List<Widget>> getFarms(
+      BuildContext context, ProjectState projectState) async {
+    List<Widget> rows = [];
+
+    var femApi = projectState.getFemApi();
+    if (femApi == null) {
+      return rows;
+    }
+    var error = <String, dynamic>{};
+    List<Farm> farmsList = await femApi.getFarms(error: error);
+    if (error.isNotEmpty) {
+      var msg = error["error"];
+      return [SmashUI.errorWidget(msg)];
+    }
+
+    var imagesWidth = _screenWidth / FemUI.IMAGES_WIDTH_PERC;
+    for (var farm in farmsList) {
+      Widget? imageWidget;
+      if (farm.imageB64.isEmpty) {
+        imageWidget = Icon(
+          MdiIcons.barn,
+          size: imagesWidth,
+          color: FemColors.mainDecorations,
+        );
+      } else {
+        imageWidget = Image.memory(
+          base64Decode(farm.imageB64),
+          width: imagesWidth,
+        );
+      }
+
+      var row = Padding(
+        padding: const EdgeInsets.symmetric(vertical: 5.0),
+        child: Container(
+          decoration: BoxDecoration(
+              border: Border(
+                  bottom: BorderSide(
+            width: 2,
+            color: FemColors.mainDecorations,
+          ))),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: <Widget>[
+              imageWidget,
+              Expanded(
+                flex: 3,
+                child: ListTile(
+                  contentPadding: const EdgeInsets.all(15),
+                  title: SmashUI.titleText(farm.name,
+                      bold: true, color: FemColors.mainDecorations),
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SmashUI.normalText("Address: ${farm.address}"),
+                      SmashUI.normalText("Website: ${farm.website}"),
+                    ],
+                  ),
+                ),
+              ),
+              IconButton(
+                  iconSize: imagesWidth / 2.0,
+                  color: FemColors.mainDecorations,
+                  onPressed: () {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) => FieldsPage(farm: farm)));
+                  },
+                  icon: const Icon(MdiIcons.play))
+            ],
+          ),
+        ),
+      );
+      rows.add(row);
+    }
+    return rows;
+  }
+
+  List<Widget> getDrawerTilesList(BuildContext context) {
+    double iconSize = SmashUI.MEDIUM_ICON_SIZE;
+
+    Color c = FemColors.mainDecorations;
+    return [
+      ListTile(
+        leading: Icon(
+          Icons.settings,
+          color: c,
+          size: iconSize,
+        ),
+        title: SmashUI.normalText(
+          "Settings",
+          bold: true,
+          color: c,
+        ),
+        onTap: () async {
+          Navigator.of(context).pop();
+          await Navigator.push(context,
+              MaterialPageRoute(builder: (context) => const SettingsWidget()));
+        },
+      ),
+      ListTile(
+        leading: Icon(
+          MdiIcons.informationOutline,
+          color: c,
+          size: iconSize,
+        ),
+        title: SmashUI.normalText(
+          "About",
+          bold: true,
+          color: c,
+        ),
+        onTap: () => Navigator.push(context,
+            MaterialPageRoute(builder: (context) => const AboutPage())),
+      ),
+    ];
+  }
+}

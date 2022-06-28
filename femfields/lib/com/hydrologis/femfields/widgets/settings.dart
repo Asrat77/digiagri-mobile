@@ -1,0 +1,297 @@
+/*
+ * Copyright (c) 2019-2020. Antonello Andrea (www.hydrologis.com). All rights reserved.
+ * Use of this source code is governed by a GPL3 license that can be
+ * found in the LICENSE file.
+ */
+
+import 'package:after_layout/after_layout.dart';
+import 'package:fem_api/fem_api.dart';
+import 'package:femfields/com/hydrologis/femfields/core/models.dart';
+import 'package:femfields/com/hydrologis/femfields/utils/utils.dart';
+import 'package:flutter/material.dart';
+import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
+import 'package:provider/provider.dart';
+import 'package:smashlibs/smashlibs.dart';
+
+/// The settings page containing a list of settings groups that
+/// can lead to the group settings pages.
+class SettingsWidget extends StatefulWidget {
+  const SettingsWidget({Key? key}) : super(key: key);
+
+  @override
+  SettingsWidgetState createState() => SettingsWidgetState();
+}
+
+class SettingsWidgetState extends State<SettingsWidget> {
+  late Widget _selectedSetting;
+
+  @override
+  Widget build(BuildContext context) {
+    final ListTile deviceSettingTile = ListTile(
+        leading: Icon(
+          ServerSettingsState.iconData,
+          color: FemColors.mainDecorations,
+        ),
+        title: SmashUI.normalText("Server Settings"),
+        subtitle: const Text("Server configuration and login"),
+        trailing: const Icon(Icons.arrow_right),
+        onTap: () {
+          _selectedSetting = const ServerSettings();
+          showSettingsSheet(context);
+        });
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text("Settings"),
+      ),
+      body: ListView(children: <Widget>[
+        deviceSettingTile,
+      ]),
+    );
+  }
+
+  Future showSettingsSheet(BuildContext context) async {
+    Navigator.push(
+        context, MaterialPageRoute(builder: (context) => _selectedSetting));
+  }
+}
+
+/// The settings page for the server.
+///
+/// This page allows to enter user and password and login to the server
+/// to retireve the token.
+class ServerSettings extends StatefulWidget {
+  const ServerSettings({Key? key}) : super(key: key);
+
+  @override
+  ServerSettingsState createState() {
+    return ServerSettingsState();
+  }
+}
+
+class ServerSettingsState extends State<ServerSettings> with AfterLayoutMixin {
+  static const iconData = MdiIcons.cloudLock;
+
+  String? _serverUrl;
+  String? _serverUser;
+  String? _serverPwd;
+
+  @override
+  void afterFirstLayout(BuildContext context) {
+    getData();
+  }
+
+  Future<void> getData() async {
+    String? serverUrl = await GpPreferences()
+        .getString(FemApi.FEMAPI_KEY_BASEURL, FemDefaultConfig.url);
+    String? serverUser = await GpPreferences()
+        .getString(FemApi.FEMAPI_KEY_USERNAME, FemDefaultConfig.userName);
+    String? serverPwd = await GpPreferences()
+        .getString(FemApi.FEMAPI_KEY_PASSWORD, FemDefaultConfig.password);
+
+    // set it in case it was null
+    if (serverUrl != null) {
+      await GpPreferences().setString(FemApi.FEMAPI_KEY_BASEURL, serverUrl);
+    }
+    if (serverUser != null) {
+      await GpPreferences().setString(FemApi.FEMAPI_KEY_USERNAME, serverUser);
+    }
+    if (serverPwd != null) {
+      await GpPreferences().setString(FemApi.FEMAPI_KEY_PASSWORD, serverPwd);
+    }
+    setState(() {
+      _serverUrl = serverUrl;
+      _serverUser = serverUser;
+      _serverPwd = serverPwd;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ProjectState projectState =
+        Provider.of<ProjectState>(context, listen: true);
+
+    var p = SmashUI.DEFAULT_PADDING;
+    return Scaffold(
+      appBar: AppBar(
+        title: Row(
+          children: <Widget>[
+            Padding(
+              padding: const EdgeInsets.only(right: 8.0),
+              child: Icon(
+                iconData,
+                color: FemColors.mainBackground,
+              ),
+            ),
+            const Text("FEM Server Login"),
+          ],
+        ),
+      ),
+      body: _serverUrl == null
+          ? Center(
+              child: SmashCircularProgress(),
+            )
+          : SingleChildScrollView(
+              child: Column(
+                children: <Widget>[
+                  SizedBox(
+                    width: double.infinity,
+                    child: Card(
+                      margin: SmashUI.defaultMargin(),
+                      color: FemColors.mainBackground,
+                      child: Column(
+                        children: <Widget>[
+                          Padding(
+                            padding: SmashUI.defaultPadding(),
+                            child: SmashUI.normalText("Server URL", bold: true),
+                          ),
+                          Padding(
+                              padding: EdgeInsets.only(
+                                  top: p, bottom: p, right: p, left: 2 * p),
+                              child: EditableTextField(
+                                "server url",
+                                _serverUrl!,
+                                (res) async {
+                                  if (res == null || res.trim().length == 0) {
+                                    res = _serverUrl;
+                                  }
+                                  await GpPreferences().setString(
+                                      FemApi.FEMAPI_KEY_BASEURL, res);
+                                  setState(() {
+                                    _serverUrl = res;
+                                  });
+                                },
+                                validationFunction: (text) {
+                                  if (text.startsWith("http://") ||
+                                      text.startsWith("https://")) {
+                                    return null;
+                                  } else {
+                                    return "Server url needs to start with http or https.";
+                                  }
+                                },
+                              )),
+                        ],
+                      ),
+                    ),
+                  ),
+                  SizedBox(
+                    width: double.infinity,
+                    child: Card(
+                      margin: SmashUI.defaultMargin(),
+                      color: FemColors.mainBackground,
+                      child: Column(
+                        children: <Widget>[
+                          Padding(
+                            padding: SmashUI.defaultPadding(),
+                            child: SmashUI.normalText("Server Username",
+                                bold: true),
+                          ),
+                          Padding(
+                              padding: EdgeInsets.only(
+                                  top: p, bottom: p, right: p, left: 2 * p),
+                              child: EditableTextField(
+                                "server username",
+                                _serverUser!,
+                                (res) async {
+                                  if (res == null || res.trim().length == 0) {
+                                    res = _serverUser;
+                                  }
+                                  await GpPreferences().setString(
+                                      FemApi.FEMAPI_KEY_USERNAME, res);
+                                  setState(() {
+                                    _serverUser = res;
+                                  });
+                                },
+                                validationFunction: (text) {
+                                  if (text.toString().trim().isNotEmpty) {
+                                    return null;
+                                  } else {
+                                    return "Please enter a valid server username.";
+                                  }
+                                },
+                              )),
+                        ],
+                      ),
+                    ),
+                  ),
+                  SizedBox(
+                    width: double.infinity,
+                    child: Card(
+                      margin: SmashUI.defaultMargin(),
+                      color: FemColors.mainBackground,
+                      child: Column(
+                        children: <Widget>[
+                          Padding(
+                            padding: SmashUI.defaultPadding(),
+                            child: SmashUI.normalText("Server Password",
+                                bold: true),
+                          ),
+                          Padding(
+                              padding: EdgeInsets.only(
+                                  top: p, bottom: p, right: p, left: 2 * p),
+                              child: EditableTextField(
+                                "server password",
+                                _serverPwd!,
+                                (res) async {
+                                  if (res == null || res.trim().length == 0) {
+                                    res = _serverPwd;
+                                  }
+                                  await GpPreferences().setString(
+                                      FemApi.FEMAPI_KEY_PASSWORD, res);
+                                  setState(() {
+                                    _serverPwd = res;
+                                  });
+                                },
+                                validationFunction: (text) {
+                                  if (text.toString().trim().isNotEmpty) {
+                                    return null;
+                                  } else {
+                                    return "Please enter a valid server password.";
+                                  }
+                                },
+                                isPassword: true,
+                              )),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: OutlinedButton(
+                        style: OutlinedButton.styleFrom(
+                          side: BorderSide(
+                              color: FemColors.mainDecorations, width: 3),
+                          shape: const RoundedRectangleBorder(
+                            borderRadius: BorderRadius.all(
+                              Radius.circular(16),
+                            ),
+                          ),
+                        ),
+                        onPressed: () async {
+                          await projectState.login();
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.all(15.0),
+                          child: SmashUI.titleText("Login"),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.all(15.0),
+                    child: Center(
+                      child: projectState.getToken() == null
+                          ? SmashUI.titleText(
+                              "No token available, please login.",
+                              bold: true,
+                              color: FemColors.mainDanger)
+                          : SmashUI.titleText("Token already aquired."),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+    );
+  }
+}

@@ -1,0 +1,259 @@
+// ignore_for_file: constant_identifier_names
+
+import 'dart:async';
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+import 'package:fem_api/src/com/hydrologis/fem/model/models.dart';
+import '../utils/utils.dart';
+
+final _tokenUrl = "api/token-auth/";
+final _fieldsUrl = 'api/{}/farms/{}/fields/{}';
+final _fieldsDataUrl = _fieldsUrl + '/data';
+final _farmsUrl = 'api/{}/farms/';
+final _fieldsChartUrl = _fieldsUrl + '/chart/60/';
+
+final apiVersion = "v1";
+
+/// The main API object for the project.
+///
+/// Use this to get the data for the main objects (farms, fields, etc).
+class FemApi extends ApiUtils {
+  static const FEMAPI_KEY_USERNAME = "femapi_username";
+  static const FEMAPI_KEY_PASSWORD = "femapi_password";
+  static const FEMAPI_KEY_BASEURL = "femapi_baseurl";
+  static const FEMAPI_KEY_TOKEN = "femapi_token";
+
+  /// Get the list of farms from the server.
+  ///
+  /// If [error] contains something after the call, then something went wrong, and the
+  /// key "error" can be used to get a message for the user.
+  Future<List<Farm>> getFarms({Map<String, dynamic>? error}) async {
+    dynamic farmsList =
+        await doGet(_farmsUrl.format([apiVersion]), error: error);
+    if (error != null && error.isNotEmpty) {
+      return <Farm>[];
+    }
+    if (farmsList is List) {
+      return farmsList.map((e) => Farm()..populateFromMap(e)).toList();
+    }
+    return <Farm>[];
+  }
+
+  /// Get the list of fields from the server.
+  ///
+  /// If [error] contains something after the call, then something went wrong, and the
+  /// key "error" can be used to get a message for the user.
+  Future<List<Field>> getFields(farmId,
+      {fieldId, Map<String, dynamic>? error}) async {
+    fieldId ??= "";
+    var url =
+        _fieldsUrl.format([apiVersion, farmId.toString(), fieldId.toString()]);
+    if (!url.endsWith("/")) {
+      url = url + "/";
+    }
+    dynamic fieldsList = await doGet(url, error: error);
+    if (error != null && error.isNotEmpty) {
+      return <Field>[];
+    }
+    if (fieldsList is List) {
+      return fieldsList.map((e) => Field()..populateFromMap(e)).toList();
+    } else {
+      return [Field()..populateFromMap(fieldsList)];
+    }
+  }
+
+  /// Get the list of field chart data from the server.
+  ///
+  /// If [error] contains something after the call, then something went wrong, and the
+  /// key "error" can be used to get a message for the user.
+  Future<List<ChartData>> getFieldData(farmId, fieldId,
+      {Map<String, dynamic>? error}) async {
+    var url = _fieldsChartUrl
+        .format([apiVersion, farmId.toString(), fieldId.toString()]);
+    dynamic dataMap = await doGet(url, error: error);
+    if (error != null && error.isNotEmpty) {
+      return <ChartData>[];
+    }
+    List<ChartData> dataList = [];
+    if (dataMap is Map) {
+      print(dataMap.runtimeType);
+      for (var entry in dataMap.entries) {
+        var map = {}..addAll(dataMap[entry.key]);
+        map["title"] = entry.key;
+        var data = ChartData().populateFromMap(map);
+        dataList.add(data);
+      }
+    }
+
+    return dataList;
+  }
+}
+
+/// Utils class to perform GETs and POSTs and retrieve the auth token.
+///
+///
+class ApiUtils {
+  Map _map = {};
+
+  /// Set a configuration object.
+  ///
+  /// This is necessary to retrieve the token from the server. It contains authentication
+  /// and server address:
+  ///
+  /// ```dart
+  /// config = {
+  ///   FemApi.FEMAPI_KEY_USERNAME: "test",
+  ///   FemApi.FEMAPI_KEY_PASSWORD: "mypwd",
+  ///   FemApi.FEMAPI_KEY_BASEURL: "https://serverurl/",
+  /// };
+  /// ```
+  setConfiguration(map) {
+    _map = map;
+  }
+
+  /// Perform a GET request for a given [url] and optional [parameters].
+  ///
+  /// If [error] contains something after the call, then something went wrong, and the
+  /// key "error" can be used to get a message for the user.
+  Future<dynamic> doGet(url,
+      {Map<String, dynamic>? parameters, Map<String, dynamic>? error}) async {
+    String? baseUrl = getBaseUrl();
+    String token = await getToken();
+
+    Uri uri;
+    if (parameters != null) {
+      uri = Uri.https(baseUrl!, url, parameters);
+    } else {
+      uri = Uri.https(baseUrl!, url);
+    }
+
+    try {
+      var headers = <String, String>{};
+      headers.putIfAbsent('Accept', () => 'application/json');
+      headers.putIfAbsent("Authorization", () => "TOKEN $token");
+
+      http.Response response = await http.get(
+        uri,
+        headers: headers,
+      );
+      if (response.statusCode != 200) {
+        if (error != null) {
+          dynamic resp = jsonDecode(response.body);
+          error.putIfAbsent(
+              "error",
+              () =>
+                  "An error occurred while getting data from the server: ${resp["detail"]}");
+        }
+        return null;
+      }
+      return jsonDecode(response.body);
+    } catch (e) {
+      if (error != null) {
+        error.putIfAbsent(
+            "error", () => "An error occurred while getting data from: $uri");
+        error.putIfAbsent("exception", () => e);
+      }
+    }
+  }
+
+  /// Perform a POST request for a given [url] and optional [parameters].
+  Future<dynamic> doPost(url, data, {Map<String, String>? parameters}) async {
+    String? baseUrl = getBaseUrl();
+    String token = await getToken();
+
+    var uri = Uri.parse(baseUrl! + url);
+    http.Response response = await http.post(
+      uri,
+      headers: <String, String>{
+        'Content-Type': 'application/json; charset=UTF-8',
+        "Authorization": "TOKEN $token",
+      },
+      body: jsonEncode(parameters),
+    );
+
+    if (response.statusCode != 200) {
+      throw Exception("An error occurred while posting data to: $uri");
+    }
+
+    return jsonDecode(response.body);
+  }
+
+  Future<String> getToken() async {
+    String? token = _map[FemApi.FEMAPI_KEY_TOKEN];
+    token ??= await TokenAuthentication().getToken();
+    return token!;
+  }
+
+  String? getBaseUrl() {
+    String? baseUrl = _map[FemApi.FEMAPI_KEY_BASEURL];
+    if (baseUrl != null) {
+      if (baseUrl.startsWith("https://")) {
+        baseUrl = baseUrl.substring(8);
+      } else if (baseUrl.startsWith("http://")) {
+        baseUrl = baseUrl.substring(7);
+      }
+      if (baseUrl.endsWith("/")) {
+        baseUrl = baseUrl.substring(0, baseUrl.length - 1);
+      }
+    }
+    return baseUrl;
+  }
+}
+
+/// The token auth singleton object.
+class TokenAuthentication {
+  Map _configuration = {};
+
+  static final TokenAuthentication _singleton = TokenAuthentication._internal();
+  factory TokenAuthentication() => _singleton;
+
+  TokenAuthentication._internal();
+
+  /// Set a configuration object.
+  ///
+  /// This is necessary to retrieve the token from the server. It contains authentication
+  /// and server address:
+  ///
+  ///```dart
+  /// config = {
+  ///   FemApi.FEMAPI_KEY_USERNAME: "test",
+  ///   FemApi.FEMAPI_KEY_PASSWORD: "mypwd",
+  ///   FemApi.FEMAPI_KEY_BASEURL: "https://serverurl/",
+  /// };
+  ///```
+  setConfiguration(configuration) {
+    _configuration = configuration;
+  }
+
+  /// Get a new token object from the server.
+  Future<String?> getToken() async {
+    String? username = _configuration[FemApi.FEMAPI_KEY_USERNAME];
+    String? password = _configuration[FemApi.FEMAPI_KEY_PASSWORD];
+    String? baseUrl = _configuration[FemApi.FEMAPI_KEY_BASEURL];
+    if (username == null || password == null || baseUrl == null) {
+      throw ArgumentError(
+          "user, password and baseurl need to be set in the preferences.");
+    }
+    var map = {};
+    map["username"] = username;
+    map["password"] = password;
+
+    var uri = Uri.parse(baseUrl + _tokenUrl);
+    http.Response response = await http.post(
+      uri,
+      headers: <String, String>{
+        'Content-Type': 'application/json; charset=UTF-8',
+      },
+      body: jsonEncode(map),
+    );
+
+    if (response.statusCode == 200) {
+      var body = response.body;
+      var tokenMap = jsonDecode(body);
+      var token = tokenMap["token"];
+      _configuration[FemApi.FEMAPI_KEY_TOKEN] = token;
+      return token;
+    }
+    return null;
+  }
+}

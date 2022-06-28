@@ -1,0 +1,159 @@
+import 'dart:convert';
+import 'package:geojson_vi/geojson_vi.dart';
+
+/// Interface for the models used in the API.
+abstract class SerializableObj<T> {
+  /// Populates the current object using an input map (from json).
+  T populateFromMap(map);
+
+  /// Convert the current object to a dictionary.
+  Map toMap();
+
+  /// Convert the object to its json representation.
+  String toJsonString();
+}
+
+/// Farm object used in the main view.
+class Farm implements SerializableObj<Farm> {
+  late int id;
+  String? manager;
+  List<String> users = [];
+  late String name;
+  late String address;
+  late String website;
+  String? email;
+  late String imageB64;
+
+  @override
+  Farm populateFromMap(map) {
+    var id = map["id"];
+    if (id != null) {
+      this.id = id;
+      name = map["name"] ?? "No Name";
+      address = map["address"] ?? "No Address";
+      website = map["website"] ?? "No Website";
+      imageB64 = map["image"] ?? "";
+    } else {
+      throw ArgumentError("A Farm needs a unique id.");
+    }
+    return this;
+  }
+
+  @override
+  Map toMap() {
+    return {
+      "id": id,
+      "name": name,
+      "address": address,
+      "website": website,
+      "image": imageB64,
+    };
+  }
+
+  @override
+  String toJsonString() {
+    JsonEncoder encoder = JsonEncoder.withIndent('  ');
+    return encoder.convert(toMap());
+  }
+}
+
+// Field object used in the fields list view.
+class Field implements SerializableObj<Field> {
+  late int id;
+  late String name;
+  late String design;
+  late String parentFarmName;
+  late String soil;
+  late String imageB64;
+  late GeoJSONMultiPolygon geom;
+  late GeoJSONPoint centroid;
+  Map statsMap = {};
+
+  @override
+  Field populateFromMap(map) {
+    var id = map["id"];
+    if (id != null) {
+      this.id = id;
+      name = map["name"] ?? "No Name";
+      design = map["design"] ?? "No design";
+      soil = map["soil"] ?? "No soil info";
+      parentFarmName = map["farm"] ?? "No parent farm set.";
+      imageB64 = map["image"] ?? "";
+      var geomMap = map["geom"];
+      if (geomMap != null) {
+        geom = GeoJSONMultiPolygon.fromMap(geomMap);
+      }
+      var centroidMap = map["centroid"];
+      if (centroidMap != null) {
+        centroid = GeoJSONPoint.fromMap(centroidMap);
+      }
+
+      for (var key in map.keys) {
+        if (key.endsWith("_count")) {
+          var value = map[key];
+          if (value != null) {
+            key = key.replaceFirst("_count", "");
+            statsMap[key] = value;
+          }
+        }
+      }
+    } else {
+      throw ArgumentError("A Field needs a unique id.");
+    }
+    return this;
+  }
+
+  @override
+  Map toMap() {
+    return {
+      "name": name,
+      "design": design,
+      "soil": soil,
+      "farm": parentFarmName,
+      "image": imageB64,
+      "geom": geom.toJSON(),
+      "centroid": centroid.toJSON(),
+      "stats": statsMap,
+    };
+  }
+
+  @override
+  String toJsonString() {
+    JsonEncoder encoder = JsonEncoder.withIndent('  ');
+    return encoder.convert(toMap());
+  }
+}
+
+/// Object containing data for one chart, used in the field detail view.
+class ChartData implements SerializableObj<ChartData> {
+  late String title;
+  var data = [];
+  String color = "#FF0000";
+  String unit = "";
+
+  @override
+  ChartData populateFromMap(dataMap) {
+    title = dataMap["title"];
+    data = dataMap["values"];
+    color = dataMap["color"] ?? color;
+    unit = dataMap["unit"] ?? unit;
+
+    return this;
+  }
+
+  @override
+  Map toMap() {
+    return {
+      "datatype": title,
+      "color": color,
+      "unit": unit,
+      "data": data,
+    };
+  }
+
+  @override
+  String toJsonString() {
+    JsonEncoder encoder = JsonEncoder.withIndent('  ');
+    return encoder.convert(toMap());
+  }
+}
