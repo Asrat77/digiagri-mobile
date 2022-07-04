@@ -44,6 +44,19 @@ class FemUI {
     );
   }
 
+  static Text getChartSubTitle(title) {
+    return Text(
+      title,
+      textAlign: TextAlign.center,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+          color: FemColors.titleColor,
+          fontWeight: FontWeight.normal,
+          fontStyle: FontStyle.italic,
+          fontSize: 20),
+    );
+  }
+
   static Text getListTileTitle(title) {
     return Text(
       title,

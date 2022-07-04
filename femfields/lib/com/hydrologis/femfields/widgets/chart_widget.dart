@@ -32,6 +32,7 @@ class _ChartWidgetState extends State<ChartWidget> {
   var minY = double.infinity;
   var maxY = double.negativeInfinity;
   late String title;
+  late String subtitle;
   List<FlSpot> flSpots = [];
   late double intervalY;
   late double intervalX;
@@ -71,6 +72,12 @@ class _ChartWidgetState extends State<ChartWidget> {
       index++;
     }
 
+    if (daysMap.length == 1) {
+      subtitle = "${daysMap.values.first}";
+    } else {
+      subtitle = "from ${daysMap.values.first} to ${daysMap.values.last}";
+    }
+
     super.initState();
   }
 
@@ -102,6 +109,7 @@ class _ChartWidgetState extends State<ChartWidget> {
       mainAxisSize: MainAxisSize.min,
       children: [
         FemUI.getChartTitle(title),
+        FemUI.getChartSubTitle(subtitle),
         SizedBox(
           width: halfWidth,
           height: height,
