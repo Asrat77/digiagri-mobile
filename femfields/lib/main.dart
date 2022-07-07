@@ -68,6 +68,8 @@ class WelcomeWidget extends StatefulWidget {
 
 class WelcomeWidgetState extends State<WelcomeWidget> {
   ValueNotifier<int> orderNotifier = ValueNotifier<int>(0);
+
+  /// modify this number if the app is going to require more permissions
   var finalOrder = 3;
 
   bool _initFinished = false;
