@@ -124,6 +124,60 @@ class Field implements SerializableObj<Field> {
   }
 }
 
+// Row object used in the fields list view.
+class RowField implements SerializableObj<RowField> {
+  late int id;
+  late String name;
+  late String design;
+  late String parentFieldName;
+  late GeoJSONMultiPolygon geom;
+  Map statsMap = {};
+
+  @override
+  RowField populateFromMap(map) {
+    var id = map["id"];
+    if (id != null) {
+      this.id = id;
+      name = map["name"] ?? "No Name";
+      design = map["design"] ?? "No design";
+      parentFieldName = map["field"] ?? "No parent farm set.";
+      var geomMap = map["geom"];
+      if (geomMap != null) {
+        geom = GeoJSONMultiPolygon.fromMap(geomMap);
+      }
+      for (var key in map.keys) {
+        if (key.endsWith("_count")) {
+          var value = map[key];
+          if (value != null) {
+            key = key.replaceFirst("_count", "");
+            statsMap[key] = value;
+          }
+        }
+      }
+    } else {
+      throw ArgumentError("A Field needs a unique id.");
+    }
+    return this;
+  }
+
+  @override
+  Map toMap() {
+    return {
+      "name": name,
+      "field": parentFieldName,
+      "design": design,
+      "geom": geom.toJSON(),
+      "stats": statsMap,
+    };
+  }
+
+  @override
+  String toJsonString() {
+    JsonEncoder encoder = JsonEncoder.withIndent('  ');
+    return encoder.convert(toMap());
+  }
+}
+
 /// Object containing data for one chart, used in the field detail view.
 class ChartData implements SerializableObj<ChartData> {
   late String title;

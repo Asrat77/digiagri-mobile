@@ -67,6 +67,20 @@ void main() {
         print(chartData.toJsonString());
       }
     });
+
+    test('Test field rows', () async {
+      var farmId = 1;
+      var fieldId = 1;
+      var error = <String, dynamic>{};
+      List<RowField> rowData =
+          await femApi!.getFieldsRows(farmId, fieldId, error: error);
+      if (rowData.isEmpty) {
+        print(error);
+      }
+      for (RowField row in rowData) {
+        print(row.toJsonString());
+      }
+    });
   });
 }
 
