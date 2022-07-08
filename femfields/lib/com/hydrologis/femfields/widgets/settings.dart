@@ -40,12 +40,26 @@ class SettingsWidgetState extends State<SettingsWidget> {
           showSettingsSheet(context);
         });
 
+    final ListTile viewSettingTile = ListTile(
+        leading: Icon(
+          VisualizationSettingsState.iconData,
+          color: FemColors.mainDecorations,
+        ),
+        title: SmashUI.normalText("Visualization Settings"),
+        subtitle: const Text("App visualization settings"),
+        trailing: const Icon(Icons.arrow_right),
+        onTap: () {
+          _selectedSetting = const VisualizationSettings();
+          showSettingsSheet(context);
+        });
+
     return Scaffold(
       appBar: AppBar(
         title: const Text("Settings"),
       ),
       body: ListView(children: <Widget>[
         deviceSettingTile,
+        viewSettingTile,
       ]),
     );
   }
@@ -293,5 +307,89 @@ class ServerSettingsState extends State<ServerSettings> with AfterLayoutMixin {
               ),
             ),
     );
+  }
+}
+
+/// The settings page for the visualization.
+///
+/// This page allows to set some visualization settings.
+class VisualizationSettings extends StatefulWidget {
+  const VisualizationSettings({Key? key}) : super(key: key);
+
+  @override
+  VisualizationSettingsState createState() {
+    return VisualizationSettingsState();
+  }
+}
+
+class VisualizationSettingsState extends State<VisualizationSettings>
+    with AfterLayoutMixin {
+  static const iconData = MdiIcons.viewDashboard;
+
+  bool? _allCharts = true;
+
+  @override
+  void afterFirstLayout(BuildContext context) {
+    getData();
+  }
+
+  Future<void> getData() async {
+    bool? allCharts = await GpPreferences()
+        .getBoolean(FemApi.APP_ALL_CHARTS, FemDefaultConfig.all_charts);
+    // set it in case it was null
+    if (allCharts != null) {
+      await GpPreferences().setBoolean(FemApi.APP_ALL_CHARTS, allCharts);
+    }
+    setState(() {
+      _allCharts = allCharts;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+        appBar: AppBar(
+          title: Row(
+            children: <Widget>[
+              Padding(
+                padding: const EdgeInsets.only(right: 8.0),
+                child: Icon(
+                  iconData,
+                  color: FemColors.mainBackground,
+                ),
+              ),
+              const Text("DigiAgriApp visualization settings"),
+            ],
+          ),
+        ),
+        body: SingleChildScrollView(
+            child: Column(children: <Widget>[
+          SizedBox(
+            width: double.infinity,
+            child: Card(
+              margin: SmashUI.defaultMargin(),
+              color: FemColors.mainBackground,
+              child: Column(
+                children: <Widget>[
+                  CheckboxListTile(
+                    title: SmashUI.normalText("Show all chart", bold: true),
+                    subtitle: SmashUI.normalText(
+                        "Checked show all possible charts, unchecked show only one chart per time selectable by dropdown"),
+                    value: _allCharts,
+                    onChanged: (newValue) async {
+                      await GpPreferences()
+                          .setBoolean(FemApi.APP_ALL_CHARTS, newValue!);
+                      setState(() {
+                        _allCharts = newValue;
+                      });
+                    },
+                    controlAffinity: ListTileControlAffinity
+                        .leading, //  <-- leading Checkbox
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ])));
   }
 }

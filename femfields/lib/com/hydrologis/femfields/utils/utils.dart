@@ -14,6 +14,7 @@ class FemDefaultConfig {
   static const userName = "your user";
   static const password = "your pwd";
   static const url = "https://yourserver/";
+  static bool all_charts = true;
 }
 
 class FemUI {

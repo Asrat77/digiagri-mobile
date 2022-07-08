@@ -22,6 +22,7 @@ class FemApi extends ApiUtils {
   static const FEMAPI_KEY_PASSWORD = "femapi_password";
   static const FEMAPI_KEY_BASEURL = "femapi_baseurl";
   static const FEMAPI_KEY_TOKEN = "femapi_token";
+  static const APP_ALL_CHARTS = "true";
 
   /// Get the list of farms from the server.
   ///
