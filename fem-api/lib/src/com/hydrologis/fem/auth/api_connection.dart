@@ -10,7 +10,7 @@ final _tokenUrl = "api/token-auth/";
 final _fieldsUrl = 'api/{}/farms/{}/fields/{}';
 final _fieldsDataUrl = _fieldsUrl + '/data';
 final _farmsUrl = 'api/{}/farms/';
-final _fieldsChartUrl = _fieldsUrl + '/chart/60/';
+final _fieldsChartUrl = _fieldsUrl + '/chart/';
 
 final apiVersion = "v1";
 
