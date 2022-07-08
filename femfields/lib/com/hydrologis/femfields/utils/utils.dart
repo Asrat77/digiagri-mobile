@@ -15,6 +15,7 @@ class FemDefaultConfig {
   static const password = "your pwd";
   static const url = "https://yourserver/";
   static bool all_charts = true;
+  static bool expand_collapsable = false;
 }
 
 class FemUI {

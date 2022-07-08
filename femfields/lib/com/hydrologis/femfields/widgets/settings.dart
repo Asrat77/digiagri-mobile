@@ -327,6 +327,7 @@ class VisualizationSettingsState extends State<VisualizationSettings>
   static const iconData = MdiIcons.viewDashboard;
 
   bool? _allCharts = true;
+  bool? _expandCollapsed = false;
 
   @override
   void afterFirstLayout(BuildContext context) {
@@ -336,12 +337,16 @@ class VisualizationSettingsState extends State<VisualizationSettings>
   Future<void> getData() async {
     bool? allCharts = await GpPreferences()
         .getBoolean(FemApi.APP_ALL_CHARTS, FemDefaultConfig.all_charts);
+    bool? expandCollapse = await GpPreferences().getBoolean(
+        FemApi.APP_EXPAND_COLLAPSABLE, FemDefaultConfig.expand_collapsable);
     // set it in case it was null
-    if (allCharts != null) {
-      await GpPreferences().setBoolean(FemApi.APP_ALL_CHARTS, allCharts);
+    if (expandCollapse != null) {
+      await GpPreferences()
+          .setBoolean(FemApi.APP_EXPAND_COLLAPSABLE, expandCollapse);
     }
     setState(() {
       _allCharts = allCharts;
+      _expandCollapsed = expandCollapse;
     });
   }
 
@@ -385,11 +390,36 @@ class VisualizationSettingsState extends State<VisualizationSettings>
                     },
                     controlAffinity: ListTileControlAffinity
                         .leading, //  <-- leading Checkbox
-                  ),
+                  )
                 ],
               ),
             ),
           ),
+          SizedBox(
+            width: double.infinity,
+            child: Card(
+              margin: SmashUI.defaultMargin(),
+              color: FemColors.mainBackground,
+              child: Column(
+                children: <Widget>[
+                  CheckboxListTile(
+                    title: SmashUI.normalText("Expand all collapsable panels",
+                        bold: true),
+                    value: _expandCollapsed,
+                    onChanged: (newValue) async {
+                      await GpPreferences()
+                          .setBoolean(FemApi.APP_EXPAND_COLLAPSABLE, newValue!);
+                      setState(() {
+                        _expandCollapsed = newValue;
+                      });
+                    },
+                    controlAffinity: ListTileControlAffinity
+                        .leading, //  <-- leading Checkbox
+                  )
+                ],
+              ),
+            ),
+          )
         ])));
   }
 }
