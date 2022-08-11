@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:fem_api/src/com/hydrologis/fem/model/models.dart';
 import '../utils/utils.dart';
+import 'package:smashlibs/smashlibs.dart';
 
 final _tokenUrl = "api/token-auth/";
 final _fieldsUrl = 'api/{}/farms/{}/fields/{}';
@@ -123,10 +124,18 @@ class ApiUtils {
     String token = await getToken();
 
     Uri uri;
-    if (parameters != null) {
-      uri = Uri.https(baseUrl!, url, parameters);
+    if (!SmashPlatform.isDesktop()) {
+      uri = urlHttps(baseUrl!, url, parameters);
     } else {
-      uri = Uri.https(baseUrl!, url);
+      if (baseUrl != null) {
+        if (baseUrl.startsWith("https://")) {
+          uri = urlHttps(baseUrl, url, parameters);
+        } else {
+          uri = urlHttp(baseUrl, url, parameters);
+        }
+      } else {
+        uri = urlHttps(baseUrl!, url, parameters);
+      }
     }
 
     try {

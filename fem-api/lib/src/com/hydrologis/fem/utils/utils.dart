@@ -20,3 +20,21 @@ extension StringFormating on String {
     });
   }
 }
+
+// Function to return a correct https URL
+Uri urlHttps(base, url, parameters) {
+  if (parameters != null) {
+    return Uri.https(base!, url, parameters);
+  } else {
+    return Uri.https(base!, url);
+  }
+}
+
+// Function to return a correct http URL
+Uri urlHttp(base, url, parameters) {
+  if (parameters != null) {
+    return Uri.http(base!, url, parameters);
+  } else {
+    return Uri.http(base!, url);
+  }
+}
