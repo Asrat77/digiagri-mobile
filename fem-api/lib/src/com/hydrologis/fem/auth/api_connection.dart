@@ -127,14 +127,10 @@ class ApiUtils {
     if (!SmashPlatform.isDesktop()) {
       uri = urlHttps(baseUrl!, url, parameters);
     } else {
-      if (baseUrl != null) {
-        if (baseUrl.startsWith("https://")) {
-          uri = urlHttps(baseUrl, url, parameters);
-        } else {
-          uri = urlHttp(baseUrl, url, parameters);
-        }
+      if (baseUrl!.startsWith("https://")) {
+        uri = urlHttps(baseUrl, url, parameters);
       } else {
-        uri = urlHttps(baseUrl!, url, parameters);
+        uri = urlHttp(baseUrl, url, parameters);
       }
     }
 
