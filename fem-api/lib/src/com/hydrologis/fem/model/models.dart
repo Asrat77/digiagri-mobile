@@ -130,7 +130,7 @@ class RowField implements SerializableObj<RowField> {
   late String name;
   late String design;
   late String parentFieldName;
-  late GeoJSONMultiPolygon geom;
+  late GeoJSONLineString geom;
   Map statsMap = {};
 
   @override
@@ -143,7 +143,7 @@ class RowField implements SerializableObj<RowField> {
       parentFieldName = map["field"] ?? "No parent farm set.";
       var geomMap = map["geom"];
       if (geomMap != null) {
-        geom = GeoJSONMultiPolygon.fromMap(geomMap);
+        geom = GeoJSONLineString.fromMap(geomMap);
       }
       for (var key in map.keys) {
         if (key.endsWith("_count")) {
@@ -155,7 +155,7 @@ class RowField implements SerializableObj<RowField> {
         }
       }
     } else {
-      throw ArgumentError("A Field needs a unique id.");
+      throw ArgumentError("A Row needs a unique id.");
     }
     return this;
   }
