@@ -123,6 +123,7 @@ class FemColors {
   static const int mainSelectionBorderB = 0;
 
   static final ColorExt mainDanger = ColorExt("#FF0000");
+  static final ColorExt mainWarning = ColorExt("#FFFF00");
   static final ColorExt gpsNoPermission = ColorExt("#ff8484");
   static final ColorExt gpsOnNoFix = ColorExt("#ffd293");
   static final ColorExt gpsOnWithFix = ColorExt("#00ff08");
