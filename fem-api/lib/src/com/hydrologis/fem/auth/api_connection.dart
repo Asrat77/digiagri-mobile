@@ -5,7 +5,6 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:fem_api/src/com/hydrologis/fem/model/models.dart';
 import '../utils/utils.dart';
-import 'package:smashlibs/smashlibs.dart';
 
 final _tokenUrl = "api/token-auth/";
 final _fieldsUrl = 'api/{}/farms/{}/fields/{}';
@@ -97,6 +96,7 @@ class FemApi extends ApiUtils {
 ///
 class ApiUtils {
   Map _map = {};
+  bool httpURL = false;
 
   /// Set a configuration object.
   ///
@@ -124,13 +124,13 @@ class ApiUtils {
     String token = await getToken();
 
     Uri uri;
-    if (!SmashPlatform.isDesktop()) {
+    if (!isDesktop()) {
       uri = urlHttps(baseUrl!, url, parameters);
     } else {
-      if (baseUrl!.startsWith("https://")) {
-        uri = urlHttps(baseUrl, url, parameters);
-      } else {
+      if (httpURL) {
         uri = urlHttp(baseUrl, url, parameters);
+      } else {
+        uri = urlHttps(baseUrl, url, parameters);
       }
     }
 
@@ -197,6 +197,7 @@ class ApiUtils {
       if (baseUrl.startsWith("https://")) {
         baseUrl = baseUrl.substring(8);
       } else if (baseUrl.startsWith("http://")) {
+        httpURL = true;
         baseUrl = baseUrl.substring(7);
       }
       if (baseUrl.endsWith("/")) {
@@ -245,6 +246,9 @@ class TokenAuthentication {
     map["username"] = username;
     map["password"] = password;
 
+    if (!baseUrl.endsWith("/")) {
+      baseUrl = baseUrl + "/";
+    }
     var uri = Uri.parse(baseUrl + _tokenUrl);
     http.Response response = await http.post(
       uri,
