@@ -96,6 +96,7 @@ class FemApi extends ApiUtils {
 ///
 class ApiUtils {
   Map _map = {};
+  bool httpURL = false;
 
   /// Set a configuration object.
   ///
@@ -123,10 +124,14 @@ class ApiUtils {
     String token = await getToken();
 
     Uri uri;
-    if (parameters != null) {
-      uri = Uri.https(baseUrl!, url, parameters);
+    if (!isDesktop()) {
+      uri = urlHttps(baseUrl!, url, parameters);
     } else {
-      uri = Uri.https(baseUrl!, url);
+      if (httpURL) {
+        uri = urlHttp(baseUrl, url, parameters);
+      } else {
+        uri = urlHttps(baseUrl, url, parameters);
+      }
     }
 
     try {
@@ -192,6 +197,7 @@ class ApiUtils {
       if (baseUrl.startsWith("https://")) {
         baseUrl = baseUrl.substring(8);
       } else if (baseUrl.startsWith("http://")) {
+        httpURL = true;
         baseUrl = baseUrl.substring(7);
       }
       if (baseUrl.endsWith("/")) {
@@ -240,6 +246,9 @@ class TokenAuthentication {
     map["username"] = username;
     map["password"] = password;
 
+    if (!baseUrl.endsWith("/")) {
+      baseUrl = baseUrl + "/";
+    }
     var uri = Uri.parse(baseUrl + _tokenUrl);
     http.Response response = await http.post(
       uri,

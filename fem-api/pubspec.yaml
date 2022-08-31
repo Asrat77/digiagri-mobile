@@ -1,6 +1,7 @@
 name: fem_api
 description: The API library for the DigiAgriApp by FEM.
 version: 1.0.0
+publish_to: 'none'
 
 environment:
   sdk: '>=2.16.1 <3.0.0'
