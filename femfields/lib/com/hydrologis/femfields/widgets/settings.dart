@@ -89,6 +89,7 @@ class ServerSettingsState extends State<ServerSettings> with AfterLayoutMixin {
   String? _serverUrl;
   String? _serverUser;
   String? _serverPwd;
+  String? serverError;
 
   @override
   void afterFirstLayout(BuildContext context) {
@@ -283,7 +284,16 @@ class ServerSettingsState extends State<ServerSettings> with AfterLayoutMixin {
                           ),
                         ),
                         onPressed: () async {
-                          await projectState.login();
+                          try {
+                            serverError = null;
+                            await projectState.login();
+                          } catch (e) {
+                            setState(() {
+                              if (e is StateError) {
+                                serverError = e.message;
+                              }
+                            });
+                          }
                         },
                         child: Padding(
                           padding: const EdgeInsets.all(15.0),
@@ -295,12 +305,15 @@ class ServerSettingsState extends State<ServerSettings> with AfterLayoutMixin {
                   Padding(
                     padding: const EdgeInsets.all(15.0),
                     child: Center(
-                      child: projectState.getToken() == null
-                          ? SmashUI.titleText(
-                              "No token available, please login.",
-                              bold: true,
-                              color: FemColors.mainDanger)
-                          : SmashUI.titleText("Token already aquired."),
+                      child: serverError != null
+                          ? SmashUI.titleText(serverError!,
+                              bold: true, color: FemColors.mainDanger)
+                          : projectState.getToken() == null
+                              ? SmashUI.titleText(
+                                  "No token available, please login.",
+                                  bold: true,
+                                  color: FemColors.mainDanger)
+                              : SmashUI.titleText("Token already aquired."),
                     ),
                   ),
                 ],

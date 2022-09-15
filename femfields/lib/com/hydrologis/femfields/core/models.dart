@@ -65,6 +65,7 @@ class ProjectState extends ChangeNotifier {
 
   /// Perform a login with user and pwd to retrieve a token.
   Future<String?> login() async {
+    GpPreferences().remove(FemApi.FEMAPI_KEY_TOKEN);
     String? serverUser =
         GpPreferences().getStringSync(FemApi.FEMAPI_KEY_USERNAME, null);
     String? serverPwd =

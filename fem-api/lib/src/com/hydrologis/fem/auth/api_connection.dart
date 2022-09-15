@@ -188,6 +188,9 @@ class ApiUtils {
   Future<String> getToken() async {
     String? token = _map[FemApi.FEMAPI_KEY_TOKEN];
     token ??= await TokenAuthentication().getToken();
+    if (token == null) {
+      throw StateError("Token could not be aquired from server.");
+    }
     return token!;
   }
 
@@ -264,7 +267,9 @@ class TokenAuthentication {
       var token = tokenMap["token"];
       _configuration[FemApi.FEMAPI_KEY_TOKEN] = token;
       return token;
+    } else {
+      throw StateError(
+          "An error occurred while getting the token from the server (http ${response.statusCode}).");
     }
-    return null;
   }
 }
