@@ -102,6 +102,21 @@ class _FieldDataPageState extends State<FieldDataPage> {
       );
       polygons.add(poly);
     }
+    List<RowField> rows = await femApi.getFieldsRows(farmId, field.id);
+    List<Polyline> polylines = [];
+
+    for (RowField row in rows) {
+      var rowgeom = row.geom;
+      List<List<double>> rowcoords = rowgeom.coordinates;
+      var pointsList =
+          rowcoords.map((coords) => LatLng(coords[1], coords[0])).toList();
+      final line = Polyline(
+        points: pointsList,
+        color: FemColors.mainWarning,
+        strokeWidth: 3,
+      );
+      polylines.add(line);
+    }
 
     var mapController = MapController();
     var map = Container(
@@ -123,6 +138,7 @@ class _FieldDataPageState extends State<FieldDataPage> {
           PolygonLayerOptions(
             polygons: polygons,
           ),
+          PolylineLayerOptions(polylines: polylines),
           GpsPositionPluginOption(),
         ],
       ),

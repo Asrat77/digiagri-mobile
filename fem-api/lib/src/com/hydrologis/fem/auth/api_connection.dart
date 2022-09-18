@@ -11,6 +11,7 @@ final _fieldsUrl = 'api/{}/farms/{}/fields/{}';
 final _fieldsDataUrl = _fieldsUrl + '/data';
 final _farmsUrl = 'api/{}/farms/';
 final _fieldsChartUrl = _fieldsUrl + '/chart/';
+final _fieldsRows = _fieldsUrl + '/rows/{}/';
 
 final apiVersion = "v1";
 
@@ -61,6 +62,29 @@ class FemApi extends ApiUtils {
       return fieldsList.map((e) => Field()..populateFromMap(e)).toList();
     } else {
       return [Field()..populateFromMap(fieldsList)];
+    }
+  }
+
+  /// Get the list of rows for a field from the server.
+  ///
+  /// If [error] contains something after the call, then something went wrong, and the
+  /// key "error" can be used to get a message for the user.
+  Future<List<RowField>> getFieldsRows(farmId, fieldId,
+      {rowId, Map<String, dynamic>? error}) async {
+    rowId ??= "";
+    var url = _fieldsRows.format(
+        [apiVersion, farmId.toString(), fieldId.toString(), rowId.toString()]);
+    if (!url.endsWith("/")) {
+      url = url + "/";
+    }
+    dynamic fieldsList = await doGet(url, error: error);
+    if (error != null && error.isNotEmpty) {
+      return <RowField>[];
+    }
+    if (fieldsList is List) {
+      return fieldsList.map((e) => RowField()..populateFromMap(e)).toList();
+    } else {
+      return [RowField()..populateFromMap(fieldsList)];
     }
   }
 
