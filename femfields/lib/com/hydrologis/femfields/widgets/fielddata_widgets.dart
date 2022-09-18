@@ -26,6 +26,9 @@ class FieldDataPage extends StatefulWidget {
 
 class _FieldDataPageState extends State<FieldDataPage> {
   late bool _isLandscape;
+  List<ChartData>? dataList;
+  List<bool> expansionPanelItemIsOpenList = [true];
+
   @override
   Widget build(BuildContext context) {
     ProjectState projectState =
@@ -225,43 +228,53 @@ class _FieldDataPageState extends State<FieldDataPage> {
       ));
     }
 
-    List<ChartData> dataList = await femApi.getFieldData(farmId, field.id);
-    List<Widget> charts = [];
-    List<Widget> chartWidgets = [];
-    for (var chartData in dataList) {
-      var chartCont = ChartWidget(chartData);
+    dataList ??= await femApi.getFieldData(farmId, field.id);
 
-      if (_isLandscape) {
-        charts.add(chartCont);
-        if (charts.length == 2) {
-          chartWidgets.add(Row(
-            children: charts,
-          ));
-          charts = [];
+    if (dataList!.isNotEmpty) {
+      List<Widget> charts = [];
+      List<Widget> chartWidgets = [];
+      for (var chartData in dataList!) {
+        var chartCont = ChartWidget(chartData);
+
+        if (_isLandscape) {
+          charts.add(chartCont);
+          if (charts.length == 2) {
+            chartWidgets.add(Row(
+              children: charts,
+            ));
+            charts = [];
+          }
+        } else {
+          chartWidgets.add(chartCont);
         }
-      } else {
-        chartWidgets.add(chartCont);
       }
+
+      var chartPanel = ExpansionPanel(
+        headerBuilder: (context, isExpanded) {
+          return FemUI.getTitle("Charts");
+        },
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: chartWidgets,
+        ),
+        isExpanded: expansionPanelItemIsOpenList[0],
+        canTapOnHeader: true,
+      );
+
+      var expList = ExpansionPanelList(
+        children: [
+          chartPanel,
+        ],
+        expansionCallback: (panelIndex, isExpanded) {
+          setState(() {
+            expansionPanelItemIsOpenList[panelIndex] = !isExpanded;
+          });
+        },
+      );
+
+      widgets.add(expList);
     }
-
-    var chartPanel = ExpansionPanel(
-      headerBuilder: (context, isExpanded) {
-        return FemUI.getTitle("Charts");
-      },
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        mainAxisSize: MainAxisSize.min,
-        children: chartWidgets,
-      ),
-    );
-
-    var expList = ExpansionPanelList(
-      children: [
-        chartPanel,
-      ],
-    );
-
-    widgets.add(expList);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
