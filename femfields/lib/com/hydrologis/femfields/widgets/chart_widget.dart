@@ -83,8 +83,8 @@ class _ChartWidgetState extends State<ChartWidget> {
 
   @override
   Widget build(BuildContext context) {
-    double gridInterval = 50.0;
     var deltaY = (maxY - minY) / 30.0;
+    double gridInterval = (maxY - minY) / 10;
 
     var pad = 5;
     var halfWidth = ScreenUtilities.getWidth(context) / 2 - pad;
@@ -148,7 +148,7 @@ class _ChartWidgetState extends State<ChartWidget> {
                       showTitles: true,
                       interval: intervalY,
                       getTitlesWidget: _leftTitleWidgets,
-                      reservedSize: 40,
+                      reservedSize: 50,
                     ),
                   ),
                 ),
@@ -266,6 +266,7 @@ class _ChartWidgetState extends State<ChartWidget> {
     );
   }
 
+  /// Define the X Axis labels and spaces necessary.
   Widget _bottomTitleWidgets(double value, TitleMeta meta) {
     var style = TextStyle(
       color: FemColors.mainTextColorNeutral,
@@ -289,6 +290,7 @@ class _ChartWidgetState extends State<ChartWidget> {
     );
   }
 
+  /// Define the Y Axis labels and spaces necessary.
   Widget _leftTitleWidgets(double value, TitleMeta meta) {
     var style = TextStyle(
       color: FemColors.mainTextColorNeutral,

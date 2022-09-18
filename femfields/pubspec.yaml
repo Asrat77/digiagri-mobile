@@ -35,11 +35,11 @@ dependencies:
   ##################################
   # OWN
   ##################################
-  flutter_geopackage: ^0.5.1
+  flutter_geopackage: ^0.6.0
   # path: ../flutter_geopackage/
   #  git:
   #    url: https://github.com/moovida/flutter_geopackage.git
-  dart_hydrologis_db: ^0.7.2
+  dart_hydrologis_db: ^1.0.0+1
   # path: ../dart_hydrologis_db/
   # git:
   #  url: https://github.com/moovida/dart_hydrologis_db.git
@@ -47,9 +47,9 @@ dependencies:
     # path: ../smashlibs/
     git:
       url: https://github.com/moovida/smashlibs.git
-      ref: 312b15e
+      # ref: 312b15e
       
-  dart_hydrologis_utils: ^0.6.0
+  dart_hydrologis_utils: ^0.6.1
     # path: ../dart_hydrologis_utils/
 
   fem_api: #^1.0.0
