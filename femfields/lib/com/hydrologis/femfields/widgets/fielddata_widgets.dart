@@ -227,21 +227,41 @@ class _FieldDataPageState extends State<FieldDataPage> {
 
     List<ChartData> dataList = await femApi.getFieldData(farmId, field.id);
     List<Widget> charts = [];
+    List<Widget> chartWidgets = [];
     for (var chartData in dataList) {
       var chartCont = ChartWidget(chartData);
 
       if (_isLandscape) {
         charts.add(chartCont);
         if (charts.length == 2) {
-          widgets.add(Row(
+          chartWidgets.add(Row(
             children: charts,
           ));
           charts = [];
         }
       } else {
-        widgets.add(chartCont);
+        chartWidgets.add(chartCont);
       }
     }
+
+    var chartPanel = ExpansionPanel(
+      headerBuilder: (context, isExpanded) {
+        return FemUI.getTitle("Charts");
+      },
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
+        children: chartWidgets,
+      ),
+    );
+
+    var expList = ExpansionPanelList(
+      children: [
+        chartPanel,
+      ],
+    );
+
+    widgets.add(expList);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
