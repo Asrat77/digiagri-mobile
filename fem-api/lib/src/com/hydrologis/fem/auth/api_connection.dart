@@ -8,10 +8,11 @@ import '../utils/utils.dart';
 
 final _tokenUrl = "api/token-auth/";
 final _fieldsUrl = 'api/{}/farms/{}/fields/{}';
-final _fieldsDataUrl = _fieldsUrl + '/data';
+final _fieldDataUrl = _fieldsUrl + '/data';
 final _farmsUrl = 'api/{}/farms/';
-final _fieldsChartUrl = _fieldsUrl + '/chart/';
-final _fieldsRows = _fieldsUrl + '/rows/{}/';
+final _fieldChartUrl = _fieldsUrl + '/chart/';
+final _fieldRowsurl = _fieldsUrl + '/rows/{}/';
+final _fieldImages = _fieldsUrl + '/images/';
 
 final apiVersion = "v1";
 
@@ -69,22 +70,22 @@ class FemApi extends ApiUtils {
   ///
   /// If [error] contains something after the call, then something went wrong, and the
   /// key "error" can be used to get a message for the user.
-  Future<List<RowField>> getFieldsRows(farmId, fieldId,
+  Future<List<FieldRow>> getFieldRows(farmId, fieldId,
       {rowId, Map<String, dynamic>? error}) async {
     rowId ??= "";
-    var url = _fieldsRows.format(
+    var url = _fieldRowsurl.format(
         [apiVersion, farmId.toString(), fieldId.toString(), rowId.toString()]);
     if (!url.endsWith("/")) {
       url = url + "/";
     }
     dynamic fieldsList = await doGet(url, error: error);
     if (error != null && error.isNotEmpty) {
-      return <RowField>[];
+      return <FieldRow>[];
     }
     if (fieldsList is List) {
-      return fieldsList.map((e) => RowField()..populateFromMap(e)).toList();
+      return fieldsList.map((e) => FieldRow()..populateFromMap(e)).toList();
     } else {
-      return [RowField()..populateFromMap(fieldsList)];
+      return [FieldRow()..populateFromMap(fieldsList)];
     }
   }
 
@@ -94,7 +95,7 @@ class FemApi extends ApiUtils {
   /// key "error" can be used to get a message for the user.
   Future<List<ChartData>> getFieldData(farmId, fieldId,
       {Map<String, dynamic>? error}) async {
-    var url = _fieldsChartUrl
+    var url = _fieldChartUrl
         .format([apiVersion, farmId.toString(), fieldId.toString()]);
     dynamic dataMap = await doGet(url, error: error);
     if (error != null && error.isNotEmpty) {
@@ -102,7 +103,6 @@ class FemApi extends ApiUtils {
     }
     List<ChartData> dataList = [];
     if (dataMap is Map) {
-      print(dataMap.runtimeType);
       for (var entry in dataMap.entries) {
         var map = {}..addAll(dataMap[entry.key]);
         map["title"] = entry.key;
@@ -112,6 +112,50 @@ class FemApi extends ApiUtils {
     }
 
     return dataList;
+  }
+
+  /// Get the list of images for a field from the server.
+  ///
+  /// If [error] contains something after the call, then something went wrong, and the
+  /// key "error" can be used to get a message for the user.
+  Future<List<int>> getFieldImageIds(farmId, fieldId,
+      {Map<String, dynamic>? error}) async {
+    var url = _fieldImages
+        .format([apiVersion, farmId.toString(), fieldId.toString()]);
+    dynamic imageDataList = await doGet(url, error: error);
+    if (error != null && error.isNotEmpty) {
+      return <int>[];
+    }
+    List<int> idsList = [];
+    if (imageDataList is List) {
+      for (var dataMap in imageDataList) {
+        if (dataMap is Map) {
+          var id = dataMap['id'];
+          idsList.add(id);
+        }
+      }
+    }
+    return idsList;
+  }
+
+  /// Get the images of a field from the server.
+  ///
+  /// If [error] contains something after the call, then something went wrong, and the
+  /// key "error" can be used to get a message for the user.
+  Future<String> getFieldImage(farmId, fieldId, imageId,
+      {Map<String, dynamic>? error}) async {
+    var url = _fieldImages
+        .format([apiVersion, farmId.toString(), fieldId.toString()]);
+    url = url + imageId.toString() + "/";
+
+    dynamic imageData = await doGet(url, error: error);
+    if (error != null && error.isNotEmpty) {
+      return "";
+    }
+    if (imageData is Map) {
+      return imageData['image'];
+    }
+    return "";
   }
 }
 

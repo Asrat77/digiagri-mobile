@@ -125,7 +125,7 @@ class Field implements SerializableObj<Field> {
 }
 
 // Row object used in the fields list view.
-class RowField implements SerializableObj<RowField> {
+class FieldRow implements SerializableObj<FieldRow> {
   late int id;
   late String name;
   late String design;
@@ -134,7 +134,7 @@ class RowField implements SerializableObj<RowField> {
   Map statsMap = {};
 
   @override
-  RowField populateFromMap(map) {
+  FieldRow populateFromMap(map) {
     var id = map["id"];
     if (id != null) {
       this.id = id;

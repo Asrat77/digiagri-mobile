@@ -5,15 +5,16 @@ import 'package:test/test.dart';
 
 void main() {
   group('Tests for the FEM API', () {
-    String? token = "ada96093a1732c71b1135897358ad6e2cff131e5";
+    String? token; // = "ada96093a1732c71b1135897358ad6e2cff131e5";
     Map? config;
     FemApi? femApi;
     setUpAll(() {
       return Future(() async {
         config = {
-          FemApi.FEMAPI_KEY_USERNAME: "your user",
-          FemApi.FEMAPI_KEY_PASSWORD: "your pwd",
-          FemApi.FEMAPI_KEY_BASEURL: "https://yourserverhere/",
+          FemApi.FEMAPI_KEY_USERNAME: "test", //"your user",
+          FemApi.FEMAPI_KEY_PASSWORD: "Test2022", //"your pwd",
+          FemApi.FEMAPI_KEY_BASEURL:
+              "https://digiagriapp.lucadelu.org", //"https://yourserverhere/",
         };
 
         if (token == null) {
@@ -72,13 +73,41 @@ void main() {
       var farmId = 1;
       var fieldId = 1;
       var error = <String, dynamic>{};
-      List<RowField> rowData =
-          await femApi!.getFieldsRows(farmId, fieldId, error: error);
+      List<FieldRow> rowData =
+          await femApi!.getFieldRows(farmId, fieldId, error: error);
       if (rowData.isEmpty) {
         print(error);
       }
-      for (RowField row in rowData) {
+      for (FieldRow row in rowData) {
         print(row.toJsonString());
+      }
+    });
+
+    test('Test field images list', () async {
+      var farmId = 1;
+      var fieldId = 3;
+      var error = <String, dynamic>{};
+      List<int> ids =
+          await femApi!.getFieldImageIds(farmId, fieldId, error: error);
+      if (ids.isEmpty) {
+        print(error);
+      }
+      for (int id in ids) {
+        print(id);
+      }
+    });
+
+    test('Test field image', () async {
+      var farmId = 1;
+      var fieldId = 3;
+      var imageId = 1;
+      var error = <String, dynamic>{};
+      String imageBase64 =
+          await femApi!.getFieldImage(farmId, fieldId, imageId, error: error);
+      if (imageBase64.isEmpty) {
+        print(error);
+      } else {
+        print(imageBase64.substring(0, 30));
       }
     });
   });
