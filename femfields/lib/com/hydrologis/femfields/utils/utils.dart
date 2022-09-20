@@ -34,6 +34,18 @@ class FemUI {
     );
   }
 
+  static Text getTabText(title) {
+    return Text(
+      title,
+      textAlign: TextAlign.center,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+          color: FemColors.mainDecorations,
+          fontWeight: FontWeight.bold,
+          fontSize: 22),
+    );
+  }
+
   static Text getChartTitle(title) {
     return Text(
       title,
@@ -116,7 +128,7 @@ class FemColors {
   static final ColorExt mainTextColor = ColorExt("#42280e");
   static final ColorExt mainTextColorNeutral = ColorExt("#000000");
 
-  static final ColorExt mainSelection = ColorExt("#5f350c");
+  static final ColorExt mainSelection = ColorExt("#ff8484");
   static final ColorExt mainSelectionDarkTheme = ColorExt("#42280e");
 
   static final ColorExt mainSelectionBorder = ColorExt("#42280e");

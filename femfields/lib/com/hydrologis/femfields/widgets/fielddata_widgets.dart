@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:fem_api/fem_api.dart';
 import 'package:femfields/com/hydrologis/femfields/core/gps_position_plugin.dart';
 import 'package:femfields/com/hydrologis/femfields/core/models.dart';
@@ -28,6 +30,7 @@ class _FieldDataPageState extends State<FieldDataPage> {
   late bool _isLandscape;
   List<ChartData>? dataList;
   List<bool> expansionPanelItemIsOpenList = [true];
+  final ValueNotifier panelIdValue = ValueNotifier("info");
 
   @override
   Widget build(BuildContext context) {
@@ -105,10 +108,10 @@ class _FieldDataPageState extends State<FieldDataPage> {
       );
       polygons.add(poly);
     }
-    List<RowField> rows = await femApi.getFieldsRows(farmId, field.id);
+    List<FieldRow> rows = await femApi.getFieldRows(farmId, field.id);
     List<Polyline> polylines = [];
 
-    for (RowField row in rows) {
+    for (FieldRow row in rows) {
       var rowgeom = row.geom;
       List<List<double>> rowcoords = rowgeom.coordinates;
       var pointsList =
@@ -120,6 +123,9 @@ class _FieldDataPageState extends State<FieldDataPage> {
       );
       polylines.add(line);
     }
+
+    // get images
+    List<int> imagesIds = await femApi.getFieldImageIds(farmId, field.id);
 
     var mapController = MapController();
     var map = Container(
@@ -167,17 +173,6 @@ class _FieldDataPageState extends State<FieldDataPage> {
               subtitle: FemUI.getListTileText(e[1].toString()),
             ))
         .toList();
-    var infoCard = Container(
-      decoration: BoxDecoration(
-          borderRadius: const BorderRadius.all(Radius.circular(5)),
-          border: Border.all(color: FemColors.mainDecorations, width: 2)),
-      child: Card(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: infoTiles,
-        ),
-      ),
-    );
 
     var pad = 5.0;
     var space = 10.0;
@@ -185,6 +180,85 @@ class _FieldDataPageState extends State<FieldDataPage> {
     var halfWidth = width / 2 - pad - space;
     width = width - pad - space;
     var height = ScreenUtilities.getHeight(context) * 4 / 5 - pad;
+
+    var tabStrings = ["info"];
+    imagesIds.sort();
+    for (var imageId in imagesIds) {
+      tabStrings.add("img $imageId");
+    }
+
+    var tabBodies = <Widget>[
+      SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: infoTiles,
+        ),
+      )
+    ];
+    for (var imageId in imagesIds) {
+      String imageBase64 =
+          await femApi.getFieldImage(farmId, field.id, imageId);
+
+      var imageWidget = SizedBox(
+        width: halfWidth - 80,
+        height: height - 90,
+        child: Image.memory(
+          base64Decode(imageBase64),
+        ),
+      );
+      tabBodies.add(imageWidget);
+    }
+
+    var tabbedPanel = ValueListenableBuilder(
+      valueListenable: panelIdValue,
+      builder: (context, snapshot, child) {
+        var index = tabStrings.indexOf(panelIdValue.value);
+        return tabBodies[index];
+      },
+    );
+
+    var tabButtons = ValueListenableBuilder(
+      valueListenable: panelIdValue,
+      builder: (context, snapshot, child) {
+        var tabHeaders = tabStrings
+            .map((s) => TextButton(
+                  style: SmashUI.defaultFlatButtonStyle(
+                      color: s != panelIdValue.value
+                          ? FemColors.mainBackground
+                          : FemColors.mainWarning),
+                  child: Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: FemUI.getTabText(s),
+                  ),
+                  onPressed: () {
+                    panelIdValue.value = s;
+                  },
+                ))
+            .toList();
+        return Container(
+          height: 80,
+          color: FemColors.mainDecorations,
+          child: ButtonBar(
+            children: tabHeaders,
+          ),
+        );
+      },
+    );
+
+    var infoCard = Container(
+      height: height,
+      width: halfWidth,
+      decoration: BoxDecoration(
+          borderRadius: const BorderRadius.all(Radius.circular(5)),
+          border: Border.all(color: FemColors.mainDecorations, width: 2)),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          tabButtons,
+          tabbedPanel,
+        ],
+      ),
+    );
 
     if (_isLandscape) {
       if (height > FemUI.MAX_DETAILPAGE_PANELS_HEIGHT) {
