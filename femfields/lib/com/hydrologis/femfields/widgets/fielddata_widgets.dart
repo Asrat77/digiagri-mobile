@@ -212,7 +212,7 @@ class _FieldDataPageState extends State<FieldDataPage> {
 
       var fieldImageUrl = femApi.getFieldImageUrl(farmId, field.id, image.id);
       tabBodies.add(CachedNetworkImage(
-          imageUrl: fieldImageUrl + "/",
+          imageUrl: fieldImageUrl,
           // imageBuilder: ...,
           placeholder: (context, url) => const CircularProgressIndicator(),
           errorWidget: (context, url, error) {

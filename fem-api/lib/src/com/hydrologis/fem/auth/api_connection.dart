@@ -11,8 +11,8 @@ final _fieldsUrl = 'api/{}/farms/{}/fields/{}';
 final _fieldDataUrl = _fieldsUrl + '/data';
 final _farmsUrl = 'api/{}/farms/';
 final _fieldChartUrl = _fieldsUrl + '/chart/';
-final _fieldRowsurl = _fieldsUrl + '/rows/{}';
-final _fieldImages = _fieldsUrl + '/images/';
+final _fieldRowsUrl = _fieldsUrl + '/rows/{}';
+final _fieldImagesUrl = _fieldsUrl + '/images/';
 
 final apiVersion = "v1";
 
@@ -73,7 +73,7 @@ class FemApi extends ApiUtils {
   Future<List<FieldRow>> getFieldRows(farmId, fieldId,
       {rowId, Map<String, dynamic>? error}) async {
     rowId ??= "";
-    var url = _fieldRowsurl.format(
+    var url = _fieldRowsUrl.format(
         [apiVersion, farmId.toString(), fieldId.toString(), rowId.toString()]);
     if (!url.endsWith("/")) {
       url = url + "/";
@@ -120,7 +120,7 @@ class FemApi extends ApiUtils {
   /// key "error" can be used to get a message for the user.
   Future<List<FieldImage>> getFieldImageIds(farmId, fieldId,
       {Map<String, dynamic>? error}) async {
-    var url = _fieldImages
+    var url = _fieldImagesUrl
         .format([apiVersion, farmId.toString(), fieldId.toString()]);
     dynamic imageDataList = await doGet(url, error: error);
     if (error != null && error.isNotEmpty) {
@@ -144,7 +144,7 @@ class FemApi extends ApiUtils {
   }
 
   String getFieldImageUrl(farmId, fieldId, imageId) {
-    var url = _fieldImages
+    var url = _fieldImagesUrl
         .format([apiVersion, farmId.toString(), fieldId.toString()]);
     url = url + imageId.toString();
     String? baseUrl = getBaseUrl();
@@ -167,7 +167,7 @@ class FemApi extends ApiUtils {
   /// key "error" can be used to get a message for the user.
   Future<String> getFieldImage(farmId, fieldId, imageId,
       {Map<String, dynamic>? error}) async {
-    var url = _fieldImages
+    var url = _fieldImagesUrl
         .format([apiVersion, farmId.toString(), fieldId.toString()]);
     url = url + imageId.toString() + "/";
 
