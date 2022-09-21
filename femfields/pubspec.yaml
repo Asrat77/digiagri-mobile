@@ -89,6 +89,9 @@ dependencies:
   # MIT
   after_layout: ^1.2.0
 
+  #MIT
+  cached_network_image: ^3.2.2
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

@@ -155,7 +155,7 @@ class _ChartWidgetState extends State<ChartWidget> {
                 lineBarsData: [
                   LineChartBarData(
                     spots: flSpots,
-                    isCurved: true,
+                    isCurved: false,
                     color: chartColor.withAlpha(160),
                     barWidth: 2,
                     isStrokeCapRound: true,

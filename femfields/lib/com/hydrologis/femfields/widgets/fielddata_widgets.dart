@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:fem_api/fem_api.dart';
 import 'package:femfields/com/hydrologis/femfields/core/gps_position_plugin.dart';
 import 'package:femfields/com/hydrologis/femfields/core/models.dart';
@@ -125,7 +126,8 @@ class _FieldDataPageState extends State<FieldDataPage> {
     }
 
     // get images
-    List<int> imagesIds = await femApi.getFieldImageIds(farmId, field.id);
+    List<FieldImage> imagesList =
+        await femApi.getFieldImageIds(farmId, field.id);
 
     var mapController = MapController();
     var map = Container(
@@ -182,9 +184,9 @@ class _FieldDataPageState extends State<FieldDataPage> {
     var height = ScreenUtilities.getHeight(context) * 4 / 5 - pad;
 
     var tabStrings = ["info"];
-    imagesIds.sort();
-    for (var imageId in imagesIds) {
-      tabStrings.add("img $imageId");
+    // imagesList.sort();
+    for (var image in imagesList) {
+      tabStrings.add("img ${image.id}");
     }
 
     var tabBodies = <Widget>[
@@ -195,18 +197,31 @@ class _FieldDataPageState extends State<FieldDataPage> {
         ),
       )
     ];
-    for (var imageId in imagesIds) {
-      String imageBase64 =
-          await femApi.getFieldImage(farmId, field.id, imageId);
+    for (var image in imagesList) {
+      // String imageBase64 =
+      //     await femApi.getFieldImage(farmId, field.id, image);
 
-      var imageWidget = SizedBox(
-        width: halfWidth - 80,
-        height: height - 90,
-        child: Image.memory(
-          base64Decode(imageBase64),
-        ),
-      );
-      tabBodies.add(imageWidget);
+      // var imageWidget = SizedBox(
+      //   width: halfWidth - 80,
+      //   height: height - 90,
+      //   child: Image.memory(
+      //     base64Decode(imageBase64),
+      //   ),
+      // );
+      // tabBodies.add(imageWidget);
+
+      var fieldImageUrl = femApi.getFieldImageUrl(farmId, field.id, image.id);
+      tabBodies.add(CachedNetworkImage(
+          imageUrl: fieldImageUrl + "/",
+          // imageBuilder: ...,
+          placeholder: (context, url) => const CircularProgressIndicator(),
+          errorWidget: (context, url, error) {
+            print(error);
+            return const Icon(Icons.error);
+          },
+          httpHeaders: {
+            "Authorization": "TOKEN ${femApi.getToken()}",
+          }));
     }
 
     var tabbedPanel = ValueListenableBuilder(

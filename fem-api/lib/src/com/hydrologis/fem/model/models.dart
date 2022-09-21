@@ -211,3 +211,9 @@ class ChartData implements SerializableObj<ChartData> {
     return encoder.convert(toMap());
   }
 }
+
+class FieldImage {
+  late int id;
+  late String sensor;
+  late String timestamp;
+}

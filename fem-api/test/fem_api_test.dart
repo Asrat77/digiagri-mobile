@@ -5,7 +5,7 @@ import 'package:test/test.dart';
 
 void main() {
   group('Tests for the FEM API', () {
-    String? token; // = "ada96093a1732c71b1135897358ad6e2cff131e5";
+    String? token = "f3463504ee427a5c7ee3c30216f49c0959dfd5c8";
     Map? config;
     FemApi? femApi;
     setUpAll(() {
@@ -22,6 +22,7 @@ void main() {
           authenticator.setConfiguration(config);
           token = await authenticator.getToken();
           expect(token != null, isTrue);
+          print(token);
         } else {
           config![FemApi.FEMAPI_KEY_TOKEN] = token;
         }
@@ -87,29 +88,37 @@ void main() {
       var farmId = 1;
       var fieldId = 3;
       var error = <String, dynamic>{};
-      List<int> ids =
+      List<FieldImage> images =
           await femApi!.getFieldImageIds(farmId, fieldId, error: error);
-      if (ids.isEmpty) {
+      if (images.isEmpty) {
         print(error);
       }
-      for (int id in ids) {
-        print(id);
+      for (FieldImage image in images) {
+        print(image.id);
       }
     });
 
-    test('Test field image', () async {
+    test('Test field images url', () async {
       var farmId = 1;
       var fieldId = 3;
-      var imageId = 1;
-      var error = <String, dynamic>{};
-      String imageBase64 =
-          await femApi!.getFieldImage(farmId, fieldId, imageId, error: error);
-      if (imageBase64.isEmpty) {
-        print(error);
-      } else {
-        print(imageBase64.substring(0, 30));
-      }
+
+      var fieldImageUrl = femApi!.getFieldImageUrl(farmId, fieldId, 1);
+      print(fieldImageUrl);
     });
+
+    // test('Test field image', () async {
+    //   var farmId = 1;
+    //   var fieldId = 3;
+    //   var imageId = 1;
+    //   var error = <String, dynamic>{};
+    //   String imageBase64 =
+    //       await femApi!.getFieldImage(farmId, fieldId, imageId, error: error);
+    //   if (imageBase64.isEmpty) {
+    //     print(error);
+    //   } else {
+    //     print(imageBase64.substring(0, 30));
+    //   }
+    // });
   });
 }
 

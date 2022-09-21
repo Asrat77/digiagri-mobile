@@ -11,7 +11,7 @@ final _fieldsUrl = 'api/{}/farms/{}/fields/{}';
 final _fieldDataUrl = _fieldsUrl + '/data';
 final _farmsUrl = 'api/{}/farms/';
 final _fieldChartUrl = _fieldsUrl + '/chart/';
-final _fieldRowsurl = _fieldsUrl + '/rows/{}/';
+final _fieldRowsurl = _fieldsUrl + '/rows/{}';
 final _fieldImages = _fieldsUrl + '/images/';
 
 final apiVersion = "v1";
@@ -118,24 +118,47 @@ class FemApi extends ApiUtils {
   ///
   /// If [error] contains something after the call, then something went wrong, and the
   /// key "error" can be used to get a message for the user.
-  Future<List<int>> getFieldImageIds(farmId, fieldId,
+  Future<List<FieldImage>> getFieldImageIds(farmId, fieldId,
       {Map<String, dynamic>? error}) async {
     var url = _fieldImages
         .format([apiVersion, farmId.toString(), fieldId.toString()]);
     dynamic imageDataList = await doGet(url, error: error);
     if (error != null && error.isNotEmpty) {
-      return <int>[];
+      return <FieldImage>[];
     }
-    List<int> idsList = [];
+    List<FieldImage> idsList = [];
     if (imageDataList is List) {
       for (var dataMap in imageDataList) {
         if (dataMap is Map) {
           var id = dataMap['id'];
-          idsList.add(id);
+          var sensor = dataMap['sensor'];
+          var ts = dataMap['time'];
+          idsList.add(FieldImage()
+            ..id = id
+            ..sensor = sensor
+            ..timestamp = ts);
         }
       }
     }
     return idsList;
+  }
+
+  String getFieldImageUrl(farmId, fieldId, imageId) {
+    var url = _fieldImages
+        .format([apiVersion, farmId.toString(), fieldId.toString()]);
+    url = url + imageId.toString();
+    String? baseUrl = getBaseUrl();
+    url = baseUrl! + "/" + url;
+    if (!isDesktop()) {
+      url = "https://" + url;
+    } else {
+      if (httpURL) {
+        url = "http://" + url;
+      } else {
+        url = "https://" + url;
+      }
+    }
+    return url + "/";
   }
 
   /// Get the images of a field from the server.
