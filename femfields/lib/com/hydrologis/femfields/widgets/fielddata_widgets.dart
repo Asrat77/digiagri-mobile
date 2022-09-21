@@ -12,6 +12,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
+import 'package:swipe_image_gallery/swipe_image_gallery.dart';
 
 /// Page that shows the field data.
 ///
@@ -31,7 +32,6 @@ class _FieldDataPageState extends State<FieldDataPage> {
   late bool _isLandscape;
   List<ChartData>? dataList;
   List<bool> expansionPanelItemIsOpenList = [true];
-  final ValueNotifier panelIdValue = ValueNotifier("info");
 
   @override
   Widget build(BuildContext context) {
@@ -137,6 +137,10 @@ class _FieldDataPageState extends State<FieldDataPage> {
       child: FlutterMap(
         mapController: mapController,
         options: MapOptions(
+            // onMapCreated: (mapController) {
+            //   mapController.fitBounds(LatLngBounds(
+            //       LatLng(wsen[1], wsen[0]), LatLng(wsen[3], wsen[2])));
+            // },
             bounds: LatLngBounds(
                 LatLng(wsen[1], wsen[0]), LatLng(wsen[3], wsen[2])),
             plugins: [
@@ -183,83 +187,61 @@ class _FieldDataPageState extends State<FieldDataPage> {
     width = width - pad - space;
     var height = ScreenUtilities.getHeight(context) * 4 / 5 - pad;
 
-    var tabStrings = ["info"];
-    // imagesList.sort();
-    for (var image in imagesList) {
-      tabStrings.add("img ${image.id}");
-    }
+    var token = await femApi.getToken();
 
-    var tabBodies = <Widget>[
-      SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: infoTiles,
+    Container? tabButtons;
+    if (imagesList.isNotEmpty) {
+      var imageButton = TextButton(
+        style: SmashUI.defaultFlatButtonStyle(color: FemColors.mainBackground),
+        child: Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: FemUI.getTabText("images"),
         ),
-      )
-    ];
-    for (var image in imagesList) {
-      // String imageBase64 =
-      //     await femApi.getFieldImage(farmId, field.id, image);
+        onPressed: () {
+          SwipeImageGallery(
+            context: context,
+            // onSwipe: (index) => print(index),
+            itemBuilder: (context, index) {
+              var image = imagesList[index];
+              var fieldImageUrl =
+                  femApi.getFieldImageUrl(farmId, field.id, image.id);
+              return Center(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    CachedNetworkImage(
+                        key: ValueKey(image.id),
+                        imageUrl: fieldImageUrl,
+                        placeholder: (context, url) =>
+                            const Center(child: CircularProgressIndicator()),
+                        errorWidget: (context, url, error) {
+                          return Center(
+                              child: SmashUI.errorWidget(
+                                  "Unable to load image with id: ${image.id}"));
+                        },
+                        httpHeaders: {
+                          "Authorization": "TOKEN $token",
+                        }),
+                    FemUI.getChartTitle("${image.sensor} / ${image.timestamp}"),
+                  ],
+                ),
+              );
+            },
+            backgroundColor: FemColors.mainBackground,
+            itemCount: imagesList.length,
+          ).show();
+        },
+      );
 
-      // var imageWidget = SizedBox(
-      //   width: halfWidth - 80,
-      //   height: height - 90,
-      //   child: Image.memory(
-      //     base64Decode(imageBase64),
-      //   ),
-      // );
-      // tabBodies.add(imageWidget);
-
-      var fieldImageUrl = femApi.getFieldImageUrl(farmId, field.id, image.id);
-      tabBodies.add(CachedNetworkImage(
-          imageUrl: fieldImageUrl,
-          // imageBuilder: ...,
-          placeholder: (context, url) => const CircularProgressIndicator(),
-          errorWidget: (context, url, error) {
-            print(error);
-            return const Icon(Icons.error);
-          },
-          httpHeaders: {
-            "Authorization": "TOKEN ${femApi.getToken()}",
-          }));
+      tabButtons = Container(
+        height: 80,
+        color: FemColors.mainDecorations,
+        child: ButtonBar(
+          children: [imageButton],
+        ),
+      );
     }
-
-    var tabbedPanel = ValueListenableBuilder(
-      valueListenable: panelIdValue,
-      builder: (context, snapshot, child) {
-        var index = tabStrings.indexOf(panelIdValue.value);
-        return tabBodies[index];
-      },
-    );
-
-    var tabButtons = ValueListenableBuilder(
-      valueListenable: panelIdValue,
-      builder: (context, snapshot, child) {
-        var tabHeaders = tabStrings
-            .map((s) => TextButton(
-                  style: SmashUI.defaultFlatButtonStyle(
-                      color: s != panelIdValue.value
-                          ? FemColors.mainBackground
-                          : FemColors.mainWarning),
-                  child: Padding(
-                    padding: const EdgeInsets.all(8.0),
-                    child: FemUI.getTabText(s),
-                  ),
-                  onPressed: () {
-                    panelIdValue.value = s;
-                  },
-                ))
-            .toList();
-        return Container(
-          height: 80,
-          color: FemColors.mainDecorations,
-          child: ButtonBar(
-            children: tabHeaders,
-          ),
-        );
-      },
-    );
-
     var infoCard = Container(
       height: height,
       width: halfWidth,
@@ -269,16 +251,21 @@ class _FieldDataPageState extends State<FieldDataPage> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          tabButtons,
-          tabbedPanel,
+          if (tabButtons != null) tabButtons,
+          SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: infoTiles,
+            ),
+          ),
         ],
       ),
     );
 
     if (_isLandscape) {
-      if (height > FemUI.MAX_DETAILPAGE_PANELS_HEIGHT) {
-        height = FemUI.MAX_DETAILPAGE_PANELS_HEIGHT;
-      }
+      // if (height > FemUI.MAX_DETAILPAGE_PANELS_HEIGHT) {
+      //   height = FemUI.MAX_DETAILPAGE_PANELS_HEIGHT;
+      // }
       widgets.add(Padding(
         padding: EdgeInsets.only(top: 15, bottom: 25, left: pad, right: pad),
         child: Row(

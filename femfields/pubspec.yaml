@@ -92,6 +92,9 @@ dependencies:
   #MIT
   cached_network_image: ^3.2.2
 
+  # MIT
+  swipe_image_gallery: ^0.5.2
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
