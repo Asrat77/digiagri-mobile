@@ -11,10 +11,9 @@ void main() {
     setUpAll(() {
       return Future(() async {
         config = {
-          FemApi.FEMAPI_KEY_USERNAME: "test", //"your user",
-          FemApi.FEMAPI_KEY_PASSWORD: "Test2022", //"your pwd",
-          FemApi.FEMAPI_KEY_BASEURL:
-              "https://digiagriapp.lucadelu.org", //"https://yourserverhere/",
+          FemApi.FEMAPI_KEY_USERNAME: "", //"your user",
+          FemApi.FEMAPI_KEY_PASSWORD: "", //"your pwd",
+          FemApi.FEMAPI_KEY_BASEURL: "", //"https://yourserverhere/",
         };
 
         if (token == null) {
@@ -81,6 +80,20 @@ void main() {
       }
       for (FieldRow row in rowData) {
         print(row.toJsonString());
+      }
+    });
+
+    test('Test field plants', () async {
+      var farmId = 1;
+      var fieldId = 1;
+      var error = <String, dynamic>{};
+      List<FieldPlant> plantData =
+          await femApi!.getFieldPlants(farmId, fieldId, error: error);
+      if (plantData.isEmpty) {
+        print(error);
+      }
+      for (FieldPlant plant in plantData) {
+        print(plant.toJsonString());
       }
     });
 

@@ -109,6 +109,8 @@ class _FieldDataPageState extends State<FieldDataPage> {
       );
       polygons.add(poly);
     }
+
+    // get all rows for the field
     List<FieldRow> rows = await femApi.getFieldRows(farmId, field.id);
     List<Polyline> polylines = [];
 
@@ -123,6 +125,27 @@ class _FieldDataPageState extends State<FieldDataPage> {
         strokeWidth: 3,
       );
       polylines.add(line);
+    }
+
+    // get all plants for the field
+    List<FieldPlant> plants = await femApi.getFieldPlants(farmId, field.id);
+    List<Marker> points = [];
+    for (FieldPlant plant in plants) {
+      var plantgeom = plant.geom;
+      final LatLng location =
+          LatLng(plantgeom.coordinates[0], plantgeom.coordinates[1]);
+      final marker = Marker(
+          point: location,
+          builder: (ctx) {
+            return MarkerIcon(
+                Icons.circle,
+                FemColors.mainDanger,
+                10.0,
+                plant.name,
+                SmashColors.mainTextColorNeutral,
+                FemColors.mainBackground.withAlpha(90));
+          });
+      points.add(marker);
     }
 
     // get images
@@ -150,6 +173,7 @@ class _FieldDataPageState extends State<FieldDataPage> {
             polygons: polygons,
           ),
           PolylineLayerOptions(polylines: polylines),
+          MarkerLayerOptions(markers: points),
           GpsPositionPluginOption(),
         ],
       ),
