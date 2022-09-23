@@ -185,8 +185,8 @@ class FieldPlant implements SerializableObj<FieldPlant> {
   late String design;
   late String parentFieldName;
   late String parentRowName;
-  late int block;
-  late int position;
+  int? block;
+  int? position;
   late String tag;
   late GeoJSONPoint geom;
   Map statsMap = {};
