@@ -178,6 +178,72 @@ class FieldRow implements SerializableObj<FieldRow> {
   }
 }
 
+// Plant object used in the fields list view.
+class FieldPlant implements SerializableObj<FieldPlant> {
+  late int id;
+  late String name;
+  late String design;
+  late String parentFieldName;
+  late String parentRowName;
+  int? block;
+  int? position;
+  late String tag;
+  late GeoJSONPoint geom;
+  Map statsMap = {};
+
+  @override
+  FieldPlant populateFromMap(map) {
+    var id = map["id"];
+    if (id != null) {
+      this.id = id;
+      name = map["name"] ?? "No Name";
+      design = map["design"] ?? "No design";
+      parentFieldName = map["field"] ?? "No parent field set";
+      parentRowName = map["row"] ?? "No parent row set";
+      block = map["block"];
+      position = map["position"];
+      tag = map["tag"] ?? "No tag code";
+      var geomMap = map["geom"];
+      if (geomMap != null) {
+        geom = GeoJSONPoint.fromMap(geomMap);
+      }
+      for (var key in map.keys) {
+        if (key.endsWith("_count")) {
+          var value = map[key];
+          if (value != null) {
+            key = key.replaceFirst("_count", "");
+            statsMap[key] = value;
+          }
+        }
+      }
+    } else {
+      throw ArgumentError("A Plant needs a unique id.");
+    }
+    return this;
+  }
+
+  @override
+  Map toMap() {
+    return {
+      "name": name,
+      "field": parentFieldName,
+      "row": parentRowName,
+      "design": design,
+      "block": block,
+      "position": position,
+      "tag": tag,
+      "geom": geom.toJSON(),
+      "stats": statsMap,
+    };
+  }
+
+  @override
+  String toJsonString() {
+    JsonEncoder encoder = JsonEncoder.withIndent('  ');
+    return encoder.convert(toMap());
+  }
+}
+
 /// Object containing data for one chart, used in the field detail view.
 class ChartData implements SerializableObj<ChartData> {
   late String title;
