@@ -148,7 +148,7 @@ class _PlantDataPageState extends State<PlantDataPage> {
 
     infoList.addAll([
       ["Plant Id", plant.id, MdiIcons.identifier],
-      ["Design", plant.design, MdiIcons.pencilRuler]
+      ["Cultivars", plant.design, MdiIcons.pencilRuler]
     ]);
     var infoTiles = infoList
         .map((e) => ListTile(
