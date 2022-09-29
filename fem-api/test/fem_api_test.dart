@@ -97,6 +97,21 @@ void main() {
       }
     });
 
+    test('Test row plants', () async {
+      var farmId = 1;
+      var fieldId = 1;
+      var rowId = 1;
+      var error = <String, dynamic>{};
+      List<FieldPlant> plantData =
+          await femApi!.getFieldRowPlants(farmId, fieldId, rowId, error: error);
+      if (plantData.isEmpty) {
+        print(error);
+      }
+      for (FieldPlant plant in plantData) {
+        print(plant.toJsonString());
+      }
+    });
+
     test('Test field images list', () async {
       var farmId = 1;
       var fieldId = 3;
