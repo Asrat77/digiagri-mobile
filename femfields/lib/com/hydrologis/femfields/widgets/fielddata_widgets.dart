@@ -356,8 +356,9 @@ class _FieldDataPageState extends State<FieldDataPage> {
 
     if (plants.isNotEmpty) {
       List<Widget> plantsWidgets = [];
+      FieldRow? row;
       for (FieldPlant plant in plants) {
-        var plantwid = PlantWidget(farmId, field, plant);
+        var plantwid = PlantWidget(farmId, field, plant, row: row);
         plantsWidgets.add(plantwid);
       }
       plantsPanel = ExpansionPanel(

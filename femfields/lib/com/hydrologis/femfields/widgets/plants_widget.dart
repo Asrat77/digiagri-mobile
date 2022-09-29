@@ -12,7 +12,7 @@ class PlantWidget extends StatefulWidget {
   final int farmId;
   final Field field;
   final FieldPlant plant;
-  late FieldRow? row;
+  FieldRow? row;
 
   @override
   State<PlantWidget> createState() => _PlantWidgetState();
