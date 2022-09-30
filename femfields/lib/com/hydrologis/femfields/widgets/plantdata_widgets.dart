@@ -1,0 +1,239 @@
+import 'package:fem_api/fem_api.dart';
+import 'package:femfields/com/hydrologis/femfields/core/gps_position_plugin.dart';
+import 'package:femfields/com/hydrologis/femfields/core/models.dart';
+import 'package:femfields/com/hydrologis/femfields/utils/utils.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_map/plugin_api.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
+import 'package:provider/provider.dart';
+import 'package:smashlibs/smashlibs.dart';
+
+/// Page that shows the field data.
+///
+/// This includes the map and info parts and the charts available from the
+/// downloaded data.
+class PlantDataPage extends StatefulWidget {
+  const PlantDataPage(
+    this.farmId,
+    this.fieldId, {
+    Key? key,
+    required this.plant,
+    this.row, //questo dovrebbe essere opzionale
+  }) : super(key: key);
+  final int fieldId;
+  final int farmId;
+  final FieldPlant plant;
+  final FieldRow? row;
+
+  @override
+  State<PlantDataPage> createState() => _PlantDataPageState();
+}
+
+class _PlantDataPageState extends State<PlantDataPage> {
+  late bool _isLandscape;
+  List<ChartData>? dataList;
+  List<bool> expansionPanelItemIsOpenList = [true];
+
+  @override
+  Widget build(BuildContext context) {
+    ProjectState projectState =
+        Provider.of<ProjectState>(context, listen: true);
+    _isLandscape = !ScreenUtilities.isPortrait(context);
+
+    Widget? mainWidget;
+    if (projectState.getToken() == null) {
+      mainWidget = Center(
+        child: SmashUI.errorWidget(
+            "Please login to the server in the settings page to use the app."),
+      );
+    } else {
+      mainWidget = FutureBuilder(
+        builder: (context, projectSnap) {
+          if (projectSnap.hasError) {
+            return SmashUI.errorWidget(projectSnap.error.toString());
+          } else if (projectSnap.connectionState == ConnectionState.none ||
+              projectSnap.data == null) {
+            return SmashCircularProgress(label: "Loading data...");
+          }
+
+          Widget widget = projectSnap.data! as Widget;
+
+          return SingleChildScrollView(
+            child: widget,
+          );
+        },
+        future: _getPlantData(
+          context,
+          projectState,
+          widget.farmId,
+          widget.fieldId,
+          widget.plant,
+          widget.row,
+        ),
+      );
+    }
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Padding(
+          padding: const EdgeInsets.only(top: 5.0, bottom: 5.0),
+          child: SmashUI.titleText("Details of plant: ${widget.plant.name}",
+              bold: true, color: FemColors.mainBackground),
+        ),
+      ),
+      body: mainWidget,
+    );
+  }
+
+  /// Get the data from the server for a given [farmId] and [field] and generate
+  /// all widgets from these.
+  Future<Widget> _getPlantData(BuildContext context, ProjectState projectState,
+      int farmId, int fieldId, FieldPlant plant, FieldRow? row) async {
+    List<Widget> widgets = [];
+    var femApi = projectState.getFemApi();
+    if (femApi == null) {
+      return SmashUI.errorWidget("Unable to connect to the server.");
+    }
+
+    widgets.add(Padding(
+      padding: const EdgeInsets.all(15.0),
+      child: FemUI.getTitle("Plant: ${plant.name} (${plant.id})"),
+    ));
+    var plantgeom = plant.geom;
+    List<double> wsen = plantgeom.bbox;
+
+    List<Marker> points = [];
+    final LatLng location =
+        LatLng(plantgeom.coordinates[1], plantgeom.coordinates[0]);
+    final marker = Marker(
+        point: location,
+        builder: (ctx) {
+          return MarkerIcon(Icons.circle, FemColors.mainDanger, 10.0,
+              plant.name, null, FemColors.mainBackground.withAlpha(90));
+        });
+    points.add(marker);
+
+    var mapController = MapController();
+    var map = Container(
+      decoration: BoxDecoration(
+          borderRadius: const BorderRadius.all(Radius.circular(5)),
+          border: Border.all(color: FemColors.mainDecorations, width: 2)),
+      child: FlutterMap(
+        mapController: mapController,
+        options: MapOptions(
+            bounds: LatLngBounds(
+                LatLng(wsen[1], wsen[0]), LatLng(wsen[3], wsen[2])),
+            plugins: [
+              GpsPositionPlugin(),
+            ]),
+        layers: [
+          TileLayerOptions(
+              urlTemplate: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+              subdomains: ['a', 'b', 'c']),
+          MarkerLayerOptions(markers: points),
+          GpsPositionPluginOption(),
+        ],
+      ),
+    );
+
+    var infoList = [
+      //["Parent Farm", row., MdiIcons.formatTitle],
+      ["Field Name", plant.parentFieldName, MdiIcons.formatTitle],
+    ];
+    if (row?.id != null) {
+      String name = row!.name;
+      infoList.add(['Row name', name, MdiIcons.landRowsVertical]);
+    }
+
+    infoList.addAll([
+      ["Plant Id", plant.id, MdiIcons.identifier],
+      ["Design", plant.design, MdiIcons.pencilRuler]
+    ]);
+    var infoTiles = infoList
+        .map((e) => ListTile(
+              leading: Icon(e[2] as IconData,
+                  size: 50, color: FemColors.mainDecorations),
+              title: FemUI.getListTileTitle(e[0] as String),
+              subtitle: FemUI.getListTileText(e[1].toString()),
+            ))
+        .toList();
+
+    var pad = 5.0;
+    var space = 10.0;
+    var width = ScreenUtilities.getWidth(context);
+    var halfWidth = width / 2 - pad - space;
+    width = width - pad - space;
+    var height = ScreenUtilities.getHeight(context) * 4 / 5 - pad;
+
+    Container? tabButtons;
+
+    var infoCard = Container(
+      height: height,
+      width: halfWidth,
+      decoration: BoxDecoration(
+          borderRadius: const BorderRadius.all(Radius.circular(5)),
+          border: Border.all(color: FemColors.mainDecorations, width: 2)),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (tabButtons != null) tabButtons,
+          SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: infoTiles,
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (_isLandscape) {
+      // if (height > FemUI.MAX_DETAILPAGE_PANELS_HEIGHT) {
+      //   height = FemUI.MAX_DETAILPAGE_PANELS_HEIGHT;
+      // }
+      widgets.add(Padding(
+        padding: EdgeInsets.only(top: 15, bottom: 25, left: pad, right: pad),
+        child: Row(
+          children: [
+            SizedBox(
+              width: halfWidth,
+              height: height,
+              child: map,
+            ),
+            const SizedBox(width: 20),
+            SizedBox(
+              width: halfWidth,
+              height: height,
+              child: infoCard,
+            ),
+          ],
+        ),
+      ));
+    } else {
+      widgets.add(Padding(
+        padding: EdgeInsets.only(top: 15, bottom: 25, left: pad, right: pad),
+        child: SizedBox(
+          width: width,
+          height: height,
+          child: infoCard,
+        ),
+      ));
+      height = width * 3 / 2;
+      widgets.add(Padding(
+        padding: EdgeInsets.only(top: 15, bottom: 25, left: pad, right: pad),
+        child: SizedBox(
+          width: width,
+          height: height,
+          child: map,
+        ),
+      ));
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
+      children: widgets,
+    );
+  }
+}

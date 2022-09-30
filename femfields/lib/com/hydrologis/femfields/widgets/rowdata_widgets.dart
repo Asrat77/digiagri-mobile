@@ -1,9 +1,8 @@
-import 'dart:convert';
-
 import 'package:fem_api/fem_api.dart';
 import 'package:femfields/com/hydrologis/femfields/core/gps_position_plugin.dart';
 import 'package:femfields/com/hydrologis/femfields/core/models.dart';
 import 'package:femfields/com/hydrologis/femfields/utils/utils.dart';
+import 'package:femfields/com/hydrologis/femfields/widgets/plants_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/plugin_api.dart';
 import 'package:latlong2/latlong.dart';
@@ -17,13 +16,10 @@ import 'package:smashlibs/smashlibs.dart';
 /// downloaded data.
 class RowDataPage extends StatefulWidget {
   const RowDataPage(
-      {Key? key,
-      required this.farmId,
-      required this.fieldId,
-      required this.row})
+      {Key? key, required this.farmId, required this.field, required this.row})
       : super(key: key);
-  final int fieldId;
   final int farmId;
+  final Field field;
   final FieldRow row;
 
   @override
@@ -32,7 +28,7 @@ class RowDataPage extends StatefulWidget {
 
 class _RowDataPageState extends State<RowDataPage> {
   late bool _isLandscape;
-  List<ChartData>? dataList;
+  List<ChartData> dataList = [];
   List<bool> expansionPanelItemIsOpenList = [true];
 
   @override
@@ -64,7 +60,7 @@ class _RowDataPageState extends State<RowDataPage> {
           );
         },
         future: _getRowData(
-            context, projectState, widget.farmId, widget.fieldId, widget.row),
+            context, projectState, widget.farmId, widget.field, widget.row),
       );
     }
 
@@ -83,7 +79,7 @@ class _RowDataPageState extends State<RowDataPage> {
   /// Get the data from the server for a given [farmId] and [field] and generate
   /// all widgets from these.
   Future<Widget> _getRowData(BuildContext context, ProjectState projectState,
-      int farmId, int fieldId, FieldRow row) async {
+      int farmId, Field field, FieldRow row) async {
     List<Widget> widgets = [];
     var femApi = projectState.getFemApi();
     if (femApi == null) {
@@ -111,7 +107,7 @@ class _RowDataPageState extends State<RowDataPage> {
 
     // get all plants for the field
     List<FieldPlant> plants =
-        await femApi.getFieldRowPlants(farmId, fieldId, row.id);
+        await femApi.getFieldRowPlants(farmId, field.id, row.id);
     List<Marker> points = [];
     for (FieldPlant plant in plants) {
       var plantgeom = plant.geom;
@@ -234,6 +230,42 @@ class _RowDataPageState extends State<RowDataPage> {
           child: map,
         ),
       ));
+    }
+
+    late ExpansionPanel plantsPanel;
+    List<ExpansionPanel> panelList = [];
+
+    if (plants.isNotEmpty) {
+      List<Widget> plantsWidgets = [];
+      for (FieldPlant plant in plants) {
+        var plantwid = PlantWidget(farmId, field, plant);
+        plantsWidgets.add(plantwid);
+      }
+      plantsPanel = ExpansionPanel(
+        headerBuilder: (context, isExpanded) {
+          return FemUI.getTitle("Plants");
+        },
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: plantsWidgets,
+        ),
+        isExpanded: expansionPanelItemIsOpenList[0],
+        canTapOnHeader: true,
+      );
+      panelList.add(plantsPanel);
+    }
+
+    if (dataList.isNotEmpty || plants.isNotEmpty) {
+      ExpansionPanelList expList = ExpansionPanelList(
+        children: panelList,
+        expansionCallback: (panelIndex, isExpanded) {
+          setState(() {
+            expansionPanelItemIsOpenList[panelIndex] = !isExpanded;
+          });
+        },
+      );
+      widgets.add(expList);
     }
 
     return Column(

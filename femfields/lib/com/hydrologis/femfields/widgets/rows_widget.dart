@@ -88,7 +88,7 @@ class _RowWidgetState extends State<RowWidget> {
                       context,
                       MaterialPageRoute(
                           builder: (context) => RowDataPage(
-                              farmId: farmId, fieldId: fieldId, row: row)));
+                              farmId: farmId, field: field, row: row)));
                 },
                 icon: const Icon(MdiIcons.play))
           ],

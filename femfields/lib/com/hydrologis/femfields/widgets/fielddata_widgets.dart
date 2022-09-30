@@ -7,6 +7,7 @@ import 'package:femfields/com/hydrologis/femfields/core/models.dart';
 import 'package:femfields/com/hydrologis/femfields/utils/utils.dart';
 import 'package:femfields/com/hydrologis/femfields/widgets/chart_widget.dart';
 import 'package:femfields/com/hydrologis/femfields/widgets/rows_widget.dart';
+import 'package:femfields/com/hydrologis/femfields/widgets/plants_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/plugin_api.dart';
 import 'package:latlong2/latlong.dart';
@@ -327,6 +328,8 @@ class _FieldDataPageState extends State<FieldDataPage> {
     dataList ??= await femApi.getFieldData(farmId, field.id);
     late ExpansionPanel rowsPanel;
     late ExpansionPanel chartPanel;
+    late ExpansionPanel plantsPanel;
+    List<ExpansionPanel> panelList = [];
 
     if (rows.isNotEmpty) {
       //List<Widget> rowsList = [];
@@ -348,6 +351,29 @@ class _FieldDataPageState extends State<FieldDataPage> {
         isExpanded: expansionPanelItemIsOpenList[0],
         canTapOnHeader: true,
       );
+      panelList.add(rowsPanel);
+    }
+
+    if (plants.isNotEmpty) {
+      List<Widget> plantsWidgets = [];
+      FieldRow? row;
+      for (FieldPlant plant in plants) {
+        var plantwid = PlantWidget(farmId, field, plant, row: row);
+        plantsWidgets.add(plantwid);
+      }
+      plantsPanel = ExpansionPanel(
+        headerBuilder: (context, isExpanded) {
+          return FemUI.getTitle("Plants");
+        },
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: plantsWidgets,
+        ),
+        isExpanded: expansionPanelItemIsOpenList[0],
+        canTapOnHeader: true,
+      );
+      panelList.add(plantsPanel);
     }
 
     if (dataList!.isNotEmpty) {
@@ -381,38 +407,18 @@ class _FieldDataPageState extends State<FieldDataPage> {
         isExpanded: expansionPanelItemIsOpenList[0],
         canTapOnHeader: true,
       );
+      panelList.add(chartPanel);
     }
 
-    late ExpansionPanelList expList;
-    if (rows.isNotEmpty && dataList!.isNotEmpty) {
-      expList = ExpansionPanelList(
-        children: [rowsPanel, chartPanel],
+    if (rows.isNotEmpty || dataList!.isNotEmpty || plants.isNotEmpty) {
+      ExpansionPanelList expList = ExpansionPanelList(
+        children: panelList,
         expansionCallback: (panelIndex, isExpanded) {
           setState(() {
             expansionPanelItemIsOpenList[panelIndex] = !isExpanded;
           });
         },
       );
-    } else if (rows.isNotEmpty && dataList!.isEmpty) {
-      expList = ExpansionPanelList(
-        children: [rowsPanel],
-        expansionCallback: (panelIndex, isExpanded) {
-          setState(() {
-            expansionPanelItemIsOpenList[panelIndex] = !isExpanded;
-          });
-        },
-      );
-    } else if (rows.isEmpty && dataList!.isNotEmpty) {
-      expList = ExpansionPanelList(
-        children: [chartPanel],
-        expansionCallback: (panelIndex, isExpanded) {
-          setState(() {
-            expansionPanelItemIsOpenList[panelIndex] = !isExpanded;
-          });
-        },
-      );
-    }
-    if (rows.isNotEmpty || dataList!.isNotEmpty) {
       widgets.add(expList);
     }
 
