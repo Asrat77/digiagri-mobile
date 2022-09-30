@@ -29,7 +29,7 @@ class RowDataPage extends StatefulWidget {
 class _RowDataPageState extends State<RowDataPage> {
   late bool _isLandscape;
   List<ChartData> dataList = [];
-  List<bool> expansionPanelItemIsOpenList = [true];
+  List<bool> expansionPanelItemIsOpenList = [];
 
   @override
   Widget build(BuildContext context) {
@@ -234,8 +234,16 @@ class _RowDataPageState extends State<RowDataPage> {
 
     late ExpansionPanel plantsPanel;
     List<ExpansionPanel> panelList = [];
+    late bool firstPanel = true;
+    int panelCount = 0;
 
     if (plants.isNotEmpty) {
+      if (firstPanel) {
+        firstPanel = false;
+        expansionPanelItemIsOpenList.add(true);
+      } else {
+        expansionPanelItemIsOpenList.add(false);
+      }
       List<Widget> plantsWidgets = [];
       for (FieldPlant plant in plants) {
         var plantwid = PlantWidget(farmId, field, plant);
@@ -250,10 +258,11 @@ class _RowDataPageState extends State<RowDataPage> {
           mainAxisSize: MainAxisSize.min,
           children: plantsWidgets,
         ),
-        isExpanded: expansionPanelItemIsOpenList[0],
+        isExpanded: expansionPanelItemIsOpenList[panelCount],
         canTapOnHeader: true,
       );
       panelList.add(plantsPanel);
+      panelCount += 1;
     }
 
     if (dataList.isNotEmpty || plants.isNotEmpty) {
