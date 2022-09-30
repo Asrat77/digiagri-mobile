@@ -33,6 +33,7 @@ class FieldDataPage extends StatefulWidget {
 class _FieldDataPageState extends State<FieldDataPage> {
   late bool _isLandscape;
   List<ChartData>? dataList;
+  List<bool> expansionPanelItemIsOpenList = [];
 
   @override
   Widget build(BuildContext context) {
@@ -330,10 +331,17 @@ class _FieldDataPageState extends State<FieldDataPage> {
     late ExpansionPanel plantsPanel;
     late List<ExpansionPanel> panelList = [];
     late bool firstPanel = true;
+    int panelCount = 0;
 
     if (rows.isNotEmpty) {
       //List<Widget> rowsList = [];
       List<Widget> rowsWidgets = [];
+      if (firstPanel) {
+        firstPanel = false;
+        expansionPanelItemIsOpenList.add(true);
+      } else {
+        expansionPanelItemIsOpenList.add(false);
+      }
       for (FieldRow row in rows) {
         var rowwid = RowWidget(farmId, field, row);
         rowsWidgets.add(rowwid);
@@ -348,18 +356,22 @@ class _FieldDataPageState extends State<FieldDataPage> {
           mainAxisSize: MainAxisSize.min,
           children: rowsWidgets,
         ),
-        isExpanded: firstPanel,
+        isExpanded: expansionPanelItemIsOpenList[panelCount],
         canTapOnHeader: true,
       );
       panelList.add(rowsPanel);
-      if (firstPanel) {
-        firstPanel = false;
-      }
+      panelCount += 1;
     }
 
     if (plants.isNotEmpty) {
       List<Widget> plantsWidgets = [];
       FieldRow? row;
+      if (firstPanel) {
+        firstPanel = false;
+        expansionPanelItemIsOpenList.add(true);
+      } else {
+        expansionPanelItemIsOpenList.add(false);
+      }
       for (FieldPlant plant in plants) {
         var plantwid = PlantWidget(farmId, field, plant, row: row);
         plantsWidgets.add(plantwid);
@@ -373,18 +385,22 @@ class _FieldDataPageState extends State<FieldDataPage> {
           mainAxisSize: MainAxisSize.min,
           children: plantsWidgets,
         ),
-        isExpanded: firstPanel,
+        isExpanded: expansionPanelItemIsOpenList[panelCount],
         canTapOnHeader: true,
       );
       panelList.add(plantsPanel);
-      if (firstPanel) {
-        firstPanel = false;
-      }
+      panelCount += 1;
     }
 
     if (dataList!.isNotEmpty) {
       List<Widget> charts = [];
       List<Widget> chartWidgets = [];
+      if (firstPanel) {
+        firstPanel = false;
+        expansionPanelItemIsOpenList.add(true);
+      } else {
+        expansionPanelItemIsOpenList.add(false);
+      }
       for (var chartData in dataList!) {
         var chartCont = ChartWidget(chartData);
 
@@ -410,13 +426,11 @@ class _FieldDataPageState extends State<FieldDataPage> {
           mainAxisSize: MainAxisSize.min,
           children: chartWidgets,
         ),
-        isExpanded: firstPanel,
+        isExpanded: expansionPanelItemIsOpenList[panelCount],
         canTapOnHeader: true,
       );
       panelList.add(chartPanel);
-      if (firstPanel) {
-        firstPanel = false;
-      }
+      panelCount += 1;
     }
 
     if (rows.isNotEmpty || dataList!.isNotEmpty || plants.isNotEmpty) {
@@ -424,7 +438,7 @@ class _FieldDataPageState extends State<FieldDataPage> {
         children: panelList,
         expansionCallback: (panelIndex, isExpanded) {
           setState(() {
-            panelList[panelIndex].isExpanded = !isExpanded;
+            expansionPanelItemIsOpenList[panelIndex] = !isExpanded;
           });
         },
       );
