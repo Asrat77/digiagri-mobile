@@ -33,7 +33,7 @@ class FieldDataPage extends StatefulWidget {
 class _FieldDataPageState extends State<FieldDataPage> {
   late bool _isLandscape;
   List<ChartData>? dataList;
-  List<bool> expansionPanelItemIsOpenList = [true];
+  List<bool> expansionPanelItemIsOpenList = [];
 
   @override
   Widget build(BuildContext context) {
@@ -329,11 +329,19 @@ class _FieldDataPageState extends State<FieldDataPage> {
     late ExpansionPanel rowsPanel;
     late ExpansionPanel chartPanel;
     late ExpansionPanel plantsPanel;
-    List<ExpansionPanel> panelList = [];
+    late List<ExpansionPanel> panelList = [];
+    late bool firstPanel = true;
+    int panelCount = 0;
 
     if (rows.isNotEmpty) {
       //List<Widget> rowsList = [];
       List<Widget> rowsWidgets = [];
+      if (firstPanel) {
+        firstPanel = false;
+        expansionPanelItemIsOpenList.add(true);
+      } else {
+        expansionPanelItemIsOpenList.add(false);
+      }
       for (FieldRow row in rows) {
         var rowwid = RowWidget(farmId, field, row);
         rowsWidgets.add(rowwid);
@@ -348,15 +356,22 @@ class _FieldDataPageState extends State<FieldDataPage> {
           mainAxisSize: MainAxisSize.min,
           children: rowsWidgets,
         ),
-        isExpanded: expansionPanelItemIsOpenList[0],
+        isExpanded: expansionPanelItemIsOpenList[panelCount],
         canTapOnHeader: true,
       );
       panelList.add(rowsPanel);
+      panelCount += 1;
     }
 
     if (plants.isNotEmpty) {
       List<Widget> plantsWidgets = [];
       FieldRow? row;
+      if (firstPanel) {
+        firstPanel = false;
+        expansionPanelItemIsOpenList.add(true);
+      } else {
+        expansionPanelItemIsOpenList.add(false);
+      }
       for (FieldPlant plant in plants) {
         var plantwid = PlantWidget(farmId, field, plant, row: row);
         plantsWidgets.add(plantwid);
@@ -370,15 +385,22 @@ class _FieldDataPageState extends State<FieldDataPage> {
           mainAxisSize: MainAxisSize.min,
           children: plantsWidgets,
         ),
-        isExpanded: expansionPanelItemIsOpenList[0],
+        isExpanded: expansionPanelItemIsOpenList[panelCount],
         canTapOnHeader: true,
       );
       panelList.add(plantsPanel);
+      panelCount += 1;
     }
 
     if (dataList!.isNotEmpty) {
       List<Widget> charts = [];
       List<Widget> chartWidgets = [];
+      if (firstPanel) {
+        firstPanel = false;
+        expansionPanelItemIsOpenList.add(true);
+      } else {
+        expansionPanelItemIsOpenList.add(false);
+      }
       for (var chartData in dataList!) {
         var chartCont = ChartWidget(chartData);
 
@@ -396,7 +418,7 @@ class _FieldDataPageState extends State<FieldDataPage> {
       }
 
       chartPanel = ExpansionPanel(
-        headerBuilder: (context, isExpanded) {
+        headerBuilder: (context, bool isExpanded) {
           return FemUI.getTitle("Charts");
         },
         body: Column(
@@ -404,10 +426,11 @@ class _FieldDataPageState extends State<FieldDataPage> {
           mainAxisSize: MainAxisSize.min,
           children: chartWidgets,
         ),
-        isExpanded: expansionPanelItemIsOpenList[0],
+        isExpanded: expansionPanelItemIsOpenList[panelCount],
         canTapOnHeader: true,
       );
       panelList.add(chartPanel);
+      panelCount += 1;
     }
 
     if (rows.isNotEmpty || dataList!.isNotEmpty || plants.isNotEmpty) {
