@@ -150,7 +150,7 @@ class _RowDataPageState extends State<RowDataPage> {
       //["Parent Farm", row., MdiIcons.formatTitle],
       ["Field Name", row.parentFieldName, MdiIcons.formatTitle],
       ["Field Id", row.id, MdiIcons.identifier],
-      ["Cultivars", row.design, MdiIcons.pencilRuler],
+      ["Cultivars", row.design, MdiIcons.tree],
     ];
     var infoTiles = infoList
         .map((e) => ListTile(

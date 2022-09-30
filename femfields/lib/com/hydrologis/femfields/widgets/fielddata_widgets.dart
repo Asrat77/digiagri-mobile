@@ -185,7 +185,7 @@ class _FieldDataPageState extends State<FieldDataPage> {
       ["Field Name", field.name, MdiIcons.formatTitle],
       ["Field Id", field.id, MdiIcons.identifier],
       ["Soil", field.soil, MdiIcons.terrain],
-      ["Cultivars", field.design, MdiIcons.pencilRuler],
+      ["Cultivars", field.design, MdiIcons.tree],
       [
         "Position",
         "Lon: ${field.centroid.coordinates[0].toStringAsFixed(7)}  Lat: ${field.centroid.coordinates[1].toStringAsFixed(7)}",
