@@ -124,7 +124,9 @@ class _FieldDataPageState extends State<FieldDataPage> {
       final line = Polyline(
         points: pointsList,
         color: FemColors.mainWarning,
-        strokeWidth: 3,
+        strokeWidth: 2,
+        borderColor: FemColors.grayBackground,
+        borderStrokeWidth: 3,
       );
       polylines.add(line);
     }

@@ -101,7 +101,9 @@ class _RowDataPageState extends State<RowDataPage> {
     final line = Polyline(
       points: pointsList,
       color: FemColors.mainWarning,
-      strokeWidth: 3,
+      strokeWidth: 2,
+      borderColor: FemColors.grayBackground,
+      borderStrokeWidth: 3,
     );
     polylines.add(line);
 

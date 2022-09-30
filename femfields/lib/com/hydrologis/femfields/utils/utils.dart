@@ -145,6 +145,9 @@ class FemColors {
   static final ColorExt gpsOff = ColorExt("#ff8484");
   static final ColorExt snackBarColor = ColorExt("#daffffff");
 
+  static final ColorExt grayBackground =
+      ColorExt.fromColor(Color.fromRGBO(105, 105, 105, 0.5));
+
   static final ColorExt tableBorder = mainDecorations;
 
   static final MaterialColor mainBackgroundMc = toMaterialColor(mainBackground);
