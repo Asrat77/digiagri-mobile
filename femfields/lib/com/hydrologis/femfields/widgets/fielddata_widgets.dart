@@ -8,6 +8,7 @@ import 'package:femfields/com/hydrologis/femfields/utils/utils.dart';
 import 'package:femfields/com/hydrologis/femfields/widgets/chart_widget.dart';
 import 'package:femfields/com/hydrologis/femfields/widgets/rows_widget.dart';
 import 'package:femfields/com/hydrologis/femfields/widgets/plants_widget.dart';
+import 'package:femfields/com/hydrologis/femfields/widgets/plantdata_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/plugin_api.dart';
 import 'package:latlong2/latlong.dart';
@@ -141,6 +142,20 @@ class _FieldDataPageState extends State<FieldDataPage> {
       final marker = Marker(
           point: location,
           builder: (ctx) {
+            return IconButton(
+              onPressed: () async {
+                Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (context) => PlantDataPage(farmId, field.id,
+                            plant: plant, row: null)));
+              },
+              icon: Icon(Icons.circle),
+              color: FemColors.mainDanger,
+              iconSize: 10.0,
+              padding: EdgeInsets.all(0.5),
+              splashRadius: 0.5,
+            );
             return MarkerIcon(Icons.circle, FemColors.mainDanger, 10.0, null,
                 null, FemColors.mainBackground.withAlpha(90));
           });
