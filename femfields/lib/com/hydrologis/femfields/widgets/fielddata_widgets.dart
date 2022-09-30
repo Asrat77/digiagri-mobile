@@ -33,7 +33,6 @@ class FieldDataPage extends StatefulWidget {
 class _FieldDataPageState extends State<FieldDataPage> {
   late bool _isLandscape;
   List<ChartData>? dataList;
-  List<bool> expansionPanelItemIsOpenList = [true];
 
   @override
   Widget build(BuildContext context) {
@@ -329,7 +328,8 @@ class _FieldDataPageState extends State<FieldDataPage> {
     late ExpansionPanel rowsPanel;
     late ExpansionPanel chartPanel;
     late ExpansionPanel plantsPanel;
-    List<ExpansionPanel> panelList = [];
+    late List<ExpansionPanel> panelList = [];
+    late bool firstPanel = true;
 
     if (rows.isNotEmpty) {
       //List<Widget> rowsList = [];
@@ -348,10 +348,13 @@ class _FieldDataPageState extends State<FieldDataPage> {
           mainAxisSize: MainAxisSize.min,
           children: rowsWidgets,
         ),
-        isExpanded: expansionPanelItemIsOpenList[0],
+        isExpanded: firstPanel,
         canTapOnHeader: true,
       );
       panelList.add(rowsPanel);
+      if (firstPanel) {
+        firstPanel = false;
+      }
     }
 
     if (plants.isNotEmpty) {
@@ -370,10 +373,13 @@ class _FieldDataPageState extends State<FieldDataPage> {
           mainAxisSize: MainAxisSize.min,
           children: plantsWidgets,
         ),
-        isExpanded: expansionPanelItemIsOpenList[0],
+        isExpanded: firstPanel,
         canTapOnHeader: true,
       );
       panelList.add(plantsPanel);
+      if (firstPanel) {
+        firstPanel = false;
+      }
     }
 
     if (dataList!.isNotEmpty) {
@@ -396,7 +402,7 @@ class _FieldDataPageState extends State<FieldDataPage> {
       }
 
       chartPanel = ExpansionPanel(
-        headerBuilder: (context, isExpanded) {
+        headerBuilder: (context, bool isExpanded) {
           return FemUI.getTitle("Charts");
         },
         body: Column(
@@ -404,10 +410,13 @@ class _FieldDataPageState extends State<FieldDataPage> {
           mainAxisSize: MainAxisSize.min,
           children: chartWidgets,
         ),
-        isExpanded: expansionPanelItemIsOpenList[0],
+        isExpanded: firstPanel,
         canTapOnHeader: true,
       );
       panelList.add(chartPanel);
+      if (firstPanel) {
+        firstPanel = false;
+      }
     }
 
     if (rows.isNotEmpty || dataList!.isNotEmpty || plants.isNotEmpty) {
@@ -415,7 +424,7 @@ class _FieldDataPageState extends State<FieldDataPage> {
         children: panelList,
         expansionCallback: (panelIndex, isExpanded) {
           setState(() {
-            expansionPanelItemIsOpenList[panelIndex] = !isExpanded;
+            panelList[panelIndex].isExpanded = !isExpanded;
           });
         },
       );
