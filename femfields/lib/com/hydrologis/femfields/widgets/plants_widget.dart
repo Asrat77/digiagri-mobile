@@ -68,6 +68,12 @@ class _PlantWidgetState extends State<PlantWidget> {
                     bold: true,
                     color: FemColors.mainDecorations,
                     textAlign: TextAlign.center),
+                subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      SmashUI.normalText(
+                          "Current cultivation: ${plant.currentCulti}"),
+                    ]),
               ),
             ),
             if (_isLargeScreen)
