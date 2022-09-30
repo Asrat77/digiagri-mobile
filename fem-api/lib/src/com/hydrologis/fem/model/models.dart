@@ -61,7 +61,7 @@ class Farm implements SerializableObj<Farm> {
 class Field implements SerializableObj<Field> {
   late int id;
   late String name;
-  late String design;
+  late List<dynamic> design;
   late String parentFarmName;
   late String soil;
   late String imageB64;
@@ -75,7 +75,7 @@ class Field implements SerializableObj<Field> {
     if (id != null) {
       this.id = id;
       name = map["name"] ?? "No Name";
-      design = map["design"] ?? "No design";
+      design = map["design"] ?? [];
       soil = map["soil"] ?? "No soil info";
       parentFarmName = map["farm"] ?? "No parent farm set.";
       imageB64 = map["image"] ?? "";
@@ -128,7 +128,7 @@ class Field implements SerializableObj<Field> {
 class FieldRow implements SerializableObj<FieldRow> {
   late int id;
   late String name;
-  late String design;
+  late List<dynamic> design;
   late String parentFieldName;
   late GeoJSONLineString geom;
   Map statsMap = {};
@@ -139,7 +139,7 @@ class FieldRow implements SerializableObj<FieldRow> {
     if (id != null) {
       this.id = id;
       name = map["name"] ?? "No Name";
-      design = map["design"] ?? "No design";
+      design = map["design"] ?? [];
       parentFieldName = map["field"] ?? "No parent farm set.";
       var geomMap = map["geom"];
       if (geomMap != null) {
@@ -182,7 +182,7 @@ class FieldRow implements SerializableObj<FieldRow> {
 class FieldPlant implements SerializableObj<FieldPlant> {
   late int id;
   late String name;
-  late String design;
+  late List<dynamic> design;
   late String parentFieldName;
   late String parentRowName;
   int? block;
@@ -197,7 +197,7 @@ class FieldPlant implements SerializableObj<FieldPlant> {
     if (id != null) {
       this.id = id;
       name = map["name"] ?? "No Name";
-      design = map["design"] ?? "No design";
+      design = map["design"] ?? [];
       parentFieldName = map["field"] ?? "No parent field set";
       parentRowName = map["row"] ?? "No parent row set";
       block = map["block"];

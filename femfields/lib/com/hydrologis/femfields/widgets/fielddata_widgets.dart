@@ -192,14 +192,41 @@ class _FieldDataPageState extends State<FieldDataPage> {
         MdiIcons.crosshairsGps
       ],
     ];
-    var infoTiles = infoList
-        .map((e) => ListTile(
-              leading: Icon(e[2] as IconData,
-                  size: 50, color: FemColors.mainDecorations),
-              title: FemUI.getListTileTitle(e[0] as String),
-              subtitle: FemUI.getListTileText(e[1].toString()),
-            ))
-        .toList();
+    var infoTiles = infoList.map((e) {
+      if (field.design is String) {
+        return ListTile(
+          leading: Icon(e[2] as IconData,
+              size: 50, color: FemColors.mainDecorations),
+          title: FemUI.getListTileTitle(e[0] as String),
+          subtitle: FemUI.getListTileText(e[1].toString()),
+        );
+      } else {
+        List<Widget> widgets = field.design.map((d) {
+          var id = d['id'];
+          var name = d['name'];
+          return Row(
+            children: [
+              FemUI.getListTileText(name),
+              IconButton(
+                  onPressed: () {
+                    // TODO LUCA go where you need to using the id
+                  },
+                  icon: const Icon(MdiIcons.play))
+            ],
+          );
+        }).toList();
+
+        return ListTile(
+          leading: Icon(e[2] as IconData,
+              size: 50, color: FemColors.mainDecorations),
+          title: FemUI.getListTileTitle('Cultivars'),
+          subtitle: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: widgets,
+          ),
+        );
+      }
+    }).toList();
 
     var pad = 5.0;
     var space = 10.0;
