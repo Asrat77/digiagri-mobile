@@ -58,12 +58,17 @@ class _RowWidgetState extends State<RowWidget> {
             Expanded(
               flex: 3,
               child: ListTile(
-                contentPadding: const EdgeInsets.all(15),
-                title: SmashUI.titleText(title,
-                    bold: true,
-                    color: FemColors.mainDecorations,
-                    textAlign: TextAlign.center),
-              ),
+                  contentPadding: const EdgeInsets.all(15),
+                  title: SmashUI.titleText(title,
+                      bold: true,
+                      color: FemColors.mainDecorations,
+                      textAlign: TextAlign.center),
+                  subtitle: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        SmashUI.normalText(
+                            "Current cultivation: ${row.currentCulti}"),
+                      ])),
             ),
             if (_isLargeScreen)
               Expanded(

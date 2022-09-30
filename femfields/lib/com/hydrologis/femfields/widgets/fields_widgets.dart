@@ -125,6 +125,8 @@ class _FieldsPageState extends State<FieldsPage> {
                   subtitle: Column(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
+                      SmashUI.normalText(
+                          "Current cultivation: ${field.currentCulti}"),
                       SmashUI.normalText("Soil type: ${field.soil}"),
                     ],
                   ),
