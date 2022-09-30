@@ -43,6 +43,7 @@ class _RowWidgetState extends State<RowWidget> {
     _screenWidth = ScreenUtilities.getWidth(context);
     _isLargeScreen = ScreenUtilities.isLargeScreen(context);
     var imagesWidth = _screenWidth / FemUI.IMAGES_WIDTH_PERC;
+    var culti = row.currentCulti.split(',')[0];
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5.0),
       child: Container(
@@ -66,8 +67,7 @@ class _RowWidgetState extends State<RowWidget> {
                   subtitle: Column(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        SmashUI.normalText(
-                            "Current cultivation: ${row.currentCulti}"),
+                        SmashUI.normalText("Current cultivation: $culti"),
                       ])),
             ),
             if (_isLargeScreen)
