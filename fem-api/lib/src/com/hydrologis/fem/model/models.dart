@@ -278,6 +278,68 @@ class ChartData implements SerializableObj<ChartData> {
   }
 }
 
+class DesignData implements SerializableObj<DesignData> {
+  late int id;
+  late String start;
+  String? end;
+  late String parentFarm;
+  late String variety;
+  late String specie;
+  late String genus;
+  late String family;
+  String? spacing;
+  String? system;
+  String? form;
+  String? status;
+  String? clone;
+  String? rootstock;
+
+  @override
+  DesignData populateFromMap(map) {
+    id = map["id"];
+    start = map["start"];
+    end = map["end"];
+    parentFarm = map["farm"];
+    variety = map["variety"];
+    specie = map["specie"];
+    genus = map["genus"];
+    family = map["family"];
+    spacing = map["spacing"];
+    system = map["system"];
+    form = map["form"];
+    status = map["status"];
+    clone = map["clone"];
+    rootstock = map["rootstock"];
+    return this;
+  }
+
+  @override
+  Map toMap() {
+    return {
+      "id": id,
+      "start": start,
+      "end": end,
+      "farm": parentFarm,
+      "variety": variety,
+      "specie": specie,
+      "genus": genus,
+      "family": family,
+      "spacing": spacing,
+      "system": system,
+      "form": form,
+      "status": status,
+      "clone": clone,
+      "rootstock": rootstock,
+    };
+  }
+
+  @override
+  String toJsonString() {
+    JsonEncoder encoder = JsonEncoder.withIndent('  ');
+    return encoder.convert(toMap());
+  }
+}
+
 class FieldImage {
   late int id;
   late String sensor;
