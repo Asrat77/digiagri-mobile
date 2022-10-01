@@ -2,6 +2,7 @@ import 'package:fem_api/fem_api.dart';
 import 'package:femfields/com/hydrologis/femfields/core/gps_position_plugin.dart';
 import 'package:femfields/com/hydrologis/femfields/core/models.dart';
 import 'package:femfields/com/hydrologis/femfields/utils/utils.dart';
+import 'package:femfields/com/hydrologis/femfields/widgets/designdata_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/plugin_api.dart';
 import 'package:latlong2/latlong.dart';
@@ -16,13 +17,13 @@ import 'package:smashlibs/smashlibs.dart';
 class PlantDataPage extends StatefulWidget {
   const PlantDataPage(
     this.farmId,
-    this.fieldId, {
+    this.field, {
     Key? key,
     required this.plant,
     this.row, //questo dovrebbe essere opzionale
   }) : super(key: key);
-  final int fieldId;
   final int farmId;
+  final Field field;
   final FieldPlant plant;
   final FieldRow? row;
 
@@ -32,6 +33,7 @@ class PlantDataPage extends StatefulWidget {
 
 class _PlantDataPageState extends State<PlantDataPage> {
   late bool _isLandscape;
+  late bool _isLargeScreen;
   List<ChartData>? dataList;
   List<bool> expansionPanelItemIsOpenList = [true];
 
@@ -40,6 +42,7 @@ class _PlantDataPageState extends State<PlantDataPage> {
     ProjectState projectState =
         Provider.of<ProjectState>(context, listen: true);
     _isLandscape = !ScreenUtilities.isPortrait(context);
+    _isLargeScreen = !ScreenUtilities.isLargeScreen(context);
 
     Widget? mainWidget;
     if (projectState.getToken() == null) {
@@ -67,7 +70,7 @@ class _PlantDataPageState extends State<PlantDataPage> {
           context,
           projectState,
           widget.farmId,
-          widget.fieldId,
+          widget.field,
           widget.plant,
           widget.row,
         ),
@@ -89,7 +92,7 @@ class _PlantDataPageState extends State<PlantDataPage> {
   /// Get the data from the server for a given [farmId] and [field] and generate
   /// all widgets from these.
   Future<Widget> _getPlantData(BuildContext context, ProjectState projectState,
-      int farmId, int fieldId, FieldPlant plant, FieldRow? row) async {
+      int farmId, Field field, FieldPlant plant, FieldRow? row) async {
     List<Widget> widgets = [];
     var femApi = projectState.getFemApi();
     if (femApi == null) {
@@ -148,8 +151,56 @@ class _PlantDataPageState extends State<PlantDataPage> {
 
     infoList.addAll([
       ["Plant Id", plant.id, MdiIcons.identifier],
-      ["Cultivars", plant.design, MdiIcons.tree]
     ]);
+    ListTile? design;
+    if (plant.design is String) {
+      design = ListTile(
+        leading:
+            Icon(MdiIcons.tree, size: 50, color: FemColors.mainDecorations),
+        title: FemUI.getListTileTitle(plant.design as String),
+      );
+    } else if (plant.design.isNotEmpty) {
+      List<Widget> widgets = plant.design.map((d) {
+        var id = d['id'];
+        var name = d['text'];
+        if (_isLargeScreen) {
+          name = name.toString().split(',')[0];
+        }
+        return Row(
+          children: <Widget>[
+            Expanded(
+              flex: 5,
+              child: FemUI.getListTileText(name),
+            ),
+            IconButton(
+                onPressed: () async {
+                  Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (context) => DesignDataPage(
+                                farmId,
+                                field,
+                                id,
+                                row: row,
+                                plant: plant,
+                              )));
+                },
+                icon: const Icon(MdiIcons.play))
+          ],
+        );
+      }).toList();
+
+      design = ListTile(
+        leading:
+            Icon(MdiIcons.tree, size: 50, color: FemColors.mainDecorations),
+        title: FemUI.getListTileTitle('Cultivars'),
+        subtitle: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: widgets,
+        ),
+      );
+    }
+
     var infoTiles = infoList
         .map((e) => ListTile(
               leading: Icon(e[2] as IconData,
@@ -158,6 +209,9 @@ class _PlantDataPageState extends State<PlantDataPage> {
               subtitle: FemUI.getListTileText(e[1].toString()),
             ))
         .toList();
+    if (design != null) {
+      infoTiles.add(design);
+    }
 
     var pad = 5.0;
     var space = 10.0;

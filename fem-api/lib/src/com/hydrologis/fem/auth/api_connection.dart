@@ -14,8 +14,11 @@ final _fieldChartUrl = _fieldsUrl + '/chart/';
 final _fieldRowsUrl = _fieldsUrl + '/rows/{}';
 final _fieldImagesUrl = _fieldsUrl + '/images/';
 final _fieldPlantsUrl = _fieldsUrl + '/plants/{}';
-final _fieldRowplantsUrl = _fieldsUrl + '/rows/{}/plants/{}';
-
+final _fieldRowPlantsUrl = _fieldRowsUrl + '/plants/{}';
+final _fieldDesignsUrl = _fieldsUrl + '/designs/{}';
+final _rowDesignsUrl = _fieldRowsUrl + '/designs/{}';
+final _plantFieldDesignsUrl = _fieldPlantsUrl + '/designs/{}';
+final _plantRowDesignsUrl = _fieldRowPlantsUrl + '/designs/{}';
 final apiVersion = "v1";
 
 /// The main API object for the project.
@@ -217,7 +220,7 @@ class FemApi extends ApiUtils {
   Future<List<FieldPlant>> getFieldRowPlants(farmId, fieldId, rowId,
       {plantId, Map<String, dynamic>? error}) async {
     plantId ??= "";
-    var url = _fieldRowplantsUrl.format([
+    var url = _fieldRowPlantsUrl.format([
       apiVersion,
       farmId.toString(),
       fieldId.toString(),
@@ -235,6 +238,60 @@ class FemApi extends ApiUtils {
       return fieldsList.map((e) => FieldPlant()..populateFromMap(e)).toList();
     } else {
       return [FieldPlant()..populateFromMap(fieldsList)];
+    }
+  }
+
+  Future<List<DesignData>> getDesigns(farmId, fieldId,
+      {rowId, plantId, designId, Map<String, dynamic>? error}) async {
+    var url;
+    if (plantId != null) {
+      if (rowId != null) {
+        url = _plantRowDesignsUrl.format([
+          apiVersion,
+          farmId.toString(),
+          fieldId.toString(),
+          rowId.toString(),
+          plantId.toString(),
+          designId.toString(),
+        ]);
+      } else {
+        url = _plantFieldDesignsUrl.format([
+          apiVersion,
+          farmId.toString(),
+          fieldId.toString(),
+          plantId.toString(),
+          designId.toString(),
+        ]);
+      }
+    } else if (rowId != null) {
+      url = _rowDesignsUrl.format([
+        apiVersion,
+        farmId.toString(),
+        fieldId.toString(),
+        rowId.toString(),
+        designId.toString(),
+      ]);
+    } else {
+      // TODO add subfield when they will be accessible
+      url = _fieldDesignsUrl.format([
+        apiVersion,
+        farmId.toString(),
+        fieldId.toString(),
+        designId.toString(),
+      ]);
+    }
+
+    if (!url.endsWith("/")) {
+      url = url + "/";
+    }
+    dynamic designsList = await doGet(url, error: error);
+    if (error != null && error.isNotEmpty) {
+      return <DesignData>[];
+    }
+    if (designsList is List) {
+      return designsList.map((e) => DesignData()..populateFromMap(e)).toList();
+    } else {
+      return [DesignData()..populateFromMap(designsList)];
     }
   }
 }
