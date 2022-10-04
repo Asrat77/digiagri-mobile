@@ -150,7 +150,7 @@ class _FieldDataPageState extends State<FieldDataPage> {
                 Navigator.push(
                     context,
                     MaterialPageRoute(
-                        builder: (context) => PlantDataPage(farmId, field.id,
+                        builder: (context) => PlantDataPage(farmId, field,
                             plant: plant, row: null)));
               },
               icon: Icon(Icons.circle),
