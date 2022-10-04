@@ -81,6 +81,7 @@ class _FieldsPageState extends State<FieldsPage> {
     var imagesWidth = _screenWidth / FemUI.IMAGES_WIDTH_PERC;
     List<Field> fieldsList = await femApi.getFields(farmId);
     for (Field field in fieldsList) {
+      var culti = field.currentCulti.split(',')[0];
       Widget? imageWidget;
       if (field.imageB64.isEmpty) {
         imageWidget = Icon(
@@ -125,6 +126,7 @@ class _FieldsPageState extends State<FieldsPage> {
                   subtitle: Column(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
+                      SmashUI.normalText("Current cultivation: $culti"),
                       SmashUI.normalText("Soil type: ${field.soil}"),
                     ],
                   ),

@@ -48,6 +48,7 @@ class _PlantWidgetState extends State<PlantWidget> {
     _screenWidth = ScreenUtilities.getWidth(context);
     _isLargeScreen = ScreenUtilities.isLargeScreen(context);
     var imagesWidth = _screenWidth / FemUI.IMAGES_WIDTH_PERC;
+    var culti = plant.currentCulti.split(',')[0];
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5.0),
       child: Container(
@@ -68,6 +69,11 @@ class _PlantWidgetState extends State<PlantWidget> {
                     bold: true,
                     color: FemColors.mainDecorations,
                     textAlign: TextAlign.center),
+                subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      SmashUI.normalText("Current cultivation: $culti"),
+                    ]),
               ),
             ),
             if (_isLargeScreen)

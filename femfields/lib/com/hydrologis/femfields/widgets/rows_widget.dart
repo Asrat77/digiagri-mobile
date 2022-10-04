@@ -43,6 +43,7 @@ class _RowWidgetState extends State<RowWidget> {
     _screenWidth = ScreenUtilities.getWidth(context);
     _isLargeScreen = ScreenUtilities.isLargeScreen(context);
     var imagesWidth = _screenWidth / FemUI.IMAGES_WIDTH_PERC;
+    var culti = row.currentCulti.split(',')[0];
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5.0),
       child: Container(
@@ -58,12 +59,16 @@ class _RowWidgetState extends State<RowWidget> {
             Expanded(
               flex: 3,
               child: ListTile(
-                contentPadding: const EdgeInsets.all(15),
-                title: SmashUI.titleText(title,
-                    bold: true,
-                    color: FemColors.mainDecorations,
-                    textAlign: TextAlign.center),
-              ),
+                  contentPadding: const EdgeInsets.all(15),
+                  title: SmashUI.titleText(title,
+                      bold: true,
+                      color: FemColors.mainDecorations,
+                      textAlign: TextAlign.center),
+                  subtitle: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        SmashUI.normalText("Current cultivation: $culti"),
+                      ])),
             ),
             if (_isLargeScreen)
               Expanded(
