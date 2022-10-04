@@ -92,7 +92,7 @@ class _PlantWidgetState extends State<PlantWidget> {
                   Navigator.push(
                       context,
                       MaterialPageRoute(
-                          builder: (context) => PlantDataPage(farmId, fieldId,
+                          builder: (context) => PlantDataPage(farmId, field,
                               plant: plant, row: row)));
                 },
                 icon: const Icon(MdiIcons.play))

@@ -9,6 +9,7 @@ import 'package:femfields/com/hydrologis/femfields/widgets/chart_widget.dart';
 import 'package:femfields/com/hydrologis/femfields/widgets/rows_widget.dart';
 import 'package:femfields/com/hydrologis/femfields/widgets/plants_widget.dart';
 import 'package:femfields/com/hydrologis/femfields/widgets/plantdata_widgets.dart';
+import 'package:femfields/com/hydrologis/femfields/widgets/designdata_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/plugin_api.dart';
 import 'package:latlong2/latlong.dart';
@@ -33,6 +34,7 @@ class FieldDataPage extends StatefulWidget {
 
 class _FieldDataPageState extends State<FieldDataPage> {
   late bool _isLandscape;
+  late bool _isLargeScreen;
   List<ChartData>? dataList;
   List<bool> expansionPanelItemIsOpenList = [];
 
@@ -41,6 +43,7 @@ class _FieldDataPageState extends State<FieldDataPage> {
     ProjectState projectState =
         Provider.of<ProjectState>(context, listen: true);
     _isLandscape = !ScreenUtilities.isPortrait(context);
+    _isLargeScreen = !ScreenUtilities.isLargeScreen(context);
 
     Widget? mainWidget;
     if (projectState.getToken() == null) {
@@ -196,54 +199,72 @@ class _FieldDataPageState extends State<FieldDataPage> {
         ],
       ),
     );
-
+    ListTile? design;
     var infoList = [
       ["Parent Farm", field.parentFarmName, MdiIcons.formatTitle],
       ["Field Name", field.name, MdiIcons.formatTitle],
       ["Field Id", field.id, MdiIcons.identifier],
       ["Soil", field.soil, MdiIcons.terrain],
-      ["Cultivars", field.design, MdiIcons.tree],
       [
         "Position",
         "Lon: ${field.centroid.coordinates[0].toStringAsFixed(7)}  Lat: ${field.centroid.coordinates[1].toStringAsFixed(7)}",
         MdiIcons.crosshairsGps
       ],
     ];
-    var infoTiles = infoList.map((e) {
-      if (field.design is String) {
-        return ListTile(
-          leading: Icon(e[2] as IconData,
-              size: 50, color: FemColors.mainDecorations),
-          title: FemUI.getListTileTitle(e[0] as String),
-          subtitle: FemUI.getListTileText(e[1].toString()),
+    if (field.design is String) {
+      design = ListTile(
+        leading:
+            Icon(MdiIcons.tree, size: 50, color: FemColors.mainDecorations),
+        title: FemUI.getListTileTitle(field.design as String),
+      );
+    } else {
+      List<Widget> widgets = field.design.map((d) {
+        var id = d['id'];
+        var name = d['text'];
+        if (_isLargeScreen) {
+          name = name.toString().split(',')[0];
+        }
+        return Row(
+          children: <Widget>[
+            Expanded(
+              flex: 5,
+              child: FemUI.getListTileText(name),
+            ),
+            IconButton(
+                onPressed: () async {
+                  Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (context) =>
+                              DesignDataPage(farmId, field, id)));
+                },
+                icon: const Icon(MdiIcons.play))
+          ],
         );
-      } else {
-        List<Widget> widgets = field.design.map((d) {
-          var id = d['id'];
-          var name = d['name'];
-          return Row(
-            children: [
-              FemUI.getListTileText(name),
-              IconButton(
-                  onPressed: () {
-                    // TODO LUCA go where you need to using the id
-                  },
-                  icon: const Icon(MdiIcons.play))
-            ],
-          );
-        }).toList();
+      }).toList();
 
-        return ListTile(
-          leading: Icon(e[2] as IconData,
-              size: 50, color: FemColors.mainDecorations),
-          title: FemUI.getListTileTitle('Cultivars'),
-          subtitle: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: widgets,
-          ),
-        );
-      }
-    }).toList();
+      design = ListTile(
+        leading:
+            Icon(MdiIcons.tree, size: 50, color: FemColors.mainDecorations),
+        title: FemUI.getListTileTitle('Cultivars'),
+        subtitle: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: widgets,
+        ),
+      );
+    }
+
+    var infoTiles = infoList
+        .map((e) => ListTile(
+              leading: Icon(e[2] as IconData,
+                  size: 50, color: FemColors.mainDecorations),
+              title: FemUI.getListTileTitle(e[0] as String),
+              subtitle: FemUI.getListTileText(e[1].toString()),
+            ))
+        .toList();
+    if (design != null) {
+      infoTiles.add(design);
+    }
 
     var pad = 5.0;
     var space = 10.0;
