@@ -7,16 +7,22 @@ import 'package:fem_api/src/com/hydrologis/fem/model/models.dart';
 import '../utils/utils.dart';
 
 final _tokenUrl = "api/token-auth/";
-final _fieldsUrl = 'api/{}/farms/{}/fields/{}';
+final _farmsUrl = 'api/{}/farms/{}';
+final _fieldsUrl = _farmsUrl + '/fields/{}';
 final _fieldDataUrl = _fieldsUrl + '/data';
-final _farmsUrl = 'api/{}/farms/';
 final _fieldChartUrl = _fieldsUrl + '/chart/';
 final _fieldRowsUrl = _fieldsUrl + '/rows/{}';
 final _fieldImagesUrl = _fieldsUrl + '/images/';
 final _fieldPlantsUrl = _fieldsUrl + '/plants/{}';
+final _fieldWatersUrl = _fieldsUrl + '/waters/{}';
 final _fieldRowPlantsUrl = _fieldRowsUrl + '/plants/{}';
 final _fieldDesignsUrl = _fieldsUrl + '/designs/{}';
+final _subfieldsUrl = _fieldsUrl + '/subfields/{}';
+final _subfieldWatersUrl = _subfieldsUrl + '/waters/{}';
+final _subfieldRowsUrl = _subfieldsUrl + '/rows/{}';
 final _rowDesignsUrl = _fieldRowsUrl + '/designs/{}';
+final _rowWatersUrl = _fieldRowsUrl + '/waters/{}';
+final _rowSubfieldWatersUrl = _subfieldRowsUrl + '/waters/{}';
 final _plantFieldDesignsUrl = _fieldPlantsUrl + '/designs/{}';
 final _plantRowDesignsUrl = _fieldRowPlantsUrl + '/designs/{}';
 final apiVersion = "v1";
@@ -243,7 +249,7 @@ class FemApi extends ApiUtils {
 
   Future<List<DesignData>> getDesigns(farmId, fieldId,
       {rowId, plantId, designId, Map<String, dynamic>? error}) async {
-    var url;
+    String url;
     if (plantId != null) {
       if (rowId != null) {
         url = _plantRowDesignsUrl.format([
@@ -292,6 +298,62 @@ class FemApi extends ApiUtils {
       return designsList.map((e) => DesignData()..populateFromMap(e)).toList();
     } else {
       return [DesignData()..populateFromMap(designsList)];
+    }
+  }
+
+  Future<List<IrrigationData>> getWaters(farmId, fieldId,
+      {subfieldId, rowId, waterId, Map<String, dynamic>? error}) async {
+    String url;
+    if (rowId != null) {
+      if (subfieldId != null) {
+        url = _rowSubfieldWatersUrl.format([
+          apiVersion,
+          farmId.toString(),
+          fieldId.toString(),
+          subfieldId.toString(),
+          rowId.toString(),
+          waterId.toString(),
+        ]);
+      } else {
+        url = _rowWatersUrl.format([
+          apiVersion,
+          farmId.toString(),
+          fieldId.toString(),
+          subfieldId.toString(),
+          rowId.toString(),
+          waterId.toString(),
+        ]);
+      }
+    } else if (subfieldId != null) {
+      url = _subfieldWatersUrl.format([
+        apiVersion,
+        farmId.toString(),
+        fieldId.toString(),
+        subfieldId.toString(),
+        waterId.toString(),
+      ]);
+    } else {
+      url = _fieldWatersUrl.format([
+        apiVersion,
+        farmId.toString(),
+        fieldId.toString(),
+        waterId.toString(),
+      ]);
+    }
+
+    if (!url.endsWith("/")) {
+      url = url + "/";
+    }
+    dynamic watersList = await doGet(url, error: error);
+    if (error != null && error.isNotEmpty) {
+      return <IrrigationData>[];
+    }
+    if (watersList is List) {
+      return watersList
+          .map((e) => IrrigationData()..populateFromMap(e))
+          .toList();
+    } else {
+      return [IrrigationData()..populateFromMap(watersList)];
     }
   }
 }

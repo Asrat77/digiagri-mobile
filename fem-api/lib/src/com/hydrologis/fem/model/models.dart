@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:ffi';
 import 'package:geojson_vi/geojson_vi.dart';
 
 /// Interface for the models used in the API.
@@ -68,6 +69,7 @@ class Field implements SerializableObj<Field> {
   late String imageB64;
   late GeoJSONMultiPolygon geom;
   late GeoJSONPoint centroid;
+  late List<dynamic> irrigation;
   Map statsMap = {};
 
   @override
@@ -81,6 +83,7 @@ class Field implements SerializableObj<Field> {
       soil = map["soil"] ?? "No soil info";
       parentFarmName = map["farm"] ?? "No parent farm set.";
       imageB64 = map["image"] ?? "";
+      irrigation = map["irrigation"] ?? [];
       var geomMap = map["geom"];
       if (geomMap != null) {
         geom = GeoJSONMultiPolygon.fromMap(geomMap);
@@ -117,6 +120,7 @@ class Field implements SerializableObj<Field> {
       "geom": geom.toJSON(),
       "centroid": centroid.toJSON(),
       "stats": statsMap,
+      "irrigation": irrigation,
     };
   }
 
@@ -135,6 +139,7 @@ class FieldRow implements SerializableObj<FieldRow> {
   late String currentCulti;
   late String parentFieldName;
   late GeoJSONLineString geom;
+  late List<dynamic> irrigation;
   Map statsMap = {};
 
   @override
@@ -146,6 +151,7 @@ class FieldRow implements SerializableObj<FieldRow> {
       design = map["design"] ?? [];
       currentCulti = map["current_culti"] ?? "No cultivation";
       parentFieldName = map["field"] ?? "No parent farm set.";
+      irrigation = map["irrigation"] ?? [];
       var geomMap = map["geom"];
       if (geomMap != null) {
         geom = GeoJSONLineString.fromMap(geomMap);
@@ -174,6 +180,7 @@ class FieldRow implements SerializableObj<FieldRow> {
       "current_culti": currentCulti,
       "geom": geom.toJSON(),
       "stats": statsMap,
+      "irrigation": irrigation,
     };
   }
 
@@ -339,6 +346,50 @@ class DesignData implements SerializableObj<DesignData> {
       "status": status,
       "clone": clone,
       "rootstock": rootstock,
+    };
+  }
+
+  @override
+  String toJsonString() {
+    JsonEncoder encoder = JsonEncoder.withIndent('  ');
+    return encoder.convert(toMap());
+  }
+}
+
+class IrrigationData implements SerializableObj<IrrigationData> {
+  late int id;
+  late String type;
+  late String field;
+  String? row;
+  String? subfield;
+  late List<dynamic> openings;
+  Float? value;
+  String? unit;
+
+  @override
+  IrrigationData populateFromMap(map) {
+    id = map["id"];
+    type = map["type"];
+    field = map["field"];
+    subfield = map["subfield"];
+    row = map["row"];
+    openings = map["openings"] ?? [];
+    value = map["value"];
+    unit = map["unit"];
+    return this;
+  }
+
+  @override
+  Map toMap() {
+    return {
+      "id": id,
+      "type": type,
+      "field": field,
+      "subfield": subfield,
+      "row": row,
+      "openings": openings,
+      "value": value,
+      "unit": unit,
     };
   }
 
