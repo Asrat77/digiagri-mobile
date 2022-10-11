@@ -370,7 +370,7 @@ class DesignData implements SerializableObj<DesignData> {
   late String specie;
   late String genus;
   late String family;
-  late Bool active;
+  late bool active;
   String? spacing;
   String? system;
   String? form;
@@ -468,10 +468,10 @@ class IrrigationData implements SerializableObj<IrrigationData> {
   late int id;
   late String irriType;
   late String field;
-  late Bool active;
+  late bool active;
   String? row;
   String? subfield;
-  late List<OpeningData> openings;
+  late List<dynamic> openings;
   Float? value;
   String? unit;
 
