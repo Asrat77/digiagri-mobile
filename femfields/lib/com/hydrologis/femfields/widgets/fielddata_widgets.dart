@@ -200,6 +200,7 @@ class _FieldDataPageState extends State<FieldDataPage> {
       ),
     );
     ListTile? design;
+    ListTile? irrigation;
     var infoList = [
       ["Parent Farm", field.parentFarmName, MdiIcons.formatTitle],
       ["Field Name", field.name, MdiIcons.formatTitle],
@@ -254,6 +255,47 @@ class _FieldDataPageState extends State<FieldDataPage> {
       );
     }
 
+    if (field.irrigation.isNotEmpty) {
+      List<Widget> widgets = field.irrigation.map((d) {
+        var id = d['id'];
+        var name = d['text'];
+        if (d['active'] == true) {
+          // if (_isLargeScreen) {
+          //   name = name.toString().split(',')[0];
+          // }
+          return Row(
+            children: <Widget>[
+              Expanded(
+                flex: 5,
+                child: FemUI.getListTileText(name),
+              ),
+              IconButton(
+                  onPressed: () async {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) =>
+                                DesignDataPage(farmId, field, id)));
+                  },
+                  icon: const Icon(MdiIcons.play))
+            ],
+          );
+        } else {
+          return Row();
+        }
+      }).toList();
+
+      irrigation = ListTile(
+        leading: Icon(MdiIcons.waterPump,
+            size: 50, color: FemColors.mainDecorations),
+        title: FemUI.getListTileTitle('Irrigations'),
+        subtitle: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: widgets,
+        ),
+      );
+    }
+
     var infoTiles = infoList
         .map((e) => ListTile(
               leading: Icon(e[2] as IconData,
@@ -264,6 +306,9 @@ class _FieldDataPageState extends State<FieldDataPage> {
         .toList();
     if (design != null) {
       infoTiles.add(design);
+    }
+    if (irrigation != null) {
+      infoTiles.add(irrigation);
     }
 
     var pad = 5.0;
