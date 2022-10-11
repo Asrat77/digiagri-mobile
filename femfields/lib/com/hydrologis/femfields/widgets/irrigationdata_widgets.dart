@@ -136,9 +136,7 @@ class _IrrigationDataPageState extends State<IrrigationDataPage> {
       infoList.add(['Row name', rowname, MdiIcons.vectorPolyline]);
     }
 
-    infoList.addAll([
-      ["Irrigation type", irrigation.irriType, MdiIcons.nature],
-    ]);
+    infoList.add(["Irrigation type", irrigation.irriType, MdiIcons.waterPump]);
 
     if (irrigation.value != null) {
       String outtext;
@@ -147,22 +145,19 @@ class _IrrigationDataPageState extends State<IrrigationDataPage> {
       } else {
         outtext = "$irrigation.value";
       }
-      infoList.add([
-        "Quantity of water",
-        outtext,
-      ]);
+      infoList.add(["Quantity of water", outtext, MdiIcons.numeric]);
     }
 
     for (OpeningData opening in irrigation.openings) {
       if (opening.endDate == null) {
         infoList.add([
-          "Opening: ",
+          "Opening",
           "$opening.startDate $opening.startTime - $opening.endTime",
           MdiIcons.timelineClock
         ]);
       } else {
         infoList.add([
-          "Opening: ",
+          "Opening",
           "$opening.startDate/$opening.endDate $opening.startTime - $opening.endTime",
           MdiIcons.timelineClock
         ]);
