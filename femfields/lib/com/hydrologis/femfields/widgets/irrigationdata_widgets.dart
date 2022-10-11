@@ -32,7 +32,6 @@ class IrrigationDataPage extends StatefulWidget {
 
 class _IrrigationDataPageState extends State<IrrigationDataPage> {
   late bool _isLandscape;
-  List<ChartData>? dataList;
 
   @override
   Widget build(BuildContext context) {
@@ -141,28 +140,29 @@ class _IrrigationDataPageState extends State<IrrigationDataPage> {
     if (irrigation.value != null) {
       String outtext;
       if (irrigation.unit != null) {
-        outtext = "$irrigation.value $irrigation.unit";
+        outtext = "${irrigation.value} ${irrigation.unit}";
       } else {
-        outtext = "$irrigation.value";
+        outtext = "${irrigation.value}";
       }
       infoList.add(["Quantity of water", outtext, MdiIcons.numeric]);
     }
 
-    for (OpeningData opening in irrigation.openings) {
+    String outtext = "";
+    for (var openingStr in irrigation.openings) {
+      OpeningData opening = OpeningData()..populateFromMap(openingStr);
       if (opening.endDate == null) {
-        infoList.add([
-          "Opening",
-          "$opening.startDate $opening.startTime - $opening.endTime",
-          MdiIcons.timelineClock
-        ]);
+        outtext +=
+            "Start date: ${opening.startDate}\nStart time: ${opening.startTime}\nEnd Time: ${opening.endTime}";
       } else {
-        infoList.add([
-          "Opening",
-          "$opening.startDate/$opening.endDate $opening.startTime - $opening.endTime",
-          MdiIcons.timelineClock
-        ]);
+        outtext +=
+            "Start date: ${opening.startDate}\nEnd date: ${opening.endDate}\nStart time: ${opening.startTime}\nEnd time: ${opening.endTime}";
       }
+      if (opening.repeat != null) {
+        outtext += "\n${opening.repeat} repeat";
+      }
+      outtext += "\n\n";
     }
+    infoList.add(["Openings", outtext, MdiIcons.timelineClock]);
 
     var infoTiles = infoList
         .map((e) => ListTile(

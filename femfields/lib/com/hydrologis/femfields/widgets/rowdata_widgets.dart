@@ -4,6 +4,7 @@ import 'package:femfields/com/hydrologis/femfields/core/models.dart';
 import 'package:femfields/com/hydrologis/femfields/utils/utils.dart';
 import 'package:femfields/com/hydrologis/femfields/widgets/plants_widget.dart';
 import 'package:femfields/com/hydrologis/femfields/widgets/designdata_widgets.dart';
+import 'package:femfields/com/hydrologis/femfields/widgets/irrigationdata_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/plugin_api.dart';
 import 'package:latlong2/latlong.dart';
@@ -209,9 +210,9 @@ class _RowDataPageState extends State<RowDataPage> {
         var id = d['id'];
         var name = d['text'];
         if (d['active'] == true) {
-          // if (_isLargeScreen) {
-          //   name = name.toString().split(',')[0];
-          // }
+          if (_isLargeScreen) {
+            name = name.toString().split(',')[0];
+          }
           return Row(
             children: <Widget>[
               Expanded(
@@ -223,8 +224,9 @@ class _RowDataPageState extends State<RowDataPage> {
                     Navigator.push(
                         context,
                         MaterialPageRoute(
-                            builder: (context) =>
-                                DesignDataPage(farmId, field, id)));
+                            builder: (context) => IrrigationDataPage(
+                                farmId, field, id,
+                                row: row)));
                   },
                   icon: const Icon(MdiIcons.play))
             ],
