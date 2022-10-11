@@ -370,6 +370,7 @@ class DesignData implements SerializableObj<DesignData> {
   late String specie;
   late String genus;
   late String family;
+  late Bool active;
   String? spacing;
   String? system;
   String? form;
@@ -393,6 +394,7 @@ class DesignData implements SerializableObj<DesignData> {
     status = map["status"];
     clone = map["clone"];
     rootstock = map["rootstock"];
+    active = map["active"];
     return this;
   }
 
@@ -413,6 +415,7 @@ class DesignData implements SerializableObj<DesignData> {
       "status": status,
       "clone": clone,
       "rootstock": rootstock,
+      "active": active,
     };
   }
 
@@ -465,6 +468,7 @@ class IrrigationData implements SerializableObj<IrrigationData> {
   late int id;
   late String irriType;
   late String field;
+  late Bool active;
   String? row;
   String? subfield;
   late List<OpeningData> openings;
@@ -481,6 +485,7 @@ class IrrigationData implements SerializableObj<IrrigationData> {
     openings = map["openings"] ?? [];
     value = map["value"];
     unit = map["unit"];
+    active = map["active"];
     return this;
   }
 
@@ -492,6 +497,7 @@ class IrrigationData implements SerializableObj<IrrigationData> {
       "field": field,
       "subfield": subfield,
       "row": row,
+      "active": active,
       "openings": openings,
       "value": value,
       "unit": unit,
