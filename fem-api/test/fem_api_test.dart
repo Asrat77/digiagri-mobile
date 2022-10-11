@@ -69,6 +69,20 @@ void main() {
       }
     });
 
+    test('Test subfield', () async {
+      var farmId = 1;
+      var fieldId = 1;
+      var error = <String, dynamic>{};
+      List<FieldRow> rowData =
+          await femApi!.getSubfield(farmId, fieldId, error: error);
+      if (rowData.isEmpty) {
+        print(error);
+      }
+      for (FieldRow row in rowData) {
+        print(row.toJsonString());
+      }
+    });
+
     test('Test field rows', () async {
       var farmId = 1;
       var fieldId = 1;

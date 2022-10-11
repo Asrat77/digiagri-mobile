@@ -131,6 +131,73 @@ class Field implements SerializableObj<Field> {
   }
 }
 
+// Field object used in the fields list view.
+class SubField implements SerializableObj<SubField> {
+  late int id;
+  late String name;
+  late List<dynamic> design;
+  late String currentCulti;
+  late String parentFieldName;
+  late GeoJSONMultiPolygon geom;
+  late GeoJSONPoint centroid;
+  late List<dynamic> irrigation;
+  Map statsMap = {};
+
+  @override
+  SubField populateFromMap(map) {
+    var id = map["id"];
+    if (id != null) {
+      this.id = id;
+      name = map["name"] ?? "No Name";
+      design = map["design"] ?? [];
+      currentCulti = map["current_culti"] ?? "No cultivation";
+      parentFieldName = map["field"] ?? "No parent farm set.";
+      irrigation = map["irrigation"] ?? [];
+      var geomMap = map["geom"];
+      if (geomMap != null) {
+        geom = GeoJSONMultiPolygon.fromMap(geomMap);
+      }
+      var centroidMap = map["centroid"];
+      if (centroidMap != null) {
+        centroid = GeoJSONPoint.fromMap(centroidMap);
+      }
+
+      for (var key in map.keys) {
+        if (key.endsWith("_count")) {
+          var value = map[key];
+          if (value != null) {
+            key = key.replaceFirst("_count", "");
+            statsMap[key] = value;
+          }
+        }
+      }
+    } else {
+      throw ArgumentError("A Field needs a unique id.");
+    }
+    return this;
+  }
+
+  @override
+  Map toMap() {
+    return {
+      "name": name,
+      "design": design,
+      "current_culti": currentCulti,
+      "farm": parentFieldName,
+      "geom": geom.toJSON(),
+      "centroid": centroid.toJSON(),
+      "stats": statsMap,
+      "irrigation": irrigation,
+    };
+  }
+
+  @override
+  String toJsonString() {
+    JsonEncoder encoder = JsonEncoder.withIndent('  ');
+    return encoder.convert(toMap());
+  }
+}
+
 // Row object used in the fields list view.
 class FieldRow implements SerializableObj<FieldRow> {
   late int id;
@@ -356,20 +423,58 @@ class DesignData implements SerializableObj<DesignData> {
   }
 }
 
+class OpeningData implements SerializableObj<OpeningData> {
+  late int id;
+  late String startDate;
+  late String endDate;
+  late String startTime;
+  late String endTime;
+  late String repeat;
+
+  @override
+  OpeningData populateFromMap(map) {
+    id = map["id"];
+    startDate = map["start_date"];
+    endDate = map["end_date"];
+    startTime = map["start_time"];
+    endTime = map["end_time"];
+    repeat = map["repeat"];
+    return this;
+  }
+
+  @override
+  Map toMap() {
+    return {
+      "id": id,
+      "start_date": startDate,
+      "end_date": endDate,
+      "start_time": startTime,
+      "end_time": endTime,
+      "repeat": repeat,
+    };
+  }
+
+  @override
+  String toJsonString() {
+    JsonEncoder encoder = JsonEncoder.withIndent('  ');
+    return encoder.convert(toMap());
+  }
+}
+
 class IrrigationData implements SerializableObj<IrrigationData> {
   late int id;
-  late String type;
+  late String irriType;
   late String field;
   String? row;
   String? subfield;
-  late List<dynamic> openings;
+  late List<OpeningData> openings;
   Float? value;
   String? unit;
 
   @override
   IrrigationData populateFromMap(map) {
     id = map["id"];
-    type = map["type"];
+    irriType = map["irri_type"];
     field = map["field"];
     subfield = map["subfield"];
     row = map["row"];
@@ -383,7 +488,7 @@ class IrrigationData implements SerializableObj<IrrigationData> {
   Map toMap() {
     return {
       "id": id,
-      "type": type,
+      "irri_type": irriType,
       "field": field,
       "subfield": subfield,
       "row": row,

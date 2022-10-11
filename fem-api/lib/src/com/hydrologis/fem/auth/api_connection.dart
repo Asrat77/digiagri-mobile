@@ -77,6 +77,33 @@ class FemApi extends ApiUtils {
     }
   }
 
+  /// Get the list of subfield for a field from the server.
+  ///
+  /// If [error] contains something after the call, then something went wrong, and the
+  /// key "error" can be used to get a message for the user.
+  Future<List<FieldRow>> getSubfield(farmId, fieldId,
+      {subfieldId, Map<String, dynamic>? error}) async {
+    subfieldId ??= "";
+    var url = _subfieldsUrl.format([
+      apiVersion,
+      farmId.toString(),
+      fieldId.toString(),
+      subfieldId.toString()
+    ]);
+    if (!url.endsWith("/")) {
+      url = url + "/";
+    }
+    dynamic fieldsList = await doGet(url, error: error);
+    if (error != null && error.isNotEmpty) {
+      return <FieldRow>[];
+    }
+    if (fieldsList is List) {
+      return fieldsList.map((e) => FieldRow()..populateFromMap(e)).toList();
+    } else {
+      return [FieldRow()..populateFromMap(fieldsList)];
+    }
+  }
+
   /// Get the list of rows for a field from the server.
   ///
   /// If [error] contains something after the call, then something went wrong, and the
