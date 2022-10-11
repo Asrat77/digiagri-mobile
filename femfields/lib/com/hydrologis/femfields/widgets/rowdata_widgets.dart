@@ -159,11 +159,11 @@ class _RowDataPageState extends State<RowDataPage> {
       ["Field Name", field.name, MdiIcons.vectorPolygonVariant],
       ["Row name", row.name, MdiIcons.vectorPolyline],
     ];
-    if (field.design is String) {
+    if (row.design is String) {
       design = ListTile(
         leading:
             Icon(MdiIcons.tree, size: 50, color: FemColors.mainDecorations),
-        title: FemUI.getListTileTitle(field.design as String),
+        title: FemUI.getListTileTitle(row.design as String),
       );
     } else {
       List<Widget> widgets = row.design.map((d) {
@@ -205,8 +205,8 @@ class _RowDataPageState extends State<RowDataPage> {
         ),
       );
     }
-    if (field.irrigation.isNotEmpty) {
-      List<Widget> widgets = field.irrigation.map((d) {
+    if (row.irrigation.isNotEmpty) {
+      List<Widget> widgets = row.irrigation.map((d) {
         var id = d['id'];
         var name = d['text'];
         if (d['active'] == true) {
