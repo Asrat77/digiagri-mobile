@@ -81,7 +81,7 @@ class FemApi extends ApiUtils {
   ///
   /// If [error] contains something after the call, then something went wrong, and the
   /// key "error" can be used to get a message for the user.
-  Future<List<FieldRow>> getSubfield(farmId, fieldId,
+  Future<List<SubField>> getSubfield(farmId, fieldId,
       {subfieldId, Map<String, dynamic>? error}) async {
     subfieldId ??= "";
     var url = _subfieldsUrl.format([
@@ -95,12 +95,12 @@ class FemApi extends ApiUtils {
     }
     dynamic fieldsList = await doGet(url, error: error);
     if (error != null && error.isNotEmpty) {
-      return <FieldRow>[];
+      return <SubField>[];
     }
     if (fieldsList is List) {
-      return fieldsList.map((e) => FieldRow()..populateFromMap(e)).toList();
+      return fieldsList.map((e) => SubField()..populateFromMap(e)).toList();
     } else {
-      return [FieldRow()..populateFromMap(fieldsList)];
+      return [SubField()..populateFromMap(fieldsList)];
     }
   }
 
