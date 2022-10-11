@@ -146,22 +146,40 @@ class _FieldDataPageState extends State<FieldDataPage> {
       final marker = Marker(
           point: location,
           builder: (ctx) {
-            return IconButton(
-              onPressed: () async {
-                Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (context) => PlantDataPage(farmId, field,
-                            plant: plant, row: null)));
-              },
-              icon: Icon(Icons.circle),
-              color: FemColors.mainDanger,
-              iconSize: 10.0,
-              padding: EdgeInsets.all(0.5),
-              splashRadius: 0.5,
-            );
-            return MarkerIcon(Icons.circle, FemColors.mainDanger, 10.0, null,
-                null, FemColors.mainBackground.withAlpha(90));
+            return ConstrainedBox(
+                constraints: BoxConstraints.tight(const Size(1, 1)),
+                child: MouseRegion(
+                    cursor: SystemMouseCursors.click,
+                    child: GestureDetector(
+                        onTap: () async {
+                          Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                  builder: (context) => PlantDataPage(
+                                      farmId, field,
+                                      plant: plant, row: null)));
+                        },
+                        child: const Icon(
+                          Icons.circle,
+                          size: 20,
+                          color: Color.fromRGBO(255, 0, 0, 0.8),
+                        ))));
+            // return IconButton(
+            //   onPressed: () async {
+            //     Navigator.push(
+            //         context,
+            //         MaterialPageRoute(
+            //             builder: (context) => PlantDataPage(farmId, field,
+            //                 plant: plant, row: null)));
+            //   },
+            //   icon: const Icon(Icons.circle),
+            //   color: FemColors.mainDanger,
+            //   iconSize: 10.0,
+            //   padding: EdgeInsets.zero,
+            //   constraints: const BoxConstraints(),
+            // );
+            // return MarkerIcon(Icons.circle, FemColors.mainDanger, 10.0, null,
+            //     null, FemColors.mainBackground.withAlpha(90));
           });
       points.add(marker);
     }
