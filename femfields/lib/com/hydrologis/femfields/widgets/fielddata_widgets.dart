@@ -161,7 +161,7 @@ class _FieldDataPageState extends State<FieldDataPage> {
                         },
                         child: const Icon(
                           Icons.circle,
-                          size: 20,
+                          size: 10,
                           color: Color.fromRGBO(255, 0, 0, 0.8),
                         ))));
             // return IconButton(
