@@ -252,7 +252,7 @@ class FemApi extends ApiUtils {
           fieldId.toString(),
           rowId.toString(),
           plantId.toString(),
-          designId.toString(),
+          ''
         ]);
       } else {
         url = _plantFieldDesignsUrl.format([
@@ -260,7 +260,7 @@ class FemApi extends ApiUtils {
           farmId.toString(),
           fieldId.toString(),
           plantId.toString(),
-          designId.toString(),
+          ''
         ]);
       }
     } else if (rowId != null) {
@@ -269,20 +269,20 @@ class FemApi extends ApiUtils {
         farmId.toString(),
         fieldId.toString(),
         rowId.toString(),
-        designId.toString(),
+        ''
       ]);
     } else {
       // TODO add subfield when they will be accessible
-      url = _fieldDesignsUrl.format([
-        apiVersion,
-        farmId.toString(),
-        fieldId.toString(),
-        designId.toString(),
-      ]);
+      url = _fieldDesignsUrl
+          .format([apiVersion, farmId.toString(), fieldId.toString(), '']);
     }
 
     if (!url.endsWith("/")) {
       url = url + "/";
+    }
+
+    if (designId != null) {
+      url = url + designId.toString() + "/";
     }
     dynamic designsList = await doGet(url, error: error);
     if (error != null && error.isNotEmpty) {
