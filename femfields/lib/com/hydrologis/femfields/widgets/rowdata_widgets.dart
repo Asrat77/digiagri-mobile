@@ -5,6 +5,7 @@ import 'package:femfields/com/hydrologis/femfields/utils/utils.dart';
 import 'package:femfields/com/hydrologis/femfields/widgets/plants_widget.dart';
 import 'package:femfields/com/hydrologis/femfields/widgets/designdata_widgets.dart';
 import 'package:femfields/com/hydrologis/femfields/widgets/irrigationdata_widgets.dart';
+import 'package:femfields/com/hydrologis/femfields/widgets/irrigations_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/plugin_api.dart';
 import 'package:latlong2/latlong.dart';
@@ -85,6 +86,7 @@ class _RowDataPageState extends State<RowDataPage> {
   Future<Widget> _getRowData(BuildContext context, ProjectState projectState,
       int farmId, Field field, FieldRow row) async {
     List<Widget> widgets = [];
+    List<IrrigationData>? irriList;
     var femApi = projectState.getFemApi();
     if (femApi == null) {
       return SmashUI.errorWidget("Unable to connect to the server.");
@@ -333,10 +335,41 @@ class _RowDataPageState extends State<RowDataPage> {
       ));
     }
 
+    irriList ??= await femApi.getIrrigations(farmId, field.id);
+    late ExpansionPanel irriPanel;
     late ExpansionPanel plantsPanel;
     List<ExpansionPanel> panelList = [];
     late bool firstPanel = true;
     int panelCount = 0;
+
+    if (irriList.isNotEmpty) {
+      //List<Widget> rowsList = [];
+      List<Widget> irriWidgets = [];
+      if (firstPanel) {
+        firstPanel = false;
+        expansionPanelItemIsOpenList.add(true);
+      } else {
+        expansionPanelItemIsOpenList.add(false);
+      }
+      for (IrrigationData irri in irriList) {
+        var irriwid = IrrigationWidget(farmId, field, irri);
+        irriWidgets.add(irriwid);
+      }
+      irriPanel = ExpansionPanel(
+        headerBuilder: (context, isExpanded) {
+          return FemUI.getTitle("Irrigations");
+        },
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: irriWidgets,
+        ),
+        isExpanded: expansionPanelItemIsOpenList[panelCount],
+        canTapOnHeader: true,
+      );
+      panelList.add(irriPanel);
+      panelCount += 1;
+    }
 
     if (plants.isNotEmpty) {
       if (firstPanel) {
@@ -366,7 +399,7 @@ class _RowDataPageState extends State<RowDataPage> {
       panelCount += 1;
     }
 
-    if (dataList.isNotEmpty || plants.isNotEmpty) {
+    if (irriList.isNotEmpty || dataList.isNotEmpty || plants.isNotEmpty) {
       ExpansionPanelList expList = ExpansionPanelList(
         children: panelList,
         expansionCallback: (panelIndex, isExpanded) {
