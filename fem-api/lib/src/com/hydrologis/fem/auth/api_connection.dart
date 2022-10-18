@@ -343,7 +343,7 @@ class FemApi extends ApiUtils {
           fieldId.toString(),
           subfieldId.toString(),
           rowId.toString(),
-          irrigationId.toString(),
+          '',
         ]);
       } else {
         url = _rowWatersUrl.format([
@@ -352,7 +352,7 @@ class FemApi extends ApiUtils {
           fieldId.toString(),
           subfieldId.toString(),
           rowId.toString(),
-          irrigationId.toString(),
+          '',
         ]);
       }
     } else if (subfieldId != null) {
@@ -361,19 +361,23 @@ class FemApi extends ApiUtils {
         farmId.toString(),
         fieldId.toString(),
         subfieldId.toString(),
-        irrigationId.toString(),
+        '',
       ]);
     } else {
       url = _fieldWatersUrl.format([
         apiVersion,
         farmId.toString(),
         fieldId.toString(),
-        irrigationId.toString(),
+        '',
       ]);
     }
 
     if (!url.endsWith("/")) {
       url = url + "/";
+    }
+
+    if (irrigationId != null) {
+      url = url + irrigationId.toString() + "/";
     }
     dynamic watersList = await doGet(url, error: error);
     if (error != null && error.isNotEmpty) {
