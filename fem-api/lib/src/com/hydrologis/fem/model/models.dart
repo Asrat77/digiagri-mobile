@@ -462,6 +462,22 @@ class OpeningData implements SerializableObj<OpeningData> {
     JsonEncoder encoder = JsonEncoder.withIndent('  ');
     return encoder.convert(toMap());
   }
+
+  @override
+  String toString() {
+    String out = '';
+    if (startDate != '') {
+      out += "start date: $startDate, ";
+    }
+    if (endDate != '') {
+      out += "end date: $endDate, ";
+    }
+    out += "start time: $startTime, end time: $endTime";
+    if (repeat != '') {
+      out += ' $repeat';
+    }
+    return out;
+  }
 }
 
 class IrrigationData implements SerializableObj<IrrigationData> {
