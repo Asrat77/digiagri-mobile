@@ -159,7 +159,7 @@ class _IrrigationDataPageState extends State<IrrigationDataPage> {
             "Start date: ${opening.startDate}\nEnd date: ${opening.endDate}\nStart time: ${opening.startTime}\nEnd time: ${opening.endTime}";
       }
       if (opening.repeat != null) {
-        outtext += "\n${opening.repeat} repeat";
+        outtext += "\nRepeat ${opening.repeat.toLowerCase()}";
       }
       outtext += "\n\n";
     }
