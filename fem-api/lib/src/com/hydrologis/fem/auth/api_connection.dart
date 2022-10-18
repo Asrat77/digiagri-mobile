@@ -332,8 +332,8 @@ class FemApi extends ApiUtils {
     }
   }
 
-  Future<List<IrrigationData>> getWaters(farmId, fieldId,
-      {subfieldId, rowId, waterId, Map<String, dynamic>? error}) async {
+  Future<List<IrrigationData>> getIrrigations(farmId, fieldId,
+      {subfieldId, rowId, irrigationId, Map<String, dynamic>? error}) async {
     String url;
     if (rowId != null) {
       if (subfieldId != null) {
@@ -343,7 +343,7 @@ class FemApi extends ApiUtils {
           fieldId.toString(),
           subfieldId.toString(),
           rowId.toString(),
-          waterId.toString(),
+          irrigationId.toString(),
         ]);
       } else {
         url = _rowWatersUrl.format([
@@ -352,7 +352,7 @@ class FemApi extends ApiUtils {
           fieldId.toString(),
           subfieldId.toString(),
           rowId.toString(),
-          waterId.toString(),
+          irrigationId.toString(),
         ]);
       }
     } else if (subfieldId != null) {
@@ -361,14 +361,14 @@ class FemApi extends ApiUtils {
         farmId.toString(),
         fieldId.toString(),
         subfieldId.toString(),
-        waterId.toString(),
+        irrigationId.toString(),
       ]);
     } else {
       url = _fieldWatersUrl.format([
         apiVersion,
         farmId.toString(),
         fieldId.toString(),
-        waterId.toString(),
+        irrigationId.toString(),
       ]);
     }
 

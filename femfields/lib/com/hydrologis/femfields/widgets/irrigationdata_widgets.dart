@@ -109,8 +109,9 @@ class _IrrigationDataPageState extends State<IrrigationDataPage> {
       return SmashUI.errorWidget("Unable to connect to the server.");
     }
 
-    List<IrrigationData> irrigations = await femApi.getWaters(farmId, field.id,
-        waterId: irrigationId, rowId: row?.id, subfieldId: subfield?.id);
+    List<IrrigationData> irrigations = await femApi.getIrrigations(
+        farmId, field.id,
+        irrigationId: irrigationId, rowId: row?.id, subfieldId: subfield?.id);
     // widgets.add(Padding(
     //   padding: const EdgeInsets.all(15.0),
     //   child: FemUI.getTitle("Plant: ${plant?.name} (${plant?.id})"),

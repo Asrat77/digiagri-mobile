@@ -74,7 +74,7 @@ void main() {
       var fieldId = 1;
       var error = <String, dynamic>{};
       List<IrrigationData> irrigationData =
-          await femApi!.getWaters(farmId, fieldId, error: error);
+          await femApi!.getIrrigations(farmId, fieldId, error: error);
       if (irrigationData.isEmpty) {
         print(error);
       }
@@ -116,8 +116,8 @@ void main() {
       var fieldId = 1;
       var rowId = 1;
       var error = <String, dynamic>{};
-      List<IrrigationData> irrigationData =
-          await femApi!.getWaters(farmId, fieldId, rowId: rowId, error: error);
+      List<IrrigationData> irrigationData = await femApi!
+          .getIrrigations(farmId, fieldId, rowId: rowId, error: error);
       if (irrigationData.isEmpty) {
         print(error);
       }
