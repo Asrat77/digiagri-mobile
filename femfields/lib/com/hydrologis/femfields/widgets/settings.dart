@@ -12,6 +12,7 @@ import 'package:flutter/material.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
+import 'package:flutter_map/plugin_api.dart';
 
 /// The settings page containing a list of settings groups that
 /// can lead to the group settings pages.
@@ -338,9 +339,14 @@ class VisualizationSettings extends StatefulWidget {
 class VisualizationSettingsState extends State<VisualizationSettings>
     with AfterLayoutMixin {
   static const iconData = MdiIcons.viewDashboard;
+  static const List<String> listAerialmaps = <String>[
+    'OpenStreetMap',
+    'Sentinel cloudfree'
+  ];
 
   bool? _allCharts = true;
   bool? _expandCollapsed = false;
+  String? _mapsBackgroundName = "OpenStreetMap";
 
   @override
   void afterFirstLayout(BuildContext context) {
@@ -349,9 +355,11 @@ class VisualizationSettingsState extends State<VisualizationSettings>
 
   Future<void> getData() async {
     bool? allCharts = await GpPreferences()
-        .getBoolean(FemApi.APP_ALL_CHARTS, FemDefaultConfig.all_charts);
+        .getBoolean(FemApi.APP_ALL_CHARTS, FemDefaultConfig.allCharts);
     bool? expandCollapse = await GpPreferences().getBoolean(
-        FemApi.APP_EXPAND_COLLAPSABLE, FemDefaultConfig.expand_collapsable);
+        FemApi.APP_EXPAND_COLLAPSABLE, FemDefaultConfig.expandCollapsable);
+    String? mapsBackgroundName = await GpPreferences().getString(
+        FemApi.MAPS_BACKGROUND_NAME, FemDefaultConfig.mapsBackgroundName);
     // set it in case it was null
     if (expandCollapse != null) {
       await GpPreferences()
@@ -360,6 +368,21 @@ class VisualizationSettingsState extends State<VisualizationSettings>
     setState(() {
       _allCharts = allCharts;
       _expandCollapsed = expandCollapse;
+      _mapsBackgroundName = mapsBackgroundName;
+      // if (mapsBackgroundName == 'OpenStreetMap') {
+      //   FemDefaultConfig.mapsBackground = TileLayerOptions(
+      //       urlTemplate: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+      //       subdomains: ['a', 'b', 'c']);
+      // } else if (mapsBackgroundName == 'Sentinel cloudfree') {
+      //   FemDefaultConfig.mapsBackground = TileLayerOptions(
+      //     wmsOptions: WMSTileLayerOptions(
+      //       baseUrl: 'https://{s}.s2maps-tiles.eu/wms/?',
+      //       layers: ['s2cloudless-2020_3857'],
+      //     ),
+      //     subdomains: const ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'],
+      //   );
+      // }
+      // FemApi.MAPS_BACKGROUND = FemDefaultConfig.mapsBackground;
     });
   }
 
@@ -429,6 +452,49 @@ class VisualizationSettingsState extends State<VisualizationSettings>
                     controlAffinity: ListTileControlAffinity
                         .leading, //  <-- leading Checkbox
                   )
+                ],
+              ),
+            ),
+          ),
+          SizedBox(
+            width: double.infinity,
+            child: Card(
+              margin: SmashUI.defaultMargin(),
+              color: FemColors.mainBackground,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Padding(
+                      padding: const EdgeInsets.only(left: 20.0),
+                      child: SmashUI.normalText('Choose your background maps',
+                          bold: true)),
+                  Padding(
+                      padding: const EdgeInsets.only(left: 20.0),
+                      child: DropdownButton<String>(
+                        value: _mapsBackgroundName,
+                        icon: const Icon(Icons.arrow_downward),
+                        elevation: 16,
+                        style: const TextStyle(color: Colors.lightGreen),
+                        underline: Container(
+                          height: 2,
+                          color: Colors.lightGreen,
+                        ),
+                        onChanged: (String? value) async {
+                          // This is called when the user selects an item.
+                          await GpPreferences()
+                              .setString(FemApi.MAPS_BACKGROUND_NAME, value!);
+                          setState(() {
+                            _mapsBackgroundName = value;
+                          });
+                        },
+                        items: listAerialmaps
+                            .map<DropdownMenuItem<String>>((String value) {
+                          return DropdownMenuItem<String>(
+                            value: value,
+                            child: Text(value),
+                          );
+                        }).toList(),
+                      ))
                 ],
               ),
             ),

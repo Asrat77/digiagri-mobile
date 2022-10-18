@@ -4,6 +4,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:fem_api/src/com/hydrologis/fem/model/models.dart';
+import 'package:flutter_map/plugin_api.dart';
 import '../utils/utils.dart';
 
 final _tokenUrl = "api/token-auth/";
@@ -31,6 +32,10 @@ class FemApi extends ApiUtils {
   static const FEMAPI_KEY_TOKEN = "femapi_token";
   static const APP_ALL_CHARTS = "true";
   static const APP_EXPAND_COLLAPSABLE = "false";
+  static const MAPS_BACKGROUND_NAME = "OpenStreetMap";
+  var MAPS_BACKGROUND = TileLayerOptions(
+      urlTemplate: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+      subdomains: ['a', 'b', 'c']);
 
   /// Get the list of farms from the server.
   ///

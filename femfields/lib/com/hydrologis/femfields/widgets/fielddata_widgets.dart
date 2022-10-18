@@ -187,9 +187,7 @@ class _FieldDataPageState extends State<FieldDataPage> {
               GpsPositionPlugin(),
             ]),
         layers: [
-          TileLayerOptions(
-              urlTemplate: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-              subdomains: ['a', 'b', 'c']),
+          femApi.MAPS_BACKGROUND,
           PolygonLayerOptions(
             polygons: polygons,
           ),

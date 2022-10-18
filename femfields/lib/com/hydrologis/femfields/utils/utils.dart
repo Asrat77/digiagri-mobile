@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:smashlibs/smashlibs.dart';
+import 'package:flutter_map/plugin_api.dart';
 
 const APP_NAME = "DigiAgriApp";
 
@@ -14,8 +15,12 @@ class FemDefaultConfig {
   static const userName = "your user";
   static const password = "your pwd";
   static const url = "https://yourserver/";
-  static bool all_charts = true;
-  static bool expand_collapsable = false;
+  static bool allCharts = true;
+  static bool expandCollapsable = false;
+  var mapsBackground = TileLayerOptions(
+      urlTemplate: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+      subdomains: ['a', 'b', 'c']);
+  static const mapsBackgroundName = "OpenStreetMap";
 }
 
 class FemUI {

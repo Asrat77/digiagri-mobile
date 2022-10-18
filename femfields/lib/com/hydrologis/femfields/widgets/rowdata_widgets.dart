@@ -141,9 +141,7 @@ class _RowDataPageState extends State<RowDataPage> {
               GpsPositionPlugin(),
             ]),
         layers: [
-          TileLayerOptions(
-              urlTemplate: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-              subdomains: ['a', 'b', 'c']),
+          femApi.MAPS_BACKGROUND,
           PolylineLayerOptions(polylines: polylines),
           MarkerLayerOptions(markers: points),
           GpsPositionPluginOption(),
