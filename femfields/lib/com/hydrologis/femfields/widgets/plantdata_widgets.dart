@@ -3,6 +3,7 @@ import 'package:femfields/com/hydrologis/femfields/core/gps_position_plugin.dart
 import 'package:femfields/com/hydrologis/femfields/core/models.dart';
 import 'package:femfields/com/hydrologis/femfields/utils/utils.dart';
 import 'package:femfields/com/hydrologis/femfields/widgets/designdata_widgets.dart';
+import 'package:femfields/com/hydrologis/femfields/widgets/designs_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/plugin_api.dart';
 import 'package:latlong2/latlong.dart';
@@ -94,6 +95,7 @@ class _PlantDataPageState extends State<PlantDataPage> {
   Future<Widget> _getPlantData(BuildContext context, ProjectState projectState,
       int farmId, Field field, FieldPlant plant, FieldRow? row) async {
     List<Widget> widgets = [];
+    List<DesignData>? designList;
     var femApi = projectState.getFemApi();
     if (femApi == null) {
       return SmashUI.errorWidget("Unable to connect to the server.");
@@ -282,6 +284,59 @@ class _PlantDataPageState extends State<PlantDataPage> {
           child: map,
         ),
       ));
+    }
+
+    late bool firstPanel = true;
+    late ExpansionPanel designPanel;
+    int panelCount = 0;
+    List<ExpansionPanel> panelList = [];
+
+    designList ??= await femApi.getDesigns(farmId, field.id,
+        plantId: plant.id, rowId: row?.id);
+    if (designList.isNotEmpty) {
+      List<Widget> designWidgets = [];
+      if (firstPanel) {
+        firstPanel = false;
+        expansionPanelItemIsOpenList.add(true);
+      } else {
+        expansionPanelItemIsOpenList.add(false);
+      }
+      for (var design in designList) {
+        var designCont = DesignWidget(
+          farmId,
+          field,
+          design,
+          row: row,
+          plant: plant,
+        );
+        designWidgets.add(designCont);
+      }
+      designPanel = ExpansionPanel(
+        headerBuilder: (context, bool isExpanded) {
+          return FemUI.getTitle("Cultivars");
+        },
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: designWidgets,
+        ),
+        isExpanded: expansionPanelItemIsOpenList[panelCount],
+        canTapOnHeader: true,
+      );
+      panelList.add(designPanel);
+      panelCount += 1;
+    }
+
+    if (designList.isNotEmpty) {
+      ExpansionPanelList expList = ExpansionPanelList(
+        children: panelList,
+        expansionCallback: (panelIndex, isExpanded) {
+          setState(() {
+            expansionPanelItemIsOpenList[panelIndex] = !isExpanded;
+          });
+        },
+      );
+      widgets.add(expList);
     }
 
     return Column(

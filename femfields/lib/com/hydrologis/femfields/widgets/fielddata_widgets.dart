@@ -6,6 +6,7 @@ import 'package:femfields/com/hydrologis/femfields/core/gps_position_plugin.dart
 import 'package:femfields/com/hydrologis/femfields/core/models.dart';
 import 'package:femfields/com/hydrologis/femfields/utils/utils.dart';
 import 'package:femfields/com/hydrologis/femfields/widgets/chart_widget.dart';
+import 'package:femfields/com/hydrologis/femfields/widgets/designs_widget.dart';
 import 'package:femfields/com/hydrologis/femfields/widgets/rows_widget.dart';
 import 'package:femfields/com/hydrologis/femfields/widgets/plants_widget.dart';
 import 'package:femfields/com/hydrologis/femfields/widgets/plantdata_widgets.dart';
@@ -36,6 +37,7 @@ class _FieldDataPageState extends State<FieldDataPage> {
   late bool _isLandscape;
   late bool _isLargeScreen;
   List<ChartData>? dataList;
+  List<DesignData>? designList;
   List<bool> expansionPanelItemIsOpenList = [];
 
   @override
@@ -391,9 +393,11 @@ class _FieldDataPageState extends State<FieldDataPage> {
     }
 
     dataList ??= await femApi.getFieldData(farmId, field.id);
+    designList ??= await femApi.getDesigns(farmId, field.id);
     late ExpansionPanel rowsPanel;
     late ExpansionPanel chartPanel;
     late ExpansionPanel plantsPanel;
+    late ExpansionPanel designPanel;
     late List<ExpansionPanel> panelList = [];
     late bool firstPanel = true;
     int panelCount = 0;
@@ -498,7 +502,38 @@ class _FieldDataPageState extends State<FieldDataPage> {
       panelCount += 1;
     }
 
-    if (rows.isNotEmpty || dataList!.isNotEmpty || plants.isNotEmpty) {
+    if (designList!.isNotEmpty) {
+      List<Widget> designWidgets = [];
+      if (firstPanel) {
+        firstPanel = false;
+        expansionPanelItemIsOpenList.add(true);
+      } else {
+        expansionPanelItemIsOpenList.add(false);
+      }
+      for (var design in designList!) {
+        var designCont = DesignWidget(farmId, field, design);
+        designWidgets.add(designCont);
+      }
+      designPanel = ExpansionPanel(
+        headerBuilder: (context, bool isExpanded) {
+          return FemUI.getTitle("Cultivars");
+        },
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: designWidgets,
+        ),
+        isExpanded: expansionPanelItemIsOpenList[panelCount],
+        canTapOnHeader: true,
+      );
+      panelList.add(designPanel);
+      panelCount += 1;
+    }
+
+    if (rows.isNotEmpty ||
+        dataList!.isNotEmpty ||
+        plants.isNotEmpty ||
+        designList!.isNotEmpty) {
       ExpansionPanelList expList = ExpansionPanelList(
         children: panelList,
         expansionCallback: (panelIndex, isExpanded) {
