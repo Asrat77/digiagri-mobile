@@ -69,6 +69,34 @@ void main() {
       }
     });
 
+    test('Test field irrigations', () async {
+      var farmId = 1;
+      var fieldId = 1;
+      var error = <String, dynamic>{};
+      List<IrrigationData> irrigationData =
+          await femApi!.getIrrigations(farmId, fieldId, error: error);
+      if (irrigationData.isEmpty) {
+        print(error);
+      }
+      for (IrrigationData irriData in irrigationData) {
+        print(irriData.toJsonString());
+      }
+    });
+
+    test('Test subfield', () async {
+      var farmId = 1;
+      var fieldId = 1;
+      var error = <String, dynamic>{};
+      List<SubField> subfieldData =
+          await femApi!.getSubfield(farmId, fieldId, error: error);
+      if (subfieldData.isEmpty) {
+        print(error);
+      }
+      for (SubField row in subfieldData) {
+        print(row.toJsonString());
+      }
+    });
+
     test('Test field rows', () async {
       var farmId = 1;
       var fieldId = 1;
@@ -80,6 +108,21 @@ void main() {
       }
       for (FieldRow row in rowData) {
         print(row.toJsonString());
+      }
+    });
+
+    test('Test row irrigations', () async {
+      var farmId = 1;
+      var fieldId = 1;
+      var rowId = 1;
+      var error = <String, dynamic>{};
+      List<IrrigationData> irrigationData = await femApi!
+          .getIrrigations(farmId, fieldId, rowId: rowId, error: error);
+      if (irrigationData.isEmpty) {
+        print(error);
+      }
+      for (IrrigationData irriData in irrigationData) {
+        print(irriData.toJsonString());
       }
     });
 

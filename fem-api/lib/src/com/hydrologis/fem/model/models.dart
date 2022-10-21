@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:ffi';
 import 'package:geojson_vi/geojson_vi.dart';
 
 /// Interface for the models used in the API.
@@ -68,6 +69,7 @@ class Field implements SerializableObj<Field> {
   late String imageB64;
   late GeoJSONMultiPolygon geom;
   late GeoJSONPoint centroid;
+  late List<dynamic> irrigation;
   Map statsMap = {};
 
   @override
@@ -81,6 +83,7 @@ class Field implements SerializableObj<Field> {
       soil = map["soil"] ?? "No soil info";
       parentFarmName = map["farm"] ?? "No parent farm set.";
       imageB64 = map["image"] ?? "";
+      irrigation = map["irrigation"] ?? [];
       var geomMap = map["geom"];
       if (geomMap != null) {
         geom = GeoJSONMultiPolygon.fromMap(geomMap);
@@ -117,6 +120,74 @@ class Field implements SerializableObj<Field> {
       "geom": geom.toJSON(),
       "centroid": centroid.toJSON(),
       "stats": statsMap,
+      "irrigation": irrigation,
+    };
+  }
+
+  @override
+  String toJsonString() {
+    JsonEncoder encoder = JsonEncoder.withIndent('  ');
+    return encoder.convert(toMap());
+  }
+}
+
+// Field object used in the fields list view.
+class SubField implements SerializableObj<SubField> {
+  late int id;
+  late String name;
+  late List<dynamic> design;
+  late String currentCulti;
+  late String parentFieldName;
+  late GeoJSONMultiPolygon geom;
+  late GeoJSONPoint centroid;
+  late List<dynamic> irrigation;
+  Map statsMap = {};
+
+  @override
+  SubField populateFromMap(map) {
+    var id = map["id"];
+    if (id != null) {
+      this.id = id;
+      name = map["name"] ?? "No Name";
+      design = map["design"] ?? [];
+      currentCulti = map["current_culti"] ?? "No cultivation";
+      parentFieldName = map["field"] ?? "No parent farm set.";
+      irrigation = map["irrigation"] ?? [];
+      var geomMap = map["geom"];
+      if (geomMap != null) {
+        geom = GeoJSONMultiPolygon.fromMap(geomMap);
+      }
+      var centroidMap = map["centroid"];
+      if (centroidMap != null) {
+        centroid = GeoJSONPoint.fromMap(centroidMap);
+      }
+
+      for (var key in map.keys) {
+        if (key.endsWith("_count")) {
+          var value = map[key];
+          if (value != null) {
+            key = key.replaceFirst("_count", "");
+            statsMap[key] = value;
+          }
+        }
+      }
+    } else {
+      throw ArgumentError("A Field needs a unique id.");
+    }
+    return this;
+  }
+
+  @override
+  Map toMap() {
+    return {
+      "name": name,
+      "design": design,
+      "current_culti": currentCulti,
+      "farm": parentFieldName,
+      "geom": geom.toJSON(),
+      "centroid": centroid.toJSON(),
+      "stats": statsMap,
+      "irrigation": irrigation,
     };
   }
 
@@ -135,6 +206,7 @@ class FieldRow implements SerializableObj<FieldRow> {
   late String currentCulti;
   late String parentFieldName;
   late GeoJSONLineString geom;
+  late List<dynamic> irrigation;
   Map statsMap = {};
 
   @override
@@ -146,6 +218,7 @@ class FieldRow implements SerializableObj<FieldRow> {
       design = map["design"] ?? [];
       currentCulti = map["current_culti"] ?? "No cultivation";
       parentFieldName = map["field"] ?? "No parent farm set.";
+      irrigation = map["irrigation"] ?? [];
       var geomMap = map["geom"];
       if (geomMap != null) {
         geom = GeoJSONLineString.fromMap(geomMap);
@@ -174,6 +247,7 @@ class FieldRow implements SerializableObj<FieldRow> {
       "current_culti": currentCulti,
       "geom": geom.toJSON(),
       "stats": statsMap,
+      "irrigation": irrigation,
     };
   }
 
@@ -296,6 +370,7 @@ class DesignData implements SerializableObj<DesignData> {
   late String specie;
   late String genus;
   late String family;
+  late bool active;
   String? spacing;
   String? system;
   String? form;
@@ -319,6 +394,7 @@ class DesignData implements SerializableObj<DesignData> {
     status = map["status"];
     clone = map["clone"];
     rootstock = map["rootstock"];
+    active = map["active"];
     return this;
   }
 
@@ -339,6 +415,108 @@ class DesignData implements SerializableObj<DesignData> {
       "status": status,
       "clone": clone,
       "rootstock": rootstock,
+      "active": active,
+    };
+  }
+
+  @override
+  String toJsonString() {
+    JsonEncoder encoder = JsonEncoder.withIndent('  ');
+    return encoder.convert(toMap());
+  }
+}
+
+class OpeningData implements SerializableObj<OpeningData> {
+  late int id;
+  late String startDate;
+  late String endDate;
+  late String startTime;
+  late String endTime;
+  late String repeat;
+
+  @override
+  OpeningData populateFromMap(map) {
+    id = map["id"];
+    startDate = map["start_date"];
+    endDate = map["end_date"];
+    startTime = map["start_time"];
+    endTime = map["end_time"];
+    repeat = map["repeat"];
+    return this;
+  }
+
+  @override
+  Map toMap() {
+    return {
+      "id": id,
+      "start_date": startDate,
+      "end_date": endDate,
+      "start_time": startTime,
+      "end_time": endTime,
+      "repeat": repeat,
+    };
+  }
+
+  @override
+  String toJsonString() {
+    JsonEncoder encoder = JsonEncoder.withIndent('  ');
+    return encoder.convert(toMap());
+  }
+
+  @override
+  String toString() {
+    String out = '';
+    if (startDate != '') {
+      out += "start date: $startDate, ";
+    }
+    if (endDate != '') {
+      out += "end date: $endDate, ";
+    }
+    out += "start time: $startTime, end time: $endTime";
+    if (repeat != '') {
+      out += ' $repeat';
+    }
+    return out;
+  }
+}
+
+class IrrigationData implements SerializableObj<IrrigationData> {
+  late int id;
+  late String irriType;
+  late String field;
+  late bool active;
+  String? row;
+  String? subfield;
+  late List<dynamic> openings;
+  Float? value;
+  String? unit;
+
+  @override
+  IrrigationData populateFromMap(map) {
+    id = map["id"];
+    irriType = map["irri_type"];
+    field = map["field"];
+    subfield = map["subfield"];
+    row = map["row"];
+    openings = map["openings"] ?? [];
+    value = map["value"];
+    unit = map["unit"];
+    active = map["active"];
+    return this;
+  }
+
+  @override
+  Map toMap() {
+    return {
+      "id": id,
+      "irri_type": irriType,
+      "field": field,
+      "subfield": subfield,
+      "row": row,
+      "active": active,
+      "openings": openings,
+      "value": value,
+      "unit": unit,
     };
   }
 

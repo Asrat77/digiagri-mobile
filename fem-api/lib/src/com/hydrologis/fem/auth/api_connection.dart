@@ -7,16 +7,22 @@ import 'package:fem_api/src/com/hydrologis/fem/model/models.dart';
 import '../utils/utils.dart';
 
 final _tokenUrl = "api/token-auth/";
-final _fieldsUrl = 'api/{}/farms/{}/fields/{}';
+final _farmsUrl = 'api/{}/farms/{}';
+final _fieldsUrl = _farmsUrl + '/fields/{}';
 final _fieldDataUrl = _fieldsUrl + '/data';
-final _farmsUrl = 'api/{}/farms/';
 final _fieldChartUrl = _fieldsUrl + '/chart/';
 final _fieldRowsUrl = _fieldsUrl + '/rows/{}';
 final _fieldImagesUrl = _fieldsUrl + '/images/';
 final _fieldPlantsUrl = _fieldsUrl + '/plants/{}';
+final _fieldWatersUrl = _fieldsUrl + '/waters/{}';
 final _fieldRowPlantsUrl = _fieldRowsUrl + '/plants/{}';
 final _fieldDesignsUrl = _fieldsUrl + '/designs/{}';
+final _subfieldsUrl = _fieldsUrl + '/subfields/{}';
+final _subfieldWatersUrl = _subfieldsUrl + '/waters/{}';
+final _subfieldRowsUrl = _subfieldsUrl + '/rows/{}';
 final _rowDesignsUrl = _fieldRowsUrl + '/designs/{}';
+final _rowWatersUrl = _fieldRowsUrl + '/waters/{}';
+final _rowSubfieldWatersUrl = _subfieldRowsUrl + '/waters/{}';
 final _plantFieldDesignsUrl = _fieldPlantsUrl + '/designs/{}';
 final _plantRowDesignsUrl = _fieldRowPlantsUrl + '/designs/{}';
 final apiVersion = "v1";
@@ -36,9 +42,13 @@ class FemApi extends ApiUtils {
   ///
   /// If [error] contains something after the call, then something went wrong, and the
   /// key "error" can be used to get a message for the user.
-  Future<List<Farm>> getFarms({Map<String, dynamic>? error}) async {
-    dynamic farmsList =
-        await doGet(_farmsUrl.format([apiVersion]), error: error);
+  Future<List<Farm>> getFarms({farmId, Map<String, dynamic>? error}) async {
+    farmId ??= "";
+    var url = _farmsUrl.format([apiVersion, farmId.toString()]);
+    if (!url.endsWith("/")) {
+      url = url + "/";
+    }
+    dynamic farmsList = await doGet(url, error: error);
     if (error != null && error.isNotEmpty) {
       return <Farm>[];
     }
@@ -68,6 +78,33 @@ class FemApi extends ApiUtils {
       return fieldsList.map((e) => Field()..populateFromMap(e)).toList();
     } else {
       return [Field()..populateFromMap(fieldsList)];
+    }
+  }
+
+  /// Get the list of subfield for a field from the server.
+  ///
+  /// If [error] contains something after the call, then something went wrong, and the
+  /// key "error" can be used to get a message for the user.
+  Future<List<SubField>> getSubfield(farmId, fieldId,
+      {subfieldId, Map<String, dynamic>? error}) async {
+    subfieldId ??= "";
+    var url = _subfieldsUrl.format([
+      apiVersion,
+      farmId.toString(),
+      fieldId.toString(),
+      subfieldId.toString()
+    ]);
+    if (!url.endsWith("/")) {
+      url = url + "/";
+    }
+    dynamic fieldsList = await doGet(url, error: error);
+    if (error != null && error.isNotEmpty) {
+      return <SubField>[];
+    }
+    if (fieldsList is List) {
+      return fieldsList.map((e) => SubField()..populateFromMap(e)).toList();
+    } else {
+      return [SubField()..populateFromMap(fieldsList)];
     }
   }
 
@@ -243,7 +280,7 @@ class FemApi extends ApiUtils {
 
   Future<List<DesignData>> getDesigns(farmId, fieldId,
       {rowId, plantId, designId, Map<String, dynamic>? error}) async {
-    var url;
+    String url;
     if (plantId != null) {
       if (rowId != null) {
         url = _plantRowDesignsUrl.format([
@@ -292,6 +329,66 @@ class FemApi extends ApiUtils {
       return designsList.map((e) => DesignData()..populateFromMap(e)).toList();
     } else {
       return [DesignData()..populateFromMap(designsList)];
+    }
+  }
+
+  Future<List<IrrigationData>> getIrrigations(farmId, fieldId,
+      {subfieldId, rowId, irrigationId, Map<String, dynamic>? error}) async {
+    String url;
+    if (rowId != null) {
+      if (subfieldId != null) {
+        url = _rowSubfieldWatersUrl.format([
+          apiVersion,
+          farmId.toString(),
+          fieldId.toString(),
+          subfieldId.toString(),
+          rowId.toString(),
+          '',
+        ]);
+      } else {
+        url = _rowWatersUrl.format([
+          apiVersion,
+          farmId.toString(),
+          fieldId.toString(),
+          subfieldId.toString(),
+          rowId.toString(),
+          '',
+        ]);
+      }
+    } else if (subfieldId != null) {
+      url = _subfieldWatersUrl.format([
+        apiVersion,
+        farmId.toString(),
+        fieldId.toString(),
+        subfieldId.toString(),
+        '',
+      ]);
+    } else {
+      url = _fieldWatersUrl.format([
+        apiVersion,
+        farmId.toString(),
+        fieldId.toString(),
+        '',
+      ]);
+    }
+
+    if (!url.endsWith("/")) {
+      url = url + "/";
+    }
+
+    if (irrigationId != null) {
+      url = url + irrigationId.toString() + "/";
+    }
+    dynamic watersList = await doGet(url, error: error);
+    if (error != null && error.isNotEmpty) {
+      return <IrrigationData>[];
+    }
+    if (watersList is List) {
+      return watersList
+          .map((e) => IrrigationData()..populateFromMap(e))
+          .toList();
+    } else {
+      return [IrrigationData()..populateFromMap(watersList)];
     }
   }
 }

@@ -4,6 +4,8 @@ import 'package:femfields/com/hydrologis/femfields/core/models.dart';
 import 'package:femfields/com/hydrologis/femfields/utils/utils.dart';
 import 'package:femfields/com/hydrologis/femfields/widgets/plants_widget.dart';
 import 'package:femfields/com/hydrologis/femfields/widgets/designdata_widgets.dart';
+import 'package:femfields/com/hydrologis/femfields/widgets/irrigationdata_widgets.dart';
+import 'package:femfields/com/hydrologis/femfields/widgets/irrigations_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/plugin_api.dart';
 import 'package:latlong2/latlong.dart';
@@ -84,6 +86,7 @@ class _RowDataPageState extends State<RowDataPage> {
   Future<Widget> _getRowData(BuildContext context, ProjectState projectState,
       int farmId, Field field, FieldRow row) async {
     List<Widget> widgets = [];
+    List<IrrigationData>? irriList;
     var femApi = projectState.getFemApi();
     if (femApi == null) {
       return SmashUI.errorWidget("Unable to connect to the server.");
@@ -152,16 +155,17 @@ class _RowDataPageState extends State<RowDataPage> {
     );
 
     ListTile? design;
+    ListTile? irrigation;
     var infoList = [
       ["Parent Farm", field.parentFarmName, MdiIcons.formatTitle],
       ["Field Name", field.name, MdiIcons.vectorPolygonVariant],
       ["Row name", row.name, MdiIcons.vectorPolyline],
     ];
-    if (field.design is String) {
+    if (row.design is String) {
       design = ListTile(
         leading:
             Icon(MdiIcons.tree, size: 50, color: FemColors.mainDecorations),
-        title: FemUI.getListTileTitle(field.design as String),
+        title: FemUI.getListTileTitle(row.design as String),
       );
     } else {
       List<Widget> widgets = row.design.map((d) {
@@ -203,6 +207,47 @@ class _RowDataPageState extends State<RowDataPage> {
         ),
       );
     }
+    if (row.irrigation.isNotEmpty) {
+      List<Widget> widgets = row.irrigation.map((d) {
+        var id = d['id'];
+        var name = d['text'];
+        if (d['active'] == true) {
+          if (_isLargeScreen) {
+            name = name.toString().split(',')[0];
+          }
+          return Row(
+            children: <Widget>[
+              Expanded(
+                flex: 5,
+                child: FemUI.getListTileText(name),
+              ),
+              IconButton(
+                  onPressed: () async {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) => IrrigationDataPage(
+                                farmId, field, id,
+                                row: row)));
+                  },
+                  icon: const Icon(MdiIcons.play))
+            ],
+          );
+        } else {
+          return Row();
+        }
+      }).toList();
+
+      irrigation = ListTile(
+        leading: Icon(MdiIcons.waterPump,
+            size: 50, color: FemColors.mainDecorations),
+        title: FemUI.getListTileTitle('Irrigations'),
+        subtitle: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: widgets,
+        ),
+      );
+    }
 
     var infoTiles = infoList
         .map((e) => ListTile(
@@ -214,6 +259,9 @@ class _RowDataPageState extends State<RowDataPage> {
         .toList();
     if (design != null) {
       infoTiles.add(design);
+    }
+    if (irrigation != null) {
+      infoTiles.add(irrigation);
     }
 
     var pad = 5.0;
@@ -287,10 +335,41 @@ class _RowDataPageState extends State<RowDataPage> {
       ));
     }
 
+    irriList ??= await femApi.getIrrigations(farmId, field.id);
+    late ExpansionPanel irriPanel;
     late ExpansionPanel plantsPanel;
     List<ExpansionPanel> panelList = [];
     late bool firstPanel = true;
     int panelCount = 0;
+
+    if (irriList.isNotEmpty) {
+      //List<Widget> rowsList = [];
+      List<Widget> irriWidgets = [];
+      if (firstPanel) {
+        firstPanel = false;
+        expansionPanelItemIsOpenList.add(true);
+      } else {
+        expansionPanelItemIsOpenList.add(false);
+      }
+      for (IrrigationData irri in irriList) {
+        var irriwid = IrrigationWidget(farmId, field, irri);
+        irriWidgets.add(irriwid);
+      }
+      irriPanel = ExpansionPanel(
+        headerBuilder: (context, isExpanded) {
+          return FemUI.getTitle("Irrigations");
+        },
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: irriWidgets,
+        ),
+        isExpanded: expansionPanelItemIsOpenList[panelCount],
+        canTapOnHeader: true,
+      );
+      panelList.add(irriPanel);
+      panelCount += 1;
+    }
 
     if (plants.isNotEmpty) {
       if (firstPanel) {
@@ -320,7 +399,7 @@ class _RowDataPageState extends State<RowDataPage> {
       panelCount += 1;
     }
 
-    if (dataList.isNotEmpty || plants.isNotEmpty) {
+    if (irriList.isNotEmpty || dataList.isNotEmpty || plants.isNotEmpty) {
       ExpansionPanelList expList = ExpansionPanelList(
         children: panelList,
         expansionCallback: (panelIndex, isExpanded) {

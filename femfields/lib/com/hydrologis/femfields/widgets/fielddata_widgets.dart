@@ -6,10 +6,12 @@ import 'package:femfields/com/hydrologis/femfields/core/gps_position_plugin.dart
 import 'package:femfields/com/hydrologis/femfields/core/models.dart';
 import 'package:femfields/com/hydrologis/femfields/utils/utils.dart';
 import 'package:femfields/com/hydrologis/femfields/widgets/chart_widget.dart';
+import 'package:femfields/com/hydrologis/femfields/widgets/irrigations_widget.dart';
 import 'package:femfields/com/hydrologis/femfields/widgets/rows_widget.dart';
 import 'package:femfields/com/hydrologis/femfields/widgets/plants_widget.dart';
 import 'package:femfields/com/hydrologis/femfields/widgets/plantdata_widgets.dart';
 import 'package:femfields/com/hydrologis/femfields/widgets/designdata_widgets.dart';
+import 'package:femfields/com/hydrologis/femfields/widgets/irrigationdata_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/plugin_api.dart';
 import 'package:latlong2/latlong.dart';
@@ -36,6 +38,7 @@ class _FieldDataPageState extends State<FieldDataPage> {
   late bool _isLandscape;
   late bool _isLargeScreen;
   List<ChartData>? dataList;
+  List<IrrigationData>? irriList;
   List<bool> expansionPanelItemIsOpenList = [];
 
   @override
@@ -145,22 +148,40 @@ class _FieldDataPageState extends State<FieldDataPage> {
       final marker = Marker(
           point: location,
           builder: (ctx) {
-            return IconButton(
-              onPressed: () async {
-                Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (context) => PlantDataPage(farmId, field,
-                            plant: plant, row: null)));
-              },
-              icon: Icon(Icons.circle),
-              color: FemColors.mainDanger,
-              iconSize: 10.0,
-              padding: EdgeInsets.all(0.5),
-              splashRadius: 0.5,
-            );
-            return MarkerIcon(Icons.circle, FemColors.mainDanger, 10.0, null,
-                null, FemColors.mainBackground.withAlpha(90));
+            return ConstrainedBox(
+                constraints: BoxConstraints.tight(const Size(1, 1)),
+                child: MouseRegion(
+                    cursor: SystemMouseCursors.click,
+                    child: GestureDetector(
+                        onTap: () async {
+                          Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                  builder: (context) => PlantDataPage(
+                                      farmId, field,
+                                      plant: plant, row: null)));
+                        },
+                        child: const Icon(
+                          Icons.circle,
+                          size: 10,
+                          color: Color.fromRGBO(255, 0, 0, 0.8),
+                        ))));
+            // return IconButton(
+            //   onPressed: () async {
+            //     Navigator.push(
+            //         context,
+            //         MaterialPageRoute(
+            //             builder: (context) => PlantDataPage(farmId, field,
+            //                 plant: plant, row: null)));
+            //   },
+            //   icon: const Icon(Icons.circle),
+            //   color: FemColors.mainDanger,
+            //   iconSize: 10.0,
+            //   padding: EdgeInsets.zero,
+            //   constraints: const BoxConstraints(),
+            // );
+            // return MarkerIcon(Icons.circle, FemColors.mainDanger, 10.0, null,
+            //     null, FemColors.mainBackground.withAlpha(90));
           });
       points.add(marker);
     }
@@ -200,6 +221,7 @@ class _FieldDataPageState extends State<FieldDataPage> {
       ),
     );
     ListTile? design;
+    ListTile? irrigation;
     var infoList = [
       ["Parent Farm", field.parentFarmName, MdiIcons.formatTitle],
       ["Field Name", field.name, MdiIcons.formatTitle],
@@ -221,32 +243,77 @@ class _FieldDataPageState extends State<FieldDataPage> {
       List<Widget> widgets = field.design.map((d) {
         var id = d['id'];
         var name = d['text'];
-        if (_isLargeScreen) {
-          name = name.toString().split(',')[0];
+        if (d['active'] == true) {
+          if (_isLargeScreen) {
+            name = name.toString().split(',')[0];
+          }
+          return Row(
+            children: <Widget>[
+              Expanded(
+                flex: 5,
+                child: FemUI.getListTileText(name),
+              ),
+              IconButton(
+                  onPressed: () async {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) =>
+                                DesignDataPage(farmId, field, id)));
+                  },
+                  icon: const Icon(MdiIcons.play))
+            ],
+          );
+        } else {
+          return Row();
         }
-        return Row(
-          children: <Widget>[
-            Expanded(
-              flex: 5,
-              child: FemUI.getListTileText(name),
-            ),
-            IconButton(
-                onPressed: () async {
-                  Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (context) =>
-                              DesignDataPage(farmId, field, id)));
-                },
-                icon: const Icon(MdiIcons.play))
-          ],
-        );
       }).toList();
 
       design = ListTile(
         leading:
             Icon(MdiIcons.tree, size: 50, color: FemColors.mainDecorations),
-        title: FemUI.getListTileTitle('Cultivars'),
+        title: FemUI.getListTileTitle('Active cultivars'),
+        subtitle: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: widgets,
+        ),
+      );
+    }
+
+    if (field.irrigation.isNotEmpty) {
+      List<Widget> widgets = field.irrigation.map((d) {
+        var id = d['id'];
+        var name = d['text'];
+        if (d['active'] == true) {
+          if (_isLargeScreen) {
+            name = name.toString().split(',')[0];
+          }
+          return Row(
+            children: <Widget>[
+              Expanded(
+                flex: 5,
+                child: FemUI.getListTileText(name),
+              ),
+              IconButton(
+                  onPressed: () async {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) =>
+                                IrrigationDataPage(farmId, field, id)));
+                  },
+                  icon: const Icon(MdiIcons.play))
+            ],
+          );
+        } else {
+          return Row();
+        }
+      }).toList();
+
+      irrigation = ListTile(
+        leading: Icon(MdiIcons.waterPump,
+            size: 50, color: FemColors.mainDecorations),
+        title: FemUI.getListTileTitle('Active irrigations'),
         subtitle: Column(
           mainAxisSize: MainAxisSize.min,
           children: widgets,
@@ -264,6 +331,9 @@ class _FieldDataPageState extends State<FieldDataPage> {
         .toList();
     if (design != null) {
       infoTiles.add(design);
+    }
+    if (irrigation != null) {
+      infoTiles.add(irrigation);
     }
 
     var pad = 5.0;
@@ -391,12 +461,43 @@ class _FieldDataPageState extends State<FieldDataPage> {
     }
 
     dataList ??= await femApi.getFieldData(farmId, field.id);
+    irriList ??= await femApi.getIrrigations(farmId, field.id);
+    late ExpansionPanel irriPanel;
     late ExpansionPanel rowsPanel;
     late ExpansionPanel chartPanel;
     late ExpansionPanel plantsPanel;
     late List<ExpansionPanel> panelList = [];
     late bool firstPanel = true;
     int panelCount = 0;
+
+    if (irriList!.isNotEmpty) {
+      //List<Widget> rowsList = [];
+      List<Widget> irriWidgets = [];
+      if (firstPanel) {
+        firstPanel = false;
+        expansionPanelItemIsOpenList.add(true);
+      } else {
+        expansionPanelItemIsOpenList.add(false);
+      }
+      for (IrrigationData irri in irriList!) {
+        var irriwid = IrrigationWidget(farmId, field, irri);
+        irriWidgets.add(irriwid);
+      }
+      irriPanel = ExpansionPanel(
+        headerBuilder: (context, isExpanded) {
+          return FemUI.getTitle("Irrigations");
+        },
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: irriWidgets,
+        ),
+        isExpanded: expansionPanelItemIsOpenList[panelCount],
+        canTapOnHeader: true,
+      );
+      panelList.add(irriPanel);
+      panelCount += 1;
+    }
 
     if (rows.isNotEmpty) {
       //List<Widget> rowsList = [];
@@ -498,7 +599,10 @@ class _FieldDataPageState extends State<FieldDataPage> {
       panelCount += 1;
     }
 
-    if (rows.isNotEmpty || dataList!.isNotEmpty || plants.isNotEmpty) {
+    if (irriList!.isNotEmpty ||
+        rows.isNotEmpty ||
+        dataList!.isNotEmpty ||
+        plants.isNotEmpty) {
       ExpansionPanelList expList = ExpansionPanelList(
         children: panelList,
         expansionCallback: (panelIndex, isExpanded) {
