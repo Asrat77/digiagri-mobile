@@ -355,7 +355,7 @@ class _RowDataPageState extends State<RowDataPage> {
         expansionPanelItemIsOpenList.add(false);
       }
       for (IrrigationData irri in irriList) {
-        var irriwid = IrrigationWidget(farmId, field, irri);
+        var irriwid = IrrigationWidget(farmId, field, irri, row: row);
         irriWidgets.add(irriwid);
       }
       irriPanel = ExpansionPanel(
