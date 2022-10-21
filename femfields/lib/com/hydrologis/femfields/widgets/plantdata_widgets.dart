@@ -37,7 +37,6 @@ class _PlantDataPageState extends State<PlantDataPage> {
   late bool _isLandscape;
   late bool _isLargeScreen;
   List<ChartData>? dataList;
-  List<IrrigationData>? irriList;
   List<bool> expansionPanelItemIsOpenList = [true];
 
   @override
@@ -288,44 +287,12 @@ class _PlantDataPageState extends State<PlantDataPage> {
       ));
     }
 
-    irriList ??= await femApi.getIrrigations(farmId, field.id,
-        plantId: plant.id, rowId: row?.id);
     designList ??= await femApi.getDesigns(farmId, field.id,
         plantId: plant.id, rowId: row?.id);
-    late ExpansionPanel irriPanel;
     late ExpansionPanel designPanel;
     List<ExpansionPanel> panelList = [];
     late bool firstPanel = true;
     int panelCount = 0;
-
-    if (irriList.isNotEmpty) {
-      //List<Widget> rowsList = [];
-      List<Widget> irriWidgets = [];
-      if (firstPanel) {
-        firstPanel = false;
-        expansionPanelItemIsOpenList.add(true);
-      } else {
-        expansionPanelItemIsOpenList.add(false);
-      }
-      for (IrrigationData irri in irriList) {
-        var irriwid = IrrigationWidget(farmId, field, irri, row: row);
-        irriWidgets.add(irriwid);
-      }
-      irriPanel = ExpansionPanel(
-        headerBuilder: (context, isExpanded) {
-          return FemUI.getTitle("Irrigations");
-        },
-        body: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
-          children: irriWidgets,
-        ),
-        isExpanded: expansionPanelItemIsOpenList[panelCount],
-        canTapOnHeader: true,
-      );
-      panelList.add(irriPanel);
-      panelCount += 1;
-    }
 
     if (designList.isNotEmpty) {
       List<Widget> designWidgets = [];
@@ -361,7 +328,7 @@ class _PlantDataPageState extends State<PlantDataPage> {
       panelCount += 1;
     }
 
-    if (designList.isNotEmpty || irriList!.isNotEmpty) {
+    if (designList.isNotEmpty) {
       ExpansionPanelList expList = ExpansionPanelList(
         children: panelList,
         expansionCallback: (panelIndex, isExpanded) {
