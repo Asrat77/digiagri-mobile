@@ -33,9 +33,22 @@ class FemApi extends ApiUtils {
   static const APP_ALL_CHARTS = "true";
   static const APP_EXPAND_COLLAPSABLE = "false";
   static const MAPS_BACKGROUND_NAME = "OpenStreetMap";
+  // var MAPS_BACKGROUND_CHOOICES = {
+  //   "OpenStreetMap": TileLayerOptions(
+  //       urlTemplate: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+  //       subdomains: ['a', 'b', 'c']),
+  //   "Sentinel cloudfree": TileLayerOptions(
+  //     wmsOptions: WMSTileLayerOptions(
+  //       baseUrl: 'https://{s}.s2maps-tiles.eu/wms/?',
+  //       layers: ['s2cloudless-2020_3857'],
+  //     ),
+  //     subdomains: const ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']
+  //   )
+  // };
+  // var TileLayerOptions MAPS_BACKGROUND = MAPS_BACKGROUND_CHOOICES[MAPS_BACKGROUND_NAME];
   var MAPS_BACKGROUND = TileLayerOptions(
       urlTemplate: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-      subdomains: ['a', 'b', 'c']);
+      subdomains: const ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']);
 
   /// Get the list of farms from the server.
   ///

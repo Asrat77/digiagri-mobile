@@ -12,7 +12,6 @@ import 'package:flutter/material.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
-import 'package:flutter_map/plugin_api.dart';
 
 /// The settings page containing a list of settings groups that
 /// can lead to the group settings pages.
@@ -369,20 +368,6 @@ class VisualizationSettingsState extends State<VisualizationSettings>
       _allCharts = allCharts;
       _expandCollapsed = expandCollapse;
       _mapsBackgroundName = mapsBackgroundName;
-      // if (mapsBackgroundName == 'OpenStreetMap') {
-      //   FemDefaultConfig.mapsBackground = TileLayerOptions(
-      //       urlTemplate: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-      //       subdomains: ['a', 'b', 'c']);
-      // } else if (mapsBackgroundName == 'Sentinel cloudfree') {
-      //   FemDefaultConfig.mapsBackground = TileLayerOptions(
-      //     wmsOptions: WMSTileLayerOptions(
-      //       baseUrl: 'https://{s}.s2maps-tiles.eu/wms/?',
-      //       layers: ['s2cloudless-2020_3857'],
-      //     ),
-      //     subdomains: const ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'],
-      //   );
-      // }
-      // FemApi.MAPS_BACKGROUND = FemDefaultConfig.mapsBackground;
     });
   }
 
