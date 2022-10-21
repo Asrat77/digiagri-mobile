@@ -338,10 +338,6 @@ class VisualizationSettings extends StatefulWidget {
 class VisualizationSettingsState extends State<VisualizationSettings>
     with AfterLayoutMixin {
   static const iconData = MdiIcons.viewDashboard;
-  static const List<String> listAerialmaps = <String>[
-    'OpenStreetMap',
-    'Sentinel cloudfree'
-  ];
 
   bool? _allCharts = true;
   bool? _expandCollapsed = false;
@@ -472,7 +468,7 @@ class VisualizationSettingsState extends State<VisualizationSettings>
                             _mapsBackgroundName = value;
                           });
                         },
-                        items: listAerialmaps
+                        items: FemApi.MAPS_BACKGROUND_CHOOICES.keys
                             .map<DropdownMenuItem<String>>((String value) {
                           return DropdownMenuItem<String>(
                             value: value,
