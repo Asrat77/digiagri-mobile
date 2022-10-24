@@ -120,6 +120,7 @@ class _PlantDataPageState extends State<PlantDataPage> {
         });
     points.add(marker);
 
+    var backgroundMap = await FemMaps.getMapFromPreferences();
     var mapController = MapController();
     var map = Container(
       decoration: BoxDecoration(
@@ -134,7 +135,7 @@ class _PlantDataPageState extends State<PlantDataPage> {
               GpsPositionPlugin(),
             ]),
         layers: [
-          femApi.MAPS_BACKGROUND,
+          backgroundMap,
           MarkerLayerOptions(markers: points),
           GpsPositionPluginOption(),
         ],

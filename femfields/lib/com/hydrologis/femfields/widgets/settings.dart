@@ -354,7 +354,7 @@ class VisualizationSettingsState extends State<VisualizationSettings>
     bool? expandCollapse = await GpPreferences().getBoolean(
         FemApi.APP_EXPAND_COLLAPSABLE, FemDefaultConfig.expandCollapsable);
     String? mapsBackgroundName = await GpPreferences().getString(
-        FemApi.MAPS_BACKGROUND_NAME, FemDefaultConfig.mapsBackgroundName);
+        FemMaps.KEY_BACKGROUND_MAP, FemDefaultConfig.mapsBackgroundName);
     // set it in case it was null
     if (expandCollapse != null) {
       await GpPreferences()
@@ -463,12 +463,12 @@ class VisualizationSettingsState extends State<VisualizationSettings>
                         onChanged: (String? value) async {
                           // This is called when the user selects an item.
                           await GpPreferences()
-                              .setString(FemApi.MAPS_BACKGROUND_NAME, value!);
+                              .setString(FemMaps.KEY_BACKGROUND_MAP, value!);
                           setState(() {
                             _mapsBackgroundName = value;
                           });
                         },
-                        items: FemApi.MAPS_BACKGROUND_CHOOICES.keys
+                        items: FemMaps.BACKGROUND_MAPS.keys
                             .map<DropdownMenuItem<String>>((String value) {
                           return DropdownMenuItem<String>(
                             value: value,

@@ -131,7 +131,7 @@ class _RowDataPageState extends State<RowDataPage> {
           });
       points.add(marker);
     }
-
+    var backgroundMap = await FemMaps.getMapFromPreferences();
     var mapController = MapController();
     var map = Container(
       decoration: BoxDecoration(
@@ -146,7 +146,7 @@ class _RowDataPageState extends State<RowDataPage> {
               GpsPositionPlugin(),
             ]),
         layers: [
-          femApi.MAPS_BACKGROUND,
+          backgroundMap,
           PolylineLayerOptions(polylines: polylines),
           MarkerLayerOptions(markers: points),
           GpsPositionPluginOption(),

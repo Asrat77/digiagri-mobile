@@ -1,9 +1,43 @@
 // ignore_for_file: constant_identifier_names
 
+import 'package:fem_api/fem_api.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_map/plugin_api.dart';
 import 'package:smashlibs/smashlibs.dart';
 
 const APP_NAME = "DigiAgriApp";
+
+class FemMaps {
+  static final KEY_BACKGROUND_MAP = "FEM_KEY_BACKGROUND_MAP";
+  static var BACKGROUND_MAPS = {
+    "OpenStreetMap": TileLayerOptions(
+        urlTemplate: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+        subdomains: ['a', 'b', 'c']),
+    "Sentinel cloudfree": TileLayerOptions(
+        wmsOptions: WMSTileLayerOptions(
+          baseUrl: 'https://{s}.s2maps-tiles.eu/wms/?',
+          layers: ['s2cloudless-2020_3857'],
+        ),
+        subdomains: const ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'])
+  };
+  static var DEFAULT_BACKGROUND_MAP =
+      BACKGROUND_MAPS[FemApi.DEFAULT_BACKGROUND_MAP_NAME];
+
+  static TileLayerOptions getMap(String name) {
+    var map = BACKGROUND_MAPS[name] ?? DEFAULT_BACKGROUND_MAP;
+    return map!;
+  }
+
+  static Future<TileLayerOptions> getMapFromPreferences() async {
+    String? name = await GpPreferences().getString(
+        FemMaps.KEY_BACKGROUND_MAP, FemDefaultConfig.mapsBackgroundName);
+    if (name == null) {
+      return DEFAULT_BACKGROUND_MAP!;
+    }
+    var map = BACKGROUND_MAPS[name] ?? DEFAULT_BACKGROUND_MAP;
+    return map!;
+  }
+}
 
 class FemPreferencesKeys {
   static const KEY_FEMSERVER_SERVER_ALLOW_SELFCERTIFICATE =

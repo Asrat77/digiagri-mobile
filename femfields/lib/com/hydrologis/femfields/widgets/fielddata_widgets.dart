@@ -191,6 +191,7 @@ class _FieldDataPageState extends State<FieldDataPage> {
     // get images
     List<FieldImage> imagesList =
         await femApi.getFieldImageIds(farmId, field.id);
+    var backgroundMap = await FemMaps.getMapFromPreferences();
 
     var mapController = MapController();
     var map = Container(
@@ -210,7 +211,7 @@ class _FieldDataPageState extends State<FieldDataPage> {
               GpsPositionPlugin(),
             ]),
         layers: [
-          femApi.MAPS_BACKGROUND,
+          backgroundMap,
           PolygonLayerOptions(
             polygons: polygons,
           ),
