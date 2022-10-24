@@ -409,9 +409,10 @@ class _FieldDataPageState extends State<FieldDataPage> {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (tabButtons != null) tabButtons,
-          SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
+          SizedBox(
+            height: height - 100,
+            child: ListView(
+              shrinkWrap: true,
               children: infoTiles,
             ),
           ),
