@@ -14,8 +14,9 @@ class FemDefaultConfig {
   static const userName = "your user";
   static const password = "your pwd";
   static const url = "https://yourserver/";
-  static bool all_charts = true;
-  static bool expand_collapsable = false;
+  static bool allCharts = true;
+  static bool expandCollapsable = false;
+  static const mapsBackgroundName = "OpenStreetMap";
 }
 
 class FemUI {

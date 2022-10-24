@@ -341,6 +341,7 @@ class VisualizationSettingsState extends State<VisualizationSettings>
 
   bool? _allCharts = true;
   bool? _expandCollapsed = false;
+  String? _mapsBackgroundName = "OpenStreetMap";
 
   @override
   void afterFirstLayout(BuildContext context) {
@@ -349,9 +350,11 @@ class VisualizationSettingsState extends State<VisualizationSettings>
 
   Future<void> getData() async {
     bool? allCharts = await GpPreferences()
-        .getBoolean(FemApi.APP_ALL_CHARTS, FemDefaultConfig.all_charts);
+        .getBoolean(FemApi.APP_ALL_CHARTS, FemDefaultConfig.allCharts);
     bool? expandCollapse = await GpPreferences().getBoolean(
-        FemApi.APP_EXPAND_COLLAPSABLE, FemDefaultConfig.expand_collapsable);
+        FemApi.APP_EXPAND_COLLAPSABLE, FemDefaultConfig.expandCollapsable);
+    String? mapsBackgroundName = await GpPreferences().getString(
+        FemApi.MAPS_BACKGROUND_NAME, FemDefaultConfig.mapsBackgroundName);
     // set it in case it was null
     if (expandCollapse != null) {
       await GpPreferences()
@@ -360,6 +363,7 @@ class VisualizationSettingsState extends State<VisualizationSettings>
     setState(() {
       _allCharts = allCharts;
       _expandCollapsed = expandCollapse;
+      _mapsBackgroundName = mapsBackgroundName;
     });
   }
 
@@ -429,6 +433,49 @@ class VisualizationSettingsState extends State<VisualizationSettings>
                     controlAffinity: ListTileControlAffinity
                         .leading, //  <-- leading Checkbox
                   )
+                ],
+              ),
+            ),
+          ),
+          SizedBox(
+            width: double.infinity,
+            child: Card(
+              margin: SmashUI.defaultMargin(),
+              color: FemColors.mainBackground,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Padding(
+                      padding: const EdgeInsets.only(left: 20.0),
+                      child: SmashUI.normalText('Choose your background maps',
+                          bold: true)),
+                  Padding(
+                      padding: const EdgeInsets.only(left: 20.0),
+                      child: DropdownButton<String>(
+                        value: _mapsBackgroundName,
+                        icon: const Icon(Icons.arrow_downward),
+                        elevation: 16,
+                        style: const TextStyle(color: Colors.lightGreen),
+                        underline: Container(
+                          height: 2,
+                          color: Colors.lightGreen,
+                        ),
+                        onChanged: (String? value) async {
+                          // This is called when the user selects an item.
+                          await GpPreferences()
+                              .setString(FemApi.MAPS_BACKGROUND_NAME, value!);
+                          setState(() {
+                            _mapsBackgroundName = value;
+                          });
+                        },
+                        items: FemApi.MAPS_BACKGROUND_CHOOICES.keys
+                            .map<DropdownMenuItem<String>>((String value) {
+                          return DropdownMenuItem<String>(
+                            value: value,
+                            child: Text(value),
+                          );
+                        }).toList(),
+                      ))
                 ],
               ),
             ),

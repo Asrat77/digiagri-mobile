@@ -134,9 +134,7 @@ class _PlantDataPageState extends State<PlantDataPage> {
               GpsPositionPlugin(),
             ]),
         layers: [
-          TileLayerOptions(
-              urlTemplate: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-              subdomains: ['a', 'b', 'c']),
+          femApi.MAPS_BACKGROUND,
           MarkerLayerOptions(markers: points),
           GpsPositionPluginOption(),
         ],

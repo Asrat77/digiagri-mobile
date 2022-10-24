@@ -4,6 +4,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:fem_api/src/com/hydrologis/fem/model/models.dart';
+import 'package:flutter_map/plugin_api.dart';
 import '../utils/utils.dart';
 
 final _tokenUrl = "api/token-auth/";
@@ -37,6 +38,22 @@ class FemApi extends ApiUtils {
   static const FEMAPI_KEY_TOKEN = "femapi_token";
   static const APP_ALL_CHARTS = "true";
   static const APP_EXPAND_COLLAPSABLE = "false";
+  static const MAPS_BACKGROUND_NAME = "OpenStreetMap";
+  static var MAPS_BACKGROUND_CHOOICES = {
+    "OpenStreetMap": TileLayerOptions(
+        urlTemplate: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+        subdomains: ['a', 'b', 'c']),
+    "Sentinel cloudfree": TileLayerOptions(
+        wmsOptions: WMSTileLayerOptions(
+          baseUrl: 'https://{s}.s2maps-tiles.eu/wms/?',
+          layers: ['s2cloudless-2020_3857'],
+        ),
+        subdomains: const ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'])
+  };
+  // var TileLayerOptions MAPS_BACKGROUND = MAPS_BACKGROUND_CHOOICES[MAPS_BACKGROUND_NAME];
+  var MAPS_BACKGROUND = TileLayerOptions(
+      urlTemplate: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+      subdomains: const ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']);
 
   /// Get the list of farms from the server.
   ///
