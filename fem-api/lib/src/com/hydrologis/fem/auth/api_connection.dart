@@ -224,6 +224,14 @@ class FemApi extends ApiUtils {
     return "";
   }
 
+  Future<String> postFieldImage(imageData, farmId, fieldId) async {
+    var url = _fieldImagesUrl
+        .format([apiVersion, farmId.toString(), fieldId.toString()]);
+
+    dynamic response = await doPost(url, imageData);
+    return response.body;
+  }
+
   /// Get the list of rows for a field from the server.
   ///
   /// If [error] contains something after the call, then something went wrong, and the
@@ -471,14 +479,24 @@ class ApiUtils {
     String? baseUrl = getBaseUrl();
     String token = await getToken();
 
-    var uri = Uri.parse(baseUrl! + url);
+    Uri uri; // = Uri.parse(url);
+    if (!isDesktop()) {
+      uri = urlHttps(baseUrl!, url, parameters);
+    } else {
+      if (httpURL) {
+        uri = urlHttp(baseUrl, url, parameters);
+      } else {
+        uri = urlHttps(baseUrl, url, parameters);
+      }
+    }
+
     http.Response response = await http.post(
       uri,
       headers: <String, String>{
         'Content-Type': 'application/json; charset=UTF-8',
         "Authorization": "TOKEN $token",
       },
-      body: jsonEncode(parameters),
+      body: jsonEncode(data),
     );
 
     if (response.statusCode != 200) {

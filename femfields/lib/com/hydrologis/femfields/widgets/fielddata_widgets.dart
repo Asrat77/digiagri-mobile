@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:dart_hydrologis_utils/dart_hydrologis_utils.dart';
 import 'package:fem_api/fem_api.dart';
 import 'package:femfields/com/hydrologis/femfields/core/gps_position_plugin.dart';
 import 'package:femfields/com/hydrologis/femfields/core/models.dart';
@@ -346,6 +347,10 @@ class _FieldDataPageState extends State<FieldDataPage> {
 
     var token = await femApi.getToken();
 
+    var addImageButton = Padding(
+      padding: const EdgeInsets.only(right: 8.0),
+      child: ImageUploadButton(farmId, field.id),
+    );
     Container? tabButtons;
     if (imagesList.isNotEmpty) {
       var imageButton = TextButton(
@@ -395,7 +400,15 @@ class _FieldDataPageState extends State<FieldDataPage> {
         height: 80,
         color: FemColors.mainDecorations,
         child: ButtonBar(
-          children: [imageButton],
+          children: [addImageButton, imageButton],
+        ),
+      );
+    } else {
+      tabButtons = Container(
+        height: 80,
+        color: FemColors.mainDecorations,
+        child: ButtonBar(
+          children: [addImageButton],
         ),
       );
     }
@@ -652,5 +665,79 @@ class _FieldDataPageState extends State<FieldDataPage> {
       mainAxisSize: MainAxisSize.min,
       children: widgets,
     );
+  }
+}
+
+class ImageUploadButton extends StatefulWidget {
+  final int fieldId;
+  final int farmId;
+  const ImageUploadButton(this.farmId, this.fieldId, {Key? key})
+      : super(key: key);
+
+  @override
+  State<ImageUploadButton> createState() => _ImageUploadButtonState();
+}
+
+class _ImageUploadButtonState extends State<ImageUploadButton> {
+  bool _isUploading = false;
+
+  @override
+  Widget build(BuildContext context) {
+    ProjectState projectState =
+        Provider.of<ProjectState>(context, listen: false);
+    var femApi = projectState.getFemApi();
+
+    if (!_isUploading) {
+      return IconButton(
+        onPressed: () async {
+          _isUploading = true;
+          setState(() {});
+          var imagePath = await Camera.loadImageFromGallery();
+          if (imagePath != null) {
+            // var imageName = FileUtilities.nameFromFile(imagePath, true);
+            var imageBytes = ImageUtilities.bytesFromImageFile(imagePath);
+
+            var ts = TimeUtilities.ISO8601_TS_FORMATTER.format(DateTime.now());
+            var dataMap = {
+              'field': widget.fieldId,
+              'band': 1,
+              'sensor': 4,
+              'time': ts,
+              'image': base64Encode(imageBytes),
+            };
+
+            try {
+              await femApi!
+                  .postFieldImage(dataMap, widget.farmId, widget.fieldId);
+              _isUploading = true;
+            } catch (e) {
+              print(e);
+              if (!mounted) return;
+              await SmashDialogs.showErrorDialog(
+                  context, "Could not upload picture to server.");
+              _isUploading = false;
+            }
+          } else {
+            _isUploading = false;
+            if (!mounted) return;
+            await SmashDialogs.showWarningDialog(
+                context, "Could not take picture from gallery");
+          }
+          setState(() {});
+        },
+        icon: Icon(
+          MdiIcons.plusCircleOutline,
+          color: FemColors.mainBackground,
+          size: 36,
+        ),
+      );
+    } else {
+      return const Center(
+        child: CircularProgressIndicator(
+          backgroundColor: Colors.white,
+          color: Colors.red,
+        ),
+      );
+    }
   }
 }
