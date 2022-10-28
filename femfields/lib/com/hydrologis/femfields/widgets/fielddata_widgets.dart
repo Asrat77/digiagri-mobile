@@ -349,7 +349,7 @@ class _FieldDataPageState extends State<FieldDataPage> {
 
     var addImageButton = Padding(
       padding: const EdgeInsets.only(right: 8.0),
-      child: ImageUploadButton(farmId, field.id),
+      child: ImageUploadButton(farmId, field),
     );
     Container? tabButtons;
     if (imagesList.isNotEmpty) {
@@ -669,9 +669,9 @@ class _FieldDataPageState extends State<FieldDataPage> {
 }
 
 class ImageUploadButton extends StatefulWidget {
-  final int fieldId;
+  final Field field;
   final int farmId;
-  const ImageUploadButton(this.farmId, this.fieldId, {Key? key})
+  const ImageUploadButton(this.farmId, this.field, {Key? key})
       : super(key: key);
 
   @override
@@ -692,6 +692,12 @@ class _ImageUploadButtonState extends State<ImageUploadButton> {
         onPressed: () async {
           _isUploading = true;
           setState(() {});
+          if (isDesktop()) {
+            _isUploading = false;
+            await SmashDialogs.showWarningDialog(context,
+                "It is not yet possible to upload images from desktop");
+            return;
+          }
           var imagePath = await Camera.loadImageFromGallery();
           if (imagePath != null) {
             // var imageName = FileUtilities.nameFromFile(imagePath, true);
@@ -699,16 +705,16 @@ class _ImageUploadButtonState extends State<ImageUploadButton> {
 
             var ts = TimeUtilities.ISO8601_TS_FORMATTER.format(DateTime.now());
             var dataMap = {
-              'field': widget.fieldId,
-              'band': 1,
-              'sensor': 4,
+              'field_id': widget.field.id,
+              'band_id': 2,
+              'sensor_id': 2,
               'time': ts,
               'image': base64Encode(imageBytes),
             };
 
             try {
               await femApi!
-                  .postFieldImage(dataMap, widget.farmId, widget.fieldId);
+                  .postFieldImage(dataMap, widget.farmId, widget.field.id);
               _isUploading = true;
             } catch (e) {
               print(e);
