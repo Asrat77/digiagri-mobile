@@ -192,15 +192,13 @@ class FemApi extends ApiUtils {
     url = url + imageId.toString();
     String? baseUrl = getBaseUrl();
     url = baseUrl! + "/" + url;
-    if (!isDesktop()) {
-      url = "https://" + url;
+
+    if (httpURL) {
+      url = "http://" + url;
     } else {
-      if (httpURL) {
-        url = "http://" + url;
-      } else {
-        url = "https://" + url;
-      }
+      url = "https://" + url;
     }
+
     return url + "/";
   }
 
@@ -435,14 +433,10 @@ class ApiUtils {
     String token = await getToken();
 
     Uri uri;
-    if (!isDesktop()) {
-      uri = urlHttps(baseUrl!, url, parameters);
+    if (httpURL) {
+      uri = urlHttp(baseUrl, url, parameters);
     } else {
-      if (httpURL) {
-        uri = urlHttp(baseUrl, url, parameters);
-      } else {
-        uri = urlHttps(baseUrl, url, parameters);
-      }
+      uri = urlHttps(baseUrl, url, parameters);
     }
 
     try {
@@ -480,14 +474,11 @@ class ApiUtils {
     String token = await getToken();
 
     Uri uri; // = Uri.parse(url);
-    if (!isDesktop()) {
-      uri = urlHttps(baseUrl!, url, parameters);
+
+    if (httpURL) {
+      uri = urlHttp(baseUrl, url, parameters);
     } else {
-      if (httpURL) {
-        uri = urlHttp(baseUrl, url, parameters);
-      } else {
-        uri = urlHttps(baseUrl, url, parameters);
-      }
+      uri = urlHttps(baseUrl, url, parameters);
     }
 
     http.Response response = await http.post(
