@@ -706,7 +706,7 @@ class _ImageUploadButtonState extends State<ImageUploadButton> {
             var ts = TimeUtilities.ISO8601_TS_FORMATTER.format(DateTime.now());
             var dataMap = {
               'field_id': widget.field.id,
-              'band_id': 2,
+              'band_id': FemApi.CAMERA_SENSOR_TYPE_ID,
               'sensor_id': 2,
               'time': ts,
               'image': base64Encode(imageBytes),
