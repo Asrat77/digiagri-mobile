@@ -14,6 +14,7 @@ import 'package:femfields/com/hydrologis/femfields/widgets/plants_widget.dart';
 import 'package:femfields/com/hydrologis/femfields/widgets/plantdata_widgets.dart';
 import 'package:femfields/com/hydrologis/femfields/widgets/designdata_widgets.dart';
 import 'package:femfields/com/hydrologis/femfields/widgets/irrigationdata_widgets.dart';
+import 'package:femfields/com/hydrologis/femfields/widgets/settings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/plugin_api.dart';
 import 'package:latlong2/latlong.dart';
@@ -696,6 +697,14 @@ class _ImageUploadButtonState extends State<ImageUploadButton> {
             _isUploading = false;
             await SmashDialogs.showWarningDialog(context,
                 "It is not yet possible to upload images from desktop");
+            return;
+          }
+          if (FemApi.CAMERA_SENSOR_TYPE_ID == '') {
+            _isUploading = false;
+            await showWarningDialogPage(
+                context, "Please set the type of sensor of your camera",
+                page: const VisualizationSettings());
+
             return;
           }
           var imagePath = await Camera.loadImageFromGallery();
