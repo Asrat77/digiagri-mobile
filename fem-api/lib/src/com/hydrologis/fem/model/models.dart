@@ -14,6 +14,67 @@ abstract class SerializableObj<T> {
   String toJsonString();
 }
 
+/// General class for models with only id and name
+///
+abstract class GeneralSerializable<T>
+    extends SerializableObj<GeneralSerializable> {
+  late int id;
+  late String name;
+
+  @override
+  GeneralSerializable populateFromMap(map) {
+    id = map["id"];
+    name = map["id"];
+    return this;
+  }
+
+  @override
+  Map toMap() {
+    return {
+      "id": id,
+      "name": name,
+    };
+  }
+
+  @override
+  String toJsonString() {
+    JsonEncoder encoder = JsonEncoder.withIndent('  ');
+    return encoder.convert(toMap());
+  }
+}
+
+/// General class for models with only id and name
+///
+abstract class GeneralDescrSerializable<T>
+    extends SerializableObj<GeneralDescrSerializable> {
+  late int id;
+  late String name;
+  late String description;
+
+  @override
+  GeneralDescrSerializable populateFromMap(map) {
+    id = map["id"];
+    name = map["name"];
+    description = map["description"];
+    return this;
+  }
+
+  @override
+  Map toMap() {
+    return {
+      "id": id,
+      "name": name,
+      "description": description,
+    };
+  }
+
+  @override
+  String toJsonString() {
+    JsonEncoder encoder = JsonEncoder.withIndent('  ');
+    return encoder.convert(toMap());
+  }
+}
+
 /// Farm object used in the main view.
 class Farm implements SerializableObj<Farm> {
   late int id;
@@ -525,6 +586,10 @@ class IrrigationData implements SerializableObj<IrrigationData> {
     JsonEncoder encoder = JsonEncoder.withIndent('  ');
     return encoder.convert(toMap());
   }
+}
+
+class RemoteBandData extends GeneralDescrSerializable<RemoteBandData> {
+  RemoteBandData() : super();
 }
 
 class FieldImage {

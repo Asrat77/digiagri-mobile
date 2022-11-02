@@ -342,6 +342,11 @@ class VisualizationSettingsState extends State<VisualizationSettings>
   bool? _allCharts = true;
   bool? _expandCollapsed = false;
   String? _mapsBackgroundName = "OpenStreetMap";
+  String? _cameraSensorType = "";
+  String? _cameraSensorTypeId = "";
+  RemoteBandData? cameraBand;
+  late List<RemoteBandData> allRemoteBands;
+  var femApi;
 
   @override
   void afterFirstLayout(BuildContext context) {
@@ -355,6 +360,11 @@ class VisualizationSettingsState extends State<VisualizationSettings>
         FemApi.APP_EXPAND_COLLAPSABLE, FemDefaultConfig.expandCollapsable);
     String? mapsBackgroundName = await GpPreferences().getString(
         FemMaps.KEY_BACKGROUND_MAP, FemDefaultConfig.mapsBackgroundName);
+    String? cameraSensorType = await GpPreferences().getString(
+        FemApi.CAMERA_SENSOR_TYPE, FemDefaultConfig.cameraSensorType);
+    String? cameraSensorTypeId = await GpPreferences().getString(
+        FemApi.CAMERA_SENSOR_TYPE, FemDefaultConfig.cameraSensorTypeId);
+
     // set it in case it was null
     if (expandCollapse != null) {
       await GpPreferences()
@@ -364,11 +374,21 @@ class VisualizationSettingsState extends State<VisualizationSettings>
       _allCharts = allCharts;
       _expandCollapsed = expandCollapse;
       _mapsBackgroundName = mapsBackgroundName;
+      _cameraSensorType = cameraSensorType;
+      _cameraSensorTypeId = cameraSensorTypeId;
     });
   }
 
   @override
   Widget build(BuildContext context) {
+    ProjectState projectState =
+        Provider.of<ProjectState>(context, listen: true);
+
+    femApi = projectState.getFemApi();
+    if (femApi == null) {
+      return SmashUI.errorWidget("Unable to connect to the server.");
+    }
+
     return Scaffold(
         appBar: AppBar(
           title: Row(
@@ -479,7 +499,83 @@ class VisualizationSettingsState extends State<VisualizationSettings>
                 ],
               ),
             ),
+          ),
+          SizedBox(
+            width: double.infinity,
+            child: Card(
+                margin: SmashUI.defaultMargin(),
+                color: FemColors.mainBackground,
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      FutureBuilder(
+                          builder: (context, projectSnap) {
+                            if (projectSnap.hasError) {
+                              return SmashUI.errorWidget(
+                                  projectSnap.error.toString());
+                            } else if (projectSnap.connectionState ==
+                                    ConnectionState.none ||
+                                projectSnap.data == null) {
+                              return SmashCircularProgress(
+                                  label: "Loading data...");
+                            }
+                            List<Widget> rows =
+                                projectSnap.data! as List<Widget>;
+
+                            return SingleChildScrollView(
+                              child: Column(
+                                children: rows,
+                              ),
+                            );
+                          },
+                          future: getCameraBands(context, projectState))
+                    ])),
           )
         ])));
+  }
+
+  Future<List<Widget>> getCameraBands(
+      BuildContext context, ProjectState projectState) async {
+    allRemoteBands = await femApi.getRemoteBands();
+    for (RemoteBandData band in allRemoteBands) {
+      if (band.id.toString() == _cameraSensorTypeId) {
+        cameraBand = band;
+      }
+    }
+    return <Widget>[
+      Padding(
+          padding: const EdgeInsets.only(left: 20.0),
+          child: SmashUI.normalText('Choose the type of sensor for your camera',
+              bold: true)),
+      Padding(
+          padding: const EdgeInsets.only(left: 20.0),
+          child: DropdownButton<RemoteBandData>(
+            value: cameraBand,
+            icon: const Icon(Icons.arrow_downward),
+            elevation: 16,
+            style: const TextStyle(color: Colors.lightGreen),
+            underline: Container(
+              height: 2,
+              color: Colors.lightGreen,
+            ),
+            onChanged: (RemoteBandData? value) async {
+              // This is called when the user selects an item.
+              await GpPreferences()
+                  .setString(FemApi.CAMERA_SENSOR_TYPE, value!.name);
+              await GpPreferences()
+                  .setString(FemApi.CAMERA_SENSOR_TYPE_ID, value.id.toString());
+              setState(() {
+                cameraBand = value;
+              });
+            },
+            items: allRemoteBands
+                .map<DropdownMenuItem<RemoteBandData>>((RemoteBandData band) {
+              return DropdownMenuItem<RemoteBandData>(
+                value: band,
+                child: Text(band.name),
+              );
+            }).toList(),
+          ))
+    ];
   }
 }

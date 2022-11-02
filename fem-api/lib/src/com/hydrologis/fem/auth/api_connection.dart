@@ -25,6 +25,7 @@ final _rowWatersUrl = _fieldRowsUrl + '/waters/{}';
 final _rowSubfieldWatersUrl = _subfieldRowsUrl + '/waters/{}';
 final _plantFieldDesignsUrl = _fieldPlantsUrl + '/designs/{}';
 final _plantRowDesignsUrl = _fieldRowPlantsUrl + '/designs/{}';
+final _remoteBands = 'api/{}/remote-bands/{}';
 final apiVersion = "v1";
 
 /// The main API object for the project.
@@ -38,6 +39,8 @@ class FemApi extends ApiUtils {
   static const APP_ALL_CHARTS = "true";
   static const APP_EXPAND_COLLAPSABLE = "false";
   static const DEFAULT_BACKGROUND_MAP_NAME = "OpenStreetMap";
+  static const CAMERA_SENSOR_TYPE = "";
+  static const CAMERA_SENSOR_TYPE_ID = "";
 
   /// Get the list of farms from the server.
   ///
@@ -396,6 +399,32 @@ class FemApi extends ApiUtils {
           .toList();
     } else {
       return [IrrigationData()..populateFromMap(watersList)];
+    }
+  }
+
+  Future<List<RemoteBandData>> getRemoteBands(
+      {sensorId, Map<String, dynamic>? error}) async {
+    String url;
+    url = _remoteBands.format([apiVersion, '']);
+    print(url);
+    if (!url.endsWith("/")) {
+      url = url + "/";
+    }
+    if (sensorId != null) {
+      url = url + sensorId.toString() + '/';
+    }
+    print(url);
+    dynamic bandsList = await doGet(url, error: error);
+    print(bandsList);
+    if (error != null && error.isNotEmpty) {
+      return <RemoteBandData>[];
+    }
+    if (bandsList is List) {
+      return bandsList
+          .map((e) => RemoteBandData()..populateFromMap(e))
+          .toList();
+    } else {
+      return [RemoteBandData()..populateFromMap(bandsList)];
     }
   }
 }

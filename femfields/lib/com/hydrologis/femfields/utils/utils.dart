@@ -51,6 +51,8 @@ class FemDefaultConfig {
   static bool allCharts = true;
   static bool expandCollapsable = false;
   static const mapsBackgroundName = "OpenStreetMap";
+  static const cameraSensorType = "";
+  static const cameraSensorTypeId = "";
 }
 
 class FemUI {
