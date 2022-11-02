@@ -295,3 +295,45 @@ class ProgressTileState extends State<ProgressTile> {
     );
   }
 }
+
+/// Show a warning dialog, adding an optional [title] and a [prompt] for the user.
+Future<void> showWarningDialogPage(BuildContext context, String prompt,
+    {String title = "Warning", var page}) async {
+  await showDialog<bool>(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text(
+            title,
+            textAlign: TextAlign.center,
+          ),
+          content: Wrap(
+            children: <Widget>[
+              const Padding(
+                padding: EdgeInsets.all(15.0),
+                child: Icon(
+                  Icons.warning,
+                  color: Colors.orange,
+                  size: SIMPLE_DIALOGS_ICONSIZE,
+                ),
+              ),
+              Text(prompt),
+            ],
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () {
+                if (page == null) {
+                  Navigator.pop(context);
+                } else {
+                  Navigator.pop(context);
+                  Navigator.push(
+                      context, MaterialPageRoute(builder: (context) => page));
+                }
+              },
+              child: const Text('Ok'),
+            )
+          ],
+        );
+      });
+}
