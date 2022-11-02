@@ -465,37 +465,42 @@ class VisualizationSettingsState extends State<VisualizationSettings>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Padding(
-                      padding: const EdgeInsets.only(left: 20.0),
-                      child: SmashUI.normalText('Choose your background maps',
-                          bold: true)),
-                  Padding(
-                      padding: const EdgeInsets.only(left: 20.0),
-                      child: DropdownButton<String>(
-                        value: _mapsBackgroundName,
-                        icon: const Icon(Icons.arrow_downward),
-                        elevation: 16,
-                        style: const TextStyle(color: Colors.lightGreen),
-                        underline: Container(
-                          height: 2,
-                          color: Colors.lightGreen,
-                        ),
-                        onChanged: (String? value) async {
-                          // This is called when the user selects an item.
-                          await GpPreferences()
-                              .setString(FemMaps.KEY_BACKGROUND_MAP, value!);
-                          setState(() {
-                            _mapsBackgroundName = value;
-                          });
-                        },
-                        items: FemMaps.BACKGROUND_MAPS.keys
-                            .map<DropdownMenuItem<String>>((String value) {
-                          return DropdownMenuItem<String>(
-                            value: value,
-                            child: Text(value),
-                          );
-                        }).toList(),
-                      ))
+                  Row(
+                    children: [
+                      Padding(
+                          padding: const EdgeInsets.only(left: 20.0),
+                          child: SmashUI.normalText(
+                              'Choose your background maps',
+                              bold: true)),
+                      Padding(
+                          padding: const EdgeInsets.only(left: 20.0),
+                          child: DropdownButton<String>(
+                            value: _mapsBackgroundName,
+                            icon: const Icon(Icons.arrow_downward),
+                            elevation: 16,
+                            style: const TextStyle(color: Colors.lightGreen),
+                            underline: Container(
+                              height: 2,
+                              color: Colors.lightGreen,
+                            ),
+                            onChanged: (String? value) async {
+                              // This is called when the user selects an item.
+                              await GpPreferences().setString(
+                                  FemMaps.KEY_BACKGROUND_MAP, value!);
+                              setState(() {
+                                _mapsBackgroundName = value;
+                              });
+                            },
+                            items: FemMaps.BACKGROUND_MAPS.keys
+                                .map<DropdownMenuItem<String>>((String value) {
+                              return DropdownMenuItem<String>(
+                                value: value,
+                                child: Text(value),
+                              );
+                            }).toList(),
+                          ))
+                    ],
+                  )
                 ],
               ),
             ),
@@ -543,41 +548,46 @@ class VisualizationSettingsState extends State<VisualizationSettings>
       }
     }
     return <Widget>[
-      Padding(
-          padding: const EdgeInsets.only(left: 20.0),
-          child: SmashUI.normalText('Choose the type of sensor for your camera',
-              bold: true)),
-      Padding(
-          padding: const EdgeInsets.only(left: 20.0),
-          child: DropdownButton<RemoteBandData>(
-            value: cameraBand,
-            icon: const Icon(Icons.arrow_downward),
-            elevation: 16,
-            style: const TextStyle(color: Colors.lightGreen),
-            underline: Container(
-              height: 2,
-              color: Colors.lightGreen,
-            ),
-            onChanged: (RemoteBandData? value) async {
-              // This is called when the user selects an item.
-              await GpPreferences()
-                  .setString(FemApi.CAMERA_SENSOR_TYPE, value!.name);
-              await GpPreferences()
-                  .setString(FemApi.CAMERA_SENSOR_TYPE_ID, value.id.toString());
-              setState(() {
-                cameraBand = value;
-                _cameraSensorTypeId = value.id.toString();
-                _cameraSensorType = value.name;
-              });
-            },
-            items: allRemoteBands
-                .map<DropdownMenuItem<RemoteBandData>>((RemoteBandData band) {
-              return DropdownMenuItem<RemoteBandData>(
-                value: band,
-                child: Text(band.name),
-              );
-            }).toList(),
-          ))
+      Row(
+        children: [
+          Padding(
+              padding: const EdgeInsets.only(left: 20.0),
+              child: SmashUI.normalText(
+                  'Choose the type of sensor for your camera',
+                  bold: true)),
+          Padding(
+              padding: const EdgeInsets.only(left: 20.0),
+              child: DropdownButton<RemoteBandData>(
+                value: cameraBand,
+                icon: const Icon(Icons.arrow_downward),
+                elevation: 16,
+                style: const TextStyle(color: Colors.lightGreen),
+                underline: Container(
+                  height: 2,
+                  color: Colors.lightGreen,
+                ),
+                onChanged: (RemoteBandData? value) async {
+                  // This is called when the user selects an item.
+                  await GpPreferences()
+                      .setString(FemApi.CAMERA_SENSOR_TYPE, value!.name);
+                  await GpPreferences().setString(
+                      FemApi.CAMERA_SENSOR_TYPE_ID, value.id.toString());
+                  setState(() {
+                    cameraBand = value;
+                    _cameraSensorTypeId = value.id.toString();
+                    _cameraSensorType = value.name;
+                  });
+                },
+                items: allRemoteBands.map<DropdownMenuItem<RemoteBandData>>(
+                    (RemoteBandData band) {
+                  return DropdownMenuItem<RemoteBandData>(
+                    value: band,
+                    child: Text(band.name),
+                  );
+                }).toList(),
+              ))
+        ],
+      )
     ];
   }
 }
