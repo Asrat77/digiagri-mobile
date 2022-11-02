@@ -26,6 +26,7 @@ final _rowSubfieldWatersUrl = _subfieldRowsUrl + '/waters/{}';
 final _plantFieldDesignsUrl = _fieldPlantsUrl + '/designs/{}';
 final _plantRowDesignsUrl = _fieldRowPlantsUrl + '/designs/{}';
 final _remoteBands = 'api/{}/remote-bands/{}';
+final _farmSensors = _farmsUrl + 'sensors/{}';
 final apiVersion = "v1";
 
 /// The main API object for the project.
@@ -425,6 +426,30 @@ class FemApi extends ApiUtils {
           .toList();
     } else {
       return [RemoteBandData()..populateFromMap(bandsList)];
+    }
+  }
+
+  Future<List<RemoteSensor>> getRemoteSensors(
+      {sensorId, Map<String, dynamic>? error}) async {
+    String url;
+    url = _farmSensors.format([apiVersion, '']);
+    print(url);
+    if (!url.endsWith("/")) {
+      url = url + "/";
+    }
+    if (sensorId != null) {
+      url = url + sensorId.toString() + '/';
+    }
+    print(url);
+    dynamic bandsList = await doGet(url, error: error);
+    print(bandsList);
+    if (error != null && error.isNotEmpty) {
+      return <RemoteSensor>[];
+    }
+    if (bandsList is List) {
+      return bandsList.map((e) => RemoteSensor()..populateFromMap(e)).toList();
+    } else {
+      return [RemoteSensor()..populateFromMap(bandsList)];
     }
   }
 }

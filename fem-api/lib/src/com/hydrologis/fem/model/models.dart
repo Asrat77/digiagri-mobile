@@ -592,6 +592,44 @@ class RemoteBandData extends GeneralDescrSerializable<RemoteBandData> {
   RemoteBandData() : super();
 }
 
+class RemoteSensor implements SerializableObj<RemoteSensor> {
+  late int id;
+  late String name;
+  late String description;
+  late String uid;
+  late String url;
+  late int farmId;
+
+  @override
+  RemoteSensor populateFromMap(map) {
+    id = map["id"];
+    name = map["name"];
+    description = map["description"];
+    uid = map["uid"];
+    url = map["url"];
+    farmId = map["farm"];
+    return this;
+  }
+
+  @override
+  Map toMap() {
+    return {
+      "id": id,
+      "name": name,
+      "description": description,
+      "uid": uid,
+      "url": url,
+      "farm": farmId
+    };
+  }
+
+  @override
+  String toJsonString() {
+    JsonEncoder encoder = JsonEncoder.withIndent('  ');
+    return encoder.convert(toMap());
+  }
+}
+
 class FieldImage {
   late int id;
   late String sensor;

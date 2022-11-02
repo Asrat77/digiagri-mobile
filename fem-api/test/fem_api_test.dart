@@ -184,6 +184,13 @@ void main() {
       }
     });
 
+    test('Test remote sensors url', () async {
+      List<RemoteSensor> sensors = await femApi!.getRemoteSensors();
+      for (RemoteSensor sens in sensors) {
+        print(sens.name);
+      }
+    });
+
     // test('Test field image', () async {
     //   var farmId = 1;
     //   var fieldId = 3;
