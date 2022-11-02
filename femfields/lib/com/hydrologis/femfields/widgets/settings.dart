@@ -566,6 +566,8 @@ class VisualizationSettingsState extends State<VisualizationSettings>
                   .setString(FemApi.CAMERA_SENSOR_TYPE_ID, value.id.toString());
               setState(() {
                 cameraBand = value;
+                _cameraSensorTypeId = value.id.toString();
+                _cameraSensorType = value.name;
               });
             },
             items: allRemoteBands
