@@ -25,6 +25,8 @@ final _rowWatersUrl = _fieldRowsUrl + '/waters/{}';
 final _rowSubfieldWatersUrl = _subfieldRowsUrl + '/waters/{}';
 final _plantFieldDesignsUrl = _fieldPlantsUrl + '/designs/{}';
 final _plantRowDesignsUrl = _fieldRowPlantsUrl + '/designs/{}';
+final _remoteBands = 'api/{}/remote-bands/{}';
+final _farmSensors = _farmsUrl + 'sensors/{}';
 final apiVersion = "v1";
 
 /// The main API object for the project.
@@ -38,6 +40,8 @@ class FemApi extends ApiUtils {
   static const APP_ALL_CHARTS = "true";
   static const APP_EXPAND_COLLAPSABLE = "false";
   static const DEFAULT_BACKGROUND_MAP_NAME = "OpenStreetMap";
+  static const CAMERA_SENSOR_TYPE = "";
+  static const CAMERA_SENSOR_TYPE_ID = "";
 
   /// Get the list of farms from the server.
   ///
@@ -192,15 +196,13 @@ class FemApi extends ApiUtils {
     url = url + imageId.toString();
     String? baseUrl = getBaseUrl();
     url = baseUrl! + "/" + url;
-    if (!isDesktop()) {
-      url = "https://" + url;
+
+    if (httpURL) {
+      url = "http://" + url;
     } else {
-      if (httpURL) {
-        url = "http://" + url;
-      } else {
-        url = "https://" + url;
-      }
+      url = "https://" + url;
     }
+
     return url + "/";
   }
 
@@ -222,6 +224,14 @@ class FemApi extends ApiUtils {
       return imageData['image'];
     }
     return "";
+  }
+
+  Future<String> postFieldImage(imageData, farmId, fieldId) async {
+    var url = _fieldImagesUrl
+        .format([apiVersion, farmId.toString(), fieldId.toString()]);
+
+    dynamic response = await doPost(url, imageData);
+    return response.body;
   }
 
   /// Get the list of rows for a field from the server.
@@ -392,6 +402,56 @@ class FemApi extends ApiUtils {
       return [IrrigationData()..populateFromMap(watersList)];
     }
   }
+
+  Future<List<RemoteBandData>> getRemoteBands(
+      {sensorId, Map<String, dynamic>? error}) async {
+    String url;
+    url = _remoteBands.format([apiVersion, '']);
+    print(url);
+    if (!url.endsWith("/")) {
+      url = url + "/";
+    }
+    if (sensorId != null) {
+      url = url + sensorId.toString() + '/';
+    }
+    print(url);
+    dynamic bandsList = await doGet(url, error: error);
+    print(bandsList);
+    if (error != null && error.isNotEmpty) {
+      return <RemoteBandData>[];
+    }
+    if (bandsList is List) {
+      return bandsList
+          .map((e) => RemoteBandData()..populateFromMap(e))
+          .toList();
+    } else {
+      return [RemoteBandData()..populateFromMap(bandsList)];
+    }
+  }
+
+  Future<List<RemoteSensor>> getRemoteSensors(
+      {sensorId, Map<String, dynamic>? error}) async {
+    String url;
+    url = _farmSensors.format([apiVersion, '']);
+    print(url);
+    if (!url.endsWith("/")) {
+      url = url + "/";
+    }
+    if (sensorId != null) {
+      url = url + sensorId.toString() + '/';
+    }
+    print(url);
+    dynamic bandsList = await doGet(url, error: error);
+    print(bandsList);
+    if (error != null && error.isNotEmpty) {
+      return <RemoteSensor>[];
+    }
+    if (bandsList is List) {
+      return bandsList.map((e) => RemoteSensor()..populateFromMap(e)).toList();
+    } else {
+      return [RemoteSensor()..populateFromMap(bandsList)];
+    }
+  }
 }
 
 /// Utils class to perform GETs and POSTs and retrieve the auth token.
@@ -427,14 +487,10 @@ class ApiUtils {
     String token = await getToken();
 
     Uri uri;
-    if (!isDesktop()) {
-      uri = urlHttps(baseUrl!, url, parameters);
+    if (httpURL) {
+      uri = urlHttp(baseUrl, url, parameters);
     } else {
-      if (httpURL) {
-        uri = urlHttp(baseUrl, url, parameters);
-      } else {
-        uri = urlHttps(baseUrl, url, parameters);
-      }
+      uri = urlHttps(baseUrl, url, parameters);
     }
 
     try {
@@ -471,14 +527,21 @@ class ApiUtils {
     String? baseUrl = getBaseUrl();
     String token = await getToken();
 
-    var uri = Uri.parse(baseUrl! + url);
+    Uri uri; // = Uri.parse(url);
+
+    if (httpURL) {
+      uri = urlHttp(baseUrl, url, parameters);
+    } else {
+      uri = urlHttps(baseUrl, url, parameters);
+    }
+
     http.Response response = await http.post(
       uri,
       headers: <String, String>{
         'Content-Type': 'application/json; charset=UTF-8',
         "Authorization": "TOKEN $token",
       },
-      body: jsonEncode(parameters),
+      body: jsonEncode(data),
     );
 
     if (response.statusCode != 200) {

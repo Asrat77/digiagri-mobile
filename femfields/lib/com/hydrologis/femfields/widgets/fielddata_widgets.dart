@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:dart_hydrologis_utils/dart_hydrologis_utils.dart';
 import 'package:fem_api/fem_api.dart';
 import 'package:femfields/com/hydrologis/femfields/core/gps_position_plugin.dart';
 import 'package:femfields/com/hydrologis/femfields/core/models.dart';
@@ -13,6 +14,7 @@ import 'package:femfields/com/hydrologis/femfields/widgets/plants_widget.dart';
 import 'package:femfields/com/hydrologis/femfields/widgets/plantdata_widgets.dart';
 import 'package:femfields/com/hydrologis/femfields/widgets/designdata_widgets.dart';
 import 'package:femfields/com/hydrologis/femfields/widgets/irrigationdata_widgets.dart';
+import 'package:femfields/com/hydrologis/femfields/widgets/settings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/plugin_api.dart';
 import 'package:latlong2/latlong.dart';
@@ -346,6 +348,10 @@ class _FieldDataPageState extends State<FieldDataPage> {
 
     var token = await femApi.getToken();
 
+    var addImageButton = Padding(
+      padding: const EdgeInsets.only(right: 8.0),
+      child: ImageUploadButton(farmId, field),
+    );
     Container? tabButtons;
     if (imagesList.isNotEmpty) {
       var imageButton = TextButton(
@@ -395,7 +401,15 @@ class _FieldDataPageState extends State<FieldDataPage> {
         height: 80,
         color: FemColors.mainDecorations,
         child: ButtonBar(
-          children: [imageButton],
+          children: [addImageButton, imageButton],
+        ),
+      );
+    } else {
+      tabButtons = Container(
+        height: 80,
+        color: FemColors.mainDecorations,
+        child: ButtonBar(
+          children: [addImageButton],
         ),
       );
     }
@@ -409,9 +423,10 @@ class _FieldDataPageState extends State<FieldDataPage> {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (tabButtons != null) tabButtons,
-          SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
+          SizedBox(
+            height: height - 100,
+            child: ListView(
+              shrinkWrap: true,
               children: infoTiles,
             ),
           ),
@@ -651,5 +666,93 @@ class _FieldDataPageState extends State<FieldDataPage> {
       mainAxisSize: MainAxisSize.min,
       children: widgets,
     );
+  }
+}
+
+class ImageUploadButton extends StatefulWidget {
+  final Field field;
+  final int farmId;
+  const ImageUploadButton(this.farmId, this.field, {Key? key})
+      : super(key: key);
+
+  @override
+  State<ImageUploadButton> createState() => _ImageUploadButtonState();
+}
+
+class _ImageUploadButtonState extends State<ImageUploadButton> {
+  bool _isUploading = false;
+
+  @override
+  Widget build(BuildContext context) {
+    ProjectState projectState =
+        Provider.of<ProjectState>(context, listen: false);
+    var femApi = projectState.getFemApi();
+
+    if (!_isUploading) {
+      return IconButton(
+        onPressed: () async {
+          _isUploading = true;
+          setState(() {});
+          if (isDesktop()) {
+            _isUploading = false;
+            await SmashDialogs.showWarningDialog(context,
+                "It is not yet possible to upload images from desktop");
+            return;
+          }
+          if (FemApi.CAMERA_SENSOR_TYPE_ID == '') {
+            _isUploading = false;
+            await showWarningDialogPage(
+                context, "Please set the type of sensor of your camera",
+                page: const VisualizationSettings());
+
+            return;
+          }
+          var imagePath = await Camera.loadImageFromGallery();
+          if (imagePath != null) {
+            // var imageName = FileUtilities.nameFromFile(imagePath, true);
+            var imageBytes = ImageUtilities.bytesFromImageFile(imagePath);
+
+            var ts = TimeUtilities.ISO8601_TS_FORMATTER.format(DateTime.now());
+            var dataMap = {
+              'field_id': widget.field.id,
+              'band_id': FemApi.CAMERA_SENSOR_TYPE_ID,
+              'sensor_id': 2,
+              'time': ts,
+              'image': base64Encode(imageBytes),
+            };
+
+            try {
+              await femApi!
+                  .postFieldImage(dataMap, widget.farmId, widget.field.id);
+              _isUploading = true;
+            } catch (e) {
+              print(e);
+              if (!mounted) return;
+              await SmashDialogs.showErrorDialog(
+                  context, "Could not upload picture to server.");
+              _isUploading = false;
+            }
+          } else {
+            _isUploading = false;
+            if (!mounted) return;
+            await SmashDialogs.showWarningDialog(
+                context, "Could not take picture from gallery");
+          }
+          setState(() {});
+        },
+        icon: Icon(
+          MdiIcons.plusCircleOutline,
+          color: FemColors.mainBackground,
+          size: 36,
+        ),
+      );
+    } else {
+      return const Center(
+        child: CircularProgressIndicator(
+          backgroundColor: Colors.white,
+          color: Colors.red,
+        ),
+      );
+    }
   }
 }

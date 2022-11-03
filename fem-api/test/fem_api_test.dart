@@ -177,6 +177,20 @@ void main() {
       print(fieldImageUrl);
     });
 
+    test('Test remote bands url', () async {
+      List<RemoteBandData> bands = await femApi!.getRemoteBands();
+      for (RemoteBandData band in bands) {
+        print(band.name);
+      }
+    });
+
+    test('Test remote sensors url', () async {
+      List<RemoteSensor> sensors = await femApi!.getRemoteSensors();
+      for (RemoteSensor sens in sensors) {
+        print(sens.name);
+      }
+    });
+
     // test('Test field image', () async {
     //   var farmId = 1;
     //   var fieldId = 3;
