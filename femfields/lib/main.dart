@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:fem_api/fem_api.dart';
-import 'package:femfields/com/hydrologis/femfields/core/models.dart';
+import 'package:femfields/com/hydrologis/femfields/core/models.dart' as FM;
 import 'package:femfields/com/hydrologis/femfields/utils/utils.dart';
 import 'package:femfields/com/hydrologis/femfields/widgets/about.dart';
 import 'package:femfields/com/hydrologis/femfields/widgets/fields_widgets.dart';
@@ -19,8 +19,8 @@ void main() {
 MultiProvider getMainWidget() {
   return MultiProvider(
     providers: [
-      ChangeNotifierProvider(create: (_) => ProjectState()),
-      ChangeNotifierProvider(create: (_) => GpsState())
+      ChangeNotifierProvider(create: (_) => FM.ProjectState()),
+      ChangeNotifierProvider(create: (_) => FM.GpsState())
     ],
     child: const FemFieldsApp(),
   );
@@ -189,8 +189,8 @@ class _FemHomePageState extends State<FemHomePage> {
 
   @override
   Widget build(BuildContext context) {
-    ProjectState projectState =
-        Provider.of<ProjectState>(context, listen: true);
+    FM.ProjectState projectState =
+        Provider.of<FM.ProjectState>(context, listen: true);
     _screenWidth = ScreenUtilities.getWidth(context);
     Widget? mainWidget;
     if (projectState.getToken() == null) {
@@ -225,7 +225,7 @@ class _FemHomePageState extends State<FemHomePage> {
     );
   }
 
-  Widget farmWidget(ProjectState projectState) {
+  Widget farmWidget(FM.ProjectState projectState) {
     return FutureBuilder(
       builder: (context, projectSnap) {
         if (projectSnap.hasError) {
@@ -247,7 +247,7 @@ class _FemHomePageState extends State<FemHomePage> {
   }
 
   Future<List<Widget>> getFarms(
-      BuildContext context, ProjectState projectState) async {
+      BuildContext context, FM.ProjectState projectState) async {
     List<Widget> rows = [];
 
     var femApi = projectState.getFemApi();
