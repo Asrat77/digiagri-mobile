@@ -47,8 +47,8 @@ class _FieldDataPageState extends State<FieldDataPage> {
 
   @override
   Widget build(BuildContext context) {
-    ProjectState projectState =
-        Provider.of<ProjectState>(context, listen: true);
+    FemProjectState projectState =
+        Provider.of<FemProjectState>(context, listen: true);
     _isLandscape = !ScreenUtilities.isPortrait(context);
     _isLargeScreen = !ScreenUtilities.isLargeScreen(context);
 
@@ -93,8 +93,8 @@ class _FieldDataPageState extends State<FieldDataPage> {
 
   /// Get the data from the server for a given [farmId] and [field] and generate
   /// all widgets from these.
-  Future<Widget> _getFieldData(BuildContext context, ProjectState projectState,
-      int farmId, Field field) async {
+  Future<Widget> _getFieldData(BuildContext context,
+      FemProjectState projectState, int farmId, Field field) async {
     List<Widget> widgets = [];
     var femApi = projectState.getFemApi();
     if (femApi == null) {
@@ -684,8 +684,8 @@ class _ImageUploadButtonState extends State<ImageUploadButton> {
 
   @override
   Widget build(BuildContext context) {
-    ProjectState projectState =
-        Provider.of<ProjectState>(context, listen: false);
+    FemProjectState projectState =
+        Provider.of<FemProjectState>(context, listen: false);
     var femApi = projectState.getFemApi();
 
     if (!_isUploading) {

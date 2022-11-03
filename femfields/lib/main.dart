@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:fem_api/fem_api.dart';
-import 'package:femfields/com/hydrologis/femfields/core/models.dart' as FM;
+import 'package:femfields/com/hydrologis/femfields/core/models.dart';
 import 'package:femfields/com/hydrologis/femfields/utils/utils.dart';
 import 'package:femfields/com/hydrologis/femfields/widgets/about.dart';
 import 'package:femfields/com/hydrologis/femfields/widgets/fields_widgets.dart';
@@ -19,8 +19,8 @@ void main() {
 MultiProvider getMainWidget() {
   return MultiProvider(
     providers: [
-      ChangeNotifierProvider(create: (_) => FM.ProjectState()),
-      ChangeNotifierProvider(create: (_) => FM.GpsState())
+      ChangeNotifierProvider(create: (_) => FemProjectState()),
+      ChangeNotifierProvider(create: (_) => FemGpsState())
     ],
     child: const FemFieldsApp(),
   );
@@ -163,7 +163,7 @@ class WelcomeWidgetState extends State<WelcomeWidget> {
 
   Future<String?> _enableGps(BuildContext context) async {
     try {
-      GpsState gpsState = Provider.of<GpsState>(context, listen: false);
+      FemGpsState gpsState = Provider.of<FemGpsState>(context, listen: false);
       gpsState.init();
     } on Exception catch (e, s) {
       var msg = "Error while activating GPS.";
@@ -189,8 +189,8 @@ class _FemHomePageState extends State<FemHomePage> {
 
   @override
   Widget build(BuildContext context) {
-    FM.ProjectState projectState =
-        Provider.of<FM.ProjectState>(context, listen: true);
+    FemProjectState projectState =
+        Provider.of<FemProjectState>(context, listen: true);
     _screenWidth = ScreenUtilities.getWidth(context);
     Widget? mainWidget;
     if (projectState.getToken() == null) {
@@ -225,7 +225,7 @@ class _FemHomePageState extends State<FemHomePage> {
     );
   }
 
-  Widget farmWidget(FM.ProjectState projectState) {
+  Widget farmWidget(FemProjectState projectState) {
     return FutureBuilder(
       builder: (context, projectSnap) {
         if (projectSnap.hasError) {
@@ -247,7 +247,7 @@ class _FemHomePageState extends State<FemHomePage> {
   }
 
   Future<List<Widget>> getFarms(
-      BuildContext context, FM.ProjectState projectState) async {
+      BuildContext context, FemProjectState projectState) async {
     List<Widget> rows = [];
 
     var femApi = projectState.getFemApi();

@@ -10,7 +10,7 @@ import 'package:smashlibs/smashlibs.dart';
 ///
 /// From here the [FemApi] can be accessed, the token can be set and retrieved,
 /// the login can be performed to get a token.
-class ProjectState extends ChangeNotifier {
+class FemProjectState extends ChangeNotifier {
   String? _authToken;
   FemApi? _femApi;
 
@@ -98,7 +98,7 @@ class ProjectState extends ChangeNotifier {
 /// Current Gps Status.
 ///
 /// Provides tracking of position and parameters related to GPS state.
-class GpsState extends ChangeNotifier {
+class FemGpsState extends ChangeNotifier {
   StreamSubscription<Position>? positionStream;
   Position? lastPosition;
   int lastPositionTs = 0;

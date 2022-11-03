@@ -38,8 +38,8 @@ class _RowDataPageState extends State<RowDataPage> {
 
   @override
   Widget build(BuildContext context) {
-    ProjectState projectState =
-        Provider.of<ProjectState>(context, listen: true);
+    FemProjectState projectState =
+        Provider.of<FemProjectState>(context, listen: true);
     _isLandscape = !ScreenUtilities.isPortrait(context);
     _isLargeScreen = !ScreenUtilities.isLargeScreen(context);
 
@@ -84,7 +84,7 @@ class _RowDataPageState extends State<RowDataPage> {
 
   /// Get the data from the server for a given [farmId] and [field] and generate
   /// all widgets from these.
-  Future<Widget> _getRowData(BuildContext context, ProjectState projectState,
+  Future<Widget> _getRowData(BuildContext context, FemProjectState projectState,
       int farmId, Field field, FieldRow row) async {
     List<Widget> widgets = [];
     List<IrrigationData>? irriList;

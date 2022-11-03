@@ -24,8 +24,8 @@ class _FieldsPageState extends State<FieldsPage> {
 
   @override
   Widget build(BuildContext context) {
-    ProjectState projectState =
-        Provider.of<ProjectState>(context, listen: true);
+    FemProjectState projectState =
+        Provider.of<FemProjectState>(context, listen: true);
     _screenWidth = ScreenUtilities.getWidth(context);
     _isLargeScreen = ScreenUtilities.isLargeScreen(context);
 
@@ -72,7 +72,7 @@ class _FieldsPageState extends State<FieldsPage> {
   /// Get the fields data from the server for a given [farmId] and generate
   /// all widgets from these.
   Future<List<Widget>> getFields(
-      BuildContext context, ProjectState projectState, int farmId) async {
+      BuildContext context, FemProjectState projectState, int farmId) async {
     List<Widget> rows = [];
     var femApi = projectState.getFemApi();
     if (femApi == null) {

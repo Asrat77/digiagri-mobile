@@ -36,8 +36,8 @@ class _DesignDataPageState extends State<DesignDataPage> {
 
   @override
   Widget build(BuildContext context) {
-    ProjectState projectState =
-        Provider.of<ProjectState>(context, listen: true);
+    FemProjectState projectState =
+        Provider.of<FemProjectState>(context, listen: true);
     _isLandscape = !ScreenUtilities.isPortrait(context);
 
     Widget? mainWidget;
@@ -97,7 +97,7 @@ class _DesignDataPageState extends State<DesignDataPage> {
   /// all widgets from these.
   Future<Widget> _getDesignData(
       BuildContext context,
-      ProjectState projectState,
+      FemProjectState projectState,
       int farmId,
       Field field,
       int designId,

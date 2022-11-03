@@ -35,8 +35,8 @@ class _IrrigationDataPageState extends State<IrrigationDataPage> {
 
   @override
   Widget build(BuildContext context) {
-    ProjectState projectState =
-        Provider.of<ProjectState>(context, listen: true);
+    FemProjectState projectState =
+        Provider.of<FemProjectState>(context, listen: true);
     _isLandscape = !ScreenUtilities.isPortrait(context);
 
     Widget? mainWidget;
@@ -96,7 +96,7 @@ class _IrrigationDataPageState extends State<IrrigationDataPage> {
   /// all widgets from these.
   Future<Widget> _getIrrigationData(
     BuildContext context,
-    ProjectState projectState,
+    FemProjectState projectState,
     int farmId,
     Field field,
     int irrigationId,

@@ -41,8 +41,8 @@ class _PlantDataPageState extends State<PlantDataPage> {
 
   @override
   Widget build(BuildContext context) {
-    ProjectState projectState =
-        Provider.of<ProjectState>(context, listen: true);
+    FemProjectState projectState =
+        Provider.of<FemProjectState>(context, listen: true);
     _isLandscape = !ScreenUtilities.isPortrait(context);
     _isLargeScreen = !ScreenUtilities.isLargeScreen(context);
 
@@ -93,8 +93,13 @@ class _PlantDataPageState extends State<PlantDataPage> {
 
   /// Get the data from the server for a given [farmId] and [field] and generate
   /// all widgets from these.
-  Future<Widget> _getPlantData(BuildContext context, ProjectState projectState,
-      int farmId, Field field, FieldPlant plant, FieldRow? row) async {
+  Future<Widget> _getPlantData(
+      BuildContext context,
+      FemProjectState projectState,
+      int farmId,
+      Field field,
+      FieldPlant plant,
+      FieldRow? row) async {
     List<Widget> widgets = [];
     List<DesignData>? designList;
     var femApi = projectState.getFemApi();

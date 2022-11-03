@@ -53,7 +53,7 @@ class GpsPositionLayer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    GpsState gpsState = Provider.of<GpsState>(context, listen: false);
+    FemGpsState gpsState = Provider.of<FemGpsState>(context, listen: false);
 
     return CustomPaint(
       painter: CurrentGpsPositionPainter(gpsPositionLayerOpts, gpsState, map),
@@ -64,7 +64,7 @@ class GpsPositionLayer extends StatelessWidget {
 /// A custom painter to draw the gps position.
 class CurrentGpsPositionPainter extends CustomPainter {
   MapState map;
-  GpsState gpsState;
+  FemGpsState gpsState;
   GpsPositionPluginOption gpsPositionLayerOpts;
   Paint paintStrokeWhite = Paint()
     ..color = Colors.white

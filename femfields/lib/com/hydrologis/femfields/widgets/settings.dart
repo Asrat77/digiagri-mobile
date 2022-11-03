@@ -123,8 +123,8 @@ class ServerSettingsState extends State<ServerSettings> with AfterLayoutMixin {
 
   @override
   Widget build(BuildContext context) {
-    ProjectState projectState =
-        Provider.of<ProjectState>(context, listen: true);
+    FemProjectState projectState =
+        Provider.of<FemProjectState>(context, listen: true);
 
     var p = SmashUI.DEFAULT_PADDING;
     return Scaffold(
@@ -383,8 +383,8 @@ class VisualizationSettingsState extends State<VisualizationSettings>
 
   @override
   Widget build(BuildContext context) {
-    ProjectState projectState =
-        Provider.of<ProjectState>(context, listen: true);
+    FemProjectState projectState =
+        Provider.of<FemProjectState>(context, listen: true);
 
     _isLandscape = !ScreenUtilities.isPortrait(context);
 
@@ -590,7 +590,7 @@ class VisualizationSettingsState extends State<VisualizationSettings>
   }
 
   Future<List<Widget>> getCameraBands(
-      BuildContext context, ProjectState projectState) async {
+      BuildContext context, FemProjectState projectState) async {
     allRemoteBands = await femApi.getRemoteBands();
     for (RemoteBandData band in allRemoteBands) {
       if (band.id.toString() == _cameraSensorTypeId) {
