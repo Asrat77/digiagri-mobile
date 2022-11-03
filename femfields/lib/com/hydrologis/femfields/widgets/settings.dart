@@ -4,6 +4,8 @@
  * found in the LICENSE file.
  */
 
+import 'dart:convert';
+
 import 'package:after_layout/after_layout.dart';
 import 'package:fem_api/fem_api.dart';
 import 'package:femfields/com/hydrologis/femfields/core/models.dart';
@@ -342,12 +344,12 @@ class VisualizationSettingsState extends State<VisualizationSettings>
   bool? _allCharts = true;
   bool? _expandCollapsed = false;
   String? _mapsBackgroundName = "OpenStreetMap";
-  String? _cameraSensorType = "";
-  String? _cameraSensorTypeId = "";
   Widget? backgroundMapWidget;
   late bool _isLandscape;
-  RemoteBandData? cameraBand;
-  late List<RemoteBandData> allRemoteBands;
+  List<RemoteBandData> _remoteBandDataList = [];
+  late RemoteBandData _selectedRemoteBandData;
+  List<RemoteSensor> _remoteSensorList = [];
+  late RemoteSensor _selectedRemoteSensor;
   var femApi;
 
   @override
@@ -362,10 +364,46 @@ class VisualizationSettingsState extends State<VisualizationSettings>
         FemApi.APP_EXPAND_COLLAPSABLE, FemDefaultConfig.expandCollapsable);
     String? mapsBackgroundName = await GpPreferences().getString(
         FemMaps.KEY_BACKGROUND_MAP, FemDefaultConfig.mapsBackgroundName);
-    String? cameraSensorType = await GpPreferences().getString(
-        FemApi.CAMERA_SENSOR_TYPE, FemDefaultConfig.cameraSensorType);
-    String? cameraSensorTypeId = await GpPreferences().getString(
-        FemApi.CAMERA_SENSOR_TYPE, FemDefaultConfig.cameraSensorTypeId);
+
+    // get remote band data info
+    String? remoteBandDataJson =
+        await GpPreferences().getString(FemApi.FEMAPI_KEY_REMOTEBAND, null);
+    if (remoteBandDataJson != null) {
+      List<dynamic> remoteBandDataMapsList = jsonDecode(remoteBandDataJson);
+      _remoteBandDataList = remoteBandDataMapsList
+          .map((e) => RemoteBandData().populateFromMap(e))
+          .toList();
+    }
+    String? selectedRemoteBandDataJson = await GpPreferences()
+        .getString(FemApi.FEMAPI_KEY_REMOTEBAND_SELECTED, null);
+    if (selectedRemoteBandDataJson != null) {
+      _selectedRemoteBandData = RemoteBandData()
+          .populateFromMap(jsonDecode(selectedRemoteBandDataJson));
+    } else {
+      _selectedRemoteBandData = _remoteBandDataList[0];
+      await GpPreferences().setString(FemApi.FEMAPI_KEY_REMOTEBAND_SELECTED,
+          _selectedRemoteBandData.toJsonString());
+    }
+
+    // get remote band data info
+    String? remoteSensorJson =
+        await GpPreferences().getString(FemApi.FEMAPI_KEY_REMOTESENSOR, null);
+    if (remoteSensorJson != null) {
+      List<dynamic> remoteSensorMapsList = jsonDecode(remoteSensorJson);
+      _remoteSensorList = remoteSensorMapsList
+          .map((e) => RemoteSensor().populateFromMap(e))
+          .toList();
+    }
+    String? selectedRemoteSensorJson = await GpPreferences()
+        .getString(FemApi.FEMAPI_KEY_REMOTESENSOR_SELECTED, null);
+    if (selectedRemoteSensorJson != null) {
+      _selectedRemoteSensor =
+          RemoteSensor().populateFromMap(jsonDecode(selectedRemoteSensorJson));
+    } else {
+      _selectedRemoteSensor = _remoteSensorList[0];
+      await GpPreferences().setString(FemApi.FEMAPI_KEY_REMOTESENSOR_SELECTED,
+          _selectedRemoteSensor.toJsonString());
+    }
 
     // set it in case it was null
     if (expandCollapse != null) {
@@ -376,8 +414,6 @@ class VisualizationSettingsState extends State<VisualizationSettings>
       _allCharts = allCharts;
       _expandCollapsed = expandCollapse;
       _mapsBackgroundName = mapsBackgroundName;
-      _cameraSensorType = cameraSensorType;
-      _cameraSensorTypeId = cameraSensorTypeId;
     });
   }
 
@@ -591,14 +627,45 @@ class VisualizationSettingsState extends State<VisualizationSettings>
 
   Future<List<Widget>> getCameraBands(
       BuildContext context, FemProjectState projectState) async {
-    allRemoteBands = await femApi.getRemoteBands();
-    for (RemoteBandData band in allRemoteBands) {
-      if (band.id.toString() == _cameraSensorTypeId) {
-        cameraBand = band;
-      }
-    }
     if (_isLandscape) {
       return <Widget>[
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+                padding: const EdgeInsets.only(left: 20.0),
+                child: SmashUI.normalText('Choose the type of band data',
+                    bold: true)),
+            Padding(
+                padding: const EdgeInsets.only(left: 20.0),
+                child: DropdownButton<RemoteBandData>(
+                  value: _selectedRemoteBandData,
+                  icon: const Icon(Icons.arrow_downward),
+                  elevation: 16,
+                  style: const TextStyle(color: Colors.lightGreen),
+                  underline: Container(
+                    height: 2,
+                    color: Colors.lightGreen,
+                  ),
+                  onChanged: (RemoteBandData? value) async {
+                    // This is called when the user selects an item.
+                    _selectedRemoteBandData = value!;
+                    await GpPreferences().setString(
+                        FemApi.FEMAPI_KEY_REMOTEBAND_SELECTED,
+                        _selectedRemoteBandData.toJsonString());
+                    setState(() {});
+                  },
+                  items: _remoteBandDataList
+                      .map<DropdownMenuItem<RemoteBandData>>(
+                          (RemoteBandData band) {
+                    return DropdownMenuItem<RemoteBandData>(
+                      value: band,
+                      child: Text(band.name),
+                    );
+                  }).toList(),
+                ))
+          ],
+        ),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -609,8 +676,47 @@ class VisualizationSettingsState extends State<VisualizationSettings>
                     bold: true)),
             Padding(
                 padding: const EdgeInsets.only(left: 20.0),
+                child: DropdownButton<RemoteSensor>(
+                  value: _selectedRemoteSensor,
+                  icon: const Icon(Icons.arrow_downward),
+                  elevation: 16,
+                  style: const TextStyle(color: Colors.lightGreen),
+                  underline: Container(
+                    height: 2,
+                    color: Colors.lightGreen,
+                  ),
+                  onChanged: (RemoteSensor? value) async {
+                    // This is called when the user selects an item.
+                    _selectedRemoteSensor = value!;
+                    await GpPreferences().setString(
+                        FemApi.FEMAPI_KEY_REMOTESENSOR_SELECTED,
+                        _selectedRemoteSensor.toJsonString());
+                    setState(() {});
+                  },
+                  items: _remoteSensorList.map<DropdownMenuItem<RemoteSensor>>(
+                      (RemoteSensor sensor) {
+                    return DropdownMenuItem<RemoteSensor>(
+                      value: sensor,
+                      child: Text(sensor.name),
+                    );
+                  }).toList(),
+                ))
+          ],
+        )
+      ];
+    } else {
+      return <Widget>[
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Padding(
+                padding: const EdgeInsets.only(left: 20.0),
+                child: SmashUI.normalText('Choose the type of band data',
+                    bold: true)),
+            Padding(
+                padding: const EdgeInsets.only(left: 20.0),
                 child: DropdownButton<RemoteBandData>(
-                  value: cameraBand,
+                  value: _selectedRemoteBandData,
                   icon: const Icon(Icons.arrow_downward),
                   elevation: 16,
                   style: const TextStyle(color: Colors.lightGreen),
@@ -620,67 +726,55 @@ class VisualizationSettingsState extends State<VisualizationSettings>
                   ),
                   onChanged: (RemoteBandData? value) async {
                     // This is called when the user selects an item.
-                    await GpPreferences()
-                        .setString(FemApi.CAMERA_SENSOR_TYPE, value!.name);
+                    _selectedRemoteBandData = value!;
                     await GpPreferences().setString(
-                        FemApi.CAMERA_SENSOR_TYPE_ID, value.id.toString());
-                    setState(() {
-                      cameraBand = value;
-                      _cameraSensorTypeId = value.id.toString();
-                      _cameraSensorType = value.name;
-                    });
+                        FemApi.FEMAPI_KEY_REMOTEBAND_SELECTED,
+                        _selectedRemoteBandData.toJsonString());
+                    setState(() {});
                   },
-                  items: allRemoteBands.map<DropdownMenuItem<RemoteBandData>>(
-                      (RemoteBandData band) {
+                  items: _remoteBandDataList
+                      .map<DropdownMenuItem<RemoteBandData>>(
+                          (RemoteBandData band) {
                     return DropdownMenuItem<RemoteBandData>(
                       value: band,
                       child: Text(band.name),
                     );
                   }).toList(),
+                )),
+            Padding(
+                padding: const EdgeInsets.only(left: 20.0),
+                child: SmashUI.normalText(
+                    'Choose the type of sensor for your camera',
+                    bold: true)),
+            Padding(
+                padding: const EdgeInsets.only(left: 20.0),
+                child: DropdownButton<RemoteSensor>(
+                  value: _selectedRemoteSensor,
+                  icon: const Icon(Icons.arrow_downward),
+                  elevation: 16,
+                  style: const TextStyle(color: Colors.lightGreen),
+                  underline: Container(
+                    height: 2,
+                    color: Colors.lightGreen,
+                  ),
+                  onChanged: (RemoteSensor? value) async {
+                    // This is called when the user selects an item.
+                    _selectedRemoteSensor = value!;
+                    await GpPreferences().setString(
+                        FemApi.FEMAPI_KEY_REMOTESENSOR_SELECTED,
+                        _selectedRemoteSensor.toJsonString());
+                    setState(() {});
+                  },
+                  items: _remoteSensorList.map<DropdownMenuItem<RemoteSensor>>(
+                      (RemoteSensor sensor) {
+                    return DropdownMenuItem<RemoteSensor>(
+                      value: sensor,
+                      child: Text(sensor.name),
+                    );
+                  }).toList(),
                 ))
           ],
         )
-      ];
-    } else {
-      return <Widget>[
-        Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-          Padding(
-              padding: const EdgeInsets.only(left: 20.0),
-              child: SmashUI.normalText(
-                  'Choose the type of sensor for your camera',
-                  bold: true)),
-          Padding(
-              padding: const EdgeInsets.only(left: 20.0),
-              child: DropdownButton<RemoteBandData>(
-                value: cameraBand,
-                icon: const Icon(Icons.arrow_downward),
-                elevation: 16,
-                style: const TextStyle(color: Colors.lightGreen),
-                underline: Container(
-                  height: 2,
-                  color: Colors.lightGreen,
-                ),
-                onChanged: (RemoteBandData? value) async {
-                  // This is called when the user selects an item.
-                  await GpPreferences()
-                      .setString(FemApi.CAMERA_SENSOR_TYPE, value!.name);
-                  await GpPreferences().setString(
-                      FemApi.CAMERA_SENSOR_TYPE_ID, value.id.toString());
-                  setState(() {
-                    cameraBand = value;
-                    _cameraSensorTypeId = value.id.toString();
-                    _cameraSensorType = value.name;
-                  });
-                },
-                items: allRemoteBands.map<DropdownMenuItem<RemoteBandData>>(
-                    (RemoteBandData band) {
-                  return DropdownMenuItem<RemoteBandData>(
-                    value: band,
-                    child: Text(band.name),
-                  );
-                }).toList(),
-              ))
-        ])
       ];
     }
   }

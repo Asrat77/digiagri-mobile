@@ -22,7 +22,7 @@ abstract class GeneralSerializable<T>
   late String name;
 
   @override
-  GeneralSerializable populateFromMap(map) {
+  GeneralSerializable<T> populateFromMap(map) {
     id = map["id"];
     name = map["id"];
     return this;
@@ -52,7 +52,7 @@ abstract class GeneralDescrSerializable<T>
   late String description;
 
   @override
-  GeneralDescrSerializable populateFromMap(map) {
+  GeneralDescrSerializable<T> populateFromMap(map) {
     id = map["id"];
     name = map["name"];
     description = map["description"];
@@ -588,8 +588,39 @@ class IrrigationData implements SerializableObj<IrrigationData> {
   }
 }
 
-class RemoteBandData extends GeneralDescrSerializable<RemoteBandData> {
-  RemoteBandData() : super();
+class RemoteBandData extends SerializableObj<RemoteBandData> {
+  late int id;
+  late String name;
+  late String description;
+
+  @override
+  RemoteBandData populateFromMap(map) {
+    id = map["id"];
+    name = map["name"];
+    description = map["description"];
+    return this;
+  }
+
+  @override
+  Map toMap() {
+    return {
+      "id": id,
+      "name": name,
+      "description": description,
+    };
+  }
+
+  @override
+  String toJsonString() {
+    JsonEncoder encoder = JsonEncoder.withIndent('  ');
+    return encoder.convert(toMap());
+  }
+
+  @override
+  bool operator ==(other) => other is RemoteBandData && other.id == id;
+
+  @override
+  int get hashCode => id.hashCode;
 }
 
 class RemoteSensor implements SerializableObj<RemoteSensor> {
@@ -598,16 +629,16 @@ class RemoteSensor implements SerializableObj<RemoteSensor> {
   late String description;
   late String uid;
   late String url;
-  late int farmId;
+  late String farmId;
 
   @override
   RemoteSensor populateFromMap(map) {
     id = map["id"];
-    name = map["name"];
-    description = map["description"];
-    uid = map["uid"];
-    url = map["url"];
-    farmId = map["farm"];
+    name = map["name"] ?? "no name";
+    description = map["description"] ?? "no description";
+    uid = map["uid"] ?? "no uid";
+    url = map["url"] ?? "no url";
+    farmId = map["farm"] ?? "no farm id";
     return this;
   }
 
@@ -628,6 +659,12 @@ class RemoteSensor implements SerializableObj<RemoteSensor> {
     JsonEncoder encoder = JsonEncoder.withIndent('  ');
     return encoder.convert(toMap());
   }
+
+  @override
+  bool operator ==(other) => other is RemoteSensor && other.id == id;
+
+  @override
+  int get hashCode => id.hashCode;
 }
 
 class FieldImage {

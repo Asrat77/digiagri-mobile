@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:fem_api/fem_api.dart';
 import 'package:femfields/com/hydrologis/femfields/utils/utils.dart';
@@ -87,6 +88,22 @@ class FemProjectState extends ChangeNotifier {
       femApi.setConfiguration(config);
       setFemApi(femApi);
       setToken(token);
+
+      // also donwload sensors and devices
+      List<RemoteBandData> remoteBands = await femApi.getRemoteBands();
+      if (remoteBands.isNotEmpty) {
+        var rmList = remoteBands.map((rm) => rm.toMap()).toList();
+        String jsonString = jsonEncode(rmList);
+        await GpPreferences()
+            .setString(FemApi.FEMAPI_KEY_REMOTEBAND, jsonString);
+      }
+      List<RemoteSensor> remoteSensors = await femApi.getRemoteSensors();
+      if (remoteSensors.isNotEmpty) {
+        var rmList = remoteSensors.map((rm) => rm.toMap()).toList();
+        String jsonString = jsonEncode(rmList);
+        await GpPreferences()
+            .setString(FemApi.FEMAPI_KEY_REMOTESENSOR, jsonString);
+      }
 
       return null;
     } else {

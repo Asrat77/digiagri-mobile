@@ -699,14 +699,38 @@ class _ImageUploadButtonState extends State<ImageUploadButton> {
                 "It is not yet possible to upload images from desktop");
             return;
           }
-          if (FemApi.CAMERA_SENSOR_TYPE_ID == '') {
+          RemoteBandData? selectedRemoteBandData;
+          String? selectedRemoteBandDataJson = await GpPreferences()
+              .getString(FemApi.FEMAPI_KEY_REMOTEBAND_SELECTED, null);
+          if (selectedRemoteBandDataJson != null) {
+            selectedRemoteBandData = RemoteBandData()
+                .populateFromMap(jsonDecode(selectedRemoteBandDataJson));
+          }
+          if (selectedRemoteBandData == null) {
             _isUploading = false;
-            await showWarningDialogPage(
-                context, "Please set the type of sensor of your camera",
-                page: const VisualizationSettings());
-
+            if (mounted) {
+              await showWarningDialogPage(context, "Please set the band data",
+                  page: const VisualizationSettings());
+            }
             return;
           }
+          RemoteSensor? selectedRemoteSensor;
+          String? selectedRemoteSensorJson = await GpPreferences()
+              .getString(FemApi.FEMAPI_KEY_REMOTESENSOR_SELECTED, null);
+          if (selectedRemoteSensorJson != null) {
+            selectedRemoteSensor = RemoteSensor()
+                .populateFromMap(jsonDecode(selectedRemoteSensorJson));
+          }
+          if (selectedRemoteSensor == null) {
+            _isUploading = false;
+            if (mounted) {
+              await showWarningDialogPage(
+                  context, "Please set the type of sensor of your camera",
+                  page: const VisualizationSettings());
+            }
+            return;
+          }
+
           var imagePath = await Camera.loadImageFromGallery();
           if (imagePath != null) {
             // var imageName = FileUtilities.nameFromFile(imagePath, true);
@@ -715,8 +739,8 @@ class _ImageUploadButtonState extends State<ImageUploadButton> {
             var ts = TimeUtilities.ISO8601_TS_FORMATTER.format(DateTime.now());
             var dataMap = {
               'field_id': widget.field.id,
-              'band_id': FemApi.CAMERA_SENSOR_TYPE_ID,
-              'sensor_id': 2,
+              'band_id': selectedRemoteBandData.id,
+              'sensor_id': selectedRemoteSensor.id,
               'time': ts,
               'image': base64Encode(imageBytes),
             };

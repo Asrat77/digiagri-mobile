@@ -26,7 +26,7 @@ final _rowSubfieldWatersUrl = _subfieldRowsUrl + '/waters/{}';
 final _plantFieldDesignsUrl = _fieldPlantsUrl + '/designs/{}';
 final _plantRowDesignsUrl = _fieldRowPlantsUrl + '/designs/{}';
 final _remoteBands = 'api/{}/remote-bands/{}';
-final _farmSensors = _farmsUrl + 'sensors/{}';
+final _farmSensors = 'api/{}/sensors/{}';
 final apiVersion = "v1";
 
 /// The main API object for the project.
@@ -37,11 +37,13 @@ class FemApi extends ApiUtils {
   static const FEMAPI_KEY_PASSWORD = "femapi_password";
   static const FEMAPI_KEY_BASEURL = "femapi_baseurl";
   static const FEMAPI_KEY_TOKEN = "femapi_token";
+  static const FEMAPI_KEY_REMOTEBAND = "femapi_remoteband";
+  static const FEMAPI_KEY_REMOTEBAND_SELECTED = "femapi_remoteband_selected";
+  static const FEMAPI_KEY_REMOTESENSOR = "femapi_sensor";
+  static const FEMAPI_KEY_REMOTESENSOR_SELECTED = "femapi_sensor_selected";
   static const APP_ALL_CHARTS = "true";
   static const APP_EXPAND_COLLAPSABLE = "false";
   static const DEFAULT_BACKGROUND_MAP_NAME = "OpenStreetMap";
-  static const CAMERA_SENSOR_TYPE = "";
-  static const CAMERA_SENSOR_TYPE_ID = "";
 
   /// Get the list of farms from the server.
   ///
