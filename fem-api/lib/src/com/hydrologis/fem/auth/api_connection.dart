@@ -26,7 +26,7 @@ final _rowSubfieldWatersUrl = _subfieldRowsUrl + '/waters/{}';
 final _plantFieldDesignsUrl = _fieldPlantsUrl + '/designs/{}';
 final _plantRowDesignsUrl = _fieldRowPlantsUrl + '/designs/{}';
 final _remoteBands = 'api/{}/remote-bands/{}';
-final _farmSensors = 'api/{}/sensors/{}';
+final _farmRemoteSensors = _farmsUrl + '/remote-sensors/{}';
 final apiVersion = "v1";
 
 /// The main API object for the project.
@@ -434,7 +434,7 @@ class FemApi extends ApiUtils {
   Future<List<RemoteSensor>> getRemoteSensors(
       {sensorId, Map<String, dynamic>? error}) async {
     String url;
-    url = _farmSensors.format([apiVersion, '']);
+    url = _farmRemoteSensors.format([apiVersion, '']);
     print(url);
     if (!url.endsWith("/")) {
       url = url + "/";
