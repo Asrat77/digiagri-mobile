@@ -27,7 +27,7 @@ final _rowSubfieldWatersUrl = _subfieldRowsUrl + '/waters/{}';
 final _plantFieldDesignsUrl = _fieldPlantsUrl + '/designs/{}';
 final _plantRowDesignsUrl = _fieldRowPlantsUrl + '/designs/{}';
 final _remoteBands = _baseUrl + '/remote-bands/{}';
-final _farmRemoteSensors = _farmsUrl + '/remote-sensors/{}';
+final _farmRemoteSensors = _baseUrl + '/remote-sensors/{}';
 final apiVersion = "v1";
 
 /// The main API object for the project.
