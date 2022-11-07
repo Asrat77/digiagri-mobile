@@ -5,7 +5,7 @@
 import FlutterMacOS
 import Foundation
 
-import device_info_plus_macos
+import device_info_plus
 import geolocator_apple
 import path_provider_macos
 import shared_preferences_macos

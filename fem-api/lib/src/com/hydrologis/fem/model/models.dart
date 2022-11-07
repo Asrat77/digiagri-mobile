@@ -629,7 +629,7 @@ class RemoteSensor implements SerializableObj<RemoteSensor> {
   late String description;
   late String uid;
   late String url;
-  late String farmId;
+  late int farmId;
 
   @override
   RemoteSensor populateFromMap(map) {
@@ -638,7 +638,7 @@ class RemoteSensor implements SerializableObj<RemoteSensor> {
     description = map["description"] ?? "no description";
     uid = map["uid"] ?? "no uid";
     url = map["url"] ?? "no url";
-    farmId = map["farm"] ?? "no farm id";
+    farmId = map["farm"] ?? -1;
     return this;
   }
 

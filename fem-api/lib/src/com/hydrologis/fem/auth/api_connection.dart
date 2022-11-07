@@ -28,6 +28,7 @@ final _plantFieldDesignsUrl = _fieldPlantsUrl + '/designs/{}';
 final _plantRowDesignsUrl = _fieldRowPlantsUrl + '/designs/{}';
 final _remoteBands = _baseUrl + '/remote-bands/{}';
 final _farmRemoteSensors = _baseUrl + '/remote-sensors/{}';
+final _onlyFarmRemoteSensorsUrl = _farmsUrl + '/remote-sensors/';
 final apiVersion = "v1";
 
 /// The main API object for the project.
@@ -229,12 +230,20 @@ class FemApi extends ApiUtils {
     return "";
   }
 
-  Future<String> postFieldImage(imageData, farmId, fieldId) async {
+  Future<dynamic> postFieldImage(imageData, farmId, fieldId) async {
     var url = _fieldImagesUrl
         .format([apiVersion, farmId.toString(), fieldId.toString()]);
 
     dynamic response = await doPost(url, imageData);
-    return response.body;
+    return response;
+  }
+
+  Future<dynamic> postSensor(data, farmId,
+      {Map<String, dynamic>? error}) async {
+    var url = _onlyFarmRemoteSensorsUrl.format([apiVersion, farmId.toString()]);
+
+    dynamic response = await doPost(url, data, error: error);
+    return response;
   }
 
   /// Get the list of rows for a field from the server.
@@ -526,7 +535,8 @@ class ApiUtils {
   }
 
   /// Perform a POST request for a given [url] and optional [parameters].
-  Future<dynamic> doPost(url, data, {Map<String, String>? parameters}) async {
+  Future<dynamic> doPost(url, data,
+      {Map<String, String>? parameters, Map<String, dynamic>? error}) async {
     String? baseUrl = getBaseUrl();
     String token = await getToken();
 
@@ -547,11 +557,17 @@ class ApiUtils {
       body: jsonEncode(data),
     );
 
-    if (response.statusCode != 200) {
-      throw Exception("An error occurred while posting data to: $uri");
+    if (response.statusCode == 200 || response.statusCode == 201) {
+      return jsonDecode(response.body);
+    } else {
+      if (error != null) {
+        error.putIfAbsent(
+            "error",
+            () =>
+                "An error occurred while posting data to the server: ${response.body}");
+      }
+      return null;
     }
-
-    return jsonDecode(response.body);
   }
 
   Future<String> getToken() async {

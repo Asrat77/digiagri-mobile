@@ -1,9 +1,12 @@
 // ignore_for_file: constant_identifier_names
 
+import 'dart:io';
+
 import 'package:fem_api/fem_api.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/plugin_api.dart';
 import 'package:smashlibs/smashlibs.dart';
+import 'package:device_info_plus/device_info_plus.dart';
 
 const APP_NAME = "DigiAgriApp";
 
@@ -335,3 +338,4 @@ Future<void> showWarningDialogPage(BuildContext context, String prompt,
         );
       });
 }
+
