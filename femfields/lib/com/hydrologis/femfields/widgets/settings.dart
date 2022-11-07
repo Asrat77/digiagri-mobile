@@ -288,7 +288,12 @@ class ServerSettingsState extends State<ServerSettings> with AfterLayoutMixin {
                         onPressed: () async {
                           try {
                             serverError = null;
-                            await projectState.login();
+                            var errorMsg = await projectState.login();
+                            if (errorMsg != null) {
+                              setState(() {
+                                serverError = errorMsg;
+                              });
+                            }
                           } catch (e) {
                             setState(() {
                               if (e is StateError) {

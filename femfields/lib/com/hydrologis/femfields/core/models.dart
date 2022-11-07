@@ -83,7 +83,14 @@ class FemProjectState extends ChangeNotifier {
 
       var authenticator = TokenAuthentication();
       authenticator.setConfiguration(config);
-      String? token = await authenticator.getToken();
+      String? token;
+      try {
+        token = await authenticator.getToken();
+      } on StateError catch (e) {
+        return e.message;
+      } catch (e) {
+        return "Unable to get token. Check your settings.";
+      }
       FemApi femApi = FemApi();
       femApi.setConfiguration(config);
       setFemApi(femApi);
