@@ -7,7 +7,8 @@ import 'package:fem_api/src/com/hydrologis/fem/model/models.dart';
 import '../utils/utils.dart';
 
 final _tokenUrl = "api/token-auth/";
-final _farmsUrl = 'api/{}/farms/{}';
+final _baseUrl = 'api/{}';
+final _farmsUrl = _baseUrl + '/farms/{}';
 final _fieldsUrl = _farmsUrl + '/fields/{}';
 final _fieldDataUrl = _fieldsUrl + '/data';
 final _fieldChartUrl = _fieldsUrl + '/chart/';
@@ -25,8 +26,8 @@ final _rowWatersUrl = _fieldRowsUrl + '/waters/{}';
 final _rowSubfieldWatersUrl = _subfieldRowsUrl + '/waters/{}';
 final _plantFieldDesignsUrl = _fieldPlantsUrl + '/designs/{}';
 final _plantRowDesignsUrl = _fieldRowPlantsUrl + '/designs/{}';
-final _remoteBands = 'api/{}/remote-bands/{}';
-final _farmSensors = 'api/{}/sensors/{}';
+final _remoteBands = _baseUrl + '/remote-bands/{}';
+final _farmRemoteSensors = _baseUrl + '/remote-sensors/{}';
 final apiVersion = "v1";
 
 /// The main API object for the project.
@@ -434,7 +435,7 @@ class FemApi extends ApiUtils {
   Future<List<RemoteSensor>> getRemoteSensors(
       {sensorId, Map<String, dynamic>? error}) async {
     String url;
-    url = _farmSensors.format([apiVersion, '']);
+    url = _farmRemoteSensors.format([apiVersion, '']);
     print(url);
     if (!url.endsWith("/")) {
       url = url + "/";
