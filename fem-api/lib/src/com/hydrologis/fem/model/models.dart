@@ -11,7 +11,10 @@ abstract class SerializableObj<T> {
   Map toMap();
 
   /// Convert the object to its json representation.
-  String toJsonString();
+  String toJsonString() {
+    JsonEncoder encoder = JsonEncoder.withIndent('  ');
+    return encoder.convert(toMap());
+  }
 }
 
 /// General class for models with only id and name
@@ -34,12 +37,6 @@ abstract class GeneralSerializable<T>
       "id": id,
       "name": name,
     };
-  }
-
-  @override
-  String toJsonString() {
-    JsonEncoder encoder = JsonEncoder.withIndent('  ');
-    return encoder.convert(toMap());
   }
 }
 
@@ -67,22 +64,16 @@ abstract class GeneralDescrSerializable<T>
       "description": description,
     };
   }
-
-  @override
-  String toJsonString() {
-    JsonEncoder encoder = JsonEncoder.withIndent('  ');
-    return encoder.convert(toMap());
-  }
 }
 
 /// Farm object used in the main view.
-class Farm implements SerializableObj<Farm> {
+class Farm extends SerializableObj<Farm> {
   late int id;
   String? manager;
   List<String> users = [];
   late String name;
-  late String address;
-  late String website;
+  late String? address;
+  late String? website;
   String? email;
   late String imageB64;
 
@@ -92,9 +83,10 @@ class Farm implements SerializableObj<Farm> {
     if (id != null) {
       this.id = id;
       name = map["name"] ?? "No Name";
-      address = map["address"] ?? "No Address";
-      website = map["website"] ?? "No Website";
-      imageB64 = map["image"] ?? "";
+      address = map["address"];
+      website = map["website"];
+      imageB64 = map["image"];
+      email = map["email"];
     } else {
       throw ArgumentError("A Farm needs a unique id.");
     }
@@ -109,18 +101,13 @@ class Farm implements SerializableObj<Farm> {
       "address": address,
       "website": website,
       "image": imageB64,
+      "email": email,
     };
-  }
-
-  @override
-  String toJsonString() {
-    JsonEncoder encoder = JsonEncoder.withIndent('  ');
-    return encoder.convert(toMap());
   }
 }
 
 // Field object used in the fields list view.
-class Field implements SerializableObj<Field> {
+class Field extends SerializableObj<Field> {
   late int id;
   late String name;
   late List<dynamic> design;
@@ -184,16 +171,10 @@ class Field implements SerializableObj<Field> {
       "irrigation": irrigation,
     };
   }
-
-  @override
-  String toJsonString() {
-    JsonEncoder encoder = JsonEncoder.withIndent('  ');
-    return encoder.convert(toMap());
-  }
 }
 
 // Field object used in the fields list view.
-class SubField implements SerializableObj<SubField> {
+class SubField extends SerializableObj<SubField> {
   late int id;
   late String name;
   late List<dynamic> design;
@@ -251,16 +232,10 @@ class SubField implements SerializableObj<SubField> {
       "irrigation": irrigation,
     };
   }
-
-  @override
-  String toJsonString() {
-    JsonEncoder encoder = JsonEncoder.withIndent('  ');
-    return encoder.convert(toMap());
-  }
 }
 
 // Row object used in the fields list view.
-class FieldRow implements SerializableObj<FieldRow> {
+class FieldRow extends SerializableObj<FieldRow> {
   late int id;
   late String name;
   late List<dynamic> design;
@@ -311,16 +286,10 @@ class FieldRow implements SerializableObj<FieldRow> {
       "irrigation": irrigation,
     };
   }
-
-  @override
-  String toJsonString() {
-    JsonEncoder encoder = JsonEncoder.withIndent('  ');
-    return encoder.convert(toMap());
-  }
 }
 
 // Plant object used in the fields list view.
-class FieldPlant implements SerializableObj<FieldPlant> {
+class FieldPlant extends SerializableObj<FieldPlant> {
   late int id;
   late String name;
   late List<dynamic> design;
@@ -380,16 +349,10 @@ class FieldPlant implements SerializableObj<FieldPlant> {
       "stats": statsMap,
     };
   }
-
-  @override
-  String toJsonString() {
-    JsonEncoder encoder = JsonEncoder.withIndent('  ');
-    return encoder.convert(toMap());
-  }
 }
 
 /// Object containing data for one chart, used in the field detail view.
-class ChartData implements SerializableObj<ChartData> {
+class ChartData extends SerializableObj<ChartData> {
   late String title;
   var data = [];
   String color = "#FF0000";
@@ -414,15 +377,9 @@ class ChartData implements SerializableObj<ChartData> {
       "data": data,
     };
   }
-
-  @override
-  String toJsonString() {
-    JsonEncoder encoder = JsonEncoder.withIndent('  ');
-    return encoder.convert(toMap());
-  }
 }
 
-class DesignData implements SerializableObj<DesignData> {
+class DesignData extends SerializableObj<DesignData> {
   late int id;
   late String start;
   String? end;
@@ -479,15 +436,9 @@ class DesignData implements SerializableObj<DesignData> {
       "active": active,
     };
   }
-
-  @override
-  String toJsonString() {
-    JsonEncoder encoder = JsonEncoder.withIndent('  ');
-    return encoder.convert(toMap());
-  }
 }
 
-class OpeningData implements SerializableObj<OpeningData> {
+class OpeningData extends SerializableObj<OpeningData> {
   late int id;
   late String startDate;
   late String endDate;
@@ -519,12 +470,6 @@ class OpeningData implements SerializableObj<OpeningData> {
   }
 
   @override
-  String toJsonString() {
-    JsonEncoder encoder = JsonEncoder.withIndent('  ');
-    return encoder.convert(toMap());
-  }
-
-  @override
   String toString() {
     String out = '';
     if (startDate != '') {
@@ -541,7 +486,7 @@ class OpeningData implements SerializableObj<OpeningData> {
   }
 }
 
-class IrrigationData implements SerializableObj<IrrigationData> {
+class IrrigationData extends SerializableObj<IrrigationData> {
   late int id;
   late String irriType;
   late String field;
@@ -580,12 +525,6 @@ class IrrigationData implements SerializableObj<IrrigationData> {
       "unit": unit,
     };
   }
-
-  @override
-  String toJsonString() {
-    JsonEncoder encoder = JsonEncoder.withIndent('  ');
-    return encoder.convert(toMap());
-  }
 }
 
 class RemoteBandData extends SerializableObj<RemoteBandData> {
@@ -611,19 +550,13 @@ class RemoteBandData extends SerializableObj<RemoteBandData> {
   }
 
   @override
-  String toJsonString() {
-    JsonEncoder encoder = JsonEncoder.withIndent('  ');
-    return encoder.convert(toMap());
-  }
-
-  @override
   bool operator ==(other) => other is RemoteBandData && other.id == id;
 
   @override
   int get hashCode => id.hashCode;
 }
 
-class RemoteSensor implements SerializableObj<RemoteSensor> {
+class RemoteSensor extends SerializableObj<RemoteSensor> {
   late int id;
   late String name;
   late String description;
@@ -652,12 +585,6 @@ class RemoteSensor implements SerializableObj<RemoteSensor> {
       "url": url,
       "farm": farmId
     };
-  }
-
-  @override
-  String toJsonString() {
-    JsonEncoder encoder = JsonEncoder.withIndent('  ');
-    return encoder.convert(toMap());
   }
 
   @override
