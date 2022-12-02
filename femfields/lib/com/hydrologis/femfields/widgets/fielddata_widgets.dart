@@ -497,6 +497,75 @@ class _FieldDataPageState extends State<FieldDataPage> {
     late bool firstPanel = true;
     int panelCount = 0;
 
+    if (dataList!.isNotEmpty) {
+      List<Widget> charts = [];
+      List<Widget> chartWidgets = [];
+      if (firstPanel) {
+        firstPanel = false;
+        expansionPanelItemIsOpenList.add(true);
+      } else {
+        expansionPanelItemIsOpenList.add(false);
+      }
+      for (var chartData in dataList!) {
+        var chartCont = ChartWidget(chartData);
+
+        if (_isLandscape) {
+          charts.add(chartCont);
+          if (charts.length == 2) {
+            chartWidgets.add(Row(
+              children: charts,
+            ));
+            charts = [];
+          }
+        } else {
+          chartWidgets.add(chartCont);
+        }
+      }
+
+      chartPanel = ExpansionPanel(
+        headerBuilder: (context, bool isExpanded) {
+          return FemUI.getTitle("Charts");
+        },
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: chartWidgets,
+        ),
+        isExpanded: expansionPanelItemIsOpenList[panelCount],
+        canTapOnHeader: true,
+      );
+      panelList.add(chartPanel);
+      panelCount += 1;
+    }
+
+    if (designList!.isNotEmpty) {
+      List<Widget> designWidgets = [];
+      if (firstPanel) {
+        firstPanel = false;
+        expansionPanelItemIsOpenList.add(true);
+      } else {
+        expansionPanelItemIsOpenList.add(false);
+      }
+      for (var design in designList!) {
+        var designCont = DesignWidget(farmId, field, design);
+        designWidgets.add(designCont);
+      }
+      designPanel = ExpansionPanel(
+        headerBuilder: (context, bool isExpanded) {
+          return FemUI.getTitle("Cultivars");
+        },
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: designWidgets,
+        ),
+        isExpanded: expansionPanelItemIsOpenList[panelCount],
+        canTapOnHeader: true,
+      );
+      panelList.add(designPanel);
+      panelCount += 1;
+    }
+
     if (irriList!.isNotEmpty) {
       //List<Widget> rowsList = [];
       List<Widget> irriWidgets = [];
@@ -582,75 +651,6 @@ class _FieldDataPageState extends State<FieldDataPage> {
         canTapOnHeader: true,
       );
       panelList.add(plantsPanel);
-      panelCount += 1;
-    }
-
-    if (dataList!.isNotEmpty) {
-      List<Widget> charts = [];
-      List<Widget> chartWidgets = [];
-      if (firstPanel) {
-        firstPanel = false;
-        expansionPanelItemIsOpenList.add(true);
-      } else {
-        expansionPanelItemIsOpenList.add(false);
-      }
-      for (var chartData in dataList!) {
-        var chartCont = ChartWidget(chartData);
-
-        if (_isLandscape) {
-          charts.add(chartCont);
-          if (charts.length == 2) {
-            chartWidgets.add(Row(
-              children: charts,
-            ));
-            charts = [];
-          }
-        } else {
-          chartWidgets.add(chartCont);
-        }
-      }
-
-      chartPanel = ExpansionPanel(
-        headerBuilder: (context, bool isExpanded) {
-          return FemUI.getTitle("Charts");
-        },
-        body: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
-          children: chartWidgets,
-        ),
-        isExpanded: expansionPanelItemIsOpenList[panelCount],
-        canTapOnHeader: true,
-      );
-      panelList.add(chartPanel);
-      panelCount += 1;
-    }
-
-    if (designList!.isNotEmpty) {
-      List<Widget> designWidgets = [];
-      if (firstPanel) {
-        firstPanel = false;
-        expansionPanelItemIsOpenList.add(true);
-      } else {
-        expansionPanelItemIsOpenList.add(false);
-      }
-      for (var design in designList!) {
-        var designCont = DesignWidget(farmId, field, design);
-        designWidgets.add(designCont);
-      }
-      designPanel = ExpansionPanel(
-        headerBuilder: (context, bool isExpanded) {
-          return FemUI.getTitle("Cultivars");
-        },
-        body: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
-          children: designWidgets,
-        ),
-        isExpanded: expansionPanelItemIsOpenList[panelCount],
-        canTapOnHeader: true,
-      );
-      panelList.add(designPanel);
       panelCount += 1;
     }
 
