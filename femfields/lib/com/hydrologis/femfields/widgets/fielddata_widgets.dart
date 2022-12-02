@@ -42,6 +42,7 @@ class _FieldDataPageState extends State<FieldDataPage> {
   late bool _isLandscape;
   late bool _isLargeScreen;
   List<ChartData>? dataList;
+  List<ChartData>? remoteList;
   List<IrrigationData>? irriList;
   List<DesignData>? designList;
   List<bool> expansionPanelItemIsOpenList = [];
@@ -486,6 +487,7 @@ class _FieldDataPageState extends State<FieldDataPage> {
     }
 
     dataList ??= await femApi.getFieldData(farmId, field.id);
+    remoteList ??= await femApi.getFieldRemoteChar(farmId, field.id);
     irriList ??= await femApi.getIrrigations(farmId, field.id);
     designList ??= await femApi.getDesigns(farmId, field.id);
     late ExpansionPanel rowsPanel;
@@ -497,7 +499,7 @@ class _FieldDataPageState extends State<FieldDataPage> {
     late bool firstPanel = true;
     int panelCount = 0;
 
-    if (dataList!.isNotEmpty) {
+    if (dataList!.isNotEmpty || remoteList!.isNotEmpty) {
       List<Widget> charts = [];
       List<Widget> chartWidgets = [];
       if (firstPanel) {
@@ -520,6 +522,28 @@ class _FieldDataPageState extends State<FieldDataPage> {
         } else {
           chartWidgets.add(chartCont);
         }
+      }
+
+      for (var chartData in remoteList!) {
+        var chartCont = ChartWidget(chartData);
+
+        if (_isLandscape) {
+          charts.add(chartCont);
+          if (charts.length == 2) {
+            chartWidgets.add(Row(
+              children: charts,
+            ));
+            charts = [];
+          }
+        } else {
+          chartWidgets.add(chartCont);
+        }
+      }
+      if (charts.isNotEmpty) {
+        chartWidgets.add(Row(
+          children: charts,
+        ));
+        charts = [];
       }
 
       chartPanel = ExpansionPanel(
@@ -656,6 +680,7 @@ class _FieldDataPageState extends State<FieldDataPage> {
 
     if (rows.isNotEmpty ||
         dataList!.isNotEmpty ||
+        remoteList!.isNotEmpty ||
         plants.isNotEmpty ||
         irriList!.isNotEmpty ||
         designList!.isNotEmpty) {

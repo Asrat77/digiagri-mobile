@@ -12,6 +12,7 @@ final _farmsUrl = _baseUrl + '/farms/{}';
 final _fieldsUrl = _farmsUrl + '/fields/{}';
 final _fieldDataUrl = _fieldsUrl + '/data';
 final _fieldChartUrl = _fieldsUrl + '/chart/';
+final _fieldRemoteChartUrl = _fieldsUrl + '/remotechart/';
 final _fieldRowsUrl = _fieldsUrl + '/rows/{}';
 final _fieldImagesUrl = _fieldsUrl + '/images/';
 final _fieldPlantsUrl = _fieldsUrl + '/plants/{}';
@@ -147,6 +148,29 @@ class FemApi extends ApiUtils {
   Future<List<ChartData>> getFieldData(farmId, fieldId,
       {Map<String, dynamic>? error}) async {
     var url = _fieldChartUrl
+        .format([apiVersion, farmId.toString(), fieldId.toString()]);
+    dynamic dataMap = await doGet(url, error: error);
+    if (error != null && error.isNotEmpty) {
+      return <ChartData>[];
+    }
+    List<ChartData> dataList = [];
+    if (dataMap is Map) {
+      for (var entry in dataMap.entries) {
+        var map = {}..addAll(dataMap[entry.key]);
+        map["title"] = entry.key;
+        var data = ChartData().populateFromMap(map);
+        dataList.add(data);
+      }
+    }
+
+    return dataList;
+  }
+
+  /// Get the list of field chart data from the server.
+  ///
+  Future<List<ChartData>> getFieldRemoteChar(farmId, fieldId,
+      {Map<String, dynamic>? error}) async {
+    var url = _fieldRemoteChartUrl
         .format([apiVersion, farmId.toString(), fieldId.toString()]);
     dynamic dataMap = await doGet(url, error: error);
     if (error != null && error.isNotEmpty) {
