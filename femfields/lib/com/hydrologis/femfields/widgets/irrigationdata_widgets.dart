@@ -119,6 +119,9 @@ class _IrrigationDataPageState extends State<IrrigationDataPage> {
     if (irrigations.length > 1) {
       return SmashUI.errorWidget(
           "Problem to get info for irrigation $irrigationId");
+    } else if (irrigations.isEmpty) {
+      return SmashUI.errorWidget(
+          "No irrigation data available for irrigation $irrigationId");
     }
 
     IrrigationData irrigation = irrigations[0];
