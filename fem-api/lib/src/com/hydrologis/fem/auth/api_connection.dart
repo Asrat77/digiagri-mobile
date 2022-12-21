@@ -393,16 +393,13 @@ class FemApi extends ApiUtils {
           '',
         ]);
       } else {
-        // FIXME Luca: if subfield id is null, you should not use it
-        return [];
-        // url = _rowWatersUrl.format([
-        //   apiVersion,
-        //   farmId.toString(),
-        //   fieldId.toString(),
-        //   subfieldId.toString(),
-        //   rowId.toString(),
-        //   '',
-        // ]);
+        url = _rowWatersUrl.format([
+          apiVersion,
+          farmId.toString(),
+          fieldId.toString(),
+          rowId.toString(),
+          '',
+        ]);
       }
     } else if (subfieldId != null) {
       url = _subfieldWatersUrl.format([
