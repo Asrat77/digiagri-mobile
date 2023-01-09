@@ -277,6 +277,16 @@ class _FemHomePageState extends State<FemHomePage> {
         );
       }
 
+      List<Widget> infos = [];
+      if (farm.address != null) {
+        infos.add(SmashUI.normalText("Address: ${farm.address}"));
+      }
+      if (farm.website != null) {
+        infos.add(SmashUI.normalText("Website: ${farm.website}"));
+      }
+      if (farm.email != null) {
+        infos.add(SmashUI.normalText("Email: ${farm.email}"));
+      }
       var row = Padding(
         padding: const EdgeInsets.symmetric(vertical: 5.0),
         child: Container(
@@ -298,10 +308,7 @@ class _FemHomePageState extends State<FemHomePage> {
                       bold: true, color: FemColors.mainDecorations),
                   subtitle: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      SmashUI.normalText("Address: ${farm.address}"),
-                      SmashUI.normalText("Website: ${farm.website}"),
-                    ],
+                    children: infos,
                   ),
                 ),
               ),

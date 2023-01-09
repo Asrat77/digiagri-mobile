@@ -102,8 +102,14 @@ class _ChartWidgetState extends State<ChartWidget> {
       height = width * 4 / 3;
       halfWidth = width;
     }
-    intervalY = ((maxY - minY) / maxLabelsY).roundToDouble();
-    intervalX = ((maxX - minX) / maxLabelsX).roundToDouble();
+    intervalY = ((maxY - minY) / maxLabelsY);
+    if (maxY - minY > maxLabelsY) {
+      intervalY = intervalY.roundToDouble();
+    }
+    intervalX = ((maxX - minX) / maxLabelsX);
+    if (maxX - minX > maxLabelsX) {
+      intervalX = intervalX.roundToDouble();
+    }
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -297,7 +303,7 @@ class _ChartWidgetState extends State<ChartWidget> {
       fontWeight: FontWeight.bold,
       fontSize: 15,
     );
-    String text = value.toStringAsFixed(0);
+    String text = value.toStringAsFixed(value < 5 ? 2 : 0);
 
     if (value > minY && value < maxY) {
       return Text(text, style: style, textAlign: TextAlign.left);
