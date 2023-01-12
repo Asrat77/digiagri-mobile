@@ -498,52 +498,75 @@ class _FieldDataPageState extends State<FieldDataPage> {
     late List<ExpansionPanel> panelList = [];
     late bool firstPanel = true;
     int panelCount = 0;
+    var chartWidgets;
+    bool? allExpanded =
+        await GpPreferences().getBoolean(FemApi.APP_EXPAND_COLLAPSABLE, false);
+
+    bool? allCharts =
+        await GpPreferences().getBoolean(FemApi.APP_ALL_CHARTS, false);
 
     if (dataList!.isNotEmpty || remoteList!.isNotEmpty) {
-      List<Widget> charts = [];
-      List<Widget> chartWidgets = [];
-      if (firstPanel) {
-        firstPanel = false;
+      List<ChartWidget> charts = [];
+
+      if (allExpanded!) {
         expansionPanelItemIsOpenList.add(true);
       } else {
-        expansionPanelItemIsOpenList.add(false);
-      }
-      for (var chartData in dataList!) {
-        var chartCont = ChartWidget(chartData);
-
-        if (_isLandscape) {
-          charts.add(chartCont);
-          if (charts.length == 2) {
-            chartWidgets.add(Row(
-              children: charts,
-            ));
-            charts = [];
-          }
+        if (firstPanel) {
+          firstPanel = false;
+          expansionPanelItemIsOpenList.add(true);
         } else {
-          chartWidgets.add(chartCont);
+          expansionPanelItemIsOpenList.add(false);
         }
       }
+      if (allCharts!) {
+        List<Widget> chartWidgets = [];
+        for (var chartData in dataList!) {
+          var chartCont = ChartWidget(chartData);
 
-      for (var chartData in remoteList!) {
-        var chartCont = ChartWidget(chartData);
-
-        if (_isLandscape) {
-          charts.add(chartCont);
-          if (charts.length == 2) {
-            chartWidgets.add(Row(
-              children: charts,
-            ));
-            charts = [];
+          if (_isLandscape) {
+            charts.add(chartCont);
+            if (charts.length == 2) {
+              chartWidgets.add(Row(
+                children: charts,
+              ));
+              charts = [];
+            }
+          } else {
+            chartWidgets.add(chartCont);
           }
-        } else {
-          chartWidgets.add(chartCont);
         }
-      }
-      if (charts.isNotEmpty) {
-        chartWidgets.add(Row(
-          children: charts,
-        ));
-        charts = [];
+
+        for (var chartData in remoteList!) {
+          var chartCont = ChartWidget(chartData);
+
+          if (_isLandscape) {
+            charts.add(chartCont);
+            if (charts.length == 2) {
+              chartWidgets.add(Row(
+                children: charts,
+              ));
+              charts = [];
+            }
+          } else {
+            chartWidgets.add(chartCont);
+          }
+        }
+        if (charts.isNotEmpty) {
+          chartWidgets.add(Row(
+            children: charts,
+          ));
+          charts = [];
+        }
+      } else {
+        for (var chartData in dataList!) {
+          charts.add(ChartWidget(chartData));
+        }
+        for (var chartData in remoteList!) {
+          charts.add(ChartWidget(chartData));
+        }
+        if (charts.isNotEmpty) {
+          chartWidgets = [SelectChartWidget(charts)];
+        }
       }
 
       chartPanel = ExpansionPanel(
@@ -564,11 +587,15 @@ class _FieldDataPageState extends State<FieldDataPage> {
 
     if (designList!.isNotEmpty) {
       List<Widget> designWidgets = [];
-      if (firstPanel) {
-        firstPanel = false;
+      if (allExpanded!) {
         expansionPanelItemIsOpenList.add(true);
       } else {
-        expansionPanelItemIsOpenList.add(false);
+        if (firstPanel) {
+          firstPanel = false;
+          expansionPanelItemIsOpenList.add(true);
+        } else {
+          expansionPanelItemIsOpenList.add(false);
+        }
       }
       for (var design in designList!) {
         var designCont = DesignWidget(farmId, field, design);
@@ -593,11 +620,15 @@ class _FieldDataPageState extends State<FieldDataPage> {
     if (irriList!.isNotEmpty) {
       //List<Widget> rowsList = [];
       List<Widget> irriWidgets = [];
-      if (firstPanel) {
-        firstPanel = false;
+      if (allExpanded!) {
         expansionPanelItemIsOpenList.add(true);
       } else {
-        expansionPanelItemIsOpenList.add(false);
+        if (firstPanel) {
+          firstPanel = false;
+          expansionPanelItemIsOpenList.add(true);
+        } else {
+          expansionPanelItemIsOpenList.add(false);
+        }
       }
       for (IrrigationData irri in irriList!) {
         var irriwid = IrrigationWidget(farmId, field, irri);
@@ -622,11 +653,15 @@ class _FieldDataPageState extends State<FieldDataPage> {
     if (rows.isNotEmpty) {
       //List<Widget> rowsList = [];
       List<Widget> rowsWidgets = [];
-      if (firstPanel) {
-        firstPanel = false;
+      if (allExpanded!) {
         expansionPanelItemIsOpenList.add(true);
       } else {
-        expansionPanelItemIsOpenList.add(false);
+        if (firstPanel) {
+          firstPanel = false;
+          expansionPanelItemIsOpenList.add(true);
+        } else {
+          expansionPanelItemIsOpenList.add(false);
+        }
       }
       for (FieldRow row in rows) {
         var rowwid = RowWidget(farmId, field, row);
@@ -652,11 +687,15 @@ class _FieldDataPageState extends State<FieldDataPage> {
     if (plants.isNotEmpty) {
       List<Widget> plantsWidgets = [];
       FieldRow? row;
-      if (firstPanel) {
-        firstPanel = false;
+      if (allExpanded!) {
         expansionPanelItemIsOpenList.add(true);
       } else {
-        expansionPanelItemIsOpenList.add(false);
+        if (firstPanel) {
+          firstPanel = false;
+          expansionPanelItemIsOpenList.add(true);
+        } else {
+          expansionPanelItemIsOpenList.add(false);
+        }
       }
       for (FieldPlant plant in plants) {
         var plantwid = PlantWidget(farmId, field, plant, row: row);
@@ -742,7 +781,6 @@ class _ImageUploadButtonState extends State<ImageUploadButton> {
             }
             return;
           }
-
           RemoteBandData? selectedRemoteBandData;
           String? selectedRemoteBandDataJson = await GpPreferences()
               .getString(FemApi.FEMAPI_KEY_REMOTEBAND_SELECTED, null);
