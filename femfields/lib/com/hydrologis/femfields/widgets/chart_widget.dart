@@ -329,6 +329,7 @@ class _SelectChartWidgetState extends State<SelectChartWidget> {
   void initState() {
     selectedChart = widget.chartsWidgets[0];
     chartWidgs = widget.chartsWidgets;
+    super.initState();
   }
 
   @override

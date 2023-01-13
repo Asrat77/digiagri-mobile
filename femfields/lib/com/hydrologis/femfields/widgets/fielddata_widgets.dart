@@ -507,6 +507,7 @@ class _FieldDataPageState extends State<FieldDataPage> {
 
     if (dataList!.isNotEmpty || remoteList!.isNotEmpty) {
       List<ChartWidget> charts = [];
+      int chartId = 0;
 
       if (allExpanded!) {
         expansionPanelItemIsOpenList.add(true);
@@ -521,7 +522,10 @@ class _FieldDataPageState extends State<FieldDataPage> {
       if (allCharts!) {
         List<Widget> chartWidgets = [];
         for (var chartData in dataList!) {
-          var chartCont = ChartWidget(chartData);
+          var chartCont = ChartWidget(
+            chartData,
+            key: ValueKey(chartId++),
+          );
 
           if (_isLandscape) {
             charts.add(chartCont);
@@ -537,7 +541,10 @@ class _FieldDataPageState extends State<FieldDataPage> {
         }
 
         for (var chartData in remoteList!) {
-          var chartCont = ChartWidget(chartData);
+          var chartCont = ChartWidget(
+            chartData,
+            key: ValueKey(chartId++),
+          );
 
           if (_isLandscape) {
             charts.add(chartCont);
@@ -559,10 +566,16 @@ class _FieldDataPageState extends State<FieldDataPage> {
         }
       } else {
         for (var chartData in dataList!) {
-          charts.add(ChartWidget(chartData));
+          charts.add(ChartWidget(
+            chartData,
+            key: ValueKey(chartId++),
+          ));
         }
         for (var chartData in remoteList!) {
-          charts.add(ChartWidget(chartData));
+          charts.add(ChartWidget(
+            chartData,
+            key: ValueKey(chartId++),
+          ));
         }
         if (charts.isNotEmpty) {
           chartWidgets = [SelectChartWidget(charts)];
