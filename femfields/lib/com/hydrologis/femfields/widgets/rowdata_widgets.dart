@@ -2,6 +2,7 @@ import 'package:fem_api/fem_api.dart';
 import 'package:femfields/com/hydrologis/femfields/core/gps_position_plugin.dart';
 import 'package:femfields/com/hydrologis/femfields/core/models.dart';
 import 'package:femfields/com/hydrologis/femfields/utils/utils.dart';
+import 'package:femfields/com/hydrologis/femfields/widgets/chart_widget.dart';
 import 'package:femfields/com/hydrologis/femfields/widgets/plants_widget.dart';
 import 'package:femfields/com/hydrologis/femfields/widgets/designdata_widgets.dart';
 import 'package:femfields/com/hydrologis/femfields/widgets/irrigationdata_widgets.dart';
@@ -336,21 +337,102 @@ class _RowDataPageState extends State<RowDataPage> {
     }
 
     irriList ??= await femApi.getIrrigations(farmId, field.id);
+    dataList ??= await femApi.getRowData(farmId, field.id, row.id);
+    late ExpansionPanel chartPanel;
     late ExpansionPanel irriPanel;
     late ExpansionPanel plantsPanel;
     late ExpansionPanel designPanel;
     List<ExpansionPanel> panelList = [];
     late bool firstPanel = true;
     int panelCount = 0;
+    var chartWidgets;
+    bool? allExpanded =
+        await GpPreferences().getBoolean(FemApi.APP_EXPAND_COLLAPSABLE, false);
+    bool? allCharts =
+        await GpPreferences().getBoolean(FemApi.APP_ALL_CHARTS, false);
+
+    if (dataList!.isNotEmpty) {
+      List<ChartWidget> charts = [];
+      int chartId = 0;
+
+      if (allExpanded!) {
+        expansionPanelItemIsOpenList.add(true);
+      } else {
+        if (firstPanel) {
+          firstPanel = false;
+          expansionPanelItemIsOpenList.add(true);
+        } else {
+          expansionPanelItemIsOpenList.add(false);
+        }
+      }
+      if (allCharts!) {
+        List<Widget> chartWidgets = [];
+        for (var chartData in dataList!) {
+          var chartCont = ChartWidget(
+            chartData,
+            key: ValueKey(chartId++),
+          );
+
+          if (_isLandscape) {
+            charts.add(chartCont);
+            if (charts.length == 2) {
+              chartWidgets.add(Row(
+                children: charts,
+              ));
+              charts = [];
+            }
+          } else {
+            chartWidgets.add(chartCont);
+          }
+        }
+
+        if (charts.isNotEmpty) {
+          chartWidgets.add(Row(
+            children: charts,
+          ));
+          charts = [];
+        }
+      } else {
+        for (var chartData in dataList!) {
+          charts.add(ChartWidget(
+            chartData,
+            key: ValueKey(chartId++),
+          ));
+        }
+
+        if (charts.isNotEmpty) {
+          chartWidgets = [SelectChartWidget(charts)];
+        }
+      }
+
+      chartPanel = ExpansionPanel(
+        headerBuilder: (context, bool isExpanded) {
+          return FemUI.getTitle("Charts");
+        },
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: chartWidgets,
+        ),
+        isExpanded: expansionPanelItemIsOpenList[panelCount],
+        canTapOnHeader: true,
+      );
+      panelList.add(chartPanel);
+      panelCount += 1;
+    }
 
     if (irriList.isNotEmpty) {
       //List<Widget> rowsList = [];
       List<Widget> irriWidgets = [];
-      if (firstPanel) {
-        firstPanel = false;
+      if (allExpanded!) {
         expansionPanelItemIsOpenList.add(true);
       } else {
-        expansionPanelItemIsOpenList.add(false);
+        if (firstPanel) {
+          firstPanel = false;
+          expansionPanelItemIsOpenList.add(true);
+        } else {
+          expansionPanelItemIsOpenList.add(false);
+        }
       }
       for (IrrigationData irri in irriList) {
         var irriwid = IrrigationWidget(farmId, field, irri, row: row);
@@ -373,11 +455,15 @@ class _RowDataPageState extends State<RowDataPage> {
     }
 
     if (plants.isNotEmpty) {
-      if (firstPanel) {
-        firstPanel = false;
+      if (allExpanded!) {
         expansionPanelItemIsOpenList.add(true);
       } else {
-        expansionPanelItemIsOpenList.add(false);
+        if (firstPanel) {
+          firstPanel = false;
+          expansionPanelItemIsOpenList.add(true);
+        } else {
+          expansionPanelItemIsOpenList.add(false);
+        }
       }
       List<Widget> plantsWidgets = [];
       for (FieldPlant plant in plants) {
@@ -403,11 +489,15 @@ class _RowDataPageState extends State<RowDataPage> {
     designList ??= await femApi.getDesigns(farmId, field.id, rowId: row.id);
     if (designList.isNotEmpty) {
       List<Widget> designWidgets = [];
-      if (firstPanel) {
-        firstPanel = false;
+      if (allExpanded!) {
         expansionPanelItemIsOpenList.add(true);
       } else {
-        expansionPanelItemIsOpenList.add(false);
+        if (firstPanel) {
+          firstPanel = false;
+          expansionPanelItemIsOpenList.add(true);
+        } else {
+          expansionPanelItemIsOpenList.add(false);
+        }
       }
       for (var design in designList) {
         var designCont = DesignWidget(

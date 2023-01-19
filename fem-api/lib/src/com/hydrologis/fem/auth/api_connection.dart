@@ -11,7 +11,7 @@ final _baseUrl = 'api/{}';
 final _farmsUrl = _baseUrl + '/farms/{}';
 final _fieldsUrl = _farmsUrl + '/fields/{}';
 final _fieldDataUrl = _fieldsUrl + '/data';
-final _fieldChartUrl = _fieldsUrl + '/chart/';
+final _fieldChartUrl = _fieldsUrl + '/chart/{}';
 final _fieldRemoteChartUrl = _fieldsUrl + '/remotechart/';
 final _fieldRowsUrl = _fieldsUrl + '/rows/{}';
 final _fieldImagesUrl = _fieldsUrl + '/images/';
@@ -25,8 +25,10 @@ final _subfieldRowsUrl = _subfieldsUrl + '/rows/{}';
 final _rowDesignsUrl = _fieldRowsUrl + '/designs/{}';
 final _rowWatersUrl = _fieldRowsUrl + '/waters/{}';
 final _rowSubfieldWatersUrl = _subfieldRowsUrl + '/waters/{}';
+final _rowChartUrl = _fieldRowsUrl + '/chart/{}';
 final _plantFieldDesignsUrl = _fieldPlantsUrl + '/designs/{}';
 final _plantRowDesignsUrl = _fieldRowPlantsUrl + '/designs/{}';
+final _plantChartUrl = _fieldPlantsUrl + '/chart/{}';
 final _remoteBands = _baseUrl + '/remote-bands/{}';
 final _farmRemoteSensors = _baseUrl + '/remote-sensors/{}';
 final _onlyFarmRemoteSensorsUrl = _farmsUrl + '/remote-sensors/';
@@ -268,6 +270,65 @@ class FemApi extends ApiUtils {
 
     dynamic response = await doPost(url, data, error: error);
     return response;
+  }
+
+  /// Get the list of row chart data from the server.
+  ///
+  /// If [error] contains something after the call, then something went wrong, and the
+  /// key "error" can be used to get a message for the user.
+  Future<List<ChartData>> getRowData(farmId, fieldId, rowId,
+      {day, Map<String, dynamic>? error}) async {
+    day ??= "";
+    var url = _rowChartUrl.format([
+      apiVersion,
+      farmId.toString(),
+      fieldId.toString(),
+      rowId.toString(),
+      day.toString()
+    ]);
+    dynamic dataMap = await doGet(url, error: error);
+    if (error != null && error.isNotEmpty) {
+      return <ChartData>[];
+    }
+    List<ChartData> dataList = [];
+    if (dataMap is Map) {
+      for (var entry in dataMap.entries) {
+        var map = {}..addAll(dataMap[entry.key]);
+        map["title"] = entry.key;
+        var data = ChartData().populateFromMap(map);
+        dataList.add(data);
+      }
+    }
+
+    return dataList;
+  }
+
+  Future<List<ChartData>> getPlantData(farmId, fieldId, rowId, plantId,
+      {day, Map<String, dynamic>? error}) async {
+    day ??= "";
+    var url = _plantChartUrl.format([
+      apiVersion,
+      farmId.toString(),
+      fieldId.toString(),
+      rowId.toString(),
+      plantId.toString(),
+      day.toString()
+    ]);
+    dynamic dataMap = await doGet(url, error: error);
+    if (error != null && error.isNotEmpty) {
+      return <ChartData>[];
+    }
+    List<ChartData> dataList = [];
+    if (dataMap is Map) {
+      for (var entry in dataMap.entries) {
+        var map = {}..addAll(dataMap[entry.key]);
+        map["title"] = entry.key;
+        var data = ChartData().populateFromMap(map);
+        dataList.add(data);
+      }
+    }
+
+    return dataList;
   }
 
   /// Get the list of rows for a field from the server.
