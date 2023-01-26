@@ -194,10 +194,30 @@ class _FemHomePageState extends State<FemHomePage> {
     _screenWidth = ScreenUtilities.getWidth(context);
     Widget? mainWidget;
     if (projectState.getToken() == null) {
-      mainWidget = Center(
-        child: SmashUI.errorWidget(
-            "Please login to the server in the settings page to use the app."),
-      );
+      mainWidget = Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Center(
+              child: SmashUI.errorWidget(
+                  "Please login to the server in the settings page to use the app."),
+            ),
+            Center(
+                child: TextButton(
+              style: TextButton.styleFrom(backgroundColor: Colors.red),
+              child: const Text(
+                "Go to login settings page",
+                style:
+                    TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+              ),
+              onPressed: () async {
+                Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (context) => const ServerSettings()));
+              },
+            ))
+          ]);
     } else {
       mainWidget = farmWidget(projectState);
     }
