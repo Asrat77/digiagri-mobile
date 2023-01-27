@@ -148,9 +148,9 @@ class FemApi extends ApiUtils {
   /// If [error] contains something after the call, then something went wrong, and the
   /// key "error" can be used to get a message for the user.
   Future<List<ChartData>> getFieldData(farmId, fieldId,
-      {Map<String, dynamic>? error}) async {
-    var url = _fieldChartUrl
-        .format([apiVersion, farmId.toString(), fieldId.toString()]);
+      {day, Map<String, dynamic>? error}) async {
+    var url = _fieldChartUrl.format(
+        [apiVersion, farmId.toString(), fieldId.toString(), day.toString()]);
     dynamic dataMap = await doGet(url, error: error);
     if (error != null && error.isNotEmpty) {
       return <ChartData>[];
