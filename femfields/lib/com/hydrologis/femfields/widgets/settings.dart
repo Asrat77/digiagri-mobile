@@ -441,7 +441,7 @@ class VisualizationSettingsState extends State<VisualizationSettings>
           margin: SmashUI.defaultMargin(),
           color: FemColors.mainBackground,
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: <Widget>[
               Row(
                 children: [
@@ -489,7 +489,7 @@ class VisualizationSettingsState extends State<VisualizationSettings>
             margin: SmashUI.defaultMargin(),
             color: FemColors.mainBackground,
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: <Widget>[
                 Padding(
                     padding: const EdgeInsets.only(left: 20.0),
@@ -602,7 +602,7 @@ class VisualizationSettingsState extends State<VisualizationSettings>
                 margin: SmashUI.defaultMargin(),
                 color: FemColors.mainBackground,
                 child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: <Widget>[
                       FutureBuilder(
                           builder: (context, projectSnap) {
@@ -636,7 +636,7 @@ class VisualizationSettingsState extends State<VisualizationSettings>
       return <Widget>[
         if (_selectedRemoteBandData != null)
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Padding(
                   padding: const EdgeInsets.only(left: 20.0),
@@ -674,7 +674,7 @@ class VisualizationSettingsState extends State<VisualizationSettings>
           ),
         if (_selectedRemoteSensor != null)
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Padding(
                   padding: const EdgeInsets.only(left: 20.0),
@@ -715,7 +715,7 @@ class VisualizationSettingsState extends State<VisualizationSettings>
     } else {
       return <Widget>[
         Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: <Widget>[
             if (_selectedRemoteBandData != null)
               Padding(
