@@ -148,9 +148,12 @@ class FemApi extends ApiUtils {
   /// If [error] contains something after the call, then something went wrong, and the
   /// key "error" can be used to get a message for the user.
   Future<List<ChartData>> getFieldData(farmId, fieldId,
-      {day, Map<String, dynamic>? error}) async {
+      {day = 7, Map<String, dynamic>? error}) async {
     var url = _fieldChartUrl.format(
         [apiVersion, farmId.toString(), fieldId.toString(), day.toString()]);
+    if (!url.endsWith("/")) {
+      url = url + "/";
+    }
     dynamic dataMap = await doGet(url, error: error);
     if (error != null && error.isNotEmpty) {
       return <ChartData>[];
@@ -277,8 +280,7 @@ class FemApi extends ApiUtils {
   /// If [error] contains something after the call, then something went wrong, and the
   /// key "error" can be used to get a message for the user.
   Future<List<ChartData>> getRowData(farmId, fieldId, rowId,
-      {day, Map<String, dynamic>? error}) async {
-    day ??= "";
+      {day = 7, Map<String, dynamic>? error}) async {
     var url = _rowChartUrl.format([
       apiVersion,
       farmId.toString(),
@@ -286,6 +288,9 @@ class FemApi extends ApiUtils {
       rowId.toString(),
       day.toString()
     ]);
+    if (!url.endsWith("/")) {
+      url = url + "/";
+    }
     dynamic dataMap = await doGet(url, error: error);
     if (error != null && error.isNotEmpty) {
       return <ChartData>[];
@@ -304,8 +309,7 @@ class FemApi extends ApiUtils {
   }
 
   Future<List<ChartData>> getPlantData(farmId, fieldId, rowId, plantId,
-      {day, Map<String, dynamic>? error}) async {
-    day ??= "";
+      {day = 7, Map<String, dynamic>? error}) async {
     var url = _plantChartUrl.format([
       apiVersion,
       farmId.toString(),
@@ -314,6 +318,9 @@ class FemApi extends ApiUtils {
       plantId.toString(),
       day.toString()
     ]);
+    if (!url.endsWith("/")) {
+      url = url + "/";
+    }
     dynamic dataMap = await doGet(url, error: error);
     if (error != null && error.isNotEmpty) {
       return <ChartData>[];
