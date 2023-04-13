@@ -300,7 +300,7 @@ class _PlantDataPageState extends State<PlantDataPage> {
     List<ExpansionPanel> panelList = [];
     late bool firstPanel = true;
     int panelCount = 0;
-    var chartWidgets;
+    List<Widget> chartWidgets = [];
     bool? allExpanded =
         await GpPreferences().getBoolean(FemApi.APP_EXPAND_COLLAPSABLE, false);
 
@@ -322,7 +322,6 @@ class _PlantDataPageState extends State<PlantDataPage> {
         }
       }
       if (allCharts!) {
-        List<Widget> chartWidgets = [];
         for (var chartData in dataList!) {
           var chartCont = ChartWidget(
             chartData,

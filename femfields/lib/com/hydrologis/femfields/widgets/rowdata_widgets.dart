@@ -337,7 +337,7 @@ class _RowDataPageState extends State<RowDataPage> {
     }
 
     irriList ??= await femApi.getIrrigations(farmId, field.id);
-    dataList ??= await femApi.getRowData(farmId, field.id, row.id);
+    dataList = await femApi.getRowData(farmId, field.id, row.id);
     late ExpansionPanel chartPanel;
     late ExpansionPanel irriPanel;
     late ExpansionPanel plantsPanel;
@@ -345,13 +345,13 @@ class _RowDataPageState extends State<RowDataPage> {
     List<ExpansionPanel> panelList = [];
     late bool firstPanel = true;
     int panelCount = 0;
-    var chartWidgets;
+    List<Widget> chartWidgets = [];
     bool? allExpanded =
         await GpPreferences().getBoolean(FemApi.APP_EXPAND_COLLAPSABLE, false);
     bool? allCharts =
         await GpPreferences().getBoolean(FemApi.APP_ALL_CHARTS, false);
 
-    if (dataList!.isNotEmpty) {
+    if (dataList.isNotEmpty) {
       List<ChartWidget> charts = [];
       int chartId = 0;
 
@@ -366,8 +366,7 @@ class _RowDataPageState extends State<RowDataPage> {
         }
       }
       if (allCharts!) {
-        List<Widget> chartWidgets = [];
-        for (var chartData in dataList!) {
+        for (var chartData in dataList) {
           var chartCont = ChartWidget(
             chartData,
             key: ValueKey(chartId++),
@@ -393,7 +392,7 @@ class _RowDataPageState extends State<RowDataPage> {
           charts = [];
         }
       } else {
-        for (var chartData in dataList!) {
+        for (var chartData in dataList) {
           charts.add(ChartWidget(
             chartData,
             key: ValueKey(chartId++),
