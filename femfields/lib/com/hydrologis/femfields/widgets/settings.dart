@@ -14,6 +14,7 @@ import 'package:flutter/material.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
+import 'package:femfields/main.dart';
 
 /// The settings page containing a list of settings groups that
 /// can lead to the group settings pages.
@@ -317,10 +318,10 @@ class ServerSettingsState extends State<ServerSettings> with AfterLayoutMixin {
                               bold: true, color: FemColors.mainDanger)
                           : projectState.getToken() == null
                               ? SmashUI.titleText(
-                                  "No token available, please login.",
+                                  "You are not connected, please login.",
                                   bold: true,
                                   color: FemColors.mainDanger)
-                              : SmashUI.titleText("Token already aquired."),
+                              : SmashUI.titleText("You are already connected"),
                     ),
                   ),
                 ],
@@ -346,30 +347,39 @@ class VisualizationSettingsState extends State<VisualizationSettings>
     with AfterLayoutMixin {
   static const iconData = MdiIcons.viewDashboard;
 
+  bool? _allPlants = false;
   bool? _allCharts = true;
   bool? _expandCollapsed = false;
+  int? _chartDays = 7;
   String? _mapsBackgroundName = "OpenStreetMap";
   Widget? backgroundMapWidget;
+  Widget? chartDaysWidget;
   late bool _isLandscape;
   List<RemoteBandData> _remoteBandDataList = [];
   RemoteBandData? _selectedRemoteBandData;
   List<RemoteSensor> _remoteSensorList = [];
   RemoteSensor? _selectedRemoteSensor;
   var femApi;
+  int? chartDays;
+  late TextEditingController _controller;
 
   @override
   void afterFirstLayout(BuildContext context) {
+    chartDays = GpPreferences()
+        .getIntSync(FemApi.CHART_DAYS_NUMBER, FemDefaultConfig.chartDays);
+    _controller = TextEditingController();
     getData();
   }
 
   Future<void> getData() async {
+    bool? allPlants = await GpPreferences()
+        .getBoolean(FemApi.APP_ALL_PLANTS, FemDefaultConfig.allPlants);
     bool? allCharts = await GpPreferences()
         .getBoolean(FemApi.APP_ALL_CHARTS, FemDefaultConfig.allCharts);
     bool? expandCollapse = await GpPreferences().getBoolean(
         FemApi.APP_EXPAND_COLLAPSABLE, FemDefaultConfig.expandCollapsable);
     String? mapsBackgroundName = await GpPreferences().getString(
         FemMaps.KEY_BACKGROUND_MAP, FemDefaultConfig.mapsBackgroundName);
-
     // get remote band data info
     String? remoteBandDataJson =
         await GpPreferences().getString(FemApi.FEMAPI_KEY_REMOTEBAND, null);
@@ -416,9 +426,12 @@ class VisualizationSettingsState extends State<VisualizationSettings>
           .setBoolean(FemApi.APP_EXPAND_COLLAPSABLE, expandCollapse);
     }
     setState(() {
+      _allPlants = allPlants;
       _allCharts = allCharts;
       _expandCollapsed = expandCollapse;
       _mapsBackgroundName = mapsBackgroundName;
+      _chartDays = chartDays;
+      _controller.text = chartDays.toString();
     });
   }
 
@@ -482,6 +495,55 @@ class VisualizationSettingsState extends State<VisualizationSettings>
           ),
         ),
       );
+      chartDaysWidget = SizedBox(
+        width: double.infinity,
+        height: 70,
+        child: Card(
+          margin: SmashUI.defaultMargin(),
+          color: FemColors.mainBackground,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  Padding(
+                      padding: const EdgeInsets.only(left: 20.0),
+                      child: SmashUI.normalText(
+                          'Choose the number of days for data visualization',
+                          bold: true)),
+                  Padding(
+                      padding: const EdgeInsets.only(left: 20.0),
+                      child: SizedBox(
+                        width: 200,
+                        child: TextFormField(
+                          enabled: true,
+                          controller: _controller,
+                          decoration: const InputDecoration(
+                            border: UnderlineInputBorder(),
+                            labelText: 'Enter days number',
+                          ),
+                          keyboardType: TextInputType.number,
+                          // initialValue: _chartDays.toString(),
+                          onChanged: (String? value) async {
+                            // This is called when the user selects an item.
+                            int? intvalue = int.parse(value!);
+                            await GpPreferences()
+                                .setInt(FemApi.CHART_DAYS_NUMBER, intvalue);
+                            setState(() {
+                              _chartDays = intvalue;
+                            });
+                          },
+                        ),
+                      ))
+                ],
+              )
+            ],
+          ),
+        ),
+      );
     } else {
       backgroundMapWidget = SizedBox(
         width: double.infinity,
@@ -525,6 +587,44 @@ class VisualizationSettingsState extends State<VisualizationSettings>
               ],
             )),
       );
+      chartDaysWidget = SizedBox(
+        width: double.infinity,
+        height: 300,
+        child: Card(
+            margin: SmashUI.defaultMargin(),
+            color: FemColors.mainBackground,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: <Widget>[
+                Padding(
+                    padding: const EdgeInsets.only(left: 20.0),
+                    child: SmashUI.normalText(
+                        'Choose the number of days for data visualization',
+                        bold: true)),
+                Padding(
+                    padding: const EdgeInsets.only(left: 20.0),
+                    child: TextFormField(
+                      enabled: true,
+                      controller: _controller,
+                      decoration: const InputDecoration(
+                        border: UnderlineInputBorder(),
+                        labelText: 'Enter days number',
+                      ),
+                      keyboardType: TextInputType.number,
+                      initialValue: _chartDays.toString(),
+                      onChanged: (String? value) async {
+                        // This is called when the user selects an item.
+                        int? intvalue = int.parse(value!);
+                        await GpPreferences()
+                            .setInt(FemApi.CHART_DAYS_NUMBER, intvalue);
+                        setState(() {
+                          _chartDays = intvalue;
+                        });
+                      },
+                    ))
+              ],
+            )),
+      );
     }
 
     return Scaffold(
@@ -544,6 +644,33 @@ class VisualizationSettingsState extends State<VisualizationSettings>
         ),
         body: SingleChildScrollView(
             child: Column(children: <Widget>[
+          SizedBox(
+            width: double.infinity,
+            child: Card(
+              margin: SmashUI.defaultMargin(),
+              color: FemColors.mainBackground,
+              child: Column(
+                children: <Widget>[
+                  CheckboxListTile(
+                    title: SmashUI.normalText("Show plants in the field map",
+                        bold: true),
+                    subtitle: SmashUI.normalText(
+                        "Checked show all the plants in the map, this could require more time if the plants are several thousands; unchecked show only the rows."),
+                    value: _allPlants,
+                    onChanged: (newValue) async {
+                      await GpPreferences()
+                          .setBoolean(FemApi.APP_ALL_PLANTS, newValue!);
+                      setState(() {
+                        _allPlants = newValue;
+                      });
+                    },
+                    controlAffinity: ListTileControlAffinity
+                        .leading, //  <-- leading Checkbox
+                  )
+                ],
+              ),
+            ),
+          ),
           SizedBox(
             width: double.infinity,
             child: Card(
@@ -595,6 +722,7 @@ class VisualizationSettingsState extends State<VisualizationSettings>
               ),
             ),
           ),
+          chartDaysWidget!,
           backgroundMapWidget!,
           SizedBox(
             width: double.infinity,
