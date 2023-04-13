@@ -144,86 +144,93 @@ class _FieldDataPageState extends State<FieldDataPage> {
       polylines.add(line);
     }
 
-    // get all plants for the field
-    List<FieldPlant> plants = await femApi.getFieldPlants(farmId, field.id);
-    List<Marker> points = [];
-    for (FieldPlant plant in plants) {
-      var plantgeom = plant.geom;
-      final LatLng location =
-          LatLng(plantgeom.coordinates[1], plantgeom.coordinates[0]);
-      final marker = Marker(
-          point: location,
-          builder: (ctx) {
-            return ConstrainedBox(
-                constraints: BoxConstraints.tight(const Size(1, 1)),
-                child: MouseRegion(
-                    cursor: SystemMouseCursors.click,
-                    child: GestureDetector(
-                        onTap: () async {
-                          Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (context) => PlantDataPage(
-                                      farmId, field,
-                                      plant: plant, row: null)));
-                        },
-                        child: const Icon(
-                          Icons.circle,
-                          size: 10,
-                          color: Color.fromRGBO(255, 0, 0, 0.8),
-                        ))));
-            // return IconButton(
-            //   onPressed: () async {
-            //     Navigator.push(
-            //         context,
-            //         MaterialPageRoute(
-            //             builder: (context) => PlantDataPage(farmId, field,
-            //                 plant: plant, row: null)));
-            //   },
-            //   icon: const Icon(Icons.circle),
-            //   color: FemColors.mainDanger,
-            //   iconSize: 10.0,
-            //   padding: EdgeInsets.zero,
-            //   constraints: const BoxConstraints(),
-            // );
-            // return MarkerIcon(Icons.circle, FemColors.mainDanger, 10.0, null,
-            //     null, FemColors.mainBackground.withAlpha(90));
-          });
-      points.add(marker);
-    }
-
     // get images
     List<FieldImage> imagesList =
         await femApi.getFieldImageIds(farmId, field.id);
     var backgroundMap = await FemMaps.getMapFromPreferences();
 
+    bool? allPlants =
+        await GpPreferences().getBoolean(FemApi.APP_ALL_PLANTS, false);
+
     var mapController = MapController();
+    var fmap = FlutterMap(
+      mapController: mapController,
+      options: MapOptions(
+          // onMapCreated: (mapController) {
+          //   mapController.fitBounds(LatLngBounds(
+          //       LatLng(wsen[1], wsen[0]), LatLng(wsen[3], wsen[2])));
+          // },
+          bounds:
+              LatLngBounds(LatLng(wsen[1], wsen[0]), LatLng(wsen[3], wsen[2])),
+          plugins: [
+            GpsPositionPlugin(),
+          ]),
+      layers: [
+        backgroundMap,
+        PolygonLayerOptions(
+          polygons: polygons,
+        ),
+        PolylineLayerOptions(polylines: polylines),
+        GpsPositionPluginOption(),
+      ],
+    );
+
+    List<FieldPlant> plants = await femApi.getFieldPlants(farmId, field.id);
+    if (allPlants!) {
+      // get all plants for the field
+      List<Marker> points = [];
+      for (FieldPlant plant in plants) {
+        var plantgeom = plant.geom;
+        final LatLng location =
+            LatLng(plantgeom.coordinates[1], plantgeom.coordinates[0]);
+        final marker = Marker(
+            point: location,
+            builder: (ctx) {
+              return ConstrainedBox(
+                  constraints: BoxConstraints.tight(const Size(1, 1)),
+                  child: MouseRegion(
+                      cursor: SystemMouseCursors.click,
+                      child: GestureDetector(
+                          onTap: () async {
+                            Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                    builder: (context) => PlantDataPage(
+                                        farmId, field,
+                                        plant: plant, row: null)));
+                          },
+                          child: const Icon(
+                            Icons.circle,
+                            size: 10,
+                            color: Color.fromRGBO(255, 0, 0, 0.8),
+                          ))));
+              // return IconButton(
+              //   onPressed: () async {
+              //     Navigator.push(
+              //         context,
+              //         MaterialPageRoute(
+              //             builder: (context) => PlantDataPage(farmId, field,
+              //                 plant: plant, row: null)));
+              //   },
+              //   icon: const Icon(Icons.circle),
+              //   color: FemColors.mainDanger,
+              //   iconSize: 10.0,
+              //   padding: EdgeInsets.zero,
+              //   constraints: const BoxConstraints(),
+              // );
+              // return MarkerIcon(Icons.circle, FemColors.mainDanger, 10.0, null,
+              //     null, FemColors.mainBackground.withAlpha(90));
+            });
+        points.add(marker);
+      }
+      fmap.layers.add(MarkerLayerOptions(markers: points));
+    }
+
     var map = Container(
       decoration: BoxDecoration(
           borderRadius: const BorderRadius.all(Radius.circular(5)),
           border: Border.all(color: FemColors.mainDecorations, width: 2)),
-      child: FlutterMap(
-        mapController: mapController,
-        options: MapOptions(
-            // onMapCreated: (mapController) {
-            //   mapController.fitBounds(LatLngBounds(
-            //       LatLng(wsen[1], wsen[0]), LatLng(wsen[3], wsen[2])));
-            // },
-            bounds: LatLngBounds(
-                LatLng(wsen[1], wsen[0]), LatLng(wsen[3], wsen[2])),
-            plugins: [
-              GpsPositionPlugin(),
-            ]),
-        layers: [
-          backgroundMap,
-          PolygonLayerOptions(
-            polygons: polygons,
-          ),
-          PolylineLayerOptions(polylines: polylines),
-          MarkerLayerOptions(markers: points),
-          GpsPositionPluginOption(),
-        ],
-      ),
+      child: fmap,
     );
     ListTile? design;
     ListTile? irrigation;
@@ -486,7 +493,9 @@ class _FieldDataPageState extends State<FieldDataPage> {
       ));
     }
 
-    dataList ??= await femApi.getFieldData(farmId, field.id);
+    int? chartDays = GpPreferences().getIntSync(FemApi.CHART_DAYS_NUMBER, 7);
+
+    dataList ??= await femApi.getFieldData(farmId, field.id, day: chartDays);
     remoteList ??= await femApi.getFieldRemoteChar(farmId, field.id);
     irriList ??= await femApi.getIrrigations(farmId, field.id);
     designList ??= await femApi.getDesigns(farmId, field.id);
