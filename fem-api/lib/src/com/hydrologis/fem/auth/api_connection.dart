@@ -46,9 +46,11 @@ class FemApi extends ApiUtils {
   static const FEMAPI_KEY_REMOTEBAND_SELECTED = "femapi_remoteband_selected";
   static const FEMAPI_KEY_REMOTESENSOR = "femapi_sensor";
   static const FEMAPI_KEY_REMOTESENSOR_SELECTED = "femapi_sensor_selected";
-  static const APP_ALL_CHARTS = "true";
-  static const APP_EXPAND_COLLAPSABLE = "false";
-  static const DEFAULT_BACKGROUND_MAP_NAME = "OpenStreetMap";
+  static const APP_ALL_PLANTS = "app_plants";
+  static const APP_ALL_CHARTS = "app_charts";
+  static const APP_EXPAND_COLLAPSABLE = "app_collapsable";
+  static const DEFAULT_BACKGROUND_MAP_NAME = "background_map";
+  static const CHART_DAYS_NUMBER = "chart_days";
 
   /// Get the list of farms from the server.
   ///
