@@ -1,0 +1,167 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:femfields/com/hydrologis/femfields/api/auth/api_connection.dart';
+import 'package:femfields/com/hydrologis/femfields/api/model/models.dart';
+import 'package:femfields/com/hydrologis/femfields/utils/utils.dart';
+import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:smashlibs/smashlibs.dart';
+
+/// The project state model used with the provider to be available throughout the app.
+///
+/// From here the [FemApi] can be accessed, the token can be set and retrieved,
+/// the login can be performed to get a token.
+class FemProjectState extends ChangeNotifier {
+  String? _authToken;
+  FemApi? _femApi;
+
+  /// Set the [FemApi] object and notify all listerens.
+  void setFemApi(FemApi? api) {
+    _femApi = api;
+    notifyListeners();
+  }
+
+  /// Main getter for the API object.
+  FemApi? getFemApi() {
+    if (_femApi == null || _femApi!.getBaseUrl() == null) {
+      String? token = getToken();
+      String? serverUser = GpPreferences()
+          .getStringSync(FemApi.FEMAPI_KEY_USERNAME, FemDefaultConfig.userName);
+      String? serverPwd = GpPreferences()
+          .getStringSync(FemApi.FEMAPI_KEY_PASSWORD, FemDefaultConfig.password);
+      String? serverUrl = GpPreferences()
+          .getStringSync(FemApi.FEMAPI_KEY_BASEURL, FemDefaultConfig.url);
+
+      Map config = {
+        FemApi.FEMAPI_KEY_USERNAME: serverUser,
+        FemApi.FEMAPI_KEY_PASSWORD: serverPwd,
+        FemApi.FEMAPI_KEY_BASEURL: serverUrl,
+        FemApi.FEMAPI_KEY_TOKEN: token,
+      };
+      _femApi = FemApi();
+      _femApi!.setConfiguration(config);
+    }
+    return _femApi;
+  }
+
+  /// Set the authetication token.
+  ///
+  /// Also safe it in the preferences and notify listeners.
+  void setToken(String? token) {
+    _authToken = token;
+
+    if (_authToken != null) {
+      GpPreferences().setString(FemApi.FEMAPI_KEY_TOKEN, _authToken!);
+      notifyListeners();
+    }
+  }
+
+  /// Get the authentication token from the preferences.
+  ///
+  /// If not available, null is returned.
+  String? getToken() {
+    _authToken ??= GpPreferences().getStringSync(FemApi.FEMAPI_KEY_TOKEN, null);
+    return _authToken;
+  }
+
+  /// Perform a login with user and pwd to retrieve a token.
+  Future<String?> login() async {
+    GpPreferences().remove(FemApi.FEMAPI_KEY_TOKEN);
+    String? serverUser =
+        GpPreferences().getStringSync(FemApi.FEMAPI_KEY_USERNAME, null);
+    String? serverPwd =
+        GpPreferences().getStringSync(FemApi.FEMAPI_KEY_PASSWORD, null);
+    String? serverUrl =
+        GpPreferences().getStringSync(FemApi.FEMAPI_KEY_BASEURL, null);
+
+    if (serverPwd != null && serverUser != null && serverUrl != null) {
+      Map config = {
+        FemApi.FEMAPI_KEY_USERNAME: serverUser,
+        FemApi.FEMAPI_KEY_PASSWORD: serverPwd,
+        FemApi.FEMAPI_KEY_BASEURL: serverUrl,
+      };
+
+      var authenticator = TokenAuthentication();
+      authenticator.setConfiguration(config);
+      String? token;
+      try {
+        token = await authenticator.getToken();
+      } on StateError catch (e) {
+        return e.message;
+      } catch (e) {
+        return "Unable to get token. Check your settings.";
+      }
+      FemApi femApi = FemApi();
+      femApi.setConfiguration(config);
+      setFemApi(femApi);
+      setToken(token);
+
+      // also donwload sensors and devices
+      List<RemoteBandData> remoteBands = await femApi.getRemoteBands();
+      if (remoteBands.isNotEmpty) {
+        var rmList = remoteBands.map((rm) => rm.toMap()).toList();
+        String jsonString = jsonEncode(rmList);
+        await GpPreferences()
+            .setString(FemApi.FEMAPI_KEY_REMOTEBAND, jsonString);
+      }
+      List<RemoteSensor> remoteSensors = await femApi.getRemoteSensors();
+      if (remoteSensors.isNotEmpty) {
+        var rmList = remoteSensors.map((rm) => rm.toMap()).toList();
+        String jsonString = jsonEncode(rmList);
+        await GpPreferences()
+            .setString(FemApi.FEMAPI_KEY_REMOTESENSOR, jsonString);
+      }
+
+      return null;
+    } else {
+      return "Please fill the necessary parameters to login.";
+    }
+  }
+}
+
+/// Current Gps Status.
+///
+/// Provides tracking of position and parameters related to GPS state.
+class FemGpsState extends ChangeNotifier {
+  StreamSubscription<Position>? positionStream;
+  Position? lastPosition;
+  int lastPositionTs = 0;
+  int positionDelta = 0;
+
+  /// Initialize the gps listener, if not already done.
+  init() {
+    if (positionStream == null && !SmashPlatform.isDesktop()) {
+      const LocationSettings locationSettings = LocationSettings(
+        accuracy: LocationAccuracy.high,
+        distanceFilter: 1,
+      );
+
+      positionStream =
+          Geolocator.getPositionStream(locationSettings: locationSettings)
+              .listen((Position? position) {
+        if (position != null) {
+          var ts = DateTime.now().millisecondsSinceEpoch;
+          positionDelta = ts - lastPositionTs;
+          lastPositionTs = ts;
+          onPositionUpdate(position);
+        }
+      });
+    }
+  }
+
+  /// Returns `true` if the gps showed signs of life in the previous 10 seconds.
+  bool hasFix() {
+    if (SmashPlatform.isDesktop()) {
+      return false;
+    }
+    // we define that there is fix if there was an update at least 10 secs ago
+    return positionDelta / 1000 < 10;
+  }
+
+  /// Method called on every position update from the location plugin.
+  void onPositionUpdate(position) {
+    lastPosition = position;
+    notifyListeners();
+  }
+}

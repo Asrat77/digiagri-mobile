@@ -1,0 +1,922 @@
+/*
+ * Copyright (c) 2019-2020. Antonello Andrea (www.hydrologis.com). All rights reserved.
+ * Use of this source code is governed by a GPL3 license that can be
+ * found in the LICENSE file.
+ */
+
+import 'dart:convert';
+
+import 'package:after_layout/after_layout.dart';
+import 'package:femfields/com/hydrologis/femfields/api/auth/api_connection.dart';
+import 'package:femfields/com/hydrologis/femfields/api/model/models.dart';
+import 'package:femfields/com/hydrologis/femfields/core/models.dart';
+import 'package:femfields/com/hydrologis/femfields/utils/utils.dart';
+import 'package:flutter/material.dart';
+import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
+import 'package:provider/provider.dart';
+import 'package:smashlibs/smashlibs.dart';
+
+/// The settings page containing a list of settings groups that
+/// can lead to the group settings pages.
+class SettingsWidget extends StatefulWidget {
+  const SettingsWidget({Key? key}) : super(key: key);
+
+  @override
+  SettingsWidgetState createState() => SettingsWidgetState();
+}
+
+class SettingsWidgetState extends State<SettingsWidget> {
+  late Widget _selectedSetting;
+
+  @override
+  Widget build(BuildContext context) {
+    final ListTile deviceSettingTile = ListTile(
+        leading: Icon(
+          ServerSettingsState.iconData,
+          color: FemColors.mainDecorations,
+        ),
+        title: SmashUI.normalText("Server Settings"),
+        subtitle: const Text("Server configuration and login"),
+        trailing: const Icon(Icons.arrow_right),
+        onTap: () {
+          _selectedSetting = const ServerSettings();
+          showSettingsSheet(context);
+        });
+
+    final ListTile viewSettingTile = ListTile(
+        leading: Icon(
+          VisualizationSettingsState.iconData,
+          color: FemColors.mainDecorations,
+        ),
+        title: SmashUI.normalText("Visualization Settings"),
+        subtitle: const Text("App visualization settings"),
+        trailing: const Icon(Icons.arrow_right),
+        onTap: () {
+          _selectedSetting = const VisualizationSettings();
+          showSettingsSheet(context);
+        });
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text("Settings"),
+      ),
+      body: ListView(children: <Widget>[
+        deviceSettingTile,
+        viewSettingTile,
+      ]),
+    );
+  }
+
+  Future showSettingsSheet(BuildContext context) async {
+    Navigator.push(
+        context, MaterialPageRoute(builder: (context) => _selectedSetting));
+  }
+}
+
+/// The settings page for the server.
+///
+/// This page allows to enter user and password and login to the server
+/// to retireve the token.
+class ServerSettings extends StatefulWidget {
+  const ServerSettings({Key? key}) : super(key: key);
+
+  @override
+  ServerSettingsState createState() {
+    return ServerSettingsState();
+  }
+}
+
+class ServerSettingsState extends State<ServerSettings> with AfterLayoutMixin {
+  static const iconData = MdiIcons.cloudLock;
+
+  String? _serverUrl;
+  String? _serverUser;
+  String? _serverPwd;
+  String? serverError;
+
+  @override
+  void afterFirstLayout(BuildContext context) {
+    getData();
+  }
+
+  Future<void> getData() async {
+    String? serverUrl = await GpPreferences()
+        .getString(FemApi.FEMAPI_KEY_BASEURL, FemDefaultConfig.url);
+    String? serverUser = await GpPreferences()
+        .getString(FemApi.FEMAPI_KEY_USERNAME, FemDefaultConfig.userName);
+    String? serverPwd = await GpPreferences()
+        .getString(FemApi.FEMAPI_KEY_PASSWORD, FemDefaultConfig.password);
+
+    // set it in case it was null
+    if (serverUrl != null) {
+      await GpPreferences().setString(FemApi.FEMAPI_KEY_BASEURL, serverUrl);
+    }
+    if (serverUser != null) {
+      await GpPreferences().setString(FemApi.FEMAPI_KEY_USERNAME, serverUser);
+    }
+    if (serverPwd != null) {
+      await GpPreferences().setString(FemApi.FEMAPI_KEY_PASSWORD, serverPwd);
+    }
+    setState(() {
+      _serverUrl = serverUrl;
+      _serverUser = serverUser;
+      _serverPwd = serverPwd;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    FemProjectState projectState =
+        Provider.of<FemProjectState>(context, listen: true);
+
+    var p = SmashUI.DEFAULT_PADDING;
+    return Scaffold(
+      appBar: AppBar(
+        title: Row(
+          children: <Widget>[
+            Padding(
+              padding: const EdgeInsets.only(right: 8.0),
+              child: Icon(
+                iconData,
+                color: FemColors.mainBackground,
+              ),
+            ),
+            const Text("FEM Server Login"),
+          ],
+        ),
+      ),
+      body: _serverUrl == null
+          ? Center(
+              child: SmashCircularProgress(),
+            )
+          : SingleChildScrollView(
+              child: Column(
+                children: <Widget>[
+                  SizedBox(
+                    width: double.infinity,
+                    child: Card(
+                      margin: SmashUI.defaultMargin(),
+                      color: FemColors.mainBackground,
+                      child: Column(
+                        children: <Widget>[
+                          Padding(
+                            padding: SmashUI.defaultPadding(),
+                            child: SmashUI.normalText("Server URL", bold: true),
+                          ),
+                          Padding(
+                              padding: EdgeInsets.only(
+                                  top: p, bottom: p, right: p, left: 2 * p),
+                              child: EditableTextField(
+                                "server url",
+                                _serverUrl!,
+                                (res) async {
+                                  if (res == null || res.trim().length == 0) {
+                                    res = _serverUrl;
+                                  }
+                                  await GpPreferences().setString(
+                                      FemApi.FEMAPI_KEY_BASEURL, res);
+                                  setState(() {
+                                    _serverUrl = res;
+                                  });
+                                },
+                                validationFunction: (text) {
+                                  if (text.startsWith("http://") ||
+                                      text.startsWith("https://")) {
+                                    return null;
+                                  } else {
+                                    return "Server url needs to start with http or https.";
+                                  }
+                                },
+                              )),
+                        ],
+                      ),
+                    ),
+                  ),
+                  SizedBox(
+                    width: double.infinity,
+                    child: Card(
+                      margin: SmashUI.defaultMargin(),
+                      color: FemColors.mainBackground,
+                      child: Column(
+                        children: <Widget>[
+                          Padding(
+                            padding: SmashUI.defaultPadding(),
+                            child: SmashUI.normalText("Server Username",
+                                bold: true),
+                          ),
+                          Padding(
+                              padding: EdgeInsets.only(
+                                  top: p, bottom: p, right: p, left: 2 * p),
+                              child: EditableTextField(
+                                "server username",
+                                _serverUser!,
+                                (res) async {
+                                  if (res == null || res.trim().length == 0) {
+                                    res = _serverUser;
+                                  }
+                                  await GpPreferences().setString(
+                                      FemApi.FEMAPI_KEY_USERNAME, res);
+                                  setState(() {
+                                    _serverUser = res;
+                                  });
+                                },
+                                validationFunction: (text) {
+                                  if (text.toString().trim().isNotEmpty) {
+                                    return null;
+                                  } else {
+                                    return "Please enter a valid server username.";
+                                  }
+                                },
+                              )),
+                        ],
+                      ),
+                    ),
+                  ),
+                  SizedBox(
+                    width: double.infinity,
+                    child: Card(
+                      margin: SmashUI.defaultMargin(),
+                      color: FemColors.mainBackground,
+                      child: Column(
+                        children: <Widget>[
+                          Padding(
+                            padding: SmashUI.defaultPadding(),
+                            child: SmashUI.normalText("Server Password",
+                                bold: true),
+                          ),
+                          Padding(
+                              padding: EdgeInsets.only(
+                                  top: p, bottom: p, right: p, left: 2 * p),
+                              child: EditableTextField(
+                                "server password",
+                                _serverPwd!,
+                                (res) async {
+                                  if (res == null || res.trim().length == 0) {
+                                    res = _serverPwd;
+                                  }
+                                  await GpPreferences().setString(
+                                      FemApi.FEMAPI_KEY_PASSWORD, res);
+                                  setState(() {
+                                    _serverPwd = res;
+                                  });
+                                },
+                                validationFunction: (text) {
+                                  if (text.toString().trim().isNotEmpty) {
+                                    return null;
+                                  } else {
+                                    return "Please enter a valid server password.";
+                                  }
+                                },
+                                isPassword: true,
+                              )),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: OutlinedButton(
+                        style: OutlinedButton.styleFrom(
+                          side: BorderSide(
+                              color: FemColors.mainDecorations, width: 3),
+                          shape: const RoundedRectangleBorder(
+                            borderRadius: BorderRadius.all(
+                              Radius.circular(16),
+                            ),
+                          ),
+                        ),
+                        onPressed: () async {
+                          try {
+                            serverError = null;
+                            var errorMsg = await projectState.login();
+                            if (errorMsg != null) {
+                              setState(() {
+                                serverError = errorMsg;
+                              });
+                            }
+                          } catch (e) {
+                            setState(() {
+                              if (e is StateError) {
+                                serverError = e.message;
+                              }
+                            });
+                          }
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.all(15.0),
+                          child: SmashUI.titleText("Login"),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.all(15.0),
+                    child: Center(
+                      child: serverError != null
+                          ? SmashUI.titleText(serverError!,
+                              bold: true, color: FemColors.mainDanger)
+                          : projectState.getToken() == null
+                              ? SmashUI.titleText(
+                                  "You are not connected, please login.",
+                                  bold: true,
+                                  color: FemColors.mainDanger)
+                              : SmashUI.titleText("You are already connected"),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+    );
+  }
+}
+
+/// The settings page for the visualization.
+///
+/// This page allows to set some visualization settings.
+class VisualizationSettings extends StatefulWidget {
+  const VisualizationSettings({Key? key}) : super(key: key);
+
+  @override
+  VisualizationSettingsState createState() {
+    return VisualizationSettingsState();
+  }
+}
+
+class VisualizationSettingsState extends State<VisualizationSettings>
+    with AfterLayoutMixin {
+  static const iconData = MdiIcons.viewDashboard;
+
+  bool? _allPlants = false;
+  bool? _allCharts = true;
+  bool? _expandCollapsed = false;
+  int? _chartDays = 7;
+  String? _mapsBackgroundName = "OpenStreetMap";
+  Widget? backgroundMapWidget;
+  Widget? chartDaysWidget;
+  late bool _isLandscape;
+  List<RemoteBandData> _remoteBandDataList = [];
+  RemoteBandData? _selectedRemoteBandData;
+  List<RemoteSensor> _remoteSensorList = [];
+  RemoteSensor? _selectedRemoteSensor;
+  var femApi;
+  int? chartDays;
+  late TextEditingController _controller;
+
+  @override
+  void afterFirstLayout(BuildContext context) {
+    chartDays = GpPreferences()
+        .getIntSync(FemApi.CHART_DAYS_NUMBER, FemDefaultConfig.chartDays);
+    _controller = TextEditingController();
+    getData();
+  }
+
+  Future<void> getData() async {
+    bool? allPlants = await GpPreferences()
+        .getBoolean(FemApi.APP_ALL_PLANTS, FemDefaultConfig.allPlants);
+    bool? allCharts = await GpPreferences()
+        .getBoolean(FemApi.APP_ALL_CHARTS, FemDefaultConfig.allCharts);
+    bool? expandCollapse = await GpPreferences().getBoolean(
+        FemApi.APP_EXPAND_COLLAPSABLE, FemDefaultConfig.expandCollapsable);
+    String? mapsBackgroundName = await GpPreferences().getString(
+        FemMaps.KEY_BACKGROUND_MAP, FemDefaultConfig.mapsBackgroundName);
+    // get remote band data info
+    String? remoteBandDataJson =
+        await GpPreferences().getString(FemApi.FEMAPI_KEY_REMOTEBAND, null);
+    if (remoteBandDataJson != null) {
+      List<dynamic> remoteBandDataMapsList = jsonDecode(remoteBandDataJson);
+      _remoteBandDataList = remoteBandDataMapsList
+          .map((e) => RemoteBandData().populateFromMap(e))
+          .toList();
+    }
+    String? selectedRemoteBandDataJson = await GpPreferences()
+        .getString(FemApi.FEMAPI_KEY_REMOTEBAND_SELECTED, null);
+    if (selectedRemoteBandDataJson != null) {
+      _selectedRemoteBandData = RemoteBandData()
+          .populateFromMap(jsonDecode(selectedRemoteBandDataJson));
+    } else {
+      _selectedRemoteBandData = _remoteBandDataList[0];
+      await GpPreferences().setString(FemApi.FEMAPI_KEY_REMOTEBAND_SELECTED,
+          _selectedRemoteBandData!.toJsonString());
+    }
+
+    // get remote band data info
+    String? remoteSensorJson =
+        await GpPreferences().getString(FemApi.FEMAPI_KEY_REMOTESENSOR, null);
+    if (remoteSensorJson != null) {
+      List<dynamic> remoteSensorMapsList = jsonDecode(remoteSensorJson);
+      _remoteSensorList = remoteSensorMapsList
+          .map((e) => RemoteSensor().populateFromMap(e))
+          .toList();
+    }
+    String? selectedRemoteSensorJson = await GpPreferences()
+        .getString(FemApi.FEMAPI_KEY_REMOTESENSOR_SELECTED, null);
+    if (selectedRemoteSensorJson != null) {
+      _selectedRemoteSensor =
+          RemoteSensor().populateFromMap(jsonDecode(selectedRemoteSensorJson));
+    } else if (_remoteSensorList.isNotEmpty) {
+      _selectedRemoteSensor = _remoteSensorList[0];
+      await GpPreferences().setString(FemApi.FEMAPI_KEY_REMOTESENSOR_SELECTED,
+          _selectedRemoteSensor!.toJsonString());
+    }
+
+    // set it in case it was null
+    if (expandCollapse != null) {
+      await GpPreferences()
+          .setBoolean(FemApi.APP_EXPAND_COLLAPSABLE, expandCollapse);
+    }
+    setState(() {
+      _allPlants = allPlants;
+      _allCharts = allCharts;
+      _expandCollapsed = expandCollapse;
+      _mapsBackgroundName = mapsBackgroundName;
+      _chartDays = chartDays;
+      _controller.text = chartDays.toString();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    FemProjectState projectState =
+        Provider.of<FemProjectState>(context, listen: true);
+
+    _isLandscape = !ScreenUtilities.isPortrait(context);
+
+    femApi = projectState.getFemApi();
+    if (femApi == null) {
+      return SmashUI.errorWidget("Unable to connect to the server.");
+    }
+
+    if (_isLandscape) {
+      backgroundMapWidget = SizedBox(
+        width: double.infinity,
+        child: Card(
+          margin: SmashUI.defaultMargin(),
+          color: FemColors.mainBackground,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: <Widget>[
+              Row(
+                children: [
+                  Padding(
+                      padding: const EdgeInsets.only(left: 20.0),
+                      child: SmashUI.normalText('Choose your background maps',
+                          bold: true)),
+                  Padding(
+                      padding: const EdgeInsets.only(left: 20.0),
+                      child: DropdownButton<String>(
+                        value: _mapsBackgroundName,
+                        icon: const Icon(Icons.arrow_downward),
+                        elevation: 16,
+                        style: const TextStyle(color: Colors.lightGreen),
+                        underline: Container(
+                          height: 2,
+                          color: Colors.lightGreen,
+                        ),
+                        onChanged: (String? value) async {
+                          // This is called when the user selects an item.
+                          await GpPreferences()
+                              .setString(FemMaps.KEY_BACKGROUND_MAP, value!);
+                          setState(() {
+                            _mapsBackgroundName = value;
+                          });
+                        },
+                        items: FemMaps.BACKGROUND_MAPS.keys
+                            .map<DropdownMenuItem<String>>((String value) {
+                          return DropdownMenuItem<String>(
+                            value: value,
+                            child: Text(value),
+                          );
+                        }).toList(),
+                      ))
+                ],
+              )
+            ],
+          ),
+        ),
+      );
+      chartDaysWidget = SizedBox(
+        width: double.infinity,
+        height: 70,
+        child: Card(
+          margin: SmashUI.defaultMargin(),
+          color: FemColors.mainBackground,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  Padding(
+                      padding: const EdgeInsets.only(left: 20.0),
+                      child: SmashUI.normalText(
+                          'Choose the number of days for data visualization',
+                          bold: true)),
+                  Padding(
+                      padding: const EdgeInsets.only(left: 20.0),
+                      child: SizedBox(
+                        width: 200,
+                        child: TextFormField(
+                          enabled: true,
+                          controller: _controller,
+                          decoration: const InputDecoration(
+                            border: UnderlineInputBorder(),
+                            labelText: 'Enter days number',
+                          ),
+                          keyboardType: TextInputType.number,
+                          // initialValue: _chartDays.toString(),
+                          onChanged: (String? value) async {
+                            // This is called when the user selects an item.
+                            int? intvalue = int.parse(value!);
+                            await GpPreferences()
+                                .setInt(FemApi.CHART_DAYS_NUMBER, intvalue);
+                            setState(() {
+                              _chartDays = intvalue;
+                            });
+                          },
+                        ),
+                      ))
+                ],
+              )
+            ],
+          ),
+        ),
+      );
+    } else {
+      backgroundMapWidget = SizedBox(
+        width: double.infinity,
+        child: Card(
+            margin: SmashUI.defaultMargin(),
+            color: FemColors.mainBackground,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: <Widget>[
+                Padding(
+                    padding: const EdgeInsets.only(left: 20.0),
+                    child: SmashUI.normalText('Choose your background maps',
+                        bold: true)),
+                Padding(
+                    padding: const EdgeInsets.only(left: 20.0),
+                    child: DropdownButton<String>(
+                      value: _mapsBackgroundName,
+                      icon: const Icon(Icons.arrow_downward),
+                      elevation: 16,
+                      style: const TextStyle(color: Colors.lightGreen),
+                      underline: Container(
+                        height: 2,
+                        color: Colors.lightGreen,
+                      ),
+                      onChanged: (String? value) async {
+                        // This is called when the user selects an item.
+                        await GpPreferences()
+                            .setString(FemMaps.KEY_BACKGROUND_MAP, value!);
+                        setState(() {
+                          _mapsBackgroundName = value;
+                        });
+                      },
+                      items: FemMaps.BACKGROUND_MAPS.keys
+                          .map<DropdownMenuItem<String>>((String value) {
+                        return DropdownMenuItem<String>(
+                          value: value,
+                          child: Text(value),
+                        );
+                      }).toList(),
+                    ))
+              ],
+            )),
+      );
+      chartDaysWidget = SizedBox(
+        width: double.infinity,
+        height: 300,
+        child: Card(
+            margin: SmashUI.defaultMargin(),
+            color: FemColors.mainBackground,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: <Widget>[
+                Padding(
+                    padding: const EdgeInsets.only(left: 20.0),
+                    child: SmashUI.normalText(
+                        'Choose the number of days for data visualization',
+                        bold: true)),
+                Padding(
+                    padding: const EdgeInsets.only(left: 20.0),
+                    child: TextFormField(
+                      enabled: true,
+                      controller: _controller,
+                      decoration: const InputDecoration(
+                        border: UnderlineInputBorder(),
+                        labelText: 'Enter days number',
+                      ),
+                      keyboardType: TextInputType.number,
+                      initialValue: _chartDays.toString(),
+                      onChanged: (String? value) async {
+                        // This is called when the user selects an item.
+                        int? intvalue = int.parse(value!);
+                        await GpPreferences()
+                            .setInt(FemApi.CHART_DAYS_NUMBER, intvalue);
+                        setState(() {
+                          _chartDays = intvalue;
+                        });
+                      },
+                    ))
+              ],
+            )),
+      );
+    }
+
+    return Scaffold(
+        appBar: AppBar(
+          title: Row(
+            children: <Widget>[
+              Padding(
+                padding: const EdgeInsets.only(right: 8.0),
+                child: Icon(
+                  iconData,
+                  color: FemColors.mainBackground,
+                ),
+              ),
+              const Text("Visualization settings"),
+            ],
+          ),
+        ),
+        body: SingleChildScrollView(
+            child: Column(children: <Widget>[
+          SizedBox(
+            width: double.infinity,
+            child: Card(
+              margin: SmashUI.defaultMargin(),
+              color: FemColors.mainBackground,
+              child: Column(
+                children: <Widget>[
+                  CheckboxListTile(
+                    title: SmashUI.normalText("Show plants in the field map",
+                        bold: true),
+                    subtitle: SmashUI.normalText(
+                        "Checked show all the plants in the map, this could require more time if the plants are several thousands; unchecked show only the rows."),
+                    value: _allPlants,
+                    onChanged: (newValue) async {
+                      await GpPreferences()
+                          .setBoolean(FemApi.APP_ALL_PLANTS, newValue!);
+                      setState(() {
+                        _allPlants = newValue;
+                      });
+                    },
+                    controlAffinity: ListTileControlAffinity
+                        .leading, //  <-- leading Checkbox
+                  )
+                ],
+              ),
+            ),
+          ),
+          SizedBox(
+            width: double.infinity,
+            child: Card(
+              margin: SmashUI.defaultMargin(),
+              color: FemColors.mainBackground,
+              child: Column(
+                children: <Widget>[
+                  CheckboxListTile(
+                    title: SmashUI.normalText("Show all chart", bold: true),
+                    subtitle: SmashUI.normalText(
+                        "Checked show all possible charts, unchecked show only one chart per time selectable by dropdown"),
+                    value: _allCharts,
+                    onChanged: (newValue) async {
+                      await GpPreferences()
+                          .setBoolean(FemApi.APP_ALL_CHARTS, newValue!);
+                      setState(() {
+                        _allCharts = newValue;
+                      });
+                    },
+                    controlAffinity: ListTileControlAffinity
+                        .leading, //  <-- leading Checkbox
+                  )
+                ],
+              ),
+            ),
+          ),
+          SizedBox(
+            width: double.infinity,
+            child: Card(
+              margin: SmashUI.defaultMargin(),
+              color: FemColors.mainBackground,
+              child: Column(
+                children: <Widget>[
+                  CheckboxListTile(
+                    title: SmashUI.normalText("Expand all collapsable panels",
+                        bold: true),
+                    value: _expandCollapsed,
+                    onChanged: (newValue) async {
+                      await GpPreferences()
+                          .setBoolean(FemApi.APP_EXPAND_COLLAPSABLE, newValue!);
+                      setState(() {
+                        _expandCollapsed = newValue;
+                      });
+                    },
+                    controlAffinity: ListTileControlAffinity
+                        .leading, //  <-- leading Checkbox
+                  )
+                ],
+              ),
+            ),
+          ),
+          chartDaysWidget!,
+          backgroundMapWidget!,
+          SizedBox(
+            width: double.infinity,
+            child: Card(
+                margin: SmashUI.defaultMargin(),
+                color: FemColors.mainBackground,
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: <Widget>[
+                      FutureBuilder(
+                          builder: (context, projectSnap) {
+                            if (projectSnap.hasError) {
+                              return SmashUI.errorWidget(
+                                  projectSnap.error.toString());
+                            } else if (projectSnap.connectionState ==
+                                    ConnectionState.none ||
+                                projectSnap.data == null) {
+                              return SmashCircularProgress(
+                                  label: "Loading data...");
+                            }
+                            List<Widget> rows =
+                                projectSnap.data! as List<Widget>;
+
+                            return SingleChildScrollView(
+                              child: Column(
+                                children: rows,
+                              ),
+                            );
+                          },
+                          future: getCameraBands(context, projectState))
+                    ])),
+          )
+        ])));
+  }
+
+  Future<List<Widget>> getCameraBands(
+      BuildContext context, FemProjectState projectState) async {
+    if (_isLandscape) {
+      return <Widget>[
+        if (_selectedRemoteBandData != null)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Padding(
+                  padding: const EdgeInsets.only(left: 20.0),
+                  child: SmashUI.normalText('Choose the type of band data',
+                      bold: true)),
+              Padding(
+                  padding: const EdgeInsets.only(left: 20.0),
+                  child: DropdownButton<RemoteBandData>(
+                    value: _selectedRemoteBandData,
+                    icon: const Icon(Icons.arrow_downward),
+                    elevation: 16,
+                    style: const TextStyle(color: Colors.lightGreen),
+                    underline: Container(
+                      height: 2,
+                      color: Colors.lightGreen,
+                    ),
+                    onChanged: (RemoteBandData? value) async {
+                      // This is called when the user selects an item.
+                      _selectedRemoteBandData = value!;
+                      await GpPreferences().setString(
+                          FemApi.FEMAPI_KEY_REMOTEBAND_SELECTED,
+                          _selectedRemoteBandData!.toJsonString());
+                      setState(() {});
+                    },
+                    items: _remoteBandDataList
+                        .map<DropdownMenuItem<RemoteBandData>>(
+                            (RemoteBandData band) {
+                      return DropdownMenuItem<RemoteBandData>(
+                        value: band,
+                        child: Text(band.name),
+                      );
+                    }).toList(),
+                  ))
+            ],
+          ),
+        if (_selectedRemoteSensor != null)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Padding(
+                  padding: const EdgeInsets.only(left: 20.0),
+                  child: SmashUI.normalText(
+                      'Choose the type of sensor for your camera',
+                      bold: true)),
+              Padding(
+                  padding: const EdgeInsets.only(left: 20.0),
+                  child: DropdownButton<RemoteSensor>(
+                    value: _selectedRemoteSensor,
+                    icon: const Icon(Icons.arrow_downward),
+                    elevation: 16,
+                    style: const TextStyle(color: Colors.lightGreen),
+                    underline: Container(
+                      height: 2,
+                      color: Colors.lightGreen,
+                    ),
+                    onChanged: (RemoteSensor? value) async {
+                      // This is called when the user selects an item.
+                      _selectedRemoteSensor = value!;
+                      await GpPreferences().setString(
+                          FemApi.FEMAPI_KEY_REMOTESENSOR_SELECTED,
+                          _selectedRemoteSensor!.toJsonString());
+                      setState(() {});
+                    },
+                    items: _remoteSensorList
+                        .map<DropdownMenuItem<RemoteSensor>>(
+                            (RemoteSensor sensor) {
+                      return DropdownMenuItem<RemoteSensor>(
+                        value: sensor,
+                        child: Text(sensor.name),
+                      );
+                    }).toList(),
+                  ))
+            ],
+          )
+      ];
+    } else {
+      return <Widget>[
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: <Widget>[
+            if (_selectedRemoteBandData != null)
+              Padding(
+                  padding: const EdgeInsets.only(left: 20.0),
+                  child: SmashUI.normalText('Choose the type of band data',
+                      bold: true)),
+            if (_selectedRemoteBandData != null)
+              Padding(
+                  padding: const EdgeInsets.only(left: 20.0),
+                  child: DropdownButton<RemoteBandData>(
+                    value: _selectedRemoteBandData,
+                    icon: const Icon(Icons.arrow_downward),
+                    elevation: 16,
+                    style: const TextStyle(color: Colors.lightGreen),
+                    underline: Container(
+                      height: 2,
+                      color: Colors.lightGreen,
+                    ),
+                    onChanged: (RemoteBandData? value) async {
+                      // This is called when the user selects an item.
+                      _selectedRemoteBandData = value!;
+                      await GpPreferences().setString(
+                          FemApi.FEMAPI_KEY_REMOTEBAND_SELECTED,
+                          _selectedRemoteBandData!.toJsonString());
+                      setState(() {});
+                    },
+                    items: _remoteBandDataList
+                        .map<DropdownMenuItem<RemoteBandData>>(
+                            (RemoteBandData band) {
+                      return DropdownMenuItem<RemoteBandData>(
+                        value: band,
+                        child: Text(band.name),
+                      );
+                    }).toList(),
+                  )),
+            if (_selectedRemoteSensor != null)
+              Padding(
+                  padding: const EdgeInsets.only(left: 20.0),
+                  child: SmashUI.normalText(
+                      'Choose the type of sensor for your camera',
+                      bold: true)),
+            if (_selectedRemoteSensor != null)
+              Padding(
+                  padding: const EdgeInsets.only(left: 20.0),
+                  child: DropdownButton<RemoteSensor>(
+                    value: _selectedRemoteSensor,
+                    icon: const Icon(Icons.arrow_downward),
+                    elevation: 16,
+                    style: const TextStyle(color: Colors.lightGreen),
+                    underline: Container(
+                      height: 2,
+                      color: Colors.lightGreen,
+                    ),
+                    onChanged: (RemoteSensor? value) async {
+                      // This is called when the user selects an item.
+                      _selectedRemoteSensor = value!;
+                      await GpPreferences().setString(
+                          FemApi.FEMAPI_KEY_REMOTESENSOR_SELECTED,
+                          _selectedRemoteSensor!.toJsonString());
+                      setState(() {});
+                    },
+                    items: _remoteSensorList
+                        .map<DropdownMenuItem<RemoteSensor>>(
+                            (RemoteSensor sensor) {
+                      return DropdownMenuItem<RemoteSensor>(
+                        value: sensor,
+                        child: Text(sensor.name),
+                      );
+                    }).toList(),
+                  ))
+          ],
+        )
+      ];
+    }
+  }
+}
