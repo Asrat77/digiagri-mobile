@@ -1,24 +1,22 @@
-import 'package:femfields/com/hydrologis/femfields/api/model/models.dart';
-import 'package:femfields/com/hydrologis/femfields/utils/utils.dart';
-import 'package:femfields/com/hydrologis/femfields/widgets/plantdata_widgets.dart';
+import 'package:digiagriapp/org/digiagriapp/api/models.dart';
+import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/rowdata_widgets.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:smashlibs/smashlibs.dart';
 
-class PlantWidget extends StatefulWidget {
-  PlantWidget(this.farmId, this.field, this.plant, {Key? key, FieldRow? row})
-      : super(key: key);
-
+class RowWidget extends StatefulWidget {
   final int farmId;
   final Field field;
-  final FieldPlant plant;
-  FieldRow? row;
+  final FieldRow row;
+  const RowWidget(this.farmId, this.field, this.row, {Key? key})
+      : super(key: key);
 
   @override
-  State<PlantWidget> createState() => _PlantWidgetState();
+  State<RowWidget> createState() => _RowWidgetState();
 }
 
-class _PlantWidgetState extends State<PlantWidget> {
+class _RowWidgetState extends State<RowWidget> {
   List<Widget> statsWidgets = [];
   late String title;
   late bool _isLargeScreen;
@@ -26,20 +24,17 @@ class _PlantWidgetState extends State<PlantWidget> {
   late int farmId;
   late int fieldId;
   late Field field;
-  late FieldPlant plant;
-  late FieldRow? row;
-  late PlantDataPage pdp;
+  late FieldRow row;
 
   @override
   void initState() {
-    for (MapEntry entry in widget.plant.statsMap.entries) {
+    for (MapEntry entry in widget.row.statsMap.entries) {
       statsWidgets.add(SmashUI.normalText("${entry.key}: ${entry.value}"));
     }
-    title = widget.plant.name;
+    title = widget.row.name;
     farmId = widget.farmId;
     field = widget.field;
     fieldId = field.id;
-    plant = widget.plant;
     row = widget.row;
   }
 
@@ -48,7 +43,7 @@ class _PlantWidgetState extends State<PlantWidget> {
     _screenWidth = ScreenUtilities.getWidth(context);
     _isLargeScreen = ScreenUtilities.isLargeScreen(context);
     var imagesWidth = _screenWidth / FemUI.IMAGES_WIDTH_PERC;
-    var culti = plant.currentCulti.split(',')[0];
+    var culti = row.currentCulti.split(',')[0];
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5.0),
       child: Container(
@@ -64,17 +59,16 @@ class _PlantWidgetState extends State<PlantWidget> {
             Expanded(
               flex: 3,
               child: ListTile(
-                contentPadding: const EdgeInsets.all(15),
-                title: SmashUI.titleText(title,
-                    bold: true,
-                    color: FemColors.mainDecorations,
-                    textAlign: TextAlign.center),
-                subtitle: Column(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      SmashUI.normalText("Current cultivation: $culti"),
-                    ]),
-              ),
+                  contentPadding: const EdgeInsets.all(15),
+                  title: SmashUI.titleText(title,
+                      bold: true,
+                      color: FemColors.mainDecorations,
+                      textAlign: TextAlign.center),
+                  subtitle: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        SmashUI.normalText("Current cultivation: $culti"),
+                      ])),
             ),
             if (_isLargeScreen)
               Expanded(
@@ -98,8 +92,8 @@ class _PlantWidgetState extends State<PlantWidget> {
                   Navigator.push(
                       context,
                       MaterialPageRoute(
-                          builder: (context) => PlantDataPage(farmId, field,
-                              plant: plant, row: row)));
+                          builder: (context) => RowDataPage(
+                              farmId: farmId, field: field, row: row)));
                 },
                 icon: const Icon(MdiIcons.play))
           ],

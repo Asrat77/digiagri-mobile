@@ -1,13 +1,13 @@
 import 'dart:convert';
 
-import 'package:femfields/com/hydrologis/femfields/core/models.dart';
-import 'package:femfields/com/hydrologis/femfields/utils/utils.dart';
-import 'package:femfields/com/hydrologis/femfields/widgets/fielddata_widgets.dart';
+import 'package:digiagriapp/org/digiagriapp/core/models.dart';
+import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/fielddata_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
-import 'package:femfields/com/hydrologis/femfields/api/model/models.dart';
+import 'package:digiagriapp/org/digiagriapp/api/models.dart';
 
 /// Page that shows the fields list for a given [Farm].
 class FieldsPage extends StatefulWidget {

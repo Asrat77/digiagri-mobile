@@ -1,4 +1,4 @@
-import 'package:femfields/com/hydrologis/femfields/utils/utils.dart';
+import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:smashlibs/smashlibs.dart';
 import 'package:url_launcher/url_launcher_string.dart';

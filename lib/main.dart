@@ -1,11 +1,11 @@
 import 'dart:convert';
 
-import 'package:femfields/com/hydrologis/femfields/api/model/models.dart';
-import 'package:femfields/com/hydrologis/femfields/core/models.dart';
-import 'package:femfields/com/hydrologis/femfields/utils/utils.dart';
-import 'package:femfields/com/hydrologis/femfields/widgets/about.dart';
-import 'package:femfields/com/hydrologis/femfields/widgets/fields_widgets.dart';
-import 'package:femfields/com/hydrologis/femfields/widgets/settings.dart';
+import 'package:digiagriapp/org/digiagriapp/api/models.dart';
+import 'package:digiagriapp/org/digiagriapp/core/models.dart';
+import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/about.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/fields_widgets.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/settings.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';

@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:femfields/com/hydrologis/femfields/api/auth/api_connection.dart';
-import 'package:femfields/com/hydrologis/femfields/api/model/models.dart';
-import 'package:femfields/com/hydrologis/femfields/utils/utils.dart';
+import 'package:digiagriapp/org/digiagriapp/api/api_connection.dart';
+import 'package:digiagriapp/org/digiagriapp/api/models.dart';
+import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:smashlibs/smashlibs.dart';

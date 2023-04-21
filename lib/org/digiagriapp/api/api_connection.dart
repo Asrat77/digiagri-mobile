@@ -3,8 +3,8 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
-import 'package:femfields/com/hydrologis/femfields/api/model/models.dart';
-import '../utils/utils.dart';
+import 'package:digiagriapp/org/digiagriapp/api/models.dart';
+import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
 
 final _tokenUrl = "api/token-auth/";
 final _baseUrl = 'api/{}';
@@ -669,7 +669,7 @@ class ApiUtils {
     if (token == null) {
       throw StateError("Token could not be aquired from server.");
     }
-    return token!;
+    return token;
   }
 
   String? getBaseUrl() {

@@ -1,30 +1,30 @@
-import 'package:femfields/com/hydrologis/femfields/api/model/models.dart';
-import 'package:femfields/com/hydrologis/femfields/utils/utils.dart';
+import 'package:digiagriapp/org/digiagriapp/api/models.dart';
+import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
-import 'package:femfields/com/hydrologis/femfields/widgets/irrigationdata_widgets.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/designdata_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:smashlibs/smashlibs.dart';
 
-class IrrigationWidget extends StatefulWidget {
+class DesignWidget extends StatefulWidget {
   final int farmId;
   final Field field;
-  final IrrigationData irrigation;
+  final DesignData design;
   final FieldRow? row;
-  final SubField? subfield;
-  const IrrigationWidget(
+  final FieldPlant? plant;
+  const DesignWidget(
     this.farmId,
     this.field,
-    this.irrigation, {
+    this.design, {
     Key? key,
     this.row,
-    this.subfield,
+    this.plant,
   }) : super(key: key);
 
   @override
-  State<IrrigationWidget> createState() => _IrrigationWidgetState();
+  State<DesignWidget> createState() => _RowWidgetState();
 }
 
-class _IrrigationWidgetState extends State<IrrigationWidget> {
+class _RowWidgetState extends State<DesignWidget> {
   List<Widget> statsWidgets = [];
   late String title;
   late String subtitle;
@@ -33,24 +33,23 @@ class _IrrigationWidgetState extends State<IrrigationWidget> {
   late int farmId;
   late int fieldId;
   late Field field;
-  late IrrigationData irrigation;
+  late DesignData design;
   late FieldRow? row;
-  late SubField? subfield;
+  late FieldPlant? plant;
 
   @override
   void initState() {
-    title = widget.irrigation.irriType;
-    subtitle = "";
-    for (var opening in widget.irrigation.openings) {
-      OpeningData open = OpeningData()..populateFromMap(opening);
-      subtitle += "${open.toString()} \n";
+    title = "${widget.design.specie} ${widget.design.variety}";
+    subtitle = "${widget.design.start} ";
+    if (widget.design.end != null) {
+      subtitle += " ${widget.design.end}";
     }
     farmId = widget.farmId;
     field = widget.field;
     fieldId = field.id;
-    irrigation = widget.irrigation;
+    design = widget.design;
     row = widget.row;
-    subfield = widget.subfield;
+    plant = widget.plant;
   }
 
   @override
@@ -91,12 +90,12 @@ class _IrrigationWidgetState extends State<IrrigationWidget> {
                   Navigator.push(
                       context,
                       MaterialPageRoute(
-                          builder: (context) => IrrigationDataPage(
+                          builder: (context) => DesignDataPage(
                                 farmId,
                                 field,
-                                irrigation.id,
+                                design.id,
+                                plant: plant,
                                 row: row,
-                                subfield: subfield,
                               )));
                 },
                 icon: const Icon(MdiIcons.play))

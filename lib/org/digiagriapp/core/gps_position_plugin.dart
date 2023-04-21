@@ -5,7 +5,7 @@
  */
 import 'dart:async';
 
-import 'package:femfields/com/hydrologis/femfields/core/models.dart';
+import 'package:digiagriapp/org/digiagriapp/core/models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/plugin_api.dart';
 import 'package:latlong2/latlong.dart' hide Path;

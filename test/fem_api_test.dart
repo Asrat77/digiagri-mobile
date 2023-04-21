@@ -1,8 +1,8 @@
 import 'dart:convert';
 
 import 'package:test/test.dart';
-import 'package:femfields/com/hydrologis/femfields/api/model/models.dart';
-import 'package:femfields/com/hydrologis/femfields/api/auth/api_connection.dart';
+import 'package:digiagriapp/org/digiagriapp/api/models.dart';
+import 'package:digiagriapp/org/digiagriapp/api/api_connection.dart';
 
 void main() {
   group('Tests for the FEM API', () {

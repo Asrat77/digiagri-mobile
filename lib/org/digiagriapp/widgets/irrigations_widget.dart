@@ -1,41 +1,56 @@
-import 'package:femfields/com/hydrologis/femfields/api/model/models.dart';
-import 'package:femfields/com/hydrologis/femfields/utils/utils.dart';
-import 'package:femfields/com/hydrologis/femfields/widgets/rowdata_widgets.dart';
+import 'package:digiagriapp/org/digiagriapp/api/models.dart';
+import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/irrigationdata_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:smashlibs/smashlibs.dart';
 
-class RowWidget extends StatefulWidget {
+class IrrigationWidget extends StatefulWidget {
   final int farmId;
   final Field field;
-  final FieldRow row;
-  const RowWidget(this.farmId, this.field, this.row, {Key? key})
-      : super(key: key);
+  final IrrigationData irrigation;
+  final FieldRow? row;
+  final SubField? subfield;
+  const IrrigationWidget(
+    this.farmId,
+    this.field,
+    this.irrigation, {
+    Key? key,
+    this.row,
+    this.subfield,
+  }) : super(key: key);
 
   @override
-  State<RowWidget> createState() => _RowWidgetState();
+  State<IrrigationWidget> createState() => _IrrigationWidgetState();
 }
 
-class _RowWidgetState extends State<RowWidget> {
+class _IrrigationWidgetState extends State<IrrigationWidget> {
   List<Widget> statsWidgets = [];
   late String title;
+  late String subtitle;
   late bool _isLargeScreen;
   late double _screenWidth;
   late int farmId;
   late int fieldId;
   late Field field;
-  late FieldRow row;
+  late IrrigationData irrigation;
+  late FieldRow? row;
+  late SubField? subfield;
 
   @override
   void initState() {
-    for (MapEntry entry in widget.row.statsMap.entries) {
-      statsWidgets.add(SmashUI.normalText("${entry.key}: ${entry.value}"));
+    title = widget.irrigation.irriType;
+    subtitle = "";
+    for (var opening in widget.irrigation.openings) {
+      OpeningData open = OpeningData()..populateFromMap(opening);
+      subtitle += "${open.toString()} \n";
     }
-    title = widget.row.name;
     farmId = widget.farmId;
     field = widget.field;
     fieldId = field.id;
+    irrigation = widget.irrigation;
     row = widget.row;
+    subfield = widget.subfield;
   }
 
   @override
@@ -43,7 +58,6 @@ class _RowWidgetState extends State<RowWidget> {
     _screenWidth = ScreenUtilities.getWidth(context);
     _isLargeScreen = ScreenUtilities.isLargeScreen(context);
     var imagesWidth = _screenWidth / FemUI.IMAGES_WIDTH_PERC;
-    var culti = row.currentCulti.split(',')[0];
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5.0),
       child: Container(
@@ -67,24 +81,9 @@ class _RowWidgetState extends State<RowWidget> {
                   subtitle: Column(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        SmashUI.normalText("Current cultivation: $culti"),
+                        SmashUI.normalText(subtitle),
                       ])),
             ),
-            if (_isLargeScreen)
-              Expanded(
-                flex: 3,
-                child: ListTile(
-                  contentPadding: const EdgeInsets.all(15),
-                  title: SmashUI.titleText("Statistics",
-                      bold: true,
-                      color: FemColors.mainDecorations,
-                      textAlign: TextAlign.center),
-                  subtitle: Column(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: statsWidgets,
-                  ),
-                ),
-              ),
             IconButton(
                 iconSize: imagesWidth / 2.0,
                 color: FemColors.mainDecorations,
@@ -92,8 +91,13 @@ class _RowWidgetState extends State<RowWidget> {
                   Navigator.push(
                       context,
                       MaterialPageRoute(
-                          builder: (context) => RowDataPage(
-                              farmId: farmId, field: field, row: row)));
+                          builder: (context) => IrrigationDataPage(
+                                farmId,
+                                field,
+                                irrigation.id,
+                                row: row,
+                                subfield: subfield,
+                              )));
                 },
                 icon: const Icon(MdiIcons.play))
           ],

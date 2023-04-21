@@ -1,55 +1,46 @@
-import 'package:femfields/com/hydrologis/femfields/api/model/models.dart';
-import 'package:femfields/com/hydrologis/femfields/utils/utils.dart';
+import 'package:digiagriapp/org/digiagriapp/api/models.dart';
+import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/plantdata_widgets.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
-import 'package:femfields/com/hydrologis/femfields/widgets/designdata_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:smashlibs/smashlibs.dart';
 
-class DesignWidget extends StatefulWidget {
+class PlantWidget extends StatefulWidget {
+  PlantWidget(this.farmId, this.field, this.plant, {Key? key, FieldRow? row})
+      : super(key: key);
+
   final int farmId;
   final Field field;
-  final DesignData design;
-  final FieldRow? row;
-  final FieldPlant? plant;
-  const DesignWidget(
-    this.farmId,
-    this.field,
-    this.design, {
-    Key? key,
-    this.row,
-    this.plant,
-  }) : super(key: key);
+  final FieldPlant plant;
+  FieldRow? row;
 
   @override
-  State<DesignWidget> createState() => _RowWidgetState();
+  State<PlantWidget> createState() => _PlantWidgetState();
 }
 
-class _RowWidgetState extends State<DesignWidget> {
+class _PlantWidgetState extends State<PlantWidget> {
   List<Widget> statsWidgets = [];
   late String title;
-  late String subtitle;
   late bool _isLargeScreen;
   late double _screenWidth;
   late int farmId;
   late int fieldId;
   late Field field;
-  late DesignData design;
+  late FieldPlant plant;
   late FieldRow? row;
-  late FieldPlant? plant;
+  late PlantDataPage pdp;
 
   @override
   void initState() {
-    title = "${widget.design.specie} ${widget.design.variety}";
-    subtitle = "${widget.design.start} ";
-    if (widget.design.end != null) {
-      subtitle += " ${widget.design.end}";
+    for (MapEntry entry in widget.plant.statsMap.entries) {
+      statsWidgets.add(SmashUI.normalText("${entry.key}: ${entry.value}"));
     }
+    title = widget.plant.name;
     farmId = widget.farmId;
     field = widget.field;
     fieldId = field.id;
-    design = widget.design;
-    row = widget.row;
     plant = widget.plant;
+    row = widget.row;
   }
 
   @override
@@ -57,6 +48,7 @@ class _RowWidgetState extends State<DesignWidget> {
     _screenWidth = ScreenUtilities.getWidth(context);
     _isLargeScreen = ScreenUtilities.isLargeScreen(context);
     var imagesWidth = _screenWidth / FemUI.IMAGES_WIDTH_PERC;
+    var culti = plant.currentCulti.split(',')[0];
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5.0),
       child: Container(
@@ -72,17 +64,33 @@ class _RowWidgetState extends State<DesignWidget> {
             Expanded(
               flex: 3,
               child: ListTile(
+                contentPadding: const EdgeInsets.all(15),
+                title: SmashUI.titleText(title,
+                    bold: true,
+                    color: FemColors.mainDecorations,
+                    textAlign: TextAlign.center),
+                subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      SmashUI.normalText("Current cultivation: $culti"),
+                    ]),
+              ),
+            ),
+            if (_isLargeScreen)
+              Expanded(
+                flex: 3,
+                child: ListTile(
                   contentPadding: const EdgeInsets.all(15),
-                  title: SmashUI.titleText(title,
+                  title: SmashUI.titleText("Statistics",
                       bold: true,
                       color: FemColors.mainDecorations,
                       textAlign: TextAlign.center),
                   subtitle: Column(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        SmashUI.normalText(subtitle),
-                      ])),
-            ),
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: statsWidgets,
+                  ),
+                ),
+              ),
             IconButton(
                 iconSize: imagesWidth / 2.0,
                 color: FemColors.mainDecorations,
@@ -90,13 +98,8 @@ class _RowWidgetState extends State<DesignWidget> {
                   Navigator.push(
                       context,
                       MaterialPageRoute(
-                          builder: (context) => DesignDataPage(
-                                farmId,
-                                field,
-                                design.id,
-                                plant: plant,
-                                row: row,
-                              )));
+                          builder: (context) => PlantDataPage(farmId, field,
+                              plant: plant, row: row)));
                 },
                 icon: const Icon(MdiIcons.play))
           ],

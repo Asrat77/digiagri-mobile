@@ -1,11 +1,14 @@
-import 'package:femfields/com/hydrologis/femfields/api/auth/api_connection.dart';
-import 'package:femfields/com/hydrologis/femfields/api/model/models.dart';
-import 'package:femfields/com/hydrologis/femfields/core/gps_position_plugin.dart';
-import 'package:femfields/com/hydrologis/femfields/core/models.dart';
-import 'package:femfields/com/hydrologis/femfields/utils/utils.dart';
-import 'package:femfields/com/hydrologis/femfields/widgets/designdata_widgets.dart';
-import 'package:femfields/com/hydrologis/femfields/widgets/chart_widget.dart';
-import 'package:femfields/com/hydrologis/femfields/widgets/designs_widget.dart';
+import 'package:digiagriapp/org/digiagriapp/api/api_connection.dart';
+import 'package:digiagriapp/org/digiagriapp/api/models.dart';
+import 'package:digiagriapp/org/digiagriapp/core/gps_position_plugin.dart';
+import 'package:digiagriapp/org/digiagriapp/core/models.dart';
+import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/chart_widget.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/plants_widget.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/designdata_widgets.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/irrigationdata_widgets.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/irrigations_widget.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/designs_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/plugin_api.dart';
 import 'package:latlong2/latlong.dart';
@@ -17,28 +20,23 @@ import 'package:smashlibs/smashlibs.dart';
 ///
 /// This includes the map and info parts and the charts available from the
 /// downloaded data.
-class PlantDataPage extends StatefulWidget {
-  const PlantDataPage(
-    this.farmId,
-    this.field, {
-    Key? key,
-    required this.plant,
-    this.row, //questo dovrebbe essere opzionale
-  }) : super(key: key);
+class RowDataPage extends StatefulWidget {
+  const RowDataPage(
+      {Key? key, required this.farmId, required this.field, required this.row})
+      : super(key: key);
   final int farmId;
   final Field field;
-  final FieldPlant plant;
-  final FieldRow? row;
+  final FieldRow row;
 
   @override
-  State<PlantDataPage> createState() => _PlantDataPageState();
+  State<RowDataPage> createState() => _RowDataPageState();
 }
 
-class _PlantDataPageState extends State<PlantDataPage> {
+class _RowDataPageState extends State<RowDataPage> {
   late bool _isLandscape;
   late bool _isLargeScreen;
-  List<ChartData>? dataList;
-  List<bool> expansionPanelItemIsOpenList = [true];
+  List<ChartData> dataList = [];
+  List<bool> expansionPanelItemIsOpenList = [];
 
   @override
   Widget build(BuildContext context) {
@@ -69,14 +67,8 @@ class _PlantDataPageState extends State<PlantDataPage> {
             child: widget,
           );
         },
-        future: _getPlantData(
-          context,
-          projectState,
-          widget.farmId,
-          widget.field,
-          widget.plant,
-          widget.row,
-        ),
+        future: _getRowData(
+            context, projectState, widget.farmId, widget.field, widget.row),
       );
     }
 
@@ -84,7 +76,7 @@ class _PlantDataPageState extends State<PlantDataPage> {
       appBar: AppBar(
         title: Padding(
           padding: const EdgeInsets.only(top: 5.0, bottom: 5.0),
-          child: SmashUI.titleText("Details of plant: ${widget.plant.name}",
+          child: SmashUI.titleText("Details of row: ${widget.row.name}",
               bold: true, color: FemColors.mainBackground),
         ),
       ),
@@ -94,14 +86,10 @@ class _PlantDataPageState extends State<PlantDataPage> {
 
   /// Get the data from the server for a given [farmId] and [field] and generate
   /// all widgets from these.
-  Future<Widget> _getPlantData(
-      BuildContext context,
-      FemProjectState projectState,
-      int farmId,
-      Field field,
-      FieldPlant plant,
-      FieldRow? row) async {
+  Future<Widget> _getRowData(BuildContext context, FemProjectState projectState,
+      int farmId, Field field, FieldRow row) async {
     List<Widget> widgets = [];
+    List<IrrigationData>? irriList;
     List<DesignData>? designList;
     var femApi = projectState.getFemApi();
     if (femApi == null) {
@@ -110,22 +98,41 @@ class _PlantDataPageState extends State<PlantDataPage> {
 
     widgets.add(Padding(
       padding: const EdgeInsets.all(15.0),
-      child: FemUI.getTitle("Plant: ${plant.name} (${plant.id})"),
+      child: FemUI.getTitle("Row: ${row.name} (${row.id})"),
     ));
-    var plantgeom = plant.geom;
-    List<double> wsen = plantgeom.bbox;
 
+    var rowgeom = row.geom;
+    List<double> wsen = rowgeom.bbox;
+    List<Polyline> polylines = [];
+
+    List<List<double>> rowcoords = rowgeom.coordinates;
+    var pointsList =
+        rowcoords.map((coords) => LatLng(coords[1], coords[0])).toList();
+    final line = Polyline(
+      points: pointsList,
+      color: FemColors.mainWarning,
+      strokeWidth: 2,
+      borderColor: FemColors.grayBackground,
+      borderStrokeWidth: 3,
+    );
+    polylines.add(line);
+
+    // get all plants for the field
+    List<FieldPlant> plants =
+        await femApi.getFieldRowPlants(farmId, field.id, row.id);
     List<Marker> points = [];
-    final LatLng location =
-        LatLng(plantgeom.coordinates[1], plantgeom.coordinates[0]);
-    final marker = Marker(
-        point: location,
-        builder: (ctx) {
-          return MarkerIcon(Icons.circle, FemColors.mainDanger, 10.0,
-              plant.name, null, FemColors.mainBackground.withAlpha(90));
-        });
-    points.add(marker);
-
+    for (FieldPlant plant in plants) {
+      var plantgeom = plant.geom;
+      final LatLng location =
+          LatLng(plantgeom.coordinates[1], plantgeom.coordinates[0]);
+      final marker = Marker(
+          point: location,
+          builder: (ctx) {
+            return MarkerIcon(Icons.circle, FemColors.mainDanger, 10.0, null,
+                null, FemColors.mainBackground.withAlpha(90));
+          });
+      points.add(marker);
+    }
     var backgroundMap = await FemMaps.getMapFromPreferences();
     var mapController = MapController();
     var map = Container(
@@ -142,33 +149,28 @@ class _PlantDataPageState extends State<PlantDataPage> {
             ]),
         layers: [
           backgroundMap,
+          PolylineLayerOptions(polylines: polylines),
           MarkerLayerOptions(markers: points),
           GpsPositionPluginOption(),
         ],
       ),
     );
 
-    var infoList = [
-      //["Parent Farm", row., MdiIcons.formatTitle],
-      ["Field Name", plant.parentFieldName, MdiIcons.formatTitle],
-    ];
-    if (row?.id != null) {
-      String name = row!.name;
-      infoList.add(['Row name', name, MdiIcons.landRowsVertical]);
-    }
-
-    infoList.addAll([
-      ["Plant Id", plant.id, MdiIcons.identifier],
-    ]);
     ListTile? design;
-    if (plant.design is String) {
+    ListTile? irrigation;
+    var infoList = [
+      ["Parent Farm", field.parentFarmName, MdiIcons.formatTitle],
+      ["Field Name", field.name, MdiIcons.vectorPolygonVariant],
+      ["Row name", row.name, MdiIcons.vectorPolyline],
+    ];
+    if (row.design is String) {
       design = ListTile(
         leading:
             Icon(MdiIcons.tree, size: 50, color: FemColors.mainDecorations),
-        title: FemUI.getListTileTitle(plant.design as String),
+        title: FemUI.getListTileTitle(row.design as String),
       );
-    } else if (plant.design.isNotEmpty) {
-      List<Widget> widgets = plant.design.map((d) {
+    } else {
+      List<Widget> widgets = row.design.map((d) {
         var id = d['id'];
         var name = d['text'];
         if (_isLargeScreen) {
@@ -190,7 +192,6 @@ class _PlantDataPageState extends State<PlantDataPage> {
                                 field,
                                 id,
                                 row: row,
-                                plant: plant,
                               )));
                 },
                 icon: const Icon(MdiIcons.play))
@@ -208,6 +209,47 @@ class _PlantDataPageState extends State<PlantDataPage> {
         ),
       );
     }
+    if (row.irrigation.isNotEmpty) {
+      List<Widget> widgets = row.irrigation.map((d) {
+        var id = d['id'];
+        var name = d['text'];
+        if (d['active'] == true) {
+          if (_isLargeScreen) {
+            name = name.toString().split(',')[0];
+          }
+          return Row(
+            children: <Widget>[
+              Expanded(
+                flex: 5,
+                child: FemUI.getListTileText(name),
+              ),
+              IconButton(
+                  onPressed: () async {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) => IrrigationDataPage(
+                                farmId, field, id,
+                                row: row)));
+                  },
+                  icon: const Icon(MdiIcons.play))
+            ],
+          );
+        } else {
+          return Row();
+        }
+      }).toList();
+
+      irrigation = ListTile(
+        leading: Icon(MdiIcons.waterPump,
+            size: 50, color: FemColors.mainDecorations),
+        title: FemUI.getListTileTitle('Irrigations'),
+        subtitle: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: widgets,
+        ),
+      );
+    }
 
     var infoTiles = infoList
         .map((e) => ListTile(
@@ -219,6 +261,9 @@ class _PlantDataPageState extends State<PlantDataPage> {
         .toList();
     if (design != null) {
       infoTiles.add(design);
+    }
+    if (irrigation != null) {
+      infoTiles.add(irrigation);
     }
 
     var pad = 5.0;
@@ -292,10 +337,11 @@ class _PlantDataPageState extends State<PlantDataPage> {
       ));
     }
 
-    designList ??= await femApi.getDesigns(farmId, field.id,
-        plantId: plant.id, rowId: row?.id);
-    dataList ??= await femApi.getPlantData(farmId, field.id, row?.id, plant.id);
+    irriList ??= await femApi.getIrrigations(farmId, field.id);
+    dataList = await femApi.getRowData(farmId, field.id, row.id);
     late ExpansionPanel chartPanel;
+    late ExpansionPanel irriPanel;
+    late ExpansionPanel plantsPanel;
     late ExpansionPanel designPanel;
     List<ExpansionPanel> panelList = [];
     late bool firstPanel = true;
@@ -303,11 +349,10 @@ class _PlantDataPageState extends State<PlantDataPage> {
     List<Widget> chartWidgets = [];
     bool? allExpanded =
         await GpPreferences().getBoolean(FemApi.APP_EXPAND_COLLAPSABLE, false);
-
     bool? allCharts =
         await GpPreferences().getBoolean(FemApi.APP_ALL_CHARTS, false);
 
-    if (dataList!.isNotEmpty) {
+    if (dataList.isNotEmpty) {
       List<ChartWidget> charts = [];
       int chartId = 0;
 
@@ -322,7 +367,7 @@ class _PlantDataPageState extends State<PlantDataPage> {
         }
       }
       if (allCharts!) {
-        for (var chartData in dataList!) {
+        for (var chartData in dataList) {
           var chartCont = ChartWidget(
             chartData,
             key: ValueKey(chartId++),
@@ -348,7 +393,7 @@ class _PlantDataPageState extends State<PlantDataPage> {
           charts = [];
         }
       } else {
-        for (var chartData in dataList!) {
+        for (var chartData in dataList) {
           charts.add(ChartWidget(
             chartData,
             key: ValueKey(chartId++),
@@ -376,9 +421,74 @@ class _PlantDataPageState extends State<PlantDataPage> {
       panelCount += 1;
     }
 
+    if (irriList.isNotEmpty) {
+      //List<Widget> rowsList = [];
+      List<Widget> irriWidgets = [];
+      if (allExpanded!) {
+        expansionPanelItemIsOpenList.add(true);
+      } else {
+        if (firstPanel) {
+          firstPanel = false;
+          expansionPanelItemIsOpenList.add(true);
+        } else {
+          expansionPanelItemIsOpenList.add(false);
+        }
+      }
+      for (IrrigationData irri in irriList) {
+        var irriwid = IrrigationWidget(farmId, field, irri, row: row);
+        irriWidgets.add(irriwid);
+      }
+      irriPanel = ExpansionPanel(
+        headerBuilder: (context, isExpanded) {
+          return FemUI.getTitle("Irrigations");
+        },
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: irriWidgets,
+        ),
+        isExpanded: expansionPanelItemIsOpenList[panelCount],
+        canTapOnHeader: true,
+      );
+      panelList.add(irriPanel);
+      panelCount += 1;
+    }
+
+    if (plants.isNotEmpty) {
+      if (allExpanded!) {
+        expansionPanelItemIsOpenList.add(true);
+      } else {
+        if (firstPanel) {
+          firstPanel = false;
+          expansionPanelItemIsOpenList.add(true);
+        } else {
+          expansionPanelItemIsOpenList.add(false);
+        }
+      }
+      List<Widget> plantsWidgets = [];
+      for (FieldPlant plant in plants) {
+        var plantwid = PlantWidget(farmId, field, plant);
+        plantsWidgets.add(plantwid);
+      }
+      plantsPanel = ExpansionPanel(
+        headerBuilder: (context, isExpanded) {
+          return FemUI.getTitle("Plants");
+        },
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: plantsWidgets,
+        ),
+        isExpanded: expansionPanelItemIsOpenList[panelCount],
+        canTapOnHeader: true,
+      );
+      panelList.add(plantsPanel);
+      panelCount += 1;
+    }
+
+    designList ??= await femApi.getDesigns(farmId, field.id, rowId: row.id);
     if (designList.isNotEmpty) {
       List<Widget> designWidgets = [];
-
       if (allExpanded!) {
         expansionPanelItemIsOpenList.add(true);
       } else {
@@ -395,7 +505,6 @@ class _PlantDataPageState extends State<PlantDataPage> {
           field,
           design,
           row: row,
-          plant: plant,
         );
         designWidgets.add(designCont);
       }
@@ -415,7 +524,10 @@ class _PlantDataPageState extends State<PlantDataPage> {
       panelCount += 1;
     }
 
-    if (designList.isNotEmpty) {
+    if (irriList.isNotEmpty ||
+        dataList.isNotEmpty ||
+        plants.isNotEmpty ||
+        designList.isNotEmpty) {
       ExpansionPanelList expList = ExpansionPanelList(
         children: panelList,
         expansionCallback: (panelIndex, isExpanded) {
