@@ -4,7 +4,7 @@ import 'package:digiagriapp/org/digiagriapp/api/models.dart';
 import 'package:digiagriapp/org/digiagriapp/core/models.dart';
 import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
 import 'package:digiagriapp/org/digiagriapp/widgets/about.dart';
-import 'package:digiagriapp/org/digiagriapp/widgets/fields_widgets.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/fields/FieldsPage.dart';
 import 'package:digiagriapp/org/digiagriapp/widgets/settings.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
@@ -268,11 +268,11 @@ class _FemHomePageState extends State<FemHomePage> {
 
   Future<List<Widget>> getFarms(
       BuildContext context, FemProjectState projectState) async {
-    List<Widget> rows = [];
+    List<Widget> widgets = [];
 
     var femApi = projectState.getFemApi();
     if (femApi == null) {
-      return rows;
+      return widgets;
     }
     var error = <String, dynamic>{};
     List<Farm> farmsList = await femApi.getFarms(error: error);
@@ -346,9 +346,19 @@ class _FemHomePageState extends State<FemHomePage> {
           ),
         ),
       );
-      rows.add(row);
+      widgets.add(row);
     }
-    return rows;
+
+    if (widgets.length == 1) {
+      // schedule to enter directly into that farm
+      // this is triggered once build has done
+      Future.microtask(() => Navigator.push(
+            context,
+            MaterialPageRoute(
+                builder: (context) => FieldsPage(farm: farmsList[0])),
+          ));
+    }
+    return widgets;
   }
 
   List<Widget> getDrawerTilesList(BuildContext context) {

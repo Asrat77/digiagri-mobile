@@ -32,6 +32,7 @@ class _PlantWidgetState extends State<PlantWidget> {
 
   @override
   void initState() {
+    super.initState();
     for (MapEntry entry in widget.plant.statsMap.entries) {
       statsWidgets.add(SmashUI.normalText("${entry.key}: ${entry.value}"));
     }

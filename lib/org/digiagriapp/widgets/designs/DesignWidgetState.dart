@@ -1,7 +1,7 @@
 import 'package:digiagriapp/org/digiagriapp/api/models.dart';
 import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
-import 'package:digiagriapp/org/digiagriapp/widgets/designdata_widgets.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/designs/DesignDataPage.dart';
 import 'package:flutter/material.dart';
 import 'package:smashlibs/smashlibs.dart';
 
@@ -21,10 +21,10 @@ class DesignWidget extends StatefulWidget {
   }) : super(key: key);
 
   @override
-  State<DesignWidget> createState() => _RowWidgetState();
+  State<DesignWidget> createState() => _DesignWidgetState();
 }
 
-class _RowWidgetState extends State<DesignWidget> {
+class _DesignWidgetState extends State<DesignWidget> {
   List<Widget> statsWidgets = [];
   late String title;
   late String subtitle;
