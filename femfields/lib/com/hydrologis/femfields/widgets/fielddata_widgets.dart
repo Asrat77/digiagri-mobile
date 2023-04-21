@@ -144,86 +144,93 @@ class _FieldDataPageState extends State<FieldDataPage> {
       polylines.add(line);
     }
 
-    // get all plants for the field
-    List<FieldPlant> plants = await femApi.getFieldPlants(farmId, field.id);
-    List<Marker> points = [];
-    for (FieldPlant plant in plants) {
-      var plantgeom = plant.geom;
-      final LatLng location =
-          LatLng(plantgeom.coordinates[1], plantgeom.coordinates[0]);
-      final marker = Marker(
-          point: location,
-          builder: (ctx) {
-            return ConstrainedBox(
-                constraints: BoxConstraints.tight(const Size(1, 1)),
-                child: MouseRegion(
-                    cursor: SystemMouseCursors.click,
-                    child: GestureDetector(
-                        onTap: () async {
-                          Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (context) => PlantDataPage(
-                                      farmId, field,
-                                      plant: plant, row: null)));
-                        },
-                        child: const Icon(
-                          Icons.circle,
-                          size: 10,
-                          color: Color.fromRGBO(255, 0, 0, 0.8),
-                        ))));
-            // return IconButton(
-            //   onPressed: () async {
-            //     Navigator.push(
-            //         context,
-            //         MaterialPageRoute(
-            //             builder: (context) => PlantDataPage(farmId, field,
-            //                 plant: plant, row: null)));
-            //   },
-            //   icon: const Icon(Icons.circle),
-            //   color: FemColors.mainDanger,
-            //   iconSize: 10.0,
-            //   padding: EdgeInsets.zero,
-            //   constraints: const BoxConstraints(),
-            // );
-            // return MarkerIcon(Icons.circle, FemColors.mainDanger, 10.0, null,
-            //     null, FemColors.mainBackground.withAlpha(90));
-          });
-      points.add(marker);
-    }
-
     // get images
     List<FieldImage> imagesList =
         await femApi.getFieldImageIds(farmId, field.id);
     var backgroundMap = await FemMaps.getMapFromPreferences();
 
+    bool? allPlants =
+        await GpPreferences().getBoolean(FemApi.APP_ALL_PLANTS, false);
+
     var mapController = MapController();
+    var fmap = FlutterMap(
+      mapController: mapController,
+      options: MapOptions(
+          // onMapCreated: (mapController) {
+          //   mapController.fitBounds(LatLngBounds(
+          //       LatLng(wsen[1], wsen[0]), LatLng(wsen[3], wsen[2])));
+          // },
+          bounds:
+              LatLngBounds(LatLng(wsen[1], wsen[0]), LatLng(wsen[3], wsen[2])),
+          plugins: [
+            GpsPositionPlugin(),
+          ]),
+      layers: [
+        backgroundMap,
+        PolygonLayerOptions(
+          polygons: polygons,
+        ),
+        PolylineLayerOptions(polylines: polylines),
+        GpsPositionPluginOption(),
+      ],
+    );
+
+    List<FieldPlant> plants = await femApi.getFieldPlants(farmId, field.id);
+    if (allPlants!) {
+      // get all plants for the field
+      List<Marker> points = [];
+      for (FieldPlant plant in plants) {
+        var plantgeom = plant.geom;
+        final LatLng location =
+            LatLng(plantgeom.coordinates[1], plantgeom.coordinates[0]);
+        final marker = Marker(
+            point: location,
+            builder: (ctx) {
+              return ConstrainedBox(
+                  constraints: BoxConstraints.tight(const Size(1, 1)),
+                  child: MouseRegion(
+                      cursor: SystemMouseCursors.click,
+                      child: GestureDetector(
+                          onTap: () async {
+                            Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                    builder: (context) => PlantDataPage(
+                                        farmId, field,
+                                        plant: plant, row: null)));
+                          },
+                          child: const Icon(
+                            Icons.circle,
+                            size: 10,
+                            color: Color.fromRGBO(255, 0, 0, 0.8),
+                          ))));
+              // return IconButton(
+              //   onPressed: () async {
+              //     Navigator.push(
+              //         context,
+              //         MaterialPageRoute(
+              //             builder: (context) => PlantDataPage(farmId, field,
+              //                 plant: plant, row: null)));
+              //   },
+              //   icon: const Icon(Icons.circle),
+              //   color: FemColors.mainDanger,
+              //   iconSize: 10.0,
+              //   padding: EdgeInsets.zero,
+              //   constraints: const BoxConstraints(),
+              // );
+              // return MarkerIcon(Icons.circle, FemColors.mainDanger, 10.0, null,
+              //     null, FemColors.mainBackground.withAlpha(90));
+            });
+        points.add(marker);
+      }
+      fmap.layers.add(MarkerLayerOptions(markers: points));
+    }
+
     var map = Container(
       decoration: BoxDecoration(
           borderRadius: const BorderRadius.all(Radius.circular(5)),
           border: Border.all(color: FemColors.mainDecorations, width: 2)),
-      child: FlutterMap(
-        mapController: mapController,
-        options: MapOptions(
-            // onMapCreated: (mapController) {
-            //   mapController.fitBounds(LatLngBounds(
-            //       LatLng(wsen[1], wsen[0]), LatLng(wsen[3], wsen[2])));
-            // },
-            bounds: LatLngBounds(
-                LatLng(wsen[1], wsen[0]), LatLng(wsen[3], wsen[2])),
-            plugins: [
-              GpsPositionPlugin(),
-            ]),
-        layers: [
-          backgroundMap,
-          PolygonLayerOptions(
-            polygons: polygons,
-          ),
-          PolylineLayerOptions(polylines: polylines),
-          MarkerLayerOptions(markers: points),
-          GpsPositionPluginOption(),
-        ],
-      ),
+      child: fmap,
     );
     ListTile? design;
     ListTile? irrigation;
@@ -486,7 +493,9 @@ class _FieldDataPageState extends State<FieldDataPage> {
       ));
     }
 
-    dataList ??= await femApi.getFieldData(farmId, field.id);
+    int? chartDays = GpPreferences().getIntSync(FemApi.CHART_DAYS_NUMBER, 7);
+
+    dataList ??= await femApi.getFieldData(farmId, field.id, day: chartDays);
     remoteList ??= await femApi.getFieldRemoteChar(farmId, field.id);
     irriList ??= await femApi.getIrrigations(farmId, field.id);
     designList ??= await femApi.getDesigns(farmId, field.id);
@@ -498,52 +507,87 @@ class _FieldDataPageState extends State<FieldDataPage> {
     late List<ExpansionPanel> panelList = [];
     late bool firstPanel = true;
     int panelCount = 0;
+    List<Widget> chartWidgets = [];
+    bool? allExpanded =
+        await GpPreferences().getBoolean(FemApi.APP_EXPAND_COLLAPSABLE, false);
+
+    bool? allCharts =
+        await GpPreferences().getBoolean(FemApi.APP_ALL_CHARTS, false);
 
     if (dataList!.isNotEmpty || remoteList!.isNotEmpty) {
-      List<Widget> charts = [];
-      List<Widget> chartWidgets = [];
-      if (firstPanel) {
-        firstPanel = false;
+      List<ChartWidget> charts = [];
+      int chartId = 0;
+
+      if (allExpanded!) {
         expansionPanelItemIsOpenList.add(true);
       } else {
-        expansionPanelItemIsOpenList.add(false);
-      }
-      for (var chartData in dataList!) {
-        var chartCont = ChartWidget(chartData);
-
-        if (_isLandscape) {
-          charts.add(chartCont);
-          if (charts.length == 2) {
-            chartWidgets.add(Row(
-              children: charts,
-            ));
-            charts = [];
-          }
+        if (firstPanel) {
+          firstPanel = false;
+          expansionPanelItemIsOpenList.add(true);
         } else {
-          chartWidgets.add(chartCont);
+          expansionPanelItemIsOpenList.add(false);
         }
       }
+      if (allCharts!) {
+        for (var chartData in dataList!) {
+          var chartCont = ChartWidget(
+            chartData,
+            key: ValueKey(chartId++),
+          );
 
-      for (var chartData in remoteList!) {
-        var chartCont = ChartWidget(chartData);
-
-        if (_isLandscape) {
-          charts.add(chartCont);
-          if (charts.length == 2) {
-            chartWidgets.add(Row(
-              children: charts,
-            ));
-            charts = [];
+          if (_isLandscape) {
+            charts.add(chartCont);
+            if (charts.length == 2) {
+              chartWidgets.add(Row(
+                children: charts,
+              ));
+              charts = [];
+            }
+          } else {
+            chartWidgets.add(chartCont);
           }
-        } else {
-          chartWidgets.add(chartCont);
         }
-      }
-      if (charts.isNotEmpty) {
-        chartWidgets.add(Row(
-          children: charts,
-        ));
-        charts = [];
+
+        for (var chartData in remoteList!) {
+          var chartCont = ChartWidget(
+            chartData,
+            key: ValueKey(chartId++),
+          );
+
+          if (_isLandscape) {
+            charts.add(chartCont);
+            if (charts.length == 2) {
+              chartWidgets.add(Row(
+                children: charts,
+              ));
+              charts = [];
+            }
+          } else {
+            chartWidgets.add(chartCont);
+          }
+        }
+        if (charts.isNotEmpty) {
+          chartWidgets.add(Row(
+            children: charts,
+          ));
+          charts = [];
+        }
+      } else {
+        for (var chartData in dataList!) {
+          charts.add(ChartWidget(
+            chartData,
+            key: ValueKey(chartId++),
+          ));
+        }
+        for (var chartData in remoteList!) {
+          charts.add(ChartWidget(
+            chartData,
+            key: ValueKey(chartId++),
+          ));
+        }
+        if (charts.isNotEmpty) {
+          chartWidgets = [SelectChartWidget(charts)];
+        }
       }
 
       chartPanel = ExpansionPanel(
@@ -564,11 +608,15 @@ class _FieldDataPageState extends State<FieldDataPage> {
 
     if (designList!.isNotEmpty) {
       List<Widget> designWidgets = [];
-      if (firstPanel) {
-        firstPanel = false;
+      if (allExpanded!) {
         expansionPanelItemIsOpenList.add(true);
       } else {
-        expansionPanelItemIsOpenList.add(false);
+        if (firstPanel) {
+          firstPanel = false;
+          expansionPanelItemIsOpenList.add(true);
+        } else {
+          expansionPanelItemIsOpenList.add(false);
+        }
       }
       for (var design in designList!) {
         var designCont = DesignWidget(farmId, field, design);
@@ -593,11 +641,15 @@ class _FieldDataPageState extends State<FieldDataPage> {
     if (irriList!.isNotEmpty) {
       //List<Widget> rowsList = [];
       List<Widget> irriWidgets = [];
-      if (firstPanel) {
-        firstPanel = false;
+      if (allExpanded!) {
         expansionPanelItemIsOpenList.add(true);
       } else {
-        expansionPanelItemIsOpenList.add(false);
+        if (firstPanel) {
+          firstPanel = false;
+          expansionPanelItemIsOpenList.add(true);
+        } else {
+          expansionPanelItemIsOpenList.add(false);
+        }
       }
       for (IrrigationData irri in irriList!) {
         var irriwid = IrrigationWidget(farmId, field, irri);
@@ -622,11 +674,15 @@ class _FieldDataPageState extends State<FieldDataPage> {
     if (rows.isNotEmpty) {
       //List<Widget> rowsList = [];
       List<Widget> rowsWidgets = [];
-      if (firstPanel) {
-        firstPanel = false;
+      if (allExpanded!) {
         expansionPanelItemIsOpenList.add(true);
       } else {
-        expansionPanelItemIsOpenList.add(false);
+        if (firstPanel) {
+          firstPanel = false;
+          expansionPanelItemIsOpenList.add(true);
+        } else {
+          expansionPanelItemIsOpenList.add(false);
+        }
       }
       for (FieldRow row in rows) {
         var rowwid = RowWidget(farmId, field, row);
@@ -652,11 +708,15 @@ class _FieldDataPageState extends State<FieldDataPage> {
     if (plants.isNotEmpty) {
       List<Widget> plantsWidgets = [];
       FieldRow? row;
-      if (firstPanel) {
-        firstPanel = false;
+      if (allExpanded!) {
         expansionPanelItemIsOpenList.add(true);
       } else {
-        expansionPanelItemIsOpenList.add(false);
+        if (firstPanel) {
+          firstPanel = false;
+          expansionPanelItemIsOpenList.add(true);
+        } else {
+          expansionPanelItemIsOpenList.add(false);
+        }
       }
       for (FieldPlant plant in plants) {
         var plantwid = PlantWidget(farmId, field, plant, row: row);
@@ -742,7 +802,6 @@ class _ImageUploadButtonState extends State<ImageUploadButton> {
             }
             return;
           }
-
           RemoteBandData? selectedRemoteBandData;
           String? selectedRemoteBandDataJson = await GpPreferences()
               .getString(FemApi.FEMAPI_KEY_REMOTEBAND_SELECTED, null);

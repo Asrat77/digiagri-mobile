@@ -312,3 +312,64 @@ class _ChartWidgetState extends State<ChartWidget> {
     }
   }
 }
+
+class SelectChartWidget extends StatefulWidget {
+  final List<ChartWidget> chartsWidgets;
+
+  const SelectChartWidget(this.chartsWidgets, {Key? key}) : super(key: key);
+
+  @override
+  State<SelectChartWidget> createState() => _SelectChartWidgetState();
+}
+
+class _SelectChartWidgetState extends State<SelectChartWidget> {
+  late ChartWidget selectedChart;
+  late List<ChartWidget> chartWidgs;
+  @override
+  void initState() {
+    selectedChart = widget.chartsWidgets[0];
+    chartWidgs = widget.chartsWidgets;
+    super.initState();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(children: [
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Padding(
+              padding: const EdgeInsets.only(left: 20.0),
+              child:
+                  SmashUI.normalText('Choose the chart to show', bold: true)),
+          Padding(
+              padding: const EdgeInsets.only(left: 20.0),
+              child: DropdownButton<ChartWidget>(
+                value: selectedChart,
+                icon: const Icon(Icons.arrow_downward),
+                elevation: 16,
+                style: const TextStyle(color: Colors.lightGreen),
+                underline: Container(
+                  height: 2,
+                  color: Colors.lightGreen,
+                ),
+                onChanged: (ChartWidget? value) async {
+                  // This is called when the user selects an item.
+                  selectedChart = value!;
+                  setState(() {});
+                },
+                items: chartWidgs
+                    .map<DropdownMenuItem<ChartWidget>>((ChartWidget chart) {
+                  return DropdownMenuItem<ChartWidget>(
+                    value: chart,
+                    child: Text(chart.chartData.title),
+                  );
+                }).toList(),
+              ))
+        ],
+      ),
+      selectedChart
+    ]);
+  }
+}

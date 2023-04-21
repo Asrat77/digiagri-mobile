@@ -51,9 +51,11 @@ class FemDefaultConfig {
   static const userName = "your user";
   static const password = "your pwd";
   static const url = "https://yourserver/";
+  static bool allPlants = false;
   static bool allCharts = true;
   static bool expandCollapsable = false;
   static const mapsBackgroundName = "OpenStreetMap";
+  static const chartDays = 7;
 }
 
 class FemUI {
@@ -338,4 +340,3 @@ Future<void> showWarningDialogPage(BuildContext context, String prompt,
         );
       });
 }
-

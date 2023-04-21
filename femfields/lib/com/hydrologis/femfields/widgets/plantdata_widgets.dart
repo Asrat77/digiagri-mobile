@@ -4,6 +4,7 @@ import 'package:femfields/com/hydrologis/femfields/core/models.dart';
 import 'package:femfields/com/hydrologis/femfields/utils/utils.dart';
 import 'package:femfields/com/hydrologis/femfields/widgets/designdata_widgets.dart';
 import 'package:femfields/com/hydrologis/femfields/widgets/irrigations_widget.dart';
+import 'package:femfields/com/hydrologis/femfields/widgets/chart_widget.dart';
 import 'package:femfields/com/hydrologis/femfields/widgets/designs_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/plugin_api.dart';
@@ -293,18 +294,100 @@ class _PlantDataPageState extends State<PlantDataPage> {
 
     designList ??= await femApi.getDesigns(farmId, field.id,
         plantId: plant.id, rowId: row?.id);
+    dataList ??= await femApi.getPlantData(farmId, field.id, row?.id, plant.id);
+    late ExpansionPanel chartPanel;
     late ExpansionPanel designPanel;
     List<ExpansionPanel> panelList = [];
     late bool firstPanel = true;
     int panelCount = 0;
+    List<Widget> chartWidgets = [];
+    bool? allExpanded =
+        await GpPreferences().getBoolean(FemApi.APP_EXPAND_COLLAPSABLE, false);
+
+    bool? allCharts =
+        await GpPreferences().getBoolean(FemApi.APP_ALL_CHARTS, false);
+
+    if (dataList!.isNotEmpty) {
+      List<ChartWidget> charts = [];
+      int chartId = 0;
+
+      if (allExpanded!) {
+        expansionPanelItemIsOpenList.add(true);
+      } else {
+        if (firstPanel) {
+          firstPanel = false;
+          expansionPanelItemIsOpenList.add(true);
+        } else {
+          expansionPanelItemIsOpenList.add(false);
+        }
+      }
+      if (allCharts!) {
+        for (var chartData in dataList!) {
+          var chartCont = ChartWidget(
+            chartData,
+            key: ValueKey(chartId++),
+          );
+
+          if (_isLandscape) {
+            charts.add(chartCont);
+            if (charts.length == 2) {
+              chartWidgets.add(Row(
+                children: charts,
+              ));
+              charts = [];
+            }
+          } else {
+            chartWidgets.add(chartCont);
+          }
+        }
+
+        if (charts.isNotEmpty) {
+          chartWidgets.add(Row(
+            children: charts,
+          ));
+          charts = [];
+        }
+      } else {
+        for (var chartData in dataList!) {
+          charts.add(ChartWidget(
+            chartData,
+            key: ValueKey(chartId++),
+          ));
+        }
+
+        if (charts.isNotEmpty) {
+          chartWidgets = [SelectChartWidget(charts)];
+        }
+      }
+
+      chartPanel = ExpansionPanel(
+        headerBuilder: (context, bool isExpanded) {
+          return FemUI.getTitle("Charts");
+        },
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: chartWidgets,
+        ),
+        isExpanded: expansionPanelItemIsOpenList[panelCount],
+        canTapOnHeader: true,
+      );
+      panelList.add(chartPanel);
+      panelCount += 1;
+    }
 
     if (designList.isNotEmpty) {
       List<Widget> designWidgets = [];
-      if (firstPanel) {
-        firstPanel = false;
+
+      if (allExpanded!) {
         expansionPanelItemIsOpenList.add(true);
       } else {
-        expansionPanelItemIsOpenList.add(false);
+        if (firstPanel) {
+          firstPanel = false;
+          expansionPanelItemIsOpenList.add(true);
+        } else {
+          expansionPanelItemIsOpenList.add(false);
+        }
       }
       for (var design in designList) {
         var designCont = DesignWidget(
