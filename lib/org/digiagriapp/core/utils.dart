@@ -86,6 +86,21 @@ class FemUI {
     );
   }
 
+  static Widget getBottomBarText(title) {
+    return Padding(
+      padding: const EdgeInsets.all(8.0),
+      child: Text(
+        title,
+        textAlign: TextAlign.center,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+            color: FemColors.mainBackground,
+            fontWeight: FontWeight.bold,
+            fontSize: 24),
+      ),
+    );
+  }
+
   static Text getChartTitle(title) {
     return Text(
       title,
