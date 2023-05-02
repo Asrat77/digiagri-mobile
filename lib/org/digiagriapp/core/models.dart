@@ -165,3 +165,12 @@ class FemGpsState extends ChangeNotifier {
     notifyListeners();
   }
 }
+
+class FemSelectionState extends ChangeNotifier {
+  late Farm farm;
+
+  void onFarmSelection(farm) {
+    this.farm = farm;
+    notifyListeners();
+  }
+}

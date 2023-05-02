@@ -20,7 +20,8 @@ MultiProvider getMainWidget() {
   return MultiProvider(
     providers: [
       ChangeNotifierProvider(create: (_) => FemProjectState()),
-      ChangeNotifierProvider(create: (_) => FemGpsState())
+      ChangeNotifierProvider(create: (_) => FemGpsState()),
+      ChangeNotifierProvider(create: (_) => FemSelectionState())
     ],
     child: const FemFieldsApp(),
   );
@@ -46,7 +47,7 @@ class FemFieldsApp extends StatelessWidget {
         dividerColor: FemColors.mainDecorationsDarker,
         visualDensity: VisualDensity.adaptivePlatformDensity,
         primaryTextTheme:
-            const TextTheme(headline6: TextStyle(color: Colors.white)),
+            const TextTheme(titleLarge: TextStyle(color: Colors.white)),
       ),
       debugShowMaterialGrid: false,
       debugShowCheckedModeBanner: false,
@@ -336,10 +337,12 @@ class _FemHomePageState extends State<FemHomePage> {
                   iconSize: imagesWidth / 2.0,
                   color: FemColors.mainDecorations,
                   onPressed: () {
-                    Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (context) => FieldsPage(farm: farm)));
+                    FemSelectionState selectionState =
+                        Provider.of<FemSelectionState>(context, listen: false);
+                    selectionState.onFarmSelection(farm);
+
+                    Navigator.push(context,
+                        MaterialPageRoute(builder: (context) => FieldsPage()));
                   },
                   icon: const Icon(MdiIcons.play))
             ],
@@ -352,10 +355,12 @@ class _FemHomePageState extends State<FemHomePage> {
     if (widgets.length == 1) {
       // schedule to enter directly into that farm
       // this is triggered once build has done
+      FemSelectionState selectionState =
+          Provider.of<FemSelectionState>(context, listen: false);
+      selectionState.onFarmSelection(farmsList[0]);
       Future.microtask(() => Navigator.push(
             context,
-            MaterialPageRoute(
-                builder: (context) => FieldsPage(farm: farmsList[0])),
+            MaterialPageRoute(builder: (context) => FieldsPage()),
           ));
     }
     return widgets;
