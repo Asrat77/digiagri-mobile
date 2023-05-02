@@ -1,0 +1,122 @@
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:digiagriapp/org/digiagriapp/api/api_connection.dart';
+import 'package:digiagriapp/org/digiagriapp/api/models.dart';
+import 'package:digiagriapp/org/digiagriapp/core/gps_position_plugin.dart';
+import 'package:digiagriapp/org/digiagriapp/core/models.dart';
+import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/actions/FieldChartsViewAction.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/actions/FieldInfoViewAction.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/actions/FieldRowsViewAction.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/actions/FieldCultivarsViewAction.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/actions/FieldIrrigationsViewAction.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/actions/FieldPlantsViewAction.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/actions/toolbaractions.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/chart_widget.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/designs/DesignDataPage.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/designs/DesignWidgetState.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/irrigationdata_widgets.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/irrigations_widget.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/plantdata_widgets.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/plants_widget.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/rows_widget.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_map/plugin_api.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
+import 'package:provider/provider.dart';
+import 'package:smashlibs/smashlibs.dart';
+import 'package:swipe_image_gallery/swipe_image_gallery.dart';
+import './ImageUploadButton.dart';
+
+/// Page that shows the field data.
+///
+/// This includes the map and info parts and the charts available from the
+/// downloaded data.
+class FieldPage extends StatefulWidget {
+  const FieldPage({Key? key}) : super(key: key);
+
+  @override
+  State<FieldPage> createState() => _FieldPageState();
+}
+
+class _FieldPageState extends State<FieldPage> {
+  late bool _isLandscape;
+  late bool _isLargeScreen;
+  List<ChartData>? dataList;
+  List<ChartData>? remoteList;
+  List<IrrigationData>? irriList;
+  List<DesignData>? designList;
+  List<bool> expansionPanelItemIsOpenList = [];
+
+  var actionsList = <AbstractToolbarAction>[
+    FieldInfoViewAction(),
+    FieldChartsViewAction(),
+    FieldRowsViewAction(),
+    FieldCultivarsViewAction(),
+    FieldIrrigationsViewAction(),
+    FieldPlantsViewAction(),
+  ];
+
+  Widget? mainWidget;
+
+  @override
+  Widget build(BuildContext context) {
+    FemProjectState projectState =
+        Provider.of<FemProjectState>(context, listen: false);
+    FemSelectionState selectionState =
+        Provider.of<FemSelectionState>(context, listen: false);
+    _isLandscape = !ScreenUtilities.isPortrait(context);
+    _isLargeScreen = !ScreenUtilities.isLargeScreen(context);
+
+    if (projectState.getToken() == null) {
+      mainWidget = Center(
+        child: SmashUI.errorWidget(
+            "Please login to the server in the settings page to use the app."),
+      );
+    } else {
+      if (mainWidget == null) {
+        mainWidget = actionsList[0].getViewWidget(context);
+      }
+    }
+
+    var bottomBarActionWidgets = <Widget>[Spacer(flex: 1)];
+    for (var action in actionsList) {
+      bottomBarActionWidgets.add(TextButton(
+        style: SmashUI.defaultFlatButtonStyle(color: FemColors.mainBackground),
+        child: FemUI.getBottomBarText(action.getActionName()),
+        onPressed: () async {
+          mainWidget = action.getViewWidget(context);
+          setState(() {});
+        },
+      ));
+      bottomBarActionWidgets.add(Spacer(flex: 1));
+    }
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Padding(
+          padding: const EdgeInsets.only(top: 5.0, bottom: 5.0),
+          child: SmashUI.titleText(
+              "Details of field: ${selectionState.field!.name}",
+              bold: true,
+              color: FemColors.mainBackground),
+        ),
+      ),
+      body: mainWidget,
+      bottomNavigationBar: BottomAppBar(
+        shape: const CircularNotchedRectangle(),
+        height: 60,
+        color: FemColors.mainDecorations,
+        child: Row(
+          children: bottomBarActionWidgets,
+        ),
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.endDocked,
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {},
+        tooltip: 'Edit field',
+        child: const Icon(MdiIcons.pencil),
+      ),
+    );
+  }
+}

@@ -1,0 +1,89 @@
+import 'package:digiagriapp/org/digiagriapp/api/models.dart';
+import 'package:digiagriapp/org/digiagriapp/core/models.dart';
+import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/actions/FieldsListAction.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/actions/MachinesViewAction.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/actions/MapViewAction.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/actions/SamplingViewAction.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/actions/toolbaractions.dart';
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:smashlibs/smashlibs.dart';
+
+/// Page that shows the fields list for a given [Farm].
+class FieldsListPage extends StatefulWidget {
+  const FieldsListPage({Key? key}) : super(key: key);
+
+  @override
+  State<FieldsListPage> createState() => _FieldsListPageState();
+}
+
+class _FieldsListPageState extends State<FieldsListPage> {
+  var actionsList = <AbstractToolbarAction>[
+    FieldsListAction(),
+    MapViewAction(),
+    SamplingViewAction(),
+    MachinesViewAction()
+  ];
+
+  Widget? visibleWidget;
+
+  @override
+  Widget build(BuildContext context) {
+    FemProjectState projectState =
+        Provider.of<FemProjectState>(context, listen: false);
+    FemSelectionState selectionState =
+        Provider.of<FemSelectionState>(context, listen: false);
+
+    if (projectState.getToken() == null) {
+      visibleWidget = Center(
+        child: SmashUI.errorWidget(
+            "Please login to the server in the settings page to use the app."),
+      );
+    } else {
+      if (visibleWidget == null) {
+        visibleWidget = actionsList[0].getViewWidget(context);
+      }
+    }
+
+    var bottomBarActionWidgets = <Widget>[Spacer(flex: 1)];
+    for (var action in actionsList) {
+      bottomBarActionWidgets.add(TextButton(
+        style: SmashUI.defaultFlatButtonStyle(color: FemColors.mainBackground),
+        child: FemUI.getBottomBarText(action.getActionName()),
+        onPressed: () async {
+          visibleWidget = action.getViewWidget(context);
+          setState(() {});
+        },
+      ));
+      bottomBarActionWidgets.add(Spacer(flex: 1));
+    }
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Padding(
+          padding: const EdgeInsets.only(top: 5.0, bottom: 5.0),
+          child: SmashUI.titleText(
+              "Fields for farm: ${selectionState.farm.name}",
+              bold: true,
+              color: FemColors.mainBackground),
+        ),
+      ),
+      body: visibleWidget!,
+      bottomNavigationBar: BottomAppBar(
+        shape: const CircularNotchedRectangle(),
+        height: 60,
+        color: FemColors.mainDecorations,
+        child: Row(
+          children: bottomBarActionWidgets,
+        ),
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.endDocked,
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {},
+        tooltip: 'Add new field',
+        child: const Icon(Icons.add),
+      ),
+    );
+  }
+}
