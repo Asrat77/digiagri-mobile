@@ -3,7 +3,7 @@ import 'package:digiagriapp/org/digiagriapp/api/models.dart';
 import 'package:digiagriapp/org/digiagriapp/core/models.dart';
 import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
 import 'package:digiagriapp/org/digiagriapp/widgets/actions/toolbaractions.dart';
-import 'package:digiagriapp/org/digiagriapp/widgets/fields/FieldDataPage.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/fields/FieldPage.dart';
 import 'package:flutter/material.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
@@ -127,11 +127,11 @@ class FieldsListAction extends AbstractToolbarAction {
                   iconSize: imagesWidth / 2.0,
                   color: FemColors.mainDecorations,
                   onPressed: () async {
-                    Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (context) =>
-                                FieldDataPage(farmId: farmId, field: field)));
+                    FemSelectionState selectionState =
+                        Provider.of<FemSelectionState>(context, listen: false);
+                    selectionState.onFieldSelection(field);
+                    Navigator.push(context,
+                        MaterialPageRoute(builder: (context) => FieldPage()));
                   },
                   icon: const Icon(MdiIcons.play))
             ],

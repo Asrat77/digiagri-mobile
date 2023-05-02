@@ -4,7 +4,7 @@ import 'package:digiagriapp/org/digiagriapp/core/gps_position_plugin.dart';
 import 'package:digiagriapp/org/digiagriapp/core/models.dart';
 import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
 import 'package:digiagriapp/org/digiagriapp/widgets/actions/toolbaractions.dart';
-import 'package:digiagriapp/org/digiagriapp/widgets/fields/FieldDataPage.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/fields/FieldPage.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/plugin_api.dart';
 import 'package:latlong2/latlong.dart';

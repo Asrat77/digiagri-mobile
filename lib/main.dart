@@ -4,7 +4,7 @@ import 'package:digiagriapp/org/digiagriapp/api/models.dart';
 import 'package:digiagriapp/org/digiagriapp/core/models.dart';
 import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
 import 'package:digiagriapp/org/digiagriapp/widgets/about.dart';
-import 'package:digiagriapp/org/digiagriapp/widgets/fields/FieldsPage.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/fields/FieldsListPage.dart';
 import 'package:digiagriapp/org/digiagriapp/widgets/settings.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
@@ -341,8 +341,10 @@ class _FemHomePageState extends State<FemHomePage> {
                         Provider.of<FemSelectionState>(context, listen: false);
                     selectionState.onFarmSelection(farm);
 
-                    Navigator.push(context,
-                        MaterialPageRoute(builder: (context) => FieldsPage()));
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) => FieldsListPage()));
                   },
                   icon: const Icon(MdiIcons.play))
             ],
@@ -360,7 +362,7 @@ class _FemHomePageState extends State<FemHomePage> {
       selectionState.onFarmSelection(farmsList[0]);
       Future.microtask(() => Navigator.push(
             context,
-            MaterialPageRoute(builder: (context) => FieldsPage()),
+            MaterialPageRoute(builder: (context) => FieldsListPage()),
           ));
     }
     return widgets;

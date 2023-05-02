@@ -167,10 +167,23 @@ class FemGpsState extends ChangeNotifier {
 }
 
 class FemSelectionState extends ChangeNotifier {
-  late Farm farm;
+  late Farm _farm;
+  Field? _field;
+
+  Farm get farm => _farm;
+
+  Field? get field => _field;
 
   void onFarmSelection(farm) {
-    this.farm = farm;
+    this._farm = farm;
+
+    // reset other items
+    this._field = null;
+    notifyListeners();
+  }
+
+  void onFieldSelection(field) {
+    this._field = field;
     notifyListeners();
   }
 }
