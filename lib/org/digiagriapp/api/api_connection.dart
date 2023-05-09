@@ -32,6 +32,7 @@ final _plantChartUrl = _fieldPlantsUrl + '/chart/{}';
 final _remoteBands = _baseUrl + '/remote-bands/{}';
 final _farmRemoteSensors = _baseUrl + '/remote-sensors/{}';
 final _onlyFarmRemoteSensorsUrl = _farmsUrl + '/remote-sensors/';
+final _formsUrl = _baseUrl + '/forms';
 final apiVersion = "v1";
 
 /// The main API object for the project.
@@ -51,6 +52,29 @@ class FemApi extends ApiUtils {
   static const APP_EXPAND_COLLAPSABLE = "app_collapsable";
   static const DEFAULT_BACKGROUND_MAP_NAME = "background_map";
   static const CHART_DAYS_NUMBER = "chart_days";
+
+  /// Get the list of available forms from the server.
+  ///
+  /// If [error] contains something after the call, then something went wrong, and the
+  /// key "error" can be used to get a message for the user.
+  Future<List<Form>> getForms({Map<String, dynamic>? error}) async {
+    var url = _formsUrl.format([apiVersion]);
+    // if (!url.endsWith("/")) {
+    //   url = url + "/";
+    // }
+    Map<String, dynamic> formsData = await doGet(url, error: error);
+    if (error != null && error.isNotEmpty) {
+      return <Form>[];
+    }
+    if (formsData.isNotEmpty) {
+      List<dynamic> dataList = formsData['data'];
+      return dataList.map((formMap) {
+        var name = formMap['formname'];
+        return Form(name, jsonEncode(formMap));
+      }).toList();
+    }
+    return <Form>[];
+  }
 
   /// Get the list of farms from the server.
   ///
@@ -85,7 +109,7 @@ class FemApi extends ApiUtils {
       url = url + "/";
     }
     dynamic fieldsList = await doGet(url, error: error);
-    if (error != null && error.isNotEmpty) {
+    if (fieldsList == null || (error != null && error.isNotEmpty)) {
       return <Field>[];
     }
     if (fieldsList is List) {

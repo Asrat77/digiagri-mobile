@@ -11,9 +11,10 @@ import 'package:digiagriapp/org/digiagriapp/api/api_connection.dart';
 import 'package:digiagriapp/org/digiagriapp/api/models.dart';
 import 'package:digiagriapp/org/digiagriapp/core/models.dart';
 import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Form;
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
+import 'package:smashlibs/com/hydrologis/flutterlibs/utils/logging.dart';
 import 'package:smashlibs/smashlibs.dart';
 
 /// The settings page containing a list of settings groups that
@@ -361,13 +362,12 @@ class VisualizationSettingsState extends State<VisualizationSettings>
   RemoteSensor? _selectedRemoteSensor;
   var femApi;
   int? chartDays;
-  late TextEditingController _controller;
+  TextEditingController _controller = TextEditingController();
 
   @override
   void afterFirstLayout(BuildContext context) {
     chartDays = GpPreferences()
         .getIntSync(FemApi.CHART_DAYS_NUMBER, FemDefaultConfig.chartDays);
-    _controller = TextEditingController();
     getData();
   }
 

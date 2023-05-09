@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:ffi';
 import 'package:geojson_vi/geojson_vi.dart';
+import 'package:smashlibs/smashlibs.dart';
 
 /// Interface for the models used in the API.
 abstract class SerializableObj<T> {
@@ -63,6 +64,33 @@ abstract class GeneralDescrSerializable<T>
       "name": name,
       "description": description,
     };
+  }
+}
+
+class Form {
+  String _name;
+  String _json;
+
+  static final String PREF_PATTERN = "key_forms_";
+  static final String FORM_NAMES_LIST = "key_forms_names_list";
+
+  Form(this._name, this._json);
+
+  String get name => _name;
+  String get json => _json;
+
+  Map<String, dynamic> getMap() {
+    return jsonDecode(_json);
+  }
+
+  static Future<void> saveForms(List<Form> forms) async {
+    var names = <String>[];
+    for (var form in forms) {
+      var key = PREF_PATTERN + form.name;
+      names.add(key);
+      await GpPreferences().setString(key, form.json);
+    }
+    await GpPreferences().setStringList(FORM_NAMES_LIST, names);
   }
 }
 
@@ -530,7 +558,7 @@ class IrrigationData extends SerializableObj<IrrigationData> {
 class RemoteBandData extends SerializableObj<RemoteBandData> {
   late int id;
   late String name;
-  late String description;
+  String? description = "";
 
   @override
   RemoteBandData populateFromMap(map) {
