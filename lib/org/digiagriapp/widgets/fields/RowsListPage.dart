@@ -1,6 +1,6 @@
 import 'package:digiagriapp/org/digiagriapp/api/models.dart';
 import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
-import 'package:digiagriapp/org/digiagriapp/widgets/rowdata_widgets.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/fields/RowsPage.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:smashlibs/smashlibs.dart';
@@ -28,6 +28,7 @@ class _RowWidgetState extends State<RowWidget> {
 
   @override
   void initState() {
+    super.initState();
     for (MapEntry entry in widget.row.statsMap.entries) {
       statsWidgets.add(SmashUI.normalText("${entry.key}: ${entry.value}"));
     }

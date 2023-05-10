@@ -12,7 +12,7 @@ import 'package:digiagriapp/org/digiagriapp/widgets/fields/FieldPage.dart';
 import 'package:digiagriapp/org/digiagriapp/widgets/fields/ImageUploadButton.dart';
 import 'package:digiagriapp/org/digiagriapp/widgets/irrigationdata_widgets.dart';
 import 'package:digiagriapp/org/digiagriapp/widgets/plantdata_widgets.dart';
-import 'package:digiagriapp/org/digiagriapp/widgets/rows_widget.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/fields/RowsListPage.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/plugin_api.dart';
 import 'package:latlong2/latlong.dart';

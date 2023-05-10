@@ -463,7 +463,7 @@ class FemApi extends ApiUtils {
       url = url + designId.toString() + "/";
     }
     dynamic designsList = await doGet(url, error: error);
-    if (error != null && error.isNotEmpty) {
+    if ((error != null && error.isNotEmpty) || designsList == null) {
       return <DesignData>[];
     }
     if (designsList is List) {

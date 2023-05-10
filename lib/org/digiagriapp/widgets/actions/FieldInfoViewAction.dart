@@ -67,9 +67,9 @@ class FieldInfoViewAction extends AbstractToolbarAction {
     //   child: FemUI.getTitle("Field: ${field.name} (${field.id})"),
     // ));
 
+    List<Polygon> polygons = [];
     var geom = field.geom;
     List<double> wsen = geom.bbox;
-    List<Polygon> polygons = [];
     List<List<List<List<double>>>> coordinates = geom.coordinates;
     List<List<List<double>>> polygonsList = coordinates[0];
     for (List<List<double>> polygonCoords in polygonsList) {
@@ -315,63 +315,15 @@ class FieldInfoViewAction extends AbstractToolbarAction {
     var height = ScreenUtilities.getHeight(context) - pad;
 
     var token = await femApi.getToken();
+    Container? tabButtons;
 
     var addImageButton = Padding(
       padding: const EdgeInsets.only(right: 8.0),
       child: ImageUploadButton(farmId, field),
     );
-    Container? tabButtons;
     if (imagesList.isNotEmpty) {
-      var imageButton = TextButton(
-        style: SmashUI.defaultFlatButtonStyle(color: FemColors.mainBackground),
-        child: Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: Text(
-            "images",
-            textAlign: TextAlign.center,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-                color: FemColors.mainBackground,
-                fontWeight: FontWeight.bold,
-                fontSize: 22),
-          ),
-        ),
-        onPressed: () {
-          SwipeImageGallery(
-            context: context,
-            // onSwipe: (index) => print(index),
-            itemBuilder: (context, index) {
-              var image = imagesList[index];
-              var fieldImageUrl =
-                  femApi.getFieldImageUrl(farmId, field.id, image.id);
-              return Center(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    CachedNetworkImage(
-                        key: ValueKey(image.id),
-                        imageUrl: fieldImageUrl,
-                        placeholder: (context, url) =>
-                            const Center(child: CircularProgressIndicator()),
-                        errorWidget: (context, url, error) {
-                          return Center(
-                              child: SmashUI.errorWidget(
-                                  "Unable to load image with id: ${image.id}"));
-                        },
-                        httpHeaders: {
-                          "Authorization": "TOKEN $token",
-                        }),
-                    FemUI.getChartTitle("${image.sensor} / ${image.timestamp}"),
-                  ],
-                ),
-              );
-            },
-            backgroundColor: FemColors.mainBackground,
-            itemCount: imagesList.length,
-          ).show();
-        },
-      );
+      TextButton imageButton =
+          makeImageButton(context, imagesList, femApi, farmId, field, token);
 
       tabButtons = Container(
         height: 70,
@@ -447,5 +399,69 @@ class FieldInfoViewAction extends AbstractToolbarAction {
         ],
       );
     }
+  }
+
+  TextButton makeImageButton(BuildContext context, List<FieldImage> imagesList,
+      FemApi femApi, int farmId, Field field, String token) {
+    var imageButton = TextButton(
+      style: SmashUI.defaultFlatButtonStyle(color: FemColors.mainBackground),
+      child: Padding(
+        padding: const EdgeInsets.all(8.0),
+        child: Text(
+          "images",
+          textAlign: TextAlign.center,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+              color: FemColors.mainBackground,
+              fontWeight: FontWeight.bold,
+              fontSize: 22),
+        ),
+      ),
+      onPressed: () {
+        SwipeImageGallery(
+          context: context,
+          // onSwipe: (index) => print(index),
+          itemBuilder: (context, index) {
+            var image = imagesList[index];
+            var fieldImageUrl =
+                femApi.getFieldImageUrl(farmId, field.id, image.id);
+
+            var height = ScreenUtilities.getHeight(context);
+            return Center(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Expanded(
+                    flex: 10,
+                    child: CachedNetworkImage(
+                        // height: height * 0.7,
+                        key: ValueKey(image.id),
+                        imageUrl: fieldImageUrl,
+                        placeholder: (context, url) =>
+                            const Center(child: CircularProgressIndicator()),
+                        errorWidget: (context, url, error) {
+                          return Center(
+                              child: SmashUI.errorWidget(
+                                  "Unable to load image with id: ${image.id}"));
+                        },
+                        httpHeaders: {
+                          "Authorization": "TOKEN $token",
+                        }),
+                  ),
+                  Expanded(
+                      flex: 1,
+                      child: FemUI.getChartTitle(
+                          "${image.sensor} / ${image.timestamp}")),
+                ],
+              ),
+            );
+          },
+          backgroundColor: FemColors.mainBackground,
+          itemCount: imagesList.length,
+        ).show();
+      },
+    );
+    return imageButton;
   }
 }
