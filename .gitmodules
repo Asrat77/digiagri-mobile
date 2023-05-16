@@ -1,0 +1,3 @@
+[submodule "smashlibs"]
+	path = smashlibs
+	url = https://github.com/moovida/smashlibs.git
