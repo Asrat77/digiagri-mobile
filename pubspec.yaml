@@ -33,10 +33,7 @@ dependencies:
   # git:
   #  url: https://github.com/moovida/dart_hydrologis_db.git
   smashlibs:
-    # path: ../smashlibs/
-    git:
-      url: https://github.com/moovida/smashlibs.git
-      # ref: 312b15e
+    path: ./smashlibs/
       
   dart_hydrologis_utils: ^0.6.1
     # path: ../dart_hydrologis_utils/
