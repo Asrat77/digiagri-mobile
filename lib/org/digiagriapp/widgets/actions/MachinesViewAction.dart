@@ -13,7 +13,7 @@ import 'package:smashlibs/smashlibs.dart';
 class MachinesViewAction extends AbstractToolbarAction {
   @override
   String getActionName() {
-    return "Machines";
+    return "Machinery";
   }
 
   @override
@@ -25,5 +25,24 @@ class MachinesViewAction extends AbstractToolbarAction {
     return Center(
         child:
             SmashUI.titleText("TODO", bold: true, textAlign: TextAlign.center));
+  }
+}
+
+class GenericEditingViewWidget extends StatefulWidget {
+  String _name;
+  GenericEditingViewWidget(this._name, {Key? key}) : super(key: key);
+
+  @override
+  State<GenericEditingViewWidget> createState() =>
+      _GenericEditingViewWidgetState(_name);
+}
+
+class _GenericEditingViewWidgetState extends State<GenericEditingViewWidget> {
+  String _name;
+  _GenericEditingViewWidgetState(this._name);
+
+  @override
+  Widget build(BuildContext context) {
+    return Container();
   }
 }

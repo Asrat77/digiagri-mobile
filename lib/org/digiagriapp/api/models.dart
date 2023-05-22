@@ -92,6 +92,16 @@ class Form {
     }
     await GpPreferences().setStringList(FORM_NAMES_LIST, names);
   }
+
+  static String? getFormByName(String name) {
+    var namesList = GpPreferences().getStringListSync(FORM_NAMES_LIST, []);
+    if (namesList!.contains(name)) {
+      var fullPrefsName = PREF_PATTERN + name;
+      var formJson = GpPreferences().getStringSync(fullPrefsName);
+      return formJson;
+    }
+    throw Exception("No form for name '${name}' available.");
+  }
 }
 
 /// Farm object used in the main view.
