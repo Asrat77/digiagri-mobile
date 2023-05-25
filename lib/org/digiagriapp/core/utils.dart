@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:digiagriapp/org/digiagriapp/api/api_connection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/plugin_api.dart';
+import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:smashlibs/smashlibs.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 
@@ -61,6 +62,19 @@ class FemDefaultConfig {
 class FemUI {
   static const double IMAGES_WIDTH_PERC = 5.0;
   static const double MAX_DETAILPAGE_PANELS_HEIGHT = 600;
+
+  static const Map FEM_ICONS = {
+    "Field list": MdiIcons.landFields,
+    "Map View": MdiIcons.mapLegend,
+    "Sampling": MdiIcons.binoculars,
+    "Machinery": MdiIcons.tractorVariant,
+    "Info": MdiIcons.informationVariant,
+    "Charts": "chart-bar-stacked",
+    "Rows": "land-rows-horizontal",
+    "Cultivars": "sprout",
+    "Irrigations": "water-pump",
+    "Plants": "tree",
+  };
 
   static Text getTitle(title) {
     return Text(
