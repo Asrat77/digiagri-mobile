@@ -24,7 +24,7 @@ import 'package:swipe_image_gallery/swipe_image_gallery.dart';
 
 class FieldRowsViewAction extends AbstractToolbarAction {
   @override
-  String getActionName() {
+  String getName() {
     return "Rows";
   }
 

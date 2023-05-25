@@ -15,7 +15,7 @@ import 'package:smashlibs/smashlibs.dart';
 
 class MapViewAction extends AbstractToolbarAction {
   @override
-  String getActionName() {
+  String getName() {
     return "Map View";
   }
 

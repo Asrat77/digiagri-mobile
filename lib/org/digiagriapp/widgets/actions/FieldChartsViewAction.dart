@@ -26,7 +26,7 @@ class FieldChartsViewAction extends AbstractToolbarAction {
   List<ChartData>? remoteList;
 
   @override
-  String getActionName() {
+  String getName() {
     return "Charts";
   }
 

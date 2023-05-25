@@ -12,7 +12,7 @@ import 'package:smashlibs/smashlibs.dart';
 
 class MachinesViewAction extends AbstractToolbarAction {
   @override
-  String getActionName() {
+  String getName() {
     return "Machinery";
   }
 

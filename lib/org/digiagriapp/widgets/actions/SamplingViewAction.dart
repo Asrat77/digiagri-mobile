@@ -12,7 +12,7 @@ import 'package:smashlibs/smashlibs.dart';
 
 class SamplingViewAction extends AbstractToolbarAction {
   @override
-  String getActionName() {
+  String getName() {
     return "Sampling";
   }
 

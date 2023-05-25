@@ -64,16 +64,16 @@ class FemUI {
   static const double MAX_DETAILPAGE_PANELS_HEIGHT = 600;
 
   static const Map FEM_ICONS = {
-    "Field list": MdiIcons.landFields,
+    "Fields list": MdiIcons.landFields,
     "Map View": MdiIcons.mapLegend,
     "Sampling": MdiIcons.binoculars,
     "Machinery": MdiIcons.tractorVariant,
     "Info": MdiIcons.informationVariant,
-    "Charts": "chart-bar-stacked",
-    "Rows": "land-rows-horizontal",
-    "Cultivars": "sprout",
-    "Irrigations": "water-pump",
-    "Plants": "tree",
+    "Charts": MdiIcons.chartBarStacked,
+    "Rows": MdiIcons.landRowsHorizontal,
+    "Cultivars": MdiIcons.sprout,
+    "Irrigations": MdiIcons.waterPump,
+    "Plants": MdiIcons.tree,
   };
 
   static Text getTitle(title) {

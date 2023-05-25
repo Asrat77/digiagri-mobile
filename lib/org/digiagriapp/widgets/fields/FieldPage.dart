@@ -83,7 +83,7 @@ class _FieldPageState extends State<FieldPage> {
     for (var action in actionsList) {
       bottomBarActionWidgets.add(TextButton(
         style: SmashUI.defaultFlatButtonStyle(color: FemColors.mainBackground),
-        child: FemUI.getBottomBarText(action.getActionName()),
+        child: action.getActionTitleWidget(),
         onPressed: () async {
           mainWidget = action.getViewWidget(context);
           setState(() {});

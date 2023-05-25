@@ -22,7 +22,7 @@ import 'package:swipe_image_gallery/swipe_image_gallery.dart';
 
 class FieldInfoViewAction extends AbstractToolbarAction {
   @override
-  String getActionName() {
+  String getName() {
     return "Info";
   }
 
