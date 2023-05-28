@@ -1,0 +1,135 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:digiagriapp/org/digiagriapp/api/api_connection.dart';
+import 'package:digiagriapp/org/digiagriapp/api/models.dart';
+import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
+import 'package:flutter/material.dart' hide Form;
+import 'package:geolocator/geolocator.dart';
+import 'package:smashlibs/smashlibs.dart';
+
+class FemForm {
+  String _name;
+  String _json;
+
+  static final String PREF_PATTERN = "key_forms_";
+  static final String FORM_NAMES_LIST = "key_forms_names_list";
+
+  FemForm(this._name, this._json);
+
+  String get name => _name;
+  String get json => _json;
+
+  Map<String, dynamic> getMap() {
+    return jsonDecode(_json);
+  }
+
+  static Future<void> saveForms(List<FemForm> forms) async {
+    var names = <String>[];
+    for (var form in forms) {
+      var key = PREF_PATTERN + form.name;
+      names.add(key);
+      await GpPreferences().setString(key, form.json);
+    }
+    await GpPreferences().setStringList(FORM_NAMES_LIST, names);
+  }
+
+  static String? getFormByName(String name) {
+    var namesList = GpPreferences().getStringListSync(FORM_NAMES_LIST, []);
+    var fullPrefsName = PREF_PATTERN + name;
+    if (namesList!.contains(fullPrefsName)) {
+      var formJson = GpPreferences().getStringSync(fullPrefsName);
+      return formJson;
+    }
+    throw Exception("No form for name '${name}' available.");
+  }
+}
+
+class FemFormHelper extends AFormhelper {
+  late Map<String, dynamic> sectionMap;
+
+  FemFormHelper(String formName) {
+    var formJsonString = FemForm.getFormByName(formName);
+    TagsManager().reset();
+    TagsManager().readTags(tagsString: formJsonString);
+    var sectionsMap = TagsManager().getSectionsMap();
+    sectionMap = sectionsMap.values.first;
+  }
+
+  @override
+  Widget getFormTitleWidget() {
+    return SmashUI.titleText("Test form");
+  }
+
+  @override
+  int getId() {
+    return 1;
+  }
+
+  @override
+  getPosition() {
+    return null;
+  }
+
+  /// Get the section map.
+  ///
+  /// The map is read every tiome it is needed, sicne it will be the container
+  /// for the data and needs to be updated.
+  ///
+  /// The call of this method, sets the current sectiondata
+  @override
+  Map<String, dynamic> getSectionMap() {
+    return sectionMap;
+  }
+
+  @override
+  String getSectionName() {
+    return sectionMap['sectionname'];
+  }
+
+  @override
+  Future<List<Widget>> getThumbnailsFromDb(BuildContext context,
+      Map<String, dynamic> itemsMap, List<String> imageSplit) {
+    // TODO: implement getThumbnailsFromDb
+    throw UnimplementedError();
+  }
+
+  @override
+  bool hasForm() {
+    return true;
+  }
+
+  @override
+  Future<bool> init() async {
+    return Future.value(true);
+  }
+
+  @override
+  Future<void> onSaveFunction(BuildContext context) async {}
+
+  @override
+  Future<String?> takePictureForForms(
+      BuildContext context, bool fromGallery, List<String> imageSplit) {
+    // TODO: implement takePictureForForms
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<String?> takeSketchForForms(
+      BuildContext context, List<String> imageSplit) {
+    // TODO: implement takeSketchForForms
+    throw UnimplementedError();
+  }
+
+  @override
+  void setData(Map<String, dynamic> newValues) {
+    var formNames = TagsManager.getFormNames4Section(sectionMap);
+    for (var formName in formNames) {
+      var form = TagsManager.getForm4Name(formName, sectionMap);
+      if (form != null) {
+        var formItems = TagsManager.getFormItems(form);
+        FormUtilities.updateFromMap(formItems, newValues);
+      }
+    }
+  }
+}

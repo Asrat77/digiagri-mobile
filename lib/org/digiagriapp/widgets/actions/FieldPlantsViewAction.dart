@@ -13,8 +13,8 @@ import 'package:digiagriapp/org/digiagriapp/widgets/fields/FieldPage.dart';
 import 'package:digiagriapp/org/digiagriapp/widgets/fields/ImageUploadButton.dart';
 import 'package:digiagriapp/org/digiagriapp/widgets/irrigationdata_widgets.dart';
 import 'package:digiagriapp/org/digiagriapp/widgets/irrigations_widget.dart';
-import 'package:digiagriapp/org/digiagriapp/widgets/plantdata_widgets.dart';
-import 'package:digiagriapp/org/digiagriapp/widgets/plants_widget.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/fields/PlantPage.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/fields/PlantsListPage.dart';
 import 'package:digiagriapp/org/digiagriapp/widgets/fields/RowsListPage.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/plugin_api.dart';
@@ -70,7 +70,7 @@ class FieldPlantsViewAction extends AbstractToolbarAction {
       List<Widget> plantsWidgets = [];
       FieldRow? row;
       for (FieldPlant plant in plants) {
-        var plantwid = PlantWidget(farmId, field, plant, row: row);
+        var plantwid = PlantsListPage(farmId, field, plant, row: row);
         plantsWidgets.add(plantwid);
       }
       return Column(

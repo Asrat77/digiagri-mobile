@@ -10,7 +10,7 @@ import 'package:digiagriapp/org/digiagriapp/widgets/designs/DesignDataPage.dart'
 import 'package:digiagriapp/org/digiagriapp/widgets/fields/FieldPage.dart';
 import 'package:digiagriapp/org/digiagriapp/widgets/fields/ImageUploadButton.dart';
 import 'package:digiagriapp/org/digiagriapp/widgets/irrigationdata_widgets.dart';
-import 'package:digiagriapp/org/digiagriapp/widgets/plantdata_widgets.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/fields/PlantPage.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/plugin_api.dart';
 import 'package:latlong2/latlong.dart';
@@ -154,7 +154,7 @@ class FieldInfoViewAction extends AbstractToolbarAction {
                             Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                    builder: (context) => PlantDataPage(
+                                    builder: (context) => PlantPage(
                                         farmId, field,
                                         plant: plant, row: null)));
                           },

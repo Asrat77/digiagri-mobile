@@ -11,7 +11,7 @@ import 'package:digiagriapp/org/digiagriapp/widgets/designs/DesignDataPage.dart'
 import 'package:digiagriapp/org/digiagriapp/widgets/fields/FieldPage.dart';
 import 'package:digiagriapp/org/digiagriapp/widgets/fields/ImageUploadButton.dart';
 import 'package:digiagriapp/org/digiagriapp/widgets/irrigationdata_widgets.dart';
-import 'package:digiagriapp/org/digiagriapp/widgets/plantdata_widgets.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/fields/PlantPage.dart';
 import 'package:digiagriapp/org/digiagriapp/widgets/fields/RowsListPage.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/plugin_api.dart';
@@ -67,14 +67,16 @@ class FieldRowsViewAction extends AbstractToolbarAction {
       //List<Widget> rowsList = [];
       List<Widget> rowsWidgets = [];
       for (FieldRow row in rows) {
-        var rowwid = RowWidget(farmId, field, row);
+        var rowwid = RowsListPage(farmId, field, row);
         rowsWidgets.add(rowwid);
       }
 
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        mainAxisSize: MainAxisSize.min,
-        children: rowsWidgets,
+      return SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: rowsWidgets,
+        ),
       );
     } else {
       return Center(child: SmashUI.titleText("No data available."));

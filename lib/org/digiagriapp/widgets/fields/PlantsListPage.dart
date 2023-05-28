@@ -1,12 +1,13 @@
 import 'package:digiagriapp/org/digiagriapp/api/models.dart';
+import 'package:digiagriapp/org/digiagriapp/core/GenericFormView.dart';
 import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
-import 'package:digiagriapp/org/digiagriapp/widgets/plantdata_widgets.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/fields/PlantPage.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:smashlibs/smashlibs.dart';
 
-class PlantWidget extends StatefulWidget {
-  PlantWidget(this.farmId, this.field, this.plant, {Key? key, FieldRow? row})
+class PlantsListPage extends StatefulWidget {
+  PlantsListPage(this.farmId, this.field, this.plant, {Key? key, FieldRow? row})
       : super(key: key);
 
   final int farmId;
@@ -15,10 +16,10 @@ class PlantWidget extends StatefulWidget {
   FieldRow? row;
 
   @override
-  State<PlantWidget> createState() => _PlantWidgetState();
+  State<PlantsListPage> createState() => _PlantsListPageState();
 }
 
-class _PlantWidgetState extends State<PlantWidget> {
+class _PlantsListPageState extends State<PlantsListPage> {
   List<Widget> statsWidgets = [];
   late String title;
   late bool _isLargeScreen;
@@ -28,7 +29,7 @@ class _PlantWidgetState extends State<PlantWidget> {
   late Field field;
   late FieldPlant plant;
   late FieldRow? row;
-  late PlantDataPage pdp;
+  late PlantPage pdp;
 
   @override
   void initState() {
@@ -77,7 +78,7 @@ class _PlantWidgetState extends State<PlantWidget> {
                     ]),
               ),
             ),
-            if (_isLargeScreen)
+            if (_isLargeScreen && statsWidgets.isNotEmpty)
               Expanded(
                 flex: 3,
                 child: ListTile(
@@ -99,8 +100,11 @@ class _PlantWidgetState extends State<PlantWidget> {
                   Navigator.push(
                       context,
                       MaterialPageRoute(
-                          builder: (context) => PlantDataPage(farmId, field,
-                              plant: plant, row: row)));
+                        builder: (context) =>
+                            GenericFormView("Plant", plant.id),
+                        // PlantPage(farmId, field,
+                        //     plant: plant, row: row)
+                      ));
                 },
                 icon: const Icon(MdiIcons.play))
           ],

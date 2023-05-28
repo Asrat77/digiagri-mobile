@@ -1,22 +1,22 @@
 import 'package:digiagriapp/org/digiagriapp/api/models.dart';
 import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
-import 'package:digiagriapp/org/digiagriapp/widgets/fields/RowsPage.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/fields/RowPage.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:smashlibs/smashlibs.dart';
 
-class RowWidget extends StatefulWidget {
+class RowsListPage extends StatefulWidget {
   final int farmId;
   final Field field;
   final FieldRow row;
-  const RowWidget(this.farmId, this.field, this.row, {Key? key})
+  const RowsListPage(this.farmId, this.field, this.row, {Key? key})
       : super(key: key);
 
   @override
-  State<RowWidget> createState() => _RowWidgetState();
+  State<RowsListPage> createState() => _RowsListPageState();
 }
 
-class _RowWidgetState extends State<RowWidget> {
+class _RowsListPageState extends State<RowsListPage> {
   List<Widget> statsWidgets = [];
   late String title;
   late bool _isLargeScreen;
@@ -72,20 +72,21 @@ class _RowWidgetState extends State<RowWidget> {
                       ])),
             ),
             if (_isLargeScreen)
-              Expanded(
-                flex: 3,
-                child: ListTile(
-                  contentPadding: const EdgeInsets.all(15),
-                  title: SmashUI.titleText("Statistics",
-                      bold: true,
-                      color: FemColors.mainDecorations,
-                      textAlign: TextAlign.center),
-                  subtitle: Column(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: statsWidgets,
+              if (statsWidgets.isNotEmpty)
+                Expanded(
+                  flex: 3,
+                  child: ListTile(
+                    contentPadding: const EdgeInsets.all(15),
+                    title: SmashUI.titleText("Statistics",
+                        bold: true,
+                        color: FemColors.mainDecorations,
+                        textAlign: TextAlign.center),
+                    subtitle: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: statsWidgets,
+                    ),
                   ),
                 ),
-              ),
             IconButton(
                 iconSize: imagesWidth / 2.0,
                 color: FemColors.mainDecorations,
@@ -93,8 +94,8 @@ class _RowWidgetState extends State<RowWidget> {
                   Navigator.push(
                       context,
                       MaterialPageRoute(
-                          builder: (context) => RowDataPage(
-                              farmId: farmId, field: field, row: row)));
+                          builder: (context) =>
+                              RowPage(farmId: farmId, field: field, row: row)));
                 },
                 icon: const Icon(MdiIcons.play))
           ],

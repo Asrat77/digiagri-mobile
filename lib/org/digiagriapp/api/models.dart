@@ -9,7 +9,7 @@ abstract class SerializableObj<T> {
   T populateFromMap(map);
 
   /// Convert the current object to a dictionary.
-  Map toMap();
+  Map<String, dynamic> toMap();
 
   /// Convert the object to its json representation.
   String toJsonString() {
@@ -33,7 +33,7 @@ abstract class GeneralSerializable<T>
   }
 
   @override
-  Map toMap() {
+  Map<String, dynamic> toMap() {
     return {
       "id": id,
       "name": name,
@@ -58,49 +58,12 @@ abstract class GeneralDescrSerializable<T>
   }
 
   @override
-  Map toMap() {
+  Map<String, dynamic> toMap() {
     return {
       "id": id,
       "name": name,
       "description": description,
     };
-  }
-}
-
-class Form {
-  String _name;
-  String _json;
-
-  static final String PREF_PATTERN = "key_forms_";
-  static final String FORM_NAMES_LIST = "key_forms_names_list";
-
-  Form(this._name, this._json);
-
-  String get name => _name;
-  String get json => _json;
-
-  Map<String, dynamic> getMap() {
-    return jsonDecode(_json);
-  }
-
-  static Future<void> saveForms(List<Form> forms) async {
-    var names = <String>[];
-    for (var form in forms) {
-      var key = PREF_PATTERN + form.name;
-      names.add(key);
-      await GpPreferences().setString(key, form.json);
-    }
-    await GpPreferences().setStringList(FORM_NAMES_LIST, names);
-  }
-
-  static String? getFormByName(String name) {
-    var namesList = GpPreferences().getStringListSync(FORM_NAMES_LIST, []);
-    if (namesList!.contains(name)) {
-      var fullPrefsName = PREF_PATTERN + name;
-      var formJson = GpPreferences().getStringSync(fullPrefsName);
-      return formJson;
-    }
-    throw Exception("No form for name '${name}' available.");
   }
 }
 
@@ -132,7 +95,7 @@ class Farm extends SerializableObj<Farm> {
   }
 
   @override
-  Map toMap() {
+  Map<String, dynamic> toMap() {
     return {
       "id": id,
       "name": name,
@@ -195,7 +158,7 @@ class Field extends SerializableObj<Field> {
   }
 
   @override
-  Map toMap() {
+  Map<String, dynamic> toMap() {
     return {
       "name": name,
       "design": design,
@@ -258,7 +221,7 @@ class SubField extends SerializableObj<SubField> {
   }
 
   @override
-  Map toMap() {
+  Map<String, dynamic> toMap() {
     return {
       "name": name,
       "design": design,
@@ -313,7 +276,7 @@ class FieldRow extends SerializableObj<FieldRow> {
   }
 
   @override
-  Map toMap() {
+  Map<String, dynamic> toMap() {
     return {
       "name": name,
       "field": parentFieldName,
@@ -373,8 +336,9 @@ class FieldPlant extends SerializableObj<FieldPlant> {
   }
 
   @override
-  Map toMap() {
+  Map<String, dynamic> toMap() {
     return {
+      "id": id,
       "name": name,
       "field": parentFieldName,
       "row": parentRowName,
@@ -407,7 +371,7 @@ class ChartData extends SerializableObj<ChartData> {
   }
 
   @override
-  Map toMap() {
+  Map<String, dynamic> toMap() {
     return {
       "datatype": title,
       "color": color,
@@ -455,7 +419,7 @@ class DesignData extends SerializableObj<DesignData> {
   }
 
   @override
-  Map toMap() {
+  Map<String, dynamic> toMap() {
     return {
       "id": id,
       "start": start,
@@ -496,7 +460,7 @@ class OpeningData extends SerializableObj<OpeningData> {
   }
 
   @override
-  Map toMap() {
+  Map<String, dynamic> toMap() {
     return {
       "id": id,
       "start_date": startDate,
@@ -550,7 +514,7 @@ class IrrigationData extends SerializableObj<IrrigationData> {
   }
 
   @override
-  Map toMap() {
+  Map<String, dynamic> toMap() {
     return {
       "id": id,
       "irri_type": irriType,
@@ -579,7 +543,7 @@ class RemoteBandData extends SerializableObj<RemoteBandData> {
   }
 
   @override
-  Map toMap() {
+  Map<String, dynamic> toMap() {
     return {
       "id": id,
       "name": name,
@@ -614,7 +578,7 @@ class RemoteSensor extends SerializableObj<RemoteSensor> {
   }
 
   @override
-  Map toMap() {
+  Map<String, dynamic> toMap() {
     return {
       "id": id,
       "name": name,

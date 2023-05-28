@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:digiagriapp/org/digiagriapp/api/api_connection.dart';
 import 'package:digiagriapp/org/digiagriapp/api/models.dart';
+import 'package:digiagriapp/org/digiagriapp/core/Forms.dart';
 import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
 import 'package:flutter/material.dart' hide Form;
 import 'package:geolocator/geolocator.dart';
@@ -115,14 +116,14 @@ class FemProjectState extends ChangeNotifier {
 
       // also get the forms
       var errors = <String, dynamic>{};
-      List<Form> forms = await femApi.getForms(error: errors);
+      List<FemForm> forms = await femApi.getForms(error: errors);
       if (errors.isNotEmpty) {
         return errors['error'];
       } else {
         // for (var form in forms) {
         //   print(form.name);
         // }
-        await Form.saveForms(forms);
+        await FemForm.saveForms(forms);
       }
 
       return null;
