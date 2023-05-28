@@ -1,4 +1,6 @@
 import 'package:digiagriapp/org/digiagriapp/api/models.dart';
+import 'package:digiagriapp/org/digiagriapp/core/Forms.dart';
+import 'package:digiagriapp/org/digiagriapp/core/GenericFormView.dart';
 import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
 import 'package:digiagriapp/org/digiagriapp/widgets/fields/RowPage.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
@@ -94,8 +96,10 @@ class _RowsListPageState extends State<RowsListPage> {
                   Navigator.push(
                       context,
                       MaterialPageRoute(
-                          builder: (context) =>
-                              RowPage(farmId: farmId, field: field, row: row)));
+                        builder: (context) =>
+                            GenericFormView(FemFormNames.ROWS, row.id),
+                        // RowPage(farmId: farmId, field: field, row: row),
+                      ));
                 },
                 icon: const Icon(MdiIcons.play))
           ],

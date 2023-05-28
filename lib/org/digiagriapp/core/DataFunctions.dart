@@ -7,8 +7,40 @@ import 'package:smashlibs/smashlibs.dart';
 
 class DataFunctions {
   static final DATA_RETRIEVER_FUNCTION = {
-    FemFormNames.PLANTS: getPlantsFunction
+    FemFormNames.PLANTS: getPlantsFunction,
+    FemFormNames.ROWS: getRowsFunction,
   };
+
+  static void setUrlSubstitutions(FemSelectionState selectionState) {
+    FormsNetworkSupporter()
+        .addUrlSubstitution("farm_pk", selectionState.farm.id.toString());
+    FormsNetworkSupporter()
+        .addUrlSubstitution("field_pk", selectionState.field!.id.toString());
+  }
+
+  static Future<dynamic> getRowsFunction(
+      BuildContext context, int plantId) async {
+    FemProjectState projectState =
+        Provider.of<FemProjectState>(context, listen: false);
+    FemSelectionState selectionState =
+        Provider.of<FemSelectionState>(context, listen: false);
+
+    var femApi = projectState.getFemApi();
+    if (femApi == null) {
+      return SmashUI.errorWidget("Unable to connect to the server.");
+    }
+
+    List<FieldRow> rows = await femApi.getFieldRows(
+        selectionState.farm.id, selectionState.field!.id,
+        rowId: plantId);
+    if (rows.length != 1) {
+      return SmashUI.errorWidget("Unable to retrieve plant of id ${plantId}");
+    }
+
+    setUrlSubstitutions(selectionState);
+    var plantsMap = rows[0].toMap();
+    return plantsMap;
+  }
 
   static Future<dynamic> getPlantsFunction(
       BuildContext context, int plantId) async {
@@ -29,10 +61,7 @@ class DataFunctions {
       return SmashUI.errorWidget("Unable to retrieve plant of id ${plantId}");
     }
 
-    FormsNetworkSupporter()
-        .addUrlSubstitution("farm_pk", selectionState.farm.id.toString());
-    FormsNetworkSupporter()
-        .addUrlSubstitution("field_pk", selectionState.field!.id.toString());
+    setUrlSubstitutions(selectionState);
     var plantsMap = plants[0].toMap();
     return plantsMap;
   }

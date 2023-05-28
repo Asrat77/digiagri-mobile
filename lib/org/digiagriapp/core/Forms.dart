@@ -10,6 +10,7 @@ import 'package:smashlibs/smashlibs.dart';
 
 class FemFormNames {
   static final PLANTS = "Plant";
+  static final ROWS = "Row";
 }
 
 class FemForm {
