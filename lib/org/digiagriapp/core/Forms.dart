@@ -137,4 +137,27 @@ class FemFormHelper extends AFormhelper {
       }
     }
   }
+
+  dynamic getGeometry() {
+    var formNames = TagsManager.getFormNames4Section(sectionMap);
+    for (var formName in formNames) {
+      var form = TagsManager.getForm4Name(formName, sectionMap);
+      if (form != null) {
+        var formItems = TagsManager.getFormItems(form);
+        int length = formItems.length;
+
+        for (int i = 0; i < length; i++) {
+          Map<String, dynamic> itemObject = formItems[i];
+          if (itemObject.containsKey(TAG_KEY)) {
+            String objKey = itemObject[TAG_KEY].trim();
+            if (objKey == "geom") {
+              // TODO change after the type geometry has been added to the libs
+              return itemObject[TAG_VALUE];
+            }
+          }
+        }
+      }
+    }
+    return null;
+  }
 }

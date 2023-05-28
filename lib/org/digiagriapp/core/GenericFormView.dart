@@ -1,11 +1,34 @@
+import 'dart:convert';
+
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:dart_jts/dart_jts.dart' as JTS;
+import 'package:digiagriapp/org/digiagriapp/api/api_connection.dart';
+import 'package:digiagriapp/org/digiagriapp/api/models.dart';
 import 'package:digiagriapp/org/digiagriapp/api/models.dart';
 import 'package:digiagriapp/org/digiagriapp/core/Forms.dart';
+import 'package:digiagriapp/org/digiagriapp/core/gps_position_plugin.dart';
+import 'package:digiagriapp/org/digiagriapp/core/models.dart';
 import 'package:digiagriapp/org/digiagriapp/core/models.dart';
 import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
+import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/actions/toolbaractions.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/designs/DesignDataPage.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/fields/FieldPage.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/fields/ImageUploadButton.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/fields/PlantPage.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/irrigationdata_widgets.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_map/plugin_api.dart';
+import 'package:geojson_vi/geojson_vi.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
+import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
+import 'package:smashlibs/smashlibs.dart';
+import 'package:swipe_image_gallery/swipe_image_gallery.dart';
 
 import 'DataFunctions.dart';
 
@@ -97,7 +120,74 @@ class _GenericFormViewState extends State<GenericFormView> {
     var formHelper = FemFormHelper(widget.dataTypeName);
     formHelper.setData(data);
 
-    return MasterDetailPage(formHelper,
-        doScaffold: false, isReadOnly: !_editMode);
+    var geometryJson = formHelper.getGeometry();
+    if (geometryJson != null) {
+      var wsen = [];
+      var geomLayer = getGeometryLayer(geometryJson, wsen);
+      var d = 0.001;
+
+      var backgroundMap = await FemMaps.getMapFromPreferences();
+      var mapController = MapController();
+      var fmap = FlutterMap(
+        mapController: mapController,
+        options: MapOptions(
+            bounds: LatLngBounds(LatLng(wsen[1] - d, wsen[0] - d),
+                LatLng(wsen[3] + d, wsen[2] + d)),
+            plugins: [
+              GpsPositionPlugin(),
+            ]),
+        layers: [
+          backgroundMap,
+          if (geomLayer != null) geomLayer,
+          GpsPositionPluginOption(),
+        ],
+      );
+
+      return Row(
+        children: [
+          Expanded(
+            flex: 1,
+            child: fmap,
+          ),
+          Expanded(
+              flex: 1,
+              child: MasterDetailPage(formHelper,
+                  doScaffold: false, isReadOnly: !_editMode))
+        ],
+      );
+    } else {
+      return MasterDetailPage(formHelper,
+          doScaffold: false, isReadOnly: !_editMode);
+    }
+  }
+
+  LayerOptions? getGeometryLayer(String geometryJson, List wsen) {
+    var geom;
+    if (geometryJson.contains("Point")) {
+      geom = GeoJSONPoint.fromJSON(geometryJson);
+      if (geom.bbox != null) {
+        for (var i in geom.bbox!) {
+          wsen.add(i);
+        }
+      }
+      var lat = geom.coordinates[1];
+      var lon = geom.coordinates[0];
+      var size = 32.0;
+      var marker = Marker(
+        width: size,
+        height: size,
+        point: new LatLng(lat, lon),
+        builder: (ctx) => new Container(
+            child: Icon(
+          MdiIcons.tree,
+          size: size,
+          color: SmashColors.mainDecorationsDarker,
+        )),
+      );
+      return MarkerLayerOptions(
+        markers: [marker],
+      );
+    }
+    return null;
   }
 }
