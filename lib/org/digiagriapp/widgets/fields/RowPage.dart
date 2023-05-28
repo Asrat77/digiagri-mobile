@@ -41,7 +41,7 @@ class _RowPageState extends State<RowPage> {
   @override
   Widget build(BuildContext context) {
     FemProjectState projectState =
-        Provider.of<FemProjectState>(context, listen: true);
+        Provider.of<FemProjectState>(context, listen: false);
     _isLandscape = !ScreenUtilities.isPortrait(context);
     _isLargeScreen = !ScreenUtilities.isLargeScreen(context);
 

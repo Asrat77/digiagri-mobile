@@ -128,7 +128,7 @@ class ServerSettingsState extends State<ServerSettings> with AfterLayoutMixin {
   @override
   Widget build(BuildContext context) {
     FemProjectState projectState =
-        Provider.of<FemProjectState>(context, listen: true);
+        Provider.of<FemProjectState>(context, listen: false);
 
     var p = SmashUI.DEFAULT_PADDING;
     return Scaffold(
@@ -438,7 +438,7 @@ class VisualizationSettingsState extends State<VisualizationSettings>
   @override
   Widget build(BuildContext context) {
     FemProjectState projectState =
-        Provider.of<FemProjectState>(context, listen: true);
+        Provider.of<FemProjectState>(context, listen: false);
 
     _isLandscape = !ScreenUtilities.isPortrait(context);
 

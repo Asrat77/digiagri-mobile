@@ -370,7 +370,7 @@ Future<void> showWarningDialogPage(BuildContext context, String prompt,
       });
 }
 
-/// Extension to ba able to properly format the urls.
+/// Extension to be able to properly format the urls.
 extension StringFormating on String {
   String format(List<String> values) {
     int index = 0;
@@ -412,87 +412,5 @@ Uri urlHttp(base, url, parameters) {
     return Uri.http(base!, url, parameters);
   } else {
     return Uri.http(base!, url);
-  }
-}
-
-class DAAFormHelper extends AFormhelper {
-  late Map<String, dynamic> sectionMap;
-
-  TestFormHelper(String formJson) {
-    TagsManager().reset();
-    TagsManager().readTags(tagsString: formJson);
-    var allSectionsMap = TagsManager().getSectionsMap();
-    sectionMap = allSectionsMap.values.first;
-  }
-
-  @override
-  Widget getFormTitleWidget() {
-    return SmashUI.titleText("DAA form");
-  }
-
-  @override
-  int getId() {
-    return 1;
-  }
-
-  @override
-  getPosition() {
-    return null;
-  }
-
-  @override
-  Map<String, dynamic> getSectionMap() {
-    return sectionMap;
-  }
-
-  @override
-  String getSectionName() {
-    return sectionMap['sectionname'];
-  }
-
-  @override
-  Future<List<Widget>> getThumbnailsFromDb(BuildContext context,
-      Map<String, dynamic> itemsMap, List<String> imageSplit) {
-    // TODO: implement getThumbnailsFromDb
-    throw UnimplementedError();
-  }
-
-  @override
-  bool hasForm() {
-    return true;
-  }
-
-  @override
-  Future<bool> init() async {
-    return Future.value(true);
-  }
-
-  @override
-  Future<void> onSaveFunction(BuildContext context) async {}
-
-  @override
-  Future<String?> takePictureForForms(
-      BuildContext context, bool fromGallery, List<String> imageSplit) {
-    // TODO: implement takePictureForForms
-    throw UnimplementedError();
-  }
-
-  @override
-  Future<String?> takeSketchForForms(
-      BuildContext context, List<String> imageSplit) {
-    // TODO: implement takeSketchForForms
-    throw UnimplementedError();
-  }
-
-  @override
-  void setData(Map<String, dynamic> newValues) {
-    var formNames = TagsManager.getFormNames4Section(sectionMap);
-    for (var formName in formNames) {
-      var form = TagsManager.getForm4Name(formName, sectionMap);
-      if (form != null) {
-        var formItems = TagsManager.getFormItems(form);
-        FormUtilities.updateFromMap(formItems, newValues);
-      }
-    }
   }
 }

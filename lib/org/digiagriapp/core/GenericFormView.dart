@@ -3,21 +3,30 @@ import 'package:digiagriapp/org/digiagriapp/core/Forms.dart';
 import 'package:digiagriapp/org/digiagriapp/core/models.dart';
 import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
 import 'package:flutter/material.dart';
+import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
 
+import 'DataFunctions.dart';
+
 class GenericFormView extends StatefulWidget {
-  String dataTypeName;
-  String? title;
-  int id;
-  GenericFormView(this.dataTypeName, this.id, {Key? key, this.title})
+  final String dataTypeName;
+  final String title;
+  final int id;
+  final bool canEdit;
+  final bool editMode;
+  GenericFormView(this.dataTypeName, this.id,
+      {Key? key, this.title = "", this.canEdit = true, this.editMode = false})
       : super(key: key);
 
   @override
-  State<GenericFormView> createState() => _GenericFormViewState();
+  State<GenericFormView> createState() => _GenericFormViewState(editMode);
 }
 
 class _GenericFormViewState extends State<GenericFormView> {
+  bool _editMode;
+  _GenericFormViewState(this._editMode);
+
   @override
   Widget build(BuildContext context) {
     var mainWidget = FutureBuilder(
@@ -37,40 +46,58 @@ class _GenericFormViewState extends State<GenericFormView> {
       },
     );
 
+    String title = widget.title;
+    if (title.isEmpty) {
+      title = "${widget.dataTypeName} - id: ${widget.id}";
+    }
+
     return Scaffold(
       appBar: AppBar(
         title: Padding(
           padding: const EdgeInsets.only(top: 5.0, bottom: 5.0),
-          child: SmashUI.titleText(widget.title ?? "",
+          child: SmashUI.titleText(title,
               bold: true, color: FemColors.mainBackground),
         ),
       ),
       body: mainWidget,
+      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
+      floatingActionButton: widget.canEdit
+          ? FloatingActionButton(
+              onPressed: () {
+                _editMode = !_editMode;
+                setState(() {});
+              },
+              tooltip: _editMode ? 'Save' : 'Enter edit mode',
+              child: _editMode
+                  ? const Icon(MdiIcons.contentSave)
+                  : const Icon(MdiIcons.pencil),
+            )
+          : null,
     );
   }
 
   Future<Widget> getData() async {
+    var dataFunction =
+        DataFunctions.DATA_RETRIEVER_FUNCTION[widget.dataTypeName];
+    if (dataFunction == null) {
+      return SmashUI.errorWidget(
+          "No datafunction available for type: ${widget.dataTypeName}.");
+    }
+    var data = await dataFunction(context, widget.id);
+    if (data is Widget) {
+      return data;
+    }
+
     FemProjectState projectState =
-        Provider.of<FemProjectState>(context, listen: true);
-    FemSelectionState selectionState =
-        Provider.of<FemSelectionState>(context, listen: true);
-
+        Provider.of<FemProjectState>(context, listen: false);
     var femApi = projectState.getFemApi();
-    if (femApi == null) {
-      return SmashUI.errorWidget("Unable to connect to the server.");
-    }
-
-    List<FieldPlant> plants = await femApi.getFieldPlants(
-        selectionState.farm.id, selectionState.field!.id,
-        plantId: widget.id);
-    if (plants.length != 1) {
-      return SmashUI.errorWidget("Unable to retrieve plant of id ${widget.id}");
-    }
-    var plantsMap = plants[0].toMap();
+    var token = await femApi!.getToken();
+    FormsNetworkSupporter().addHeader("Authorization", "TOKEN ${token}");
 
     var formHelper = FemFormHelper(widget.dataTypeName);
-    formHelper.setData(plantsMap);
+    formHelper.setData(data);
 
-    return MasterDetailPage(formHelper, doScaffold: false, isReadOnly: false);
+    return MasterDetailPage(formHelper,
+        doScaffold: false, isReadOnly: !_editMode);
   }
 }

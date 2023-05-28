@@ -202,7 +202,7 @@ class _FemHomePageState extends State<FemHomePage> {
   @override
   Widget build(BuildContext context) {
     FemProjectState projectState =
-        Provider.of<FemProjectState>(context, listen: true);
+        Provider.of<FemProjectState>(context, listen: false);
     _screenWidth = ScreenUtilities.getWidth(context);
     Widget? mainWidget;
     if (projectState.getToken() == null) {

@@ -8,6 +8,10 @@ import 'package:flutter/material.dart' hide Form;
 import 'package:geolocator/geolocator.dart';
 import 'package:smashlibs/smashlibs.dart';
 
+class FemFormNames {
+  static final PLANTS = "Plant";
+}
+
 class FemForm {
   String _name;
   String _json;

@@ -108,7 +108,7 @@ class FieldsListAction extends AbstractToolbarAction {
                   ),
                 ),
               ),
-              if (_isLargeScreen)
+              if (_isLargeScreen && statsWidgets.isNotEmpty)
                 Expanded(
                   flex: 3,
                   child: ListTile(
