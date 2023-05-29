@@ -187,6 +187,28 @@ class _GenericFormViewState extends State<GenericFormView> {
       return MarkerLayerOptions(
         markers: [marker],
       );
+    } else if (geometryJson.contains("LineString")) {
+      geom = GeoJSONLineString.fromJSON(geometryJson);
+      if (geom.bbox != null) {
+        for (var i in geom.bbox!) {
+          wsen.add(i);
+        }
+      }
+
+      List<Polyline> polylines = [];
+      List<List<double>> linecoords = geom.coordinates;
+      var pointsList =
+          linecoords.map((coords) => LatLng(coords[1], coords[0])).toList();
+      final line = Polyline(
+        points: pointsList,
+        color: SmashColors.mainDecorationsDarker,
+        strokeWidth: 5,
+        borderColor: SmashColors.mainBackground,
+        borderStrokeWidth: 5,
+      );
+      polylines.add(line);
+
+      return PolylineLayerOptions(polylines: polylines);
     }
     return null;
   }
