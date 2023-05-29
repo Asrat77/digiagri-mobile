@@ -70,8 +70,8 @@ abstract class GeneralDescrSerializable<T>
 /// Farm object used in the main view.
 class Farm extends SerializableObj<Farm> {
   late int id;
-  String? manager;
-  List<String> users = [];
+  int? manager;
+  List<int> users = [];
   late String name;
   late String? address;
   late String? website;
@@ -113,8 +113,8 @@ class Field extends SerializableObj<Field> {
   late String name;
   late List<dynamic> design;
   late String currentCulti;
-  late String parentFarmName;
-  late String soil;
+  late int parentFarmName;
+  late int? soil;
   late String imageB64;
   late GeoJSONMultiPolygon geom;
   late GeoJSONPoint centroid;
@@ -129,7 +129,7 @@ class Field extends SerializableObj<Field> {
       name = map["name"] ?? "No Name";
       design = map["design"] ?? [];
       currentCulti = map["current_culti"] ?? "No cultivation";
-      soil = map["soil"] ?? "No soil info";
+      soil = map["soil"] ?? null;
       parentFarmName = map["farm"] ?? "No parent farm set.";
       imageB64 = map["image"] ?? "";
       irrigation = map["irrigation"] ?? [];
@@ -180,7 +180,7 @@ class SubField extends SerializableObj<SubField> {
   late String name;
   late List<dynamic> design;
   late String currentCulti;
-  late String parentFieldName;
+  late int parentFieldName;
   late GeoJSONMultiPolygon geom;
   late GeoJSONPoint centroid;
   late List<dynamic> irrigation;
@@ -194,7 +194,7 @@ class SubField extends SerializableObj<SubField> {
       name = map["name"] ?? "No Name";
       design = map["design"] ?? [];
       currentCulti = map["current_culti"] ?? "No cultivation";
-      parentFieldName = map["field"] ?? "No parent farm set.";
+      parentFieldName = map["field"];
       irrigation = map["irrigation"] ?? [];
       var geomMap = map["geom"];
       if (geomMap != null) {
@@ -241,7 +241,7 @@ class FieldRow extends SerializableObj<FieldRow> {
   late String name;
   late List<dynamic> design;
   late String currentCulti;
-  late String parentFieldName;
+  late int parentFieldName;
   late GeoJSONLineString geom;
   late List<dynamic> irrigation;
   Map statsMap = {};
@@ -254,7 +254,7 @@ class FieldRow extends SerializableObj<FieldRow> {
       name = map["name"] ?? "No Name";
       design = map["design"] ?? [];
       currentCulti = map["current_culti"] ?? "No cultivation";
-      parentFieldName = map["field"] ?? "No parent farm set.";
+      parentFieldName = map["field"];
       irrigation = map["irrigation"] ?? [];
       var geomMap = map["geom"];
       if (geomMap != null) {
@@ -295,8 +295,8 @@ class FieldPlant extends SerializableObj<FieldPlant> {
   late String name;
   late List<dynamic> design;
   late String currentCulti;
-  late String parentFieldName;
-  late String parentRowName;
+  late int parentFieldName;
+  late int? parentRowName;
   int? block;
   int? position;
   late String tag;
@@ -311,8 +311,8 @@ class FieldPlant extends SerializableObj<FieldPlant> {
       name = map["name"] ?? "No Name";
       design = map["design"] ?? [];
       currentCulti = map["current_culti"] ?? "No cultivation";
-      parentFieldName = map["field"] ?? "No parent field set";
-      parentRowName = map["row"] ?? "No parent row set";
+      parentFieldName = map["field"];
+      parentRowName = map["row"] ?? null;
       block = map["block"];
       position = map["position"];
       tag = map["tag"] ?? "No tag code";
@@ -385,11 +385,11 @@ class DesignData extends SerializableObj<DesignData> {
   late int id;
   late String start;
   String? end;
-  late String parentFarm;
-  late String variety;
-  late String specie;
-  late String genus;
-  late String family;
+  late int parentFarm;
+  late int variety;
+  late int specie;
+  late int genus;
+  late int family;
   late bool active;
   String? spacing;
   String? system;
@@ -490,14 +490,14 @@ class OpeningData extends SerializableObj<OpeningData> {
 
 class IrrigationData extends SerializableObj<IrrigationData> {
   late int id;
-  late String irriType;
-  late String field;
+  late int irriType;
+  late int field;
   late bool active;
-  String? row;
-  String? subfield;
+  int? row;
+  int? subfield;
   late List<dynamic> openings;
   Float? value;
-  String? unit;
+  int? unit;
 
   @override
   IrrigationData populateFromMap(map) {
@@ -598,6 +598,7 @@ class RemoteSensor extends SerializableObj<RemoteSensor> {
 
 class FieldImage {
   late int id;
+  /*TODO in future this should became an integer*/
   late String sensor;
   late String timestamp;
 }
