@@ -39,7 +39,7 @@ class _IrrigationWidgetState extends State<IrrigationWidget> {
 
   @override
   void initState() {
-    title = widget.irrigation.irriType;
+    title = widget.irrigation.irriType.toString();
     subtitle = "";
     for (var opening in widget.irrigation.openings) {
       OpeningData open = OpeningData()..populateFromMap(opening);
