@@ -626,7 +626,7 @@ class Machinery extends SerializableObj<Machinery> {
     //brand_name = map["brand_name"];
     type = map["typee"];
     //type_name = map["type_name"];
-    uid = map["uid"] ?? "no uid";
+    uid = map["uid"] ?? "";
     year = map["year"] ?? null;
     capacity = map["capacity"] ?? null;
     return this;

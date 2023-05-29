@@ -81,15 +81,15 @@ class DataFunctions {
       return SmashUI.errorWidget("Unable to connect to the server.");
     }
 
-    List<Machinery> plants = await femApi.getMachinerys(selectionState.farm.id,
-        machineryId: machineryId);
-    if (plants.length != 1) {
+    List<Machinery> machinerys = await femApi
+        .getMachinerys(selectionState.farm.id, machineryId: machineryId);
+    if (machinerys.length != 1) {
       return SmashUI.errorWidget(
           "Unable to retrieve plant of id ${machineryId}");
     }
 
     setUrlSubstitutions(selectionState);
-    var plantsMap = plants[0].toMap();
+    var plantsMap = machinerys[0].toMap();
     return plantsMap;
   }
 }
