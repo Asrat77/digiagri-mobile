@@ -7,6 +7,7 @@ import 'package:digiagriapp/org/digiagriapp/widgets/actions/MapViewAction.dart';
 import 'package:digiagriapp/org/digiagriapp/widgets/actions/SamplingViewAction.dart';
 import 'package:digiagriapp/org/digiagriapp/widgets/actions/toolbaractions.dart';
 import 'package:flutter/material.dart';
+import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
 
@@ -72,7 +73,7 @@ class _FieldsListPageState extends State<FieldsListPage> {
           IconButton(
               onPressed: () {},
               tooltip: 'Add new field',
-              icon: const Icon(Icons.add))
+              icon: const Icon(MdiIcons.plus))
         ],
       ),
       body: visibleWidget!,

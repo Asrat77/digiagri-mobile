@@ -3,7 +3,7 @@ import 'dart:convert';
 
 import 'package:digiagriapp/org/digiagriapp/api/api_connection.dart';
 import 'package:digiagriapp/org/digiagriapp/api/models.dart';
-import 'package:digiagriapp/org/digiagriapp/core/Forms.dart';
+import 'package:digiagriapp/org/digiagriapp/core/FemForms.dart';
 import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
 import 'package:flutter/material.dart' hide Form;
 import 'package:geolocator/geolocator.dart';

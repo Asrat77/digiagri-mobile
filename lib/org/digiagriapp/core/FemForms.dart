@@ -54,6 +54,10 @@ class FemForm {
 class FemFormHelper extends AFormhelper {
   late Map<String, dynamic> sectionMap;
 
+  // the data used to fill the form and that
+  // need to be sent back with the changed data
+  late Map<String, dynamic> _dataUsed;
+
   FemFormHelper(String formName) {
     var formJsonString = FemForm.getFormByName(formName);
     TagsManager().reset();
@@ -125,18 +129,6 @@ class FemFormHelper extends AFormhelper {
       BuildContext context, List<String> imageSplit) {
     // TODO: implement takeSketchForForms
     throw UnimplementedError();
-  }
-
-  @override
-  void setData(Map<String, dynamic> newValues) {
-    var formNames = TagsManager.getFormNames4Section(sectionMap);
-    for (var formName in formNames) {
-      var form = TagsManager.getForm4Name(formName, sectionMap);
-      if (form != null) {
-        var formItems = TagsManager.getFormItems(form);
-        FormUtilities.updateFromMap(formItems, newValues);
-      }
-    }
   }
 
   dynamic getGeometry() {

@@ -5,7 +5,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:digiagriapp/org/digiagriapp/api/models.dart';
 import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
-import 'package:digiagriapp/org/digiagriapp/core/Forms.dart';
+import 'package:digiagriapp/org/digiagriapp/core/FemForms.dart';
 
 final _tokenUrl = "api/token-auth/";
 final _baseUrl = 'api/{}';

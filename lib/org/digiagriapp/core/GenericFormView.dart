@@ -5,7 +5,7 @@ import 'package:dart_jts/dart_jts.dart' as JTS;
 import 'package:digiagriapp/org/digiagriapp/api/api_connection.dart';
 import 'package:digiagriapp/org/digiagriapp/api/models.dart';
 import 'package:digiagriapp/org/digiagriapp/api/models.dart';
-import 'package:digiagriapp/org/digiagriapp/core/Forms.dart';
+import 'package:digiagriapp/org/digiagriapp/core/FemForms.dart';
 import 'package:digiagriapp/org/digiagriapp/core/gps_position_plugin.dart';
 import 'package:digiagriapp/org/digiagriapp/core/models.dart';
 import 'package:digiagriapp/org/digiagriapp/core/models.dart';
@@ -43,12 +43,21 @@ class GenericFormView extends StatefulWidget {
       : super(key: key);
 
   @override
-  State<GenericFormView> createState() => _GenericFormViewState(editMode);
+  State<GenericFormView> createState() =>
+      _GenericFormViewState(dataTypeName, editMode);
 }
 
 class _GenericFormViewState extends State<GenericFormView> {
   bool _editMode;
-  _GenericFormViewState(this._editMode);
+  String _dataTypeName;
+  Key _refreshKey = UniqueKey();
+
+  late FemFormHelper formHelper;
+  var _data;
+
+  _GenericFormViewState(this._dataTypeName, this._editMode) {
+    formHelper = FemFormHelper(_dataTypeName);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -80,6 +89,13 @@ class _GenericFormViewState extends State<GenericFormView> {
       fab = FloatingActionButton(
         onPressed: () {
           _editMode = !_editMode;
+          if (!_editMode) {
+            // save the data
+            _data = formHelper.getFormChangedData();
+            _refreshKey = UniqueKey();
+            print("EXITING DATA");
+            print(_data);
+          }
           setState(() {});
         },
         tooltip: _editMode ? 'Save' : 'Enter edit mode',
@@ -91,6 +107,7 @@ class _GenericFormViewState extends State<GenericFormView> {
     }
 
     return Scaffold(
+      key: _refreshKey,
       appBar: AppBar(
         title: Padding(
           padding: const EdgeInsets.only(top: 5.0, bottom: 5.0),
@@ -111,9 +128,13 @@ class _GenericFormViewState extends State<GenericFormView> {
       return SmashUI.errorWidget(
           "No datafunction available for type: ${widget.dataTypeName}.");
     }
-    var data = await dataFunction(context, widget.id);
-    if (data is Widget) {
-      return data;
+    if (_data == null) {
+      _data = await dataFunction(context, widget.id);
+      if (_data is Widget) {
+        return _data;
+      }
+      print("ENTERING DATA");
+      print(_data);
     }
 
     FemProjectState projectState =
@@ -122,8 +143,7 @@ class _GenericFormViewState extends State<GenericFormView> {
     var token = await femApi!.getToken();
     FormsNetworkSupporter().addHeader("Authorization", "TOKEN ${token}");
 
-    var formHelper = FemFormHelper(widget.dataTypeName);
-    formHelper.setData(data);
+    formHelper.setData(_data);
 
     var geometryJson = formHelper.getGeometry();
     if (geometryJson != null) {
