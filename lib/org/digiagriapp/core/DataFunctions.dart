@@ -9,13 +9,16 @@ class DataFunctions {
   static final DATA_RETRIEVER_FUNCTION = {
     FemFormNames.PLANTS: getPlantsFunction,
     FemFormNames.ROWS: getRowsFunction,
+    FemFormNames.MACHINERYS: getMachinerysFunction,
   };
 
   static void setUrlSubstitutions(FemSelectionState selectionState) {
     FormsNetworkSupporter()
         .addUrlSubstitution("farm_pk", selectionState.farm.id.toString());
-    FormsNetworkSupporter()
-        .addUrlSubstitution("field_pk", selectionState.field!.id.toString());
+    if (selectionState.field != null) {
+      FormsNetworkSupporter()
+          .addUrlSubstitution("field_pk", selectionState.field!.id.toString());
+    }
   }
 
   static Future<dynamic> getRowsFunction(
@@ -63,6 +66,30 @@ class DataFunctions {
 
     setUrlSubstitutions(selectionState);
     var plantsMap = plants[0].toMap();
+    return plantsMap;
+  }
+
+  static Future<dynamic> getMachinerysFunction(
+      BuildContext context, int machineryId) async {
+    FemProjectState projectState =
+        Provider.of<FemProjectState>(context, listen: false);
+    FemSelectionState selectionState =
+        Provider.of<FemSelectionState>(context, listen: false);
+
+    var femApi = projectState.getFemApi();
+    if (femApi == null) {
+      return SmashUI.errorWidget("Unable to connect to the server.");
+    }
+
+    List<Machinery> machinerys = await femApi
+        .getMachinerys(selectionState.farm.id, machineryId: machineryId);
+    if (machinerys.length != 1) {
+      return SmashUI.errorWidget(
+          "Unable to retrieve plant of id ${machineryId}");
+    }
+
+    setUrlSubstitutions(selectionState);
+    var plantsMap = machinerys[0].toMap();
     return plantsMap;
   }
 }

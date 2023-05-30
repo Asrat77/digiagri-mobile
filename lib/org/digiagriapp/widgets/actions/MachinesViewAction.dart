@@ -3,7 +3,7 @@ import 'package:digiagriapp/org/digiagriapp/api/models.dart';
 import 'package:digiagriapp/org/digiagriapp/core/models.dart';
 import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
 import 'package:digiagriapp/org/digiagriapp/widgets/actions/toolbaractions.dart';
-import 'package:digiagriapp/org/digiagriapp/widgets/fields/FieldPage.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/fields/GenericListPage.dart';
 import 'package:flutter/material.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
@@ -22,27 +22,54 @@ class MachinesViewAction extends AbstractToolbarAction {
         Provider.of<FemProjectState>(context, listen: false);
     FemSelectionState selectionState =
         Provider.of<FemSelectionState>(context, listen: false);
-    return Center(
-        child:
-            SmashUI.titleText("TODO", bold: true, textAlign: TextAlign.center));
+    return FutureBuilder(
+      builder: (context, projectSnap) {
+        if (projectSnap.hasError) {
+          return SmashUI.errorWidget(projectSnap.error.toString());
+        } else if (projectSnap.connectionState == ConnectionState.none ||
+            projectSnap.data == null) {
+          return SmashCircularProgress(label: "Loading data...");
+        }
+
+        Widget widget = projectSnap.data! as Widget;
+
+        return widget;
+      },
+      future: _getMachines(context, projectState, selectionState.farm.id),
+    );
+    // return Center(
+    //     child:
+    //         SmashUI.titleText("TODO", bold: true, textAlign: TextAlign.center));
   }
-}
 
-class GenericEditingViewWidget extends StatefulWidget {
-  String _name;
-  GenericEditingViewWidget(this._name, {Key? key}) : super(key: key);
+  /// Get the data from the server for a given [farmId] and [field] and generate
+  /// all widgets from these.
+  Future<Widget> _getMachines(
+      BuildContext context, FemProjectState projectState, int farmId) async {
+    var femApi = projectState.getFemApi();
+    if (femApi == null) {
+      return SmashUI.errorWidget("Unable to connect to the server.");
+    }
 
-  @override
-  State<GenericEditingViewWidget> createState() =>
-      _GenericEditingViewWidgetState(_name);
-}
+    // get all rows for the field
+    List<Machinery> rows = await femApi.getMachinerys(farmId);
+    if (rows.isNotEmpty) {
+      //List<Widget> rowsList = [];
+      List<Widget> rowsWidgets = [];
+      for (Machinery row in rows) {
+        var rowwid = GeneralListPage(row.id, row.model, "Machinery");
+        rowsWidgets.add(rowwid);
+      }
 
-class _GenericEditingViewWidgetState extends State<GenericEditingViewWidget> {
-  String _name;
-  _GenericEditingViewWidgetState(this._name);
-
-  @override
-  Widget build(BuildContext context) {
-    return Container();
+      return SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: rowsWidgets,
+        ),
+      );
+    } else {
+      return Center(child: SmashUI.titleText("No data available."));
+    }
   }
 }

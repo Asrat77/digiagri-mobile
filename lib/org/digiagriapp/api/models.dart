@@ -602,3 +602,56 @@ class FieldImage {
   late String sensor;
   late String timestamp;
 }
+
+class Machinery extends SerializableObj<Machinery> {
+  late int id;
+  late String model;
+  late int farm;
+  //late String farm_name;
+  late int brand;
+  //late String brand_name;
+  late int type;
+  //late String type_name;
+  late String? uid;
+  late int? year;
+  late int? capacity;
+
+  @override
+  Machinery populateFromMap(map) {
+    id = map["id"];
+    model = map["model"] ?? "no model";
+    farm = map["farm"];
+    //farm_name = map["farm_name"];
+    brand = map["brand"];
+    //brand_name = map["brand_name"];
+    type = map["typee"];
+    //type_name = map["type_name"];
+    uid = map["uid"] ?? "";
+    year = map["year"] ?? null;
+    capacity = map["capacity"] ?? null;
+    return this;
+  }
+
+  @override
+  Map<String, dynamic> toMap() {
+    return {
+      "id": id,
+      "model": model,
+      "farm": farm,
+      //"farm_name": farm_name,
+      "brand": brand,
+      //"brand_name": brand_name,
+      "typee": type,
+      //"type_name": type_name,
+      "uid": uid,
+      "year": year,
+      "capacity": capacity
+    };
+  }
+
+  @override
+  bool operator ==(other) => other is Machinery && other.id == id;
+
+  @override
+  int get hashCode => id.hashCode;
+}

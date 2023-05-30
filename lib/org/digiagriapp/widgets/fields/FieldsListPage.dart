@@ -22,8 +22,8 @@ class _FieldsListPageState extends State<FieldsListPage> {
   var actionsList = <AbstractToolbarAction>[
     FieldsListAction(),
     MapViewAction(),
-    SamplingViewAction(),
-    MachinesViewAction()
+    MachinesViewAction(),
+    //SamplingViewAction(),
   ];
 
   Widget? visibleWidget;
