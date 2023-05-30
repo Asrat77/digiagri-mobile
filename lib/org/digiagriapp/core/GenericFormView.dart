@@ -129,12 +129,20 @@ class _GenericFormViewState extends State<GenericFormView> {
           "No datafunction available for type: ${widget.dataTypeName}.");
     }
     if (_data == null) {
-      _data = await dataFunction(context, widget.id);
-      if (_data is Widget) {
-        return _data;
+      if (widget.id == -1) {
+        // new object creation
+        var creatorFunction =
+            DataFunctions.DATA_CREATOR_FUNCTION[widget.dataTypeName];
+        _data = creatorFunction!();
+        _editMode = true;
+      } else {
+        _data = await dataFunction(context, widget.id);
+        if (_data is Widget) {
+          return _data;
+        }
+        print("ENTERING DATA");
+        print(_data);
       }
-      print("ENTERING DATA");
-      print(_data);
     }
 
     FemProjectState projectState =
@@ -146,7 +154,7 @@ class _GenericFormViewState extends State<GenericFormView> {
     formHelper.setData(_data);
 
     var geometryJson = formHelper.getGeometry();
-    if (geometryJson != null) {
+    if (geometryJson != null && geometryJson.isNotEmpty) {
       var wsen = [];
       var geomLayer = getGeometryLayer(geometryJson, wsen);
       var d = 0.001;

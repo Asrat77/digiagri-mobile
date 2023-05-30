@@ -73,7 +73,7 @@ class FemUI {
     "Rows": MdiIcons.landRowsHorizontal,
     "Cultivars": MdiIcons.sprout,
     "Irrigations": MdiIcons.waterPump,
-    "Plants": MdiIcons.tree,
+    "Plant": MdiIcons.tree,
   };
 
   static Text getTitle(title) {

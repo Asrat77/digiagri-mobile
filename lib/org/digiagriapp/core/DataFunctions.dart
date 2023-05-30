@@ -11,6 +11,16 @@ class DataFunctions {
     FemFormNames.ROWS: getRowsFunction,
     FemFormNames.MACHINERYS: getMachinerysFunction,
   };
+  static final DATA_CREATOR_FUNCTION = {
+    FemFormNames.PLANTS: createPlantFunction,
+    FemFormNames.ROWS: createRowFunction,
+    FemFormNames.MACHINERYS: createMachineryFunction,
+  };
+  static final DATA_UPLOAD_FUNCTION = {
+    FemFormNames.PLANTS: uploadPlantFunction,
+    FemFormNames.ROWS: uploadRowFunction,
+    FemFormNames.MACHINERYS: uploadMachineryFunction,
+  };
 
   static void setUrlSubstitutions(FemSelectionState selectionState) {
     FormsNetworkSupporter()
@@ -19,6 +29,28 @@ class DataFunctions {
       FormsNetworkSupporter()
           .addUrlSubstitution("field_pk", selectionState.field!.id.toString());
     }
+  }
+
+// TODO implement upload functions
+  static void uploadPlantFunction() {}
+
+  static void uploadRowFunction() {}
+
+  static void uploadMachineryFunction() {}
+
+  static dynamic createPlantFunction() {
+    FieldPlant fplant = FieldPlant();
+    return fplant.toMap();
+  }
+
+  static dynamic createRowFunction() {
+    FieldRow frow = FieldRow();
+    return frow.toMap();
+  }
+
+  static dynamic createMachineryFunction() {
+    Machinery fmachinery = Machinery();
+    return fmachinery.toMap();
   }
 
   static Future<dynamic> getRowsFunction(

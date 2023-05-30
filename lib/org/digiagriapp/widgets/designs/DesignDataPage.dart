@@ -130,7 +130,7 @@ class _DesignDataPageState extends State<DesignDataPage> {
       infoList.add(['Row name', rowname, MdiIcons.vectorPolyline]);
     }
     if (plant?.id != null) {
-      String plantname = plant!.name;
+      String plantname = plant!.name!;
       infoList.add(['Plant name', plantname, MdiIcons.vectorPoint]);
     }
     infoList

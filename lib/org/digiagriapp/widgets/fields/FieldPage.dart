@@ -58,6 +58,7 @@ class _FieldPageState extends State<FieldPage> {
   ];
 
   Widget? mainWidget;
+  AbstractToolbarAction? currentAction;
 
   @override
   Widget build(BuildContext context) {
@@ -76,6 +77,7 @@ class _FieldPageState extends State<FieldPage> {
     } else {
       if (mainWidget == null) {
         mainWidget = actionsList[0].getViewWidget(context);
+        currentAction = actionsList[0];
       }
     }
 
@@ -86,6 +88,7 @@ class _FieldPageState extends State<FieldPage> {
         child: action.getActionTitleWidget(),
         onPressed: () async {
           mainWidget = action.getViewWidget(context);
+          currentAction = action;
           setState(() {});
         },
       ));
@@ -103,7 +106,11 @@ class _FieldPageState extends State<FieldPage> {
         ),
         actions: [
           IconButton(
-              onPressed: () {}, tooltip: 'Add', icon: const Icon(MdiIcons.plus))
+              onPressed: () {
+                currentAction?.addNewAction(context);
+              },
+              tooltip: 'Add new',
+              icon: const Icon(MdiIcons.plus))
         ],
       ),
       body: mainWidget,

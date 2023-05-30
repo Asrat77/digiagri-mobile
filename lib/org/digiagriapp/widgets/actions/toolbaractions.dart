@@ -1,3 +1,4 @@
+import 'package:digiagriapp/org/digiagriapp/core/GenericFormView.dart';
 import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
 import 'package:flutter/material.dart';
 
@@ -28,4 +29,13 @@ abstract class AbstractToolbarAction {
 
   /// Get the widget to place in the main view
   Widget getViewWidget(BuildContext context);
+
+  /// Add a new object using the generic view for this type.
+  void addNewAction(BuildContext context) {
+    Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => GenericFormView(getName(), -1),
+        ));
+  }
 }

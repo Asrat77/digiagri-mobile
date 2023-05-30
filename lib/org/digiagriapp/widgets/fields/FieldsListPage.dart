@@ -28,6 +28,7 @@ class _FieldsListPageState extends State<FieldsListPage> {
   ];
 
   Widget? visibleWidget;
+  AbstractToolbarAction? currentAction;
 
   @override
   Widget build(BuildContext context) {
@@ -44,6 +45,7 @@ class _FieldsListPageState extends State<FieldsListPage> {
     } else {
       if (visibleWidget == null) {
         visibleWidget = actionsList[0].getViewWidget(context);
+        currentAction = actionsList[0];
       }
     }
 
@@ -54,6 +56,7 @@ class _FieldsListPageState extends State<FieldsListPage> {
         child: action.getActionTitleWidget(),
         onPressed: () async {
           visibleWidget = action.getViewWidget(context);
+          currentAction = action;
           setState(() {});
         },
       ));
@@ -71,8 +74,12 @@ class _FieldsListPageState extends State<FieldsListPage> {
         ),
         actions: [
           IconButton(
-              onPressed: () {},
-              tooltip: 'Add new field',
+              onPressed: () {
+                if (currentAction != null) {
+                  currentAction!.addNewAction(context);
+                }
+              },
+              tooltip: 'Add new',
               icon: const Icon(MdiIcons.plus))
         ],
       ),

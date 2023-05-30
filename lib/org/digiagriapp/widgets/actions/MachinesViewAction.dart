@@ -57,7 +57,7 @@ class MachinesViewAction extends AbstractToolbarAction {
       //List<Widget> rowsList = [];
       List<Widget> rowsWidgets = [];
       for (Machinery row in rows) {
-        var rowwid = GeneralListPage(row.id, row.model, "Machinery");
+        var rowwid = GeneralListPage(row.id!, row.model ?? "", "Machinery");
         rowsWidgets.add(rowwid);
       }
 

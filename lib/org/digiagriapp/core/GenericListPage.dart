@@ -90,7 +90,6 @@ class _GeneralListPageState extends State<GeneralListPage> {
                       context,
                       MaterialPageRoute(
                         builder: (context) => GenericFormView(ffn, thisId),
-                        // RowPage(farmId: farmId, field: field, row: row),
                       ));
                 },
                 icon: const Icon(MdiIcons.play))

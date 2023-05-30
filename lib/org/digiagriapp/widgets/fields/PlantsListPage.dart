@@ -2,7 +2,6 @@ import 'package:digiagriapp/org/digiagriapp/api/models.dart';
 import 'package:digiagriapp/org/digiagriapp/core/GenericFormView.dart';
 import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
 import 'package:digiagriapp/org/digiagriapp/core/FemForms.dart';
-import 'package:digiagriapp/org/digiagriapp/widgets/fields/PlantPage.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:smashlibs/smashlibs.dart';
@@ -30,7 +29,6 @@ class _PlantsListPageState extends State<PlantsListPage> {
   late Field field;
   late FieldPlant plant;
   late FieldRow? row;
-  late PlantPage pdp;
 
   @override
   void initState() {
@@ -38,7 +36,7 @@ class _PlantsListPageState extends State<PlantsListPage> {
     for (MapEntry entry in widget.plant.statsMap.entries) {
       statsWidgets.add(SmashUI.normalText("${entry.key}: ${entry.value}"));
     }
-    title = widget.plant.name;
+    title = widget.plant.name!;
     farmId = widget.farmId;
     field = widget.field;
     fieldId = field.id;
@@ -51,7 +49,7 @@ class _PlantsListPageState extends State<PlantsListPage> {
     _screenWidth = ScreenUtilities.getWidth(context);
     _isLargeScreen = ScreenUtilities.isLargeScreen(context);
     var imagesWidth = _screenWidth / FemUI.IMAGES_WIDTH_PERC;
-    var culti = plant.currentCulti.split(',')[0];
+    var culti = plant.currentCulti?.split(',')[0];
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5.0),
       child: Container(
@@ -102,9 +100,7 @@ class _PlantsListPageState extends State<PlantsListPage> {
                       context,
                       MaterialPageRoute(
                         builder: (context) =>
-                            GenericFormView(FemFormNames.PLANTS, plant.id),
-                        // PlantPage(farmId, field,
-                        //     plant: plant, row: row)
+                            GenericFormView(FemFormNames.PLANTS, plant.id!),
                       ));
                 },
                 icon: const Icon(MdiIcons.play))

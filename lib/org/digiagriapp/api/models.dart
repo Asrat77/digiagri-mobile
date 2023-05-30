@@ -291,16 +291,16 @@ class FieldRow extends SerializableObj<FieldRow> {
 
 // Plant object used in the fields list view.
 class FieldPlant extends SerializableObj<FieldPlant> {
-  late int id;
-  late String name;
-  late List<dynamic> design;
-  late String currentCulti;
-  late int parentFieldName;
-  late int? parentRowName;
+  int? id;
+  String? name;
+  List<dynamic>? design;
+  String? currentCulti;
+  int? parentFieldName;
+  int? parentRowName;
   int? block;
   int? position;
-  late String tag;
-  late GeoJSONPoint geom;
+  String? tag;
+  GeoJSONPoint? geom;
   Map statsMap = {};
 
   @override
@@ -347,7 +347,7 @@ class FieldPlant extends SerializableObj<FieldPlant> {
       "block": block,
       "position": position,
       "tag": tag,
-      "geom": geom.toJSON(),
+      "geom": geom?.toJSON(),
       "stats": statsMap,
     };
   }
@@ -604,17 +604,17 @@ class FieldImage {
 }
 
 class Machinery extends SerializableObj<Machinery> {
-  late int id;
-  late String model;
-  late int farm;
+  int? id;
+  String? model;
+  int? farm;
   //late String farm_name;
-  late int brand;
+  int? brand;
   //late String brand_name;
-  late int type;
+  int? type;
   //late String type_name;
-  late String? uid;
-  late int? year;
-  late int? capacity;
+  String? uid;
+  int? year;
+  int? capacity;
 
   @override
   Machinery populateFromMap(map) {
