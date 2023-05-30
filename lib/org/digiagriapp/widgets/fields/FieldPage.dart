@@ -101,6 +101,10 @@ class _FieldPageState extends State<FieldPage> {
               bold: true,
               color: FemColors.mainBackground),
         ),
+        actions: [
+          IconButton(
+              onPressed: () {}, tooltip: 'Add', icon: const Icon(MdiIcons.plus))
+        ],
       ),
       body: mainWidget,
       bottomNavigationBar: BottomAppBar(
@@ -111,12 +115,12 @@ class _FieldPageState extends State<FieldPage> {
           children: bottomBarActionWidgets,
         ),
       ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.endDocked,
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {},
-        tooltip: 'Edit field',
-        child: const Icon(MdiIcons.pencil),
-      ),
+      // floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
+      // floatingActionButton: FloatingActionButton(
+      //   onPressed: () {},
+      //   tooltip: 'Edit field',
+      //   child: const Icon(MdiIcons.pencil),
+      // ),
     );
   }
 }

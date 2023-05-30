@@ -74,6 +74,22 @@ class _GenericFormViewState extends State<GenericFormView> {
       title = "${widget.dataTypeName} - id: ${widget.id}";
     }
 
+    var fab = null;
+    var fabLoc = null;
+    if (widget.canEdit) {
+      fab = FloatingActionButton(
+        onPressed: () {
+          _editMode = !_editMode;
+          setState(() {});
+        },
+        tooltip: _editMode ? 'Save' : 'Enter edit mode',
+        child: _editMode
+            ? const Icon(MdiIcons.contentSave)
+            : const Icon(MdiIcons.pencil),
+      );
+      // fabLoc = FloatingActionButtonLocation.endFloat;
+    }
+
     return Scaffold(
       appBar: AppBar(
         title: Padding(
@@ -83,19 +99,8 @@ class _GenericFormViewState extends State<GenericFormView> {
         ),
       ),
       body: mainWidget,
-      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
-      floatingActionButton: widget.canEdit
-          ? FloatingActionButton(
-              onPressed: () {
-                _editMode = !_editMode;
-                setState(() {});
-              },
-              tooltip: _editMode ? 'Save' : 'Enter edit mode',
-              child: _editMode
-                  ? const Icon(MdiIcons.contentSave)
-                  : const Icon(MdiIcons.pencil),
-            )
-          : null,
+      floatingActionButtonLocation: fabLoc,
+      floatingActionButton: fab,
     );
   }
 

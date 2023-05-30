@@ -68,6 +68,12 @@ class _FieldsListPageState extends State<FieldsListPage> {
               bold: true,
               color: FemColors.mainBackground),
         ),
+        actions: [
+          IconButton(
+              onPressed: () {},
+              tooltip: 'Add new field',
+              icon: const Icon(Icons.add))
+        ],
       ),
       body: visibleWidget!,
       bottomNavigationBar: BottomAppBar(
@@ -78,12 +84,12 @@ class _FieldsListPageState extends State<FieldsListPage> {
           children: bottomBarActionWidgets,
         ),
       ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.endDocked,
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {},
-        tooltip: 'Add new field',
-        child: const Icon(Icons.add),
-      ),
+      // floatingActionButtonLocation: FloatingActionButtonLocation.endDocked,
+      // floatingActionButton: FloatingActionButton(
+      //   onPressed: () {},
+      //   tooltip: 'Add new field',
+      //   child: const Icon(Icons.add),
+      // ),
     );
   }
 }
