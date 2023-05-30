@@ -71,10 +71,13 @@ class FieldIrrigationsViewAction extends AbstractToolbarAction {
         var irriwid = IrrigationWidget(farmId, field, irri);
         irriWidgets.add(irriwid);
       }
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        mainAxisSize: MainAxisSize.min,
-        children: irriWidgets,
+
+      return SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: irriWidgets,
+        ),
       );
     } else {
       return Center(child: SmashUI.titleText("No data available."));

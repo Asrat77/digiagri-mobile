@@ -70,10 +70,13 @@ class FieldCultivarsViewAction extends AbstractToolbarAction {
         var designCont = DesignWidget(farmId, field, design);
         designWidgets.add(designCont);
       }
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        mainAxisSize: MainAxisSize.min,
-        children: designWidgets,
+
+      return SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: designWidgets,
+        ),
       );
     } else {
       return Center(child: SmashUI.titleText("No data available."));
