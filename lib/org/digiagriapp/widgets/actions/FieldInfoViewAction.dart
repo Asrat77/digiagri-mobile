@@ -93,17 +93,19 @@ class FieldInfoViewAction extends AbstractToolbarAction {
 
     for (FieldRow row in rows) {
       var rowgeom = row.geom;
-      List<List<double>> rowcoords = rowgeom.coordinates;
-      var pointsList =
-          rowcoords.map((coords) => LatLng(coords[1], coords[0])).toList();
-      final line = Polyline(
-        points: pointsList,
-        color: FemColors.mainWarning,
-        strokeWidth: 2,
-        borderColor: FemColors.grayBackground,
-        borderStrokeWidth: 3,
-      );
-      polylines.add(line);
+      if (rowgeom != null) {
+        List<List<double>> rowcoords = rowgeom.coordinates;
+        var pointsList =
+            rowcoords.map((coords) => LatLng(coords[1], coords[0])).toList();
+        final line = Polyline(
+          points: pointsList,
+          color: FemColors.mainWarning,
+          strokeWidth: 2,
+          borderColor: FemColors.grayBackground,
+          borderStrokeWidth: 3,
+        );
+        polylines.add(line);
+      }
     }
 
     // get images

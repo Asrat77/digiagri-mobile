@@ -170,6 +170,7 @@ class Field extends SerializableObj<Field> {
   @override
   Map<String, dynamic> toMap() {
     return {
+      "id": id,
       "name": name,
       "design": design,
       "current_culti": currentCulti,
@@ -237,6 +238,7 @@ class SubField extends SerializableObj<SubField> {
   @override
   Map<String, dynamic> toMap() {
     return {
+      "id": id,
       "name": name,
       "design": design,
       "current_culti": currentCulti,
@@ -253,11 +255,11 @@ class SubField extends SerializableObj<SubField> {
 class FieldRow extends SerializableObj<FieldRow> {
   late int id;
   late String name;
-  late List<dynamic> design;
-  late String currentCulti;
-  late int parentFieldName;
-  late GeoJSONLineString geom;
-  late List<dynamic> irrigation;
+  List<dynamic>? design;
+  String? currentCulti;
+  int? parentFieldName;
+  GeoJSONLineString? geom;
+  List<dynamic>? irrigation;
   Map statsMap = {};
 
   String getLabel() {
@@ -296,11 +298,12 @@ class FieldRow extends SerializableObj<FieldRow> {
   @override
   Map<String, dynamic> toMap() {
     return {
+      "id": id,
       "name": name,
       "field": parentFieldName,
       "design": design,
       "current_culti": currentCulti,
-      "geom": geom.toJSON(),
+      "geom": geom?.toJSON(),
       "stats": statsMap,
       "irrigation": irrigation,
     };

@@ -70,7 +70,7 @@ class FemUI {
     "Machinery": MdiIcons.tractorVariant,
     "Info": MdiIcons.informationVariant,
     "Charts": MdiIcons.chartBarStacked,
-    "Rows": MdiIcons.landRowsHorizontal,
+    "Row": MdiIcons.landRowsHorizontal,
     "Cultivars": MdiIcons.sprout,
     "Irrigations": MdiIcons.waterPump,
     "Plant": MdiIcons.tree,

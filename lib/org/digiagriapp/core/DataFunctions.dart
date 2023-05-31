@@ -108,8 +108,10 @@ class DataFunctions {
     return fmachinery.toMap();
   }
 
-  static Future<dynamic> getRowsFunction(
-      BuildContext context, int plantId) async {
+  /// Get rows. If a single is asked, a [SerializableObj] is returned,
+  /// else, a list of it.
+  static Future<dynamic> getRowsFunction(BuildContext context,
+      [int? rowId]) async {
     FemProjectState projectState =
         Provider.of<FemProjectState>(context, listen: false);
     FemSelectionState selectionState =
@@ -122,14 +124,17 @@ class DataFunctions {
 
     List<FieldRow> rows = await femApi.getFieldRows(
         selectionState.farm.id, selectionState.field!.id,
-        rowId: plantId);
-    if (rows.length != 1) {
-      return SmashUI.errorWidget("Unable to retrieve plant of id ${plantId}");
+        rowId: rowId);
+    if (rowId != null && rows.length != 1) {
+      return SmashUI.errorWidget("Unable to retrieve plant of id ${rowId}");
     }
 
     setUrlSubstitutions(selectionState);
-    var plantsMap = rows[0].toMap();
-    return plantsMap;
+    if (rowId != null) {
+      return rows[0];
+    } else {
+      return rows;
+    }
   }
 
   static Future<dynamic> getPlantsFunction(
@@ -156,7 +161,8 @@ class DataFunctions {
     return plantsMap;
   }
 
-  /// Get machineries. If a single is asked, a [SerializableObj]
+  /// Get machineries. If a single is asked, a [SerializableObj] is returned,
+  /// else, a list of it.
   static Future<dynamic> getMachinerysFunction(BuildContext context,
       [int? machineryId]) async {
     FemProjectState projectState =

@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:digiagriapp/org/digiagriapp/api/api_connection.dart';
 import 'package:digiagriapp/org/digiagriapp/api/models.dart';
+import 'package:digiagriapp/org/digiagriapp/core/FemForms.dart';
 import 'package:digiagriapp/org/digiagriapp/core/gps_position_plugin.dart';
 import 'package:digiagriapp/org/digiagriapp/core/models.dart';
 import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
@@ -27,6 +28,7 @@ import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
 import 'package:swipe_image_gallery/swipe_image_gallery.dart';
 import './ImageUploadButton.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/actions/GenericListViewAction.dart';
 
 /// Page that shows the field data.
 ///
@@ -51,7 +53,8 @@ class _FieldPageState extends State<FieldPage> {
   var actionsList = <AbstractToolbarAction>[
     FieldInfoViewAction(),
     FieldChartsViewAction(),
-    FieldRowsViewAction(),
+    // FieldRowsViewAction(),
+    GenericListViewAction(FemFormNames.ROWS),
     FieldCultivarsViewAction(),
     FieldIrrigationsViewAction(),
     FieldPlantsViewAction(),
