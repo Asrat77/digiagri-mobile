@@ -1,34 +1,17 @@
-import 'package:cached_network_image/cached_network_image.dart';
-import 'package:digiagriapp/org/digiagriapp/api/api_connection.dart';
 import 'package:digiagriapp/org/digiagriapp/api/models.dart';
 import 'package:digiagriapp/org/digiagriapp/core/FemForms.dart';
-import 'package:digiagriapp/org/digiagriapp/core/gps_position_plugin.dart';
 import 'package:digiagriapp/org/digiagriapp/core/models.dart';
 import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
 import 'package:digiagriapp/org/digiagriapp/widgets/actions/FieldChartsViewAction.dart';
-import 'package:digiagriapp/org/digiagriapp/widgets/actions/FieldInfoViewAction.dart';
-import 'package:digiagriapp/org/digiagriapp/widgets/actions/FieldRowsViewAction.dart';
 import 'package:digiagriapp/org/digiagriapp/widgets/actions/FieldCultivarsViewAction.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/actions/FieldInfoViewAction.dart';
 import 'package:digiagriapp/org/digiagriapp/widgets/actions/FieldIrrigationsViewAction.dart';
-import 'package:digiagriapp/org/digiagriapp/widgets/actions/FieldPlantsViewAction.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/actions/GenericListViewAction.dart';
 import 'package:digiagriapp/org/digiagriapp/widgets/actions/toolbaractions.dart';
-import 'package:digiagriapp/org/digiagriapp/widgets/chart_widget.dart';
-import 'package:digiagriapp/org/digiagriapp/widgets/designs/DesignDataPage.dart';
-import 'package:digiagriapp/org/digiagriapp/widgets/designs/DesignWidgetState.dart';
-import 'package:digiagriapp/org/digiagriapp/widgets/irrigationdata_widgets.dart';
-import 'package:digiagriapp/org/digiagriapp/widgets/irrigations_widget.dart';
-import 'package:digiagriapp/org/digiagriapp/widgets/fields/PlantPage.dart';
-import 'package:digiagriapp/org/digiagriapp/widgets/fields/PlantsListPage.dart';
-import 'package:digiagriapp/org/digiagriapp/widgets/fields/RowsListPage.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_map/plugin_api.dart';
-import 'package:latlong2/latlong.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
-import 'package:swipe_image_gallery/swipe_image_gallery.dart';
-import './ImageUploadButton.dart';
-import 'package:digiagriapp/org/digiagriapp/widgets/actions/GenericListViewAction.dart';
 
 /// Page that shows the field data.
 ///
@@ -57,7 +40,8 @@ class _FieldPageState extends State<FieldPage> {
     GenericListViewAction(FemFormNames.ROWS),
     FieldCultivarsViewAction(),
     FieldIrrigationsViewAction(),
-    FieldPlantsViewAction(),
+    // FieldPlantsViewAction(),
+    GenericListViewAction(FemFormNames.PLANTS),
   ];
 
   Widget? mainWidget;
