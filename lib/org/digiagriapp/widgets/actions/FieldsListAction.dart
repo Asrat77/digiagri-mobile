@@ -1,5 +1,6 @@
 import 'package:dart_jts/dart_jts.dart' as JTS;
 import 'package:digiagriapp/org/digiagriapp/api/models.dart';
+import 'package:digiagriapp/org/digiagriapp/core/FemForms.dart';
 import 'package:digiagriapp/org/digiagriapp/core/models.dart';
 import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
 import 'package:digiagriapp/org/digiagriapp/widgets/actions/toolbaractions.dart';
@@ -13,7 +14,7 @@ import 'package:smashlibs/smashlibs.dart';
 class FieldsListAction extends AbstractToolbarAction {
   @override
   String getName() {
-    return "Fields list";
+    return FemFormNames.FIELDS;
   }
 
   @override

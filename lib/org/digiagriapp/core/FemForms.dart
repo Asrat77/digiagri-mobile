@@ -6,13 +6,50 @@ import 'package:digiagriapp/org/digiagriapp/api/models.dart';
 import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
 import 'package:flutter/material.dart' hide Form;
 import 'package:geolocator/geolocator.dart';
+import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:smashlibs/smashlibs.dart';
 
+/// The holder of form names, i.e. those that are sure
+/// to be found in the form API of the server to be
+/// used for UI generation.
 class FemFormNames {
+  static final FIELDS = "Field";
   static final PLANTS = "Plant";
   static final ROWS = "Row";
   static final MACHINERYS = "Machinery";
 }
+
+/// a map keeping reference between form name and icon
+///
+/// TODO update them as they are created
+Map FEM_ICONS = {
+  FemFormNames.FIELDS: MdiIcons.landFields,
+  "Map View": MdiIcons.mapLegend,
+  "Sampling": MdiIcons.binoculars,
+  FemFormNames.MACHINERYS: MdiIcons.tractorVariant,
+  "Info": MdiIcons.informationVariant,
+  "Charts": MdiIcons.chartBarStacked,
+  FemFormNames.ROWS: MdiIcons.landRowsHorizontal,
+  "Cultivars": MdiIcons.sprout,
+  "Irrigations": MdiIcons.waterPump,
+  FemFormNames.PLANTS: MdiIcons.tree,
+};
+
+/// a map keeping reference between form name and tab name
+///
+/// TODO update them as they are created
+Map FEM_TABNAMES = {
+  FemFormNames.FIELDS: "Fields list",
+  "Map View": "Map View",
+  "Sampling": "Sampling",
+  FemFormNames.MACHINERYS: "Machines",
+  "Info": "Info",
+  "Charts": "Charts",
+  FemFormNames.ROWS: "Rows",
+  "Cultivars": "Cultivars",
+  "Irrigations": "Irrigations",
+  FemFormNames.PLANTS: "Plants",
+};
 
 class FemForm {
   String _name;

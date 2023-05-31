@@ -1,4 +1,5 @@
 import 'package:digiagriapp/org/digiagriapp/core/GenericFormView.dart';
+import 'package:digiagriapp/org/digiagriapp/core/FemForms.dart';
 import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
 import 'package:flutter/material.dart';
 
@@ -9,10 +10,12 @@ abstract class AbstractToolbarAction {
   /// Get the action representing wiget.
   Widget getActionTitleWidget() {
     var name = getName();
-    var icon = FemUI.FEM_ICONS[name];
+    var icon = FEM_ICONS[name];
+
+    var uiName = FEM_TABNAMES[name];
     if (icon != null) {
       return Tooltip(
-        message: name,
+        message: uiName,
         child: Padding(
           padding: const EdgeInsets.all(5.0),
           child: Icon(
@@ -23,7 +26,7 @@ abstract class AbstractToolbarAction {
         ),
       );
     } else {
-      return FemUI.getBottomBarText(name);
+      return FemUI.getBottomBarText(uiName);
     }
   }
 
