@@ -4,7 +4,7 @@ import 'package:digiagriapp/org/digiagriapp/core/FemForms.dart';
 import 'package:digiagriapp/org/digiagriapp/core/models.dart';
 import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
 import 'package:digiagriapp/org/digiagriapp/widgets/actions/toolbaractions.dart';
-import 'package:digiagriapp/org/digiagriapp/core/GenericListPage.dart';
+import 'package:digiagriapp/org/digiagriapp/core/GenericListRow.dart';
 import 'package:flutter/material.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
@@ -59,7 +59,7 @@ class MachinesViewAction extends AbstractToolbarAction {
       //List<Widget> rowsList = [];
       List<Widget> rowsWidgets = [];
       for (Machinery row in rows) {
-        var rowwid = GeneralListRow(row.id!, row.model ?? "", "Machinery");
+        var rowwid = GenericListRow(row.id!, row.model ?? "", "Machinery");
         rowsWidgets.add(rowwid);
       }
 

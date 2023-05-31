@@ -7,18 +7,18 @@ import 'package:material_design_icons_flutter/material_design_icons_flutter.dart
 import 'package:flutter/material.dart';
 import 'package:smashlibs/smashlibs.dart';
 
-class GeneralListRow extends StatefulWidget {
+class GenericListRow extends StatefulWidget {
   final int thisId;
   final String thisLabel;
   final String ffn;
-  const GeneralListRow(this.thisId, this.thisLabel, this.ffn, {Key? key})
+  const GenericListRow(this.thisId, this.thisLabel, this.ffn, {Key? key})
       : super(key: key);
 
   @override
-  State<GeneralListRow> createState() => _GeneralListRowState();
+  State<GenericListRow> createState() => _GenericListRowState();
 }
 
-class _GeneralListRowState extends State<GeneralListRow> {
+class _GenericListRowState extends State<GenericListRow> {
   List<Widget> statsWidgets = [];
   late bool _isLargeScreen;
   late double _screenWidth;
