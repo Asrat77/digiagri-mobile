@@ -161,7 +161,7 @@ class FemApi extends ApiUtils {
       url = url + "/";
     }
     dynamic fieldsList = await doGet(url, error: error);
-    if (error != null && error.isNotEmpty) {
+    if (fieldsList == null || (error != null && error.isNotEmpty)) {
       return <FieldRow>[];
     }
     if (fieldsList is List) {
@@ -383,7 +383,7 @@ class FemApi extends ApiUtils {
       url = url + "/";
     }
     dynamic fieldsList = await doGet(url, error: error);
-    if (error != null && error.isNotEmpty) {
+    if (fieldsList == null || (error != null && error.isNotEmpty)) {
       return <FieldPlant>[];
     }
     if (fieldsList is List) {
@@ -536,7 +536,7 @@ class FemApi extends ApiUtils {
       url = url + irrigationId.toString() + "/";
     }
     dynamic watersList = await doGet(url, error: error);
-    if (error != null && error.isNotEmpty) {
+    if (watersList == null || (error != null && error.isNotEmpty)) {
       return <IrrigationData>[];
     }
     if (watersList is List) {
