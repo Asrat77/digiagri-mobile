@@ -1,34 +1,14 @@
-import 'dart:convert';
-
-import 'package:cached_network_image/cached_network_image.dart';
-import 'package:dart_jts/dart_jts.dart' as JTS;
-import 'package:digiagriapp/org/digiagriapp/api/api_connection.dart';
-import 'package:digiagriapp/org/digiagriapp/api/models.dart';
-import 'package:digiagriapp/org/digiagriapp/api/models.dart';
 import 'package:digiagriapp/org/digiagriapp/core/FemForms.dart';
 import 'package:digiagriapp/org/digiagriapp/core/gps_position_plugin.dart';
 import 'package:digiagriapp/org/digiagriapp/core/models.dart';
-import 'package:digiagriapp/org/digiagriapp/core/models.dart';
 import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
-import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
-import 'package:digiagriapp/org/digiagriapp/widgets/actions/toolbaractions.dart';
-import 'package:digiagriapp/org/digiagriapp/widgets/designs/DesignDataPage.dart';
-import 'package:digiagriapp/org/digiagriapp/widgets/fields/FieldPage.dart';
-import 'package:digiagriapp/org/digiagriapp/widgets/fields/ImageUploadButton.dart';
-import 'package:digiagriapp/org/digiagriapp/widgets/fields/PlantPage.dart';
-import 'package:digiagriapp/org/digiagriapp/widgets/irrigationdata_widgets.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/plugin_api.dart';
 import 'package:geojson_vi/geojson_vi.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
-import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
-import 'package:provider/provider.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
-import 'package:smashlibs/smashlibs.dart';
-import 'package:swipe_image_gallery/swipe_image_gallery.dart';
 
 import 'DataFunctions.dart';
 
