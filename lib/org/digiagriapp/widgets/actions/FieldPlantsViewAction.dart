@@ -28,7 +28,7 @@ import 'package:swipe_image_gallery/swipe_image_gallery.dart';
 class FieldPlantsViewAction extends AbstractToolbarAction {
   @override
   String getName() {
-    return "Plant";
+    return "Plants";
   }
 
   @override
@@ -73,10 +73,13 @@ class FieldPlantsViewAction extends AbstractToolbarAction {
         var plantwid = PlantsListPage(farmId, field, plant, row: row);
         plantsWidgets.add(plantwid);
       }
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        mainAxisSize: MainAxisSize.min,
-        children: plantsWidgets,
+
+      return SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: plantsWidgets,
+        ),
       );
     } else {
       return Center(child: SmashUI.titleText("No data available."));

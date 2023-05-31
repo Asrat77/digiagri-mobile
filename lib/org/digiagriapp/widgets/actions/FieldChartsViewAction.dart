@@ -144,12 +144,13 @@ class FieldChartsViewAction extends AbstractToolbarAction {
         }
       }
 
-      var chartPanel = Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        mainAxisSize: MainAxisSize.min,
-        children: chartWidgets,
+      return SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: chartWidgets,
+        ),
       );
-      return chartPanel;
     } else {
       return Center(child: SmashUI.titleText("No data available."));
     }
