@@ -200,3 +200,9 @@ class FemSelectionState extends ChangeNotifier {
     notifyListeners();
   }
 }
+
+class FemGenericListHandler extends ChangeNotifier {
+  void reloadList() {
+    notifyListeners();
+  }
+}

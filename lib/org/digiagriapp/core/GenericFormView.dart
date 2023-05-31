@@ -80,14 +80,18 @@ class _GenericFormViewState extends State<GenericFormView> {
 
     String title = widget.title;
     if (title.isEmpty) {
-      title = "${widget.dataTypeName} - id: ${widget.id}";
+      if (widget.id == -1) {
+        title = "${widget.dataTypeName} - create new";
+      } else {
+        title = "${widget.dataTypeName} - id: ${widget.id}";
+      }
     }
 
     var fab = null;
     var fabLoc = null;
     if (widget.canEdit) {
       fab = FloatingActionButton(
-        onPressed: () {
+        onPressed: () async {
           _editMode = !_editMode;
           if (!_editMode) {
             // save the data
@@ -95,6 +99,19 @@ class _GenericFormViewState extends State<GenericFormView> {
             _refreshKey = UniqueKey();
             print("EXITING DATA");
             print(_data);
+
+            var uploadFunction =
+                DataFunctions.DATA_UPLOAD_FUNCTION[widget.dataTypeName];
+            String? error = await uploadFunction!(context, widget.id, _data);
+
+            if (error != null) {
+              SmashDialogs.showErrorDialog(context, error);
+            } else {
+              // trigger list reload
+              FemGenericListHandler provider =
+                  Provider.of<FemGenericListHandler>(context, listen: false);
+              provider.reloadList();
+            }
           }
           setState(() {});
         },

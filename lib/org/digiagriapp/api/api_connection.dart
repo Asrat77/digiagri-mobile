@@ -393,6 +393,20 @@ class FemApi extends ApiUtils {
     }
   }
 
+  Future<void> postFieldPlant(farmId, fieldId, plantId, dataMap,
+      {Map<String, dynamic>? error}) async {
+    var url = _fieldPlantsUrl.format([
+      apiVersion,
+      farmId.toString(),
+      fieldId.toString(),
+      plantId.toString()
+    ]);
+    if (!url.endsWith("/")) {
+      url = url + "/";
+    }
+    await doPost(url, dataMap, error: error);
+  }
+
   /// Get the list of rows for a field from the server.
   ///
   /// If [error] contains something after the call, then something went wrong, and the
@@ -606,6 +620,25 @@ class FemApi extends ApiUtils {
       return [Machinery()..populateFromMap(bandsList)];
     }
   }
+
+  Future<void> postMachinery(farmId, dataMap,
+      {Map<String, dynamic>? error}) async {
+    var url = _machineryUrl.format([apiVersion, farmId.toString(), ""]);
+    if (!url.endsWith("/")) {
+      url = url + "/";
+    }
+    await doPost(url, dataMap, error: error);
+  }
+
+  Future<void> putMachinery(farmId, machineryId, dataMap,
+      {Map<String, dynamic>? error}) async {
+    var url = _machineryUrl
+        .format([apiVersion, farmId.toString(), machineryId.toString()]);
+    if (!url.endsWith("/")) {
+      url = url + "/";
+    }
+    await doPut(url, dataMap, error: error);
+  }
 }
 
 /// Utils class to perform GETs and POSTs and retrieve the auth token.
@@ -691,6 +724,42 @@ class ApiUtils {
     }
 
     http.Response response = await http.post(
+      uri,
+      headers: <String, String>{
+        'Content-Type': 'application/json; charset=UTF-8',
+        "Authorization": "TOKEN $token",
+      },
+      body: jsonEncode(data),
+    );
+
+    if (response.statusCode == 200 || response.statusCode == 201) {
+      return jsonDecode(response.body);
+    } else {
+      if (error != null) {
+        error.putIfAbsent(
+            "error",
+            () =>
+                "An error occurred while posting data to the server: ${response.body}");
+      }
+      return null;
+    }
+  }
+
+  /// Perform a PUT request for a given [url] and optional [parameters].
+  Future<dynamic> doPut(url, data,
+      {Map<String, String>? parameters, Map<String, dynamic>? error}) async {
+    String? baseUrl = getBaseUrl();
+    String token = await getToken();
+
+    Uri uri; // = Uri.parse(url);
+
+    if (httpURL) {
+      uri = urlHttp(baseUrl, url, parameters);
+    } else {
+      uri = urlHttps(baseUrl, url, parameters);
+    }
+
+    http.Response response = await http.put(
       uri,
       headers: <String, String>{
         'Content-Type': 'application/json; charset=UTF-8',

@@ -22,6 +22,7 @@ MultiProvider getMainWidget() {
   return MultiProvider(
     providers: [
       ChangeNotifierProvider(create: (_) => FemProjectState()),
+      ChangeNotifierProvider(create: (_) => FemGenericListHandler()),
       ChangeNotifierProvider(create: (_) => FemGpsState()),
       ChangeNotifierProvider(create: (_) => FemSelectionState())
     ],

@@ -32,11 +32,66 @@ class DataFunctions {
   }
 
 // TODO implement upload functions
-  static void uploadPlantFunction() {}
+  static Future<String?> uploadPlantFunction(
+      BuildContext context, int plantId, Map<String, dynamic> dataMap) async {
+    FemProjectState projectState =
+        Provider.of<FemProjectState>(context, listen: false);
+    FemSelectionState selectionState =
+        Provider.of<FemSelectionState>(context, listen: false);
+
+    var femApi = projectState.getFemApi();
+    if (femApi == null) {
+      return "Unable to connect to the server.";
+    }
+
+    Map<String, dynamic> errorMap = {};
+    if (plantId == -1) {
+      // a new plant is uploaded, remove the id, it will be server generated
+      dataMap.remove('id');
+      await femApi.postFieldPlant(
+          selectionState.farm.id, selectionState.field!.id, plantId, dataMap,
+          error: errorMap);
+    } else {
+      throw Exception();
+    }
+    if (errorMap.isNotEmpty) {
+      return errorMap['detail'] ?? "Plant upload error";
+    }
+
+    return null;
+  }
 
   static void uploadRowFunction() {}
 
-  static void uploadMachineryFunction() {}
+  static Future<String?> uploadMachineryFunction(BuildContext context,
+      int machineryId, Map<String, dynamic> dataMap) async {
+    FemProjectState projectState =
+        Provider.of<FemProjectState>(context, listen: false);
+    FemSelectionState selectionState =
+        Provider.of<FemSelectionState>(context, listen: false);
+
+    var femApi = projectState.getFemApi();
+    if (femApi == null) {
+      return "Unable to connect to the server.";
+    }
+
+    Map<String, dynamic> errorMap = {};
+    if (machineryId == -1) {
+      // a new plant is uploaded, remove the id, it will be server generated
+      dataMap.remove('id');
+
+      await femApi.postMachinery(selectionState.farm.id, dataMap,
+          error: errorMap);
+    } else {
+      await femApi.putMachinery(selectionState.farm.id, machineryId, dataMap,
+          error: errorMap);
+    }
+    if (errorMap.isNotEmpty) {
+      return errorMap['error'] ?? "Machinery upload error";
+    }
+
+    return null;
+  }
 
   static dynamic createPlantFunction() {
     FieldPlant fplant = FieldPlant();

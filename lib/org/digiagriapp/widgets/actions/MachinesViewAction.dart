@@ -1,5 +1,6 @@
 import 'package:dart_jts/dart_jts.dart' as JTS;
 import 'package:digiagriapp/org/digiagriapp/api/models.dart';
+import 'package:digiagriapp/org/digiagriapp/core/FemForms.dart';
 import 'package:digiagriapp/org/digiagriapp/core/models.dart';
 import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
 import 'package:digiagriapp/org/digiagriapp/widgets/actions/toolbaractions.dart';
@@ -13,7 +14,7 @@ import 'package:smashlibs/smashlibs.dart';
 class MachinesViewAction extends AbstractToolbarAction {
   @override
   String getName() {
-    return "Machinery";
+    return FemFormNames.MACHINERYS;
   }
 
   @override
@@ -37,6 +38,7 @@ class MachinesViewAction extends AbstractToolbarAction {
       },
       future: _getMachines(context, projectState, selectionState.farm.id),
     );
+
     // return Center(
     //     child:
     //         SmashUI.titleText("TODO", bold: true, textAlign: TextAlign.center));
@@ -57,7 +59,7 @@ class MachinesViewAction extends AbstractToolbarAction {
       //List<Widget> rowsList = [];
       List<Widget> rowsWidgets = [];
       for (Machinery row in rows) {
-        var rowwid = GeneralListPage(row.id!, row.model ?? "", "Machinery");
+        var rowwid = GeneralListRow(row.id!, row.model ?? "", "Machinery");
         rowsWidgets.add(rowwid);
       }
 
