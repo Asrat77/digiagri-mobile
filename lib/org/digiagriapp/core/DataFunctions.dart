@@ -156,8 +156,9 @@ class DataFunctions {
     return plantsMap;
   }
 
-  static Future<dynamic> getMachinerysFunction(
-      BuildContext context, int machineryId) async {
+  /// Get machineries. If a single is asked, a [SerializableObj]
+  static Future<dynamic> getMachinerysFunction(BuildContext context,
+      [int? machineryId]) async {
     FemProjectState projectState =
         Provider.of<FemProjectState>(context, listen: false);
     FemSelectionState selectionState =
@@ -170,13 +171,16 @@ class DataFunctions {
 
     List<Machinery> machinerys = await femApi
         .getMachinerys(selectionState.farm.id, machineryId: machineryId);
-    if (machinerys.length != 1) {
+    if (machineryId != null && machinerys.length != 1) {
       return SmashUI.errorWidget(
           "Unable to retrieve plant of id ${machineryId}");
     }
 
     setUrlSubstitutions(selectionState);
-    var plantsMap = machinerys[0].toMap();
-    return plantsMap;
+    if (machineryId != null) {
+      return machinerys[0];
+    } else {
+      return machinerys;
+    }
   }
 }

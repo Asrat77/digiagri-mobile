@@ -1,8 +1,9 @@
 import 'package:digiagriapp/org/digiagriapp/api/models.dart';
+import 'package:digiagriapp/org/digiagriapp/core/FemForms.dart';
 import 'package:digiagriapp/org/digiagriapp/core/models.dart';
 import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
 import 'package:digiagriapp/org/digiagriapp/widgets/actions/FieldsListAction.dart';
-import 'package:digiagriapp/org/digiagriapp/widgets/actions/MachinesViewAction.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/actions/GenericListViewAction.dart';
 import 'package:digiagriapp/org/digiagriapp/widgets/actions/MapViewAction.dart';
 import 'package:digiagriapp/org/digiagriapp/widgets/actions/SamplingViewAction.dart';
 import 'package:digiagriapp/org/digiagriapp/widgets/actions/toolbaractions.dart';
@@ -23,7 +24,7 @@ class _FieldsListPageState extends State<FieldsListPage> {
   var actionsList = <AbstractToolbarAction>[
     FieldsListAction(),
     MapViewAction(),
-    MachinesViewAction(),
+    GenericListViewAction(FemFormNames.MACHINERYS),
     //SamplingViewAction(),
   ];
 

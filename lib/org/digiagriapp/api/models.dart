@@ -16,6 +16,8 @@ abstract class SerializableObj<T> {
     JsonEncoder encoder = JsonEncoder.withIndent('  ');
     return encoder.convert(toMap());
   }
+
+  String getLabel();
 }
 
 /// General class for models with only id and name
@@ -78,6 +80,10 @@ class Farm extends SerializableObj<Farm> {
   String? email;
   late String imageB64;
 
+  String getLabel() {
+    return name;
+  }
+
   @override
   Farm populateFromMap(map) {
     var id = map["id"];
@@ -120,6 +126,10 @@ class Field extends SerializableObj<Field> {
   late GeoJSONPoint centroid;
   late List<dynamic> irrigation;
   Map statsMap = {};
+
+  String getLabel() {
+    return name;
+  }
 
   @override
   Field populateFromMap(map) {
@@ -186,6 +196,10 @@ class SubField extends SerializableObj<SubField> {
   late List<dynamic> irrigation;
   Map statsMap = {};
 
+  String getLabel() {
+    return name;
+  }
+
   @override
   SubField populateFromMap(map) {
     var id = map["id"];
@@ -246,6 +260,10 @@ class FieldRow extends SerializableObj<FieldRow> {
   late List<dynamic> irrigation;
   Map statsMap = {};
 
+  String getLabel() {
+    return name;
+  }
+
   @override
   FieldRow populateFromMap(map) {
     var id = map["id"];
@@ -302,6 +320,10 @@ class FieldPlant extends SerializableObj<FieldPlant> {
   String? tag;
   GeoJSONPoint? geom;
   Map statsMap = {};
+
+  String getLabel() {
+    return name ?? "no name";
+  }
 
   @override
   FieldPlant populateFromMap(map) {
@@ -360,6 +382,10 @@ class ChartData extends SerializableObj<ChartData> {
   String color = "#FF0000";
   String unit = "";
 
+  String getLabel() {
+    return title;
+  }
+
   @override
   ChartData populateFromMap(dataMap) {
     title = dataMap["title"];
@@ -397,6 +423,10 @@ class DesignData extends SerializableObj<DesignData> {
   String? status;
   String? clone;
   String? rootstock;
+
+  String getLabel() {
+    return "$id - $variety"; // TODO check
+  }
 
   @override
   DesignData populateFromMap(map) {
@@ -447,6 +477,10 @@ class OpeningData extends SerializableObj<OpeningData> {
   late String startTime;
   late String endTime;
   late String repeat;
+
+  String getLabel() {
+    return "$id";
+  }
 
   @override
   OpeningData populateFromMap(map) {
@@ -499,6 +533,10 @@ class IrrigationData extends SerializableObj<IrrigationData> {
   Float? value;
   int? unit;
 
+  String getLabel() {
+    return "$id - $irriType";
+  }
+
   @override
   IrrigationData populateFromMap(map) {
     id = map["id"];
@@ -534,6 +572,10 @@ class RemoteBandData extends SerializableObj<RemoteBandData> {
   late String name;
   String? description = "";
 
+  String getLabel() {
+    return name;
+  }
+
   @override
   RemoteBandData populateFromMap(map) {
     id = map["id"];
@@ -565,6 +607,10 @@ class RemoteSensor extends SerializableObj<RemoteSensor> {
   late String uid;
   late String url;
   late int farmId;
+
+  String getLabel() {
+    return name;
+  }
 
   @override
   RemoteSensor populateFromMap(map) {
@@ -615,6 +661,10 @@ class Machinery extends SerializableObj<Machinery> {
   String? uid;
   int? year;
   int? capacity;
+
+  String getLabel() {
+    return model ?? "unknown model";
+  }
 
   @override
   Machinery populateFromMap(map) {

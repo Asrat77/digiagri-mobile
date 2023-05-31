@@ -1,11 +1,81 @@
 import 'package:digiagriapp/org/digiagriapp/api/models.dart';
-import 'package:digiagriapp/org/digiagriapp/core/FemForms.dart';
+import 'package:digiagriapp/org/digiagriapp/core/DataFunctions.dart';
 import 'package:digiagriapp/org/digiagriapp/core/GenericFormView.dart';
+import 'package:digiagriapp/org/digiagriapp/core/models.dart';
 import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
-import 'package:digiagriapp/org/digiagriapp/widgets/fields/RowPage.dart';
-import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/actions/toolbaractions.dart';
 import 'package:flutter/material.dart';
+import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
+import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
+
+class GenericListViewAction extends AbstractToolbarAction {
+  String _type;
+  GenericListViewAction(this._type);
+
+  @override
+  String getName() {
+    return _type;
+  }
+
+  @override
+  Widget getViewWidget(BuildContext context) {
+    return Consumer<FemGenericListHandler>(
+        builder: (context, provObject, child) {
+      return FutureBuilder(
+        builder: (context, projectSnap) {
+          if (projectSnap.hasError) {
+            return SmashUI.errorWidget(projectSnap.error.toString());
+          } else if (projectSnap.connectionState == ConnectionState.none ||
+              projectSnap.data == null) {
+            return SmashCircularProgress(label: "Loading data...");
+          }
+
+          Widget widget = projectSnap.data! as Widget;
+
+          return widget;
+        },
+        future: _getListItems(context),
+      );
+    });
+  }
+
+  /// Get the data from the server and generate
+  /// all widgets from these.
+  Future<Widget> _getListItems(BuildContext context) async {
+    var dataFunction = DataFunctions.DATA_RETRIEVER_FUNCTION[_type];
+    if (dataFunction == null) {
+      return SmashUI.errorWidget("No datafunction available for type: $_type.");
+    }
+
+    var dataObj = await dataFunction(context);
+    if (dataObj is Widget) {
+      return dataObj;
+    }
+    List<SerializableObj> dataList = dataObj;
+
+    // get all rows for the field
+    if (dataList.isNotEmpty) {
+      List<Widget> rowsWidgets = [];
+      for (var dataItem in dataList) {
+        var map = dataItem.toMap();
+        var rowwid = GenericListRow(map['id']!, dataItem.getLabel(), _type);
+        rowsWidgets.add(rowwid);
+      }
+
+      return SingleChildScrollView(
+        key: UniqueKey(),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: rowsWidgets,
+        ),
+      );
+    } else {
+      return Center(child: SmashUI.titleText("No data available."));
+    }
+  }
+}
 
 class GenericListRow extends StatefulWidget {
   final int thisId;

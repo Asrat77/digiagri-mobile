@@ -110,10 +110,12 @@ class _GenericFormViewState extends State<GenericFormView> {
               // trigger list reload
               FemGenericListHandler provider =
                   Provider.of<FemGenericListHandler>(context, listen: false);
+              Navigator.pop(context);
               provider.reloadList();
             }
+          } else {
+            setState(() {});
           }
-          setState(() {});
         },
         tooltip: _editMode ? 'Save' : 'Enter edit mode',
         child: _editMode
@@ -153,10 +155,11 @@ class _GenericFormViewState extends State<GenericFormView> {
         _data = creatorFunction!();
         _editMode = true;
       } else {
-        _data = await dataFunction(context, widget.id);
-        if (_data is Widget) {
-          return _data;
+        var dataObj = await dataFunction(context, widget.id);
+        if (dataObj is Widget) {
+          return dataObj;
         }
+        _data = dataObj.toMap();
         print("ENTERING DATA");
         print(_data);
       }
