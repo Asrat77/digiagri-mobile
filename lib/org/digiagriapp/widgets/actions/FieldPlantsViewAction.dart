@@ -64,7 +64,9 @@ class FieldPlantsViewAction extends AbstractToolbarAction {
       return SmashUI.errorWidget("Unable to connect to the server.");
     }
 
-    List<FieldPlant> plants = await femApi.getFieldPlants(farmId, field.id);
+    Map<String, dynamic> errorMap = {};
+    List<FieldPlant> plants =
+        await femApi.getFieldPlants(farmId, field.id, error: errorMap);
 
     if (plants.isNotEmpty) {
       List<Widget> plantsWidgets = [];

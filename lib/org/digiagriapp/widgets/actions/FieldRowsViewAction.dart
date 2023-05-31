@@ -62,7 +62,9 @@ class FieldRowsViewAction extends AbstractToolbarAction {
     }
 
     // get all rows for the field
-    List<FieldRow> rows = await femApi.getFieldRows(farmId, field.id);
+    Map<String, dynamic> errorMap = {};
+    List<FieldRow> rows =
+        await femApi.getFieldRows(farmId, field.id, error: errorMap);
     if (rows.isNotEmpty) {
       //List<Widget> rowsList = [];
       List<Widget> rowsWidgets = [];

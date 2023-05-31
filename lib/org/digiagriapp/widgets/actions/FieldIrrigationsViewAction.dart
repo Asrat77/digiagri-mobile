@@ -63,7 +63,9 @@ class FieldIrrigationsViewAction extends AbstractToolbarAction {
       return SmashUI.errorWidget("Unable to connect to the server.");
     }
 
-    var irriList = await femApi.getIrrigations(farmId, field.id);
+    Map<String, dynamic> errorMap = {};
+    var irriList =
+        await femApi.getIrrigations(farmId, field.id, error: errorMap);
 
     if (irriList.isNotEmpty) {
       List<Widget> irriWidgets = [];

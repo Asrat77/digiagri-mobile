@@ -86,7 +86,9 @@ class FieldInfoViewAction extends AbstractToolbarAction {
     }
 
     // get all rows for the field
-    List<FieldRow> rows = await femApi.getFieldRows(farmId, field.id);
+    Map<String, dynamic> errorMap = {};
+    List<FieldRow> rows =
+        await femApi.getFieldRows(farmId, field.id, error: errorMap);
     List<Polyline> polylines = [];
 
     for (FieldRow row in rows) {
@@ -135,7 +137,9 @@ class FieldInfoViewAction extends AbstractToolbarAction {
       ],
     );
 
-    List<FieldPlant> plants = await femApi.getFieldPlants(farmId, field.id);
+    errorMap = {};
+    List<FieldPlant> plants =
+        await femApi.getFieldPlants(farmId, field.id, error: errorMap);
     if (allPlants!) {
       // get all plants for the field
       List<Marker> points = [];
