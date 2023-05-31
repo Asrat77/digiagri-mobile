@@ -28,7 +28,7 @@ import 'package:swipe_image_gallery/swipe_image_gallery.dart';
 class FieldPlantsViewAction extends AbstractToolbarAction {
   @override
   String getName() {
-    return "Plants";
+    return "Plant";
   }
 
   @override
