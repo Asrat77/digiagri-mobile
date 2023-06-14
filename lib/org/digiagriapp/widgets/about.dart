@@ -16,15 +16,16 @@ class AboutPage extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text("ABOUT $_appName"),
+        title: Text("About $_appName"),
       ),
       body: Container(
         padding: SmashUI.defaultPadding(),
         child: ListView(
           children: <Widget>[
             ListTile(
-              title: Text(_appName),
-              subtitle: const Text("Blah blah blah"),
+              //title: Text(_appName),
+              subtitle: Text(
+                  "$_appName is a multiplatform app to manage all informations related to agriculture fields. It is very versatile and usable from small family vegetable gardens to large commercial plots. $_appName is based on robust and well established open source projects"),
             ),
             ListTile(
               title: const Text("Application version"),

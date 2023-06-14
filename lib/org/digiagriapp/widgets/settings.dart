@@ -142,7 +142,7 @@ class ServerSettingsState extends State<ServerSettings> with AfterLayoutMixin {
                 color: FemColors.mainBackground,
               ),
             ),
-            const Text("FEM Server Login"),
+            const Text("DigiAgriApp Server Login"),
           ],
         ),
       ),
