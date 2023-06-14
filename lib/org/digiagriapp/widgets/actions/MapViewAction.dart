@@ -46,6 +46,9 @@ class MapViewAction extends AbstractToolbarAction {
   Future<Widget> getMaps(
       BuildContext context, FemProjectState projectState, int farmId) async {
     var femApi = projectState.getFemApi();
+    double multiplier = 0.1;
+    double diff_long;
+    double diff_lat;
     if (femApi == null) {
       return Container();
     }
@@ -73,6 +76,8 @@ class MapViewAction extends AbstractToolbarAction {
       }
     }
 
+    diff_lat = (env.getMaxY() - env.getMinY()) * multiplier;
+    diff_long = (env.getMaxX() - env.getMinX()) * multiplier;
     var backgroundMap = await FemMaps.getMapFromPreferences();
     var mapController = MapController();
     var fmap = FlutterMap(
@@ -81,12 +86,14 @@ class MapViewAction extends AbstractToolbarAction {
       options: MapOptions(
           onMapCreated: (mapController) {
             mapController.fitBounds(
-              LatLngBounds(LatLng(env.getMinY(), env.getMinX()),
-                  LatLng(env.getMaxY(), env.getMaxX())),
+              LatLngBounds(
+                  LatLng(env.getMinY() - diff_lat, env.getMinX() - diff_long),
+                  LatLng(env.getMaxY() + diff_lat, env.getMaxX() + diff_long)),
             );
           },
-          bounds: LatLngBounds(LatLng(env.getMinY(), env.getMinX()),
-              LatLng(env.getMaxY(), env.getMaxX())),
+          bounds: LatLngBounds(
+              LatLng(env.getMinY() - diff_lat, env.getMinX() - diff_long),
+              LatLng(env.getMaxY() + diff_lat, env.getMaxX() + diff_long)),
           plugins: [
             GpsPositionPlugin(),
           ]),
