@@ -14,8 +14,11 @@ import 'package:smashlibs/smashlibs.dart';
 /// used for UI generation.
 class FemFormNames {
   static final FIELDS = "Field";
+  static final FIELDS_LIST = "Field_list";
   static final PLANTS = "Plant";
+  static final PLANTS_LIST = "Plant_list";
   static final ROWS = "Row";
+  static final ROWS_LIST = "Row_list";
   static final MACHINERYS = "Machinery";
 }
 

@@ -1,6 +1,7 @@
 import 'package:digiagriapp/org/digiagriapp/api/models.dart';
 import 'package:digiagriapp/org/digiagriapp/core/DataFunctions.dart';
 import 'package:digiagriapp/org/digiagriapp/core/GenericFormView.dart';
+import 'package:digiagriapp/org/digiagriapp/core/FemForms.dart';
 import 'package:digiagriapp/org/digiagriapp/core/models.dart';
 import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
 import 'package:digiagriapp/org/digiagriapp/widgets/actions/toolbaractions.dart';
@@ -35,14 +36,18 @@ class GenericListViewAction extends AbstractToolbarAction {
 
           return widget;
         },
-        future: _getListItems(context),
+        future: _getListItems(
+          context,
+        ),
       );
     });
   }
 
   /// Get the data from the server and generate
   /// all widgets from these.
-  Future<Widget> _getListItems(BuildContext context) async {
+  Future<Widget> _getListItems(
+    BuildContext context,
+  ) async {
     var dataFunction = DataFunctions.DATA_RETRIEVER_FUNCTION[_type];
     if (dataFunction == null) {
       return SmashUI.errorWidget("No datafunction available for type: $_type.");
@@ -95,6 +100,7 @@ class _GenericListRowState extends State<GenericListRow> {
   late int thisId;
   late String thisLabel;
   late String ffn;
+  late Widget exp_widget;
 
   @override
   void initState() {
@@ -109,6 +115,71 @@ class _GenericListRowState extends State<GenericListRow> {
     _screenWidth = ScreenUtilities.getWidth(context);
     _isLargeScreen = ScreenUtilities.isLargeScreen(context);
     var imagesWidth = _screenWidth / FemUI.IMAGES_WIDTH_PERC;
+    if (ffn == "Field") {
+      exp_widget = Expanded(
+          flex: 3,
+          child: ListTile(
+              contentPadding: const EdgeInsets.all(15),
+              title: SmashUI.titleText(thisLabel,
+                  bold: true,
+                  color: FemColors.mainDecorations,
+                  textAlign: TextAlign.center),
+              subtitle: SizedBox(
+                  child: GenericFormView(
+                    FemFormNames.FIELDS_LIST,
+                    widget.thisId,
+                    doScaffold: false,
+                  ),
+                  height: 300)));
+    } else if (ffn == "Row") {
+      exp_widget = Expanded(
+          flex: 3,
+          child: ListTile(
+              contentPadding: const EdgeInsets.all(15),
+              title: SmashUI.titleText(thisLabel,
+                  bold: true,
+                  color: FemColors.mainDecorations,
+                  textAlign: TextAlign.center),
+              subtitle: SizedBox(
+                  child: GenericFormView(
+                    FemFormNames.ROWS_LIST,
+                    widget.thisId,
+                    doScaffold: false,
+                  ),
+                  height: 300)));
+    } else if (ffn == "Plant") {
+      exp_widget = Expanded(
+          flex: 3,
+          child: ListTile(
+              contentPadding: const EdgeInsets.all(15),
+              title: SmashUI.titleText(thisLabel,
+                  bold: true,
+                  color: FemColors.mainDecorations,
+                  textAlign: TextAlign.center),
+              subtitle: SizedBox(
+                  child: GenericFormView(
+                    FemFormNames.PLANTS_LIST,
+                    widget.thisId,
+                    doScaffold: false,
+                  ),
+                  height: 300)));
+    } else {
+      exp_widget = Expanded(
+        flex: 3,
+        child: ListTile(
+          contentPadding: const EdgeInsets.all(15),
+          title: SmashUI.titleText(thisLabel,
+              bold: true,
+              color: FemColors.mainDecorations,
+              textAlign: TextAlign.center),
+          // subtitle: Column(
+          //     crossAxisAlignment: CrossAxisAlignment.center,
+          //     children: [
+          //       SmashUI.normalText(),
+          //     ])
+        ),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5.0),
       child: Container(
@@ -121,21 +192,8 @@ class _GenericListRowState extends State<GenericListRow> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: <Widget>[
-            Expanded(
-              flex: 3,
-              child: ListTile(
-                contentPadding: const EdgeInsets.all(15),
-                title: SmashUI.titleText(thisLabel,
-                    bold: true,
-                    color: FemColors.mainDecorations,
-                    textAlign: TextAlign.center),
-                // subtitle: Column(
-                //     crossAxisAlignment: CrossAxisAlignment.center,
-                //     children: [
-                //       SmashUI.normalText(),
-                //     ])
-              ),
-            ),
+            exp_widget,
+
             // if (_isLargeScreen)
             //   if (statsWidgets.isNotEmpty)
             //     Expanded(

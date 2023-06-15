@@ -11,6 +11,9 @@ class DataFunctions {
     FemFormNames.ROWS: getRowsFunction,
     FemFormNames.MACHINERYS: getMachinerysFunction,
     FemFormNames.FIELDS: getFieldsFunction,
+    FemFormNames.FIELDS_LIST: getFieldsFunction,
+    FemFormNames.ROWS_LIST: getRowsFunction,
+    FemFormNames.PLANTS_LIST: getPlantsFunction,
   };
   static final DATA_CREATOR_FUNCTION = {
     FemFormNames.PLANTS: createPlantFunction,
