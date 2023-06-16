@@ -18,8 +18,13 @@ class GenericFormView extends StatefulWidget {
   final int id;
   final bool canEdit;
   final bool editMode;
+  final bool doScaffold;
   GenericFormView(this.dataTypeName, this.id,
-      {Key? key, this.title = "", this.canEdit = true, this.editMode = false})
+      {Key? key,
+      this.title = "",
+      this.canEdit = true,
+      this.editMode = false,
+      this.doScaffold = true})
       : super(key: key);
 
   @override
@@ -104,20 +109,23 @@ class _GenericFormViewState extends State<GenericFormView> {
       );
       // fabLoc = FloatingActionButtonLocation.endFloat;
     }
-
-    return Scaffold(
-      key: _refreshKey,
-      appBar: AppBar(
-        title: Padding(
-          padding: const EdgeInsets.only(top: 5.0, bottom: 5.0),
-          child: SmashUI.titleText(title,
-              bold: true, color: FemColors.mainBackground),
+    if (widget.doScaffold) {
+      return Scaffold(
+        key: _refreshKey,
+        appBar: AppBar(
+          title: Padding(
+            padding: const EdgeInsets.only(top: 5.0, bottom: 5.0),
+            child: SmashUI.titleText(title,
+                bold: true, color: FemColors.mainBackground),
+          ),
         ),
-      ),
-      body: mainWidget,
-      floatingActionButtonLocation: fabLoc,
-      floatingActionButton: fab,
-    );
+        body: mainWidget,
+        floatingActionButtonLocation: fabLoc,
+        floatingActionButton: fab,
+      );
+    } else {
+      return mainWidget;
+    }
   }
 
   Future<Widget> getData() async {

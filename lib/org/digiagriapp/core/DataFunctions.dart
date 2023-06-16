@@ -10,16 +10,22 @@ class DataFunctions {
     FemFormNames.PLANTS: getPlantsFunction,
     FemFormNames.ROWS: getRowsFunction,
     FemFormNames.MACHINERYS: getMachinerysFunction,
+    FemFormNames.FIELDS: getFieldsFunction,
+    FemFormNames.FIELDS_LIST: getFieldsFunction,
+    FemFormNames.ROWS_LIST: getRowsFunction,
+    FemFormNames.PLANTS_LIST: getPlantsFunction,
   };
   static final DATA_CREATOR_FUNCTION = {
     FemFormNames.PLANTS: createPlantFunction,
     FemFormNames.ROWS: createRowFunction,
     FemFormNames.MACHINERYS: createMachineryFunction,
+    FemFormNames.FIELDS: createFieldFunction,
   };
   static final DATA_UPLOAD_FUNCTION = {
     FemFormNames.PLANTS: uploadPlantFunction,
     FemFormNames.ROWS: uploadRowFunction,
     FemFormNames.MACHINERYS: uploadMachineryFunction,
+    FemFormNames.FIELDS: uploadFieldFunction,
   };
 
   static void setUrlSubstitutions(FemSelectionState selectionState) {
@@ -93,6 +99,35 @@ class DataFunctions {
     return null;
   }
 
+  static Future<String?> uploadFieldFunction(
+      BuildContext context, int fieldId, Map<String, dynamic> dataMap) async {
+    FemProjectState projectState =
+        Provider.of<FemProjectState>(context, listen: false);
+    FemSelectionState selectionState =
+        Provider.of<FemSelectionState>(context, listen: false);
+
+    var femApi = projectState.getFemApi();
+    if (femApi == null) {
+      return "Unable to connect to the server.";
+    }
+
+    Map<String, dynamic> errorMap = {};
+    if (fieldId == -1) {
+      // a new plant is uploaded, remove the id, it will be server generated
+      dataMap.remove('id');
+
+      await femApi.postField(selectionState.farm.id, dataMap, error: errorMap);
+    } else {
+      await femApi.putField(selectionState.farm.id, fieldId, dataMap,
+          error: errorMap);
+    }
+    if (errorMap.isNotEmpty) {
+      return errorMap['error'] ?? "Field upload error";
+    }
+
+    return null;
+  }
+
   static dynamic createPlantFunction() {
     FieldPlant fplant = FieldPlant();
     return fplant.toMap();
@@ -106,6 +141,11 @@ class DataFunctions {
   static dynamic createMachineryFunction() {
     Machinery fmachinery = Machinery();
     return fmachinery.toMap();
+  }
+
+  static dynamic createFieldFunction() {
+    Field ffield = Field();
+    return ffield.toMap();
   }
 
   /// Get rows. If a single is asked, a [SerializableObj] is returned,
@@ -190,6 +230,32 @@ class DataFunctions {
       return machinerys[0];
     } else {
       return machinerys;
+    }
+  }
+
+  static Future<dynamic> getFieldsFunction(BuildContext context,
+      [int? fieldId]) async {
+    FemProjectState projectState =
+        Provider.of<FemProjectState>(context, listen: false);
+    FemSelectionState selectionState =
+        Provider.of<FemSelectionState>(context, listen: false);
+
+    var femApi = projectState.getFemApi();
+    if (femApi == null) {
+      return SmashUI.errorWidget("Unable to connect to the server.");
+    }
+
+    List<Field> fields =
+        await femApi.getFields(selectionState.farm.id, fieldId: fieldId);
+    if (fieldId != null && fields.length != 1) {
+      return SmashUI.errorWidget("Unable to retrieve plant of id ${fieldId}");
+    }
+
+    setUrlSubstitutions(selectionState);
+    if (fieldId != null) {
+      return fields[0];
+    } else {
+      return fields;
     }
   }
 }
