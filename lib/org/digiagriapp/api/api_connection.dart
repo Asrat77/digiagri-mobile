@@ -166,6 +166,30 @@ class FemApi extends ApiUtils {
     }
   }
 
+  Future<void> postSubfield(farmId, fieldId, dataMap,
+      {Map<String, dynamic>? error}) async {
+    var url = _subfieldsUrl
+        .format([apiVersion, farmId.toString(), fieldId.toString(), ""]);
+    if (!url.endsWith("/")) {
+      url = url + "/";
+    }
+    await doPost(url, dataMap, error: error);
+  }
+
+  Future<void> putSubfield(farmId, fieldId, subfieldId, dataMap,
+      {Map<String, dynamic>? error}) async {
+    var url = _subfieldsUrl.format([
+      apiVersion,
+      farmId.toString(),
+      fieldId.toString(),
+      subfieldId.toString()
+    ]);
+    if (!url.endsWith("/")) {
+      url = url + "/";
+    }
+    await doPut(url, dataMap, error: error);
+  }
+
   /// Get the list of rows for a field from the server.
   ///
   /// If [error] contains something after the call, then something went wrong, and the

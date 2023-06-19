@@ -250,6 +250,31 @@ class _GenericFormViewState extends State<GenericFormView> {
       polylines.add(line);
 
       return PolylineLayerOptions(polylines: polylines);
+    } else if (geometryJson.contains("Polygon")) {
+      geom = GeoJSONPolygon.fromJSON(geometryJson);
+      if (geom.bbox != null) {
+        for (var i in geom.bbox!) {
+          wsen.add(i);
+        }
+      }
+      List<Polygon> polygons = [];
+      List<List<List<double>>> coordinates = geom.coordinates;
+      List<List<List<double>>> polygonsList = coordinates;
+      for (List<List<double>> polygonCoords in polygonsList) {
+        var pointsList = polygonCoords
+            .map((coords) => LatLng(coords[1], coords[0]))
+            .toList();
+        final poly = Polygon(
+          points: pointsList,
+          color: FemColors.mainDanger,
+          borderColor: FemColors.mainDanger,
+          borderStrokeWidth: 5,
+        );
+        polygons.add(poly);
+      }
+      return PolygonLayerOptions(
+        polygons: polygons,
+      );
     }
     return null;
   }
