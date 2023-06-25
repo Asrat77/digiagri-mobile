@@ -82,8 +82,8 @@ class _GenericFormViewState extends State<GenericFormView> {
             // save the data
             _data = formHelper.getFormChangedData();
             _refreshKey = UniqueKey();
-            print("EXITING DATA");
-            print(_data);
+            // print("EXITING DATA");
+            // print(_data);
 
             var uploadFunction =
                 DataFunctions.DATA_UPLOAD_FUNCTION[widget.dataTypeName];
@@ -148,8 +148,8 @@ class _GenericFormViewState extends State<GenericFormView> {
           return dataObj;
         }
         _data = dataObj.toMap();
-        print("ENTERING DATA");
-        print(_data);
+        // print("ENTERING DATA");
+        // print(_data);
       }
     }
 
