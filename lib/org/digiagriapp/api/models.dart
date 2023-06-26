@@ -192,7 +192,7 @@ class SubField extends SerializableObj<SubField> {
   late List<dynamic> design;
   late String currentCulti;
   late int parentFieldName;
-  late GeoJSONMultiPolygon geom;
+  late GeoJSONPolygon geom;
   late GeoJSONPoint centroid;
   late List<dynamic> irrigation;
   Map statsMap = {};
@@ -213,7 +213,7 @@ class SubField extends SerializableObj<SubField> {
       irrigation = map["irrigation"] ?? [];
       var geomMap = map["geom"];
       if (geomMap != null) {
-        geom = GeoJSONMultiPolygon.fromMap(geomMap);
+        geom = GeoJSONPolygon.fromMap(geomMap);
       }
       var centroidMap = map["centroid"];
       if (centroidMap != null) {

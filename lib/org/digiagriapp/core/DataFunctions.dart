@@ -11,21 +11,25 @@ class DataFunctions {
     FemFormNames.ROWS: getRowsFunction,
     FemFormNames.MACHINERYS: getMachinerysFunction,
     FemFormNames.FIELDS: getFieldsFunction,
+    FemFormNames.SUBFIELD: getSubfieldsFunction,
     FemFormNames.FIELDS_LIST: getFieldsFunction,
     FemFormNames.ROWS_LIST: getRowsFunction,
     FemFormNames.PLANTS_LIST: getPlantsFunction,
+    FemFormNames.SUBFIELD_LIST: getSubfieldsFunction,
   };
   static final DATA_CREATOR_FUNCTION = {
     FemFormNames.PLANTS: createPlantFunction,
     FemFormNames.ROWS: createRowFunction,
     FemFormNames.MACHINERYS: createMachineryFunction,
     FemFormNames.FIELDS: createFieldFunction,
+    FemFormNames.SUBFIELD: createSubfieldFunction,
   };
   static final DATA_UPLOAD_FUNCTION = {
     FemFormNames.PLANTS: uploadPlantFunction,
     FemFormNames.ROWS: uploadRowFunction,
     FemFormNames.MACHINERYS: uploadMachineryFunction,
     FemFormNames.FIELDS: uploadFieldFunction,
+    FemFormNames.SUBFIELD: uploadSubfieldFunction,
   };
 
   static void setUrlSubstitutions(FemSelectionState selectionState) {
@@ -113,12 +117,44 @@ class DataFunctions {
 
     Map<String, dynamic> errorMap = {};
     if (fieldId == -1) {
-      // a new plant is uploaded, remove the id, it will be server generated
+      // a new field is uploaded, remove the id, it will be server generated
       dataMap.remove('id');
 
       await femApi.postField(selectionState.farm.id, dataMap, error: errorMap);
     } else {
       await femApi.putField(selectionState.farm.id, fieldId, dataMap,
+          error: errorMap);
+    }
+    if (errorMap.isNotEmpty) {
+      return errorMap['error'] ?? "Field upload error";
+    }
+
+    return null;
+  }
+
+  static Future<String?> uploadSubfieldFunction(BuildContext context,
+      int fieldId, int subfieldId, Map<String, dynamic> dataMap) async {
+    FemProjectState projectState =
+        Provider.of<FemProjectState>(context, listen: false);
+    FemSelectionState selectionState =
+        Provider.of<FemSelectionState>(context, listen: false);
+
+    var femApi = projectState.getFemApi();
+    if (femApi == null) {
+      return "Unable to connect to the server.";
+    }
+
+    Map<String, dynamic> errorMap = {};
+    if (fieldId == -1) {
+      // a new subfield is uploaded, remove the id, it will be server generated
+      dataMap.remove('id');
+
+      await femApi.postSubfield(
+          selectionState.farm.id, selectionState.field!.id, dataMap,
+          error: errorMap);
+    } else {
+      await femApi.putSubfield(
+          selectionState.farm.id, selectionState.field!.id, subfieldId, dataMap,
           error: errorMap);
     }
     if (errorMap.isNotEmpty) {
@@ -146,6 +182,11 @@ class DataFunctions {
   static dynamic createFieldFunction() {
     Field ffield = Field();
     return ffield.toMap();
+  }
+
+  static dynamic createSubfieldFunction() {
+    SubField sfield = SubField();
+    return sfield.toMap();
   }
 
   /// Get rows. If a single is asked, a [SerializableObj] is returned,
@@ -256,6 +297,34 @@ class DataFunctions {
       return fields[0];
     } else {
       return fields;
+    }
+  }
+
+  static Future<dynamic> getSubfieldsFunction(BuildContext context,
+      [int? subfieldId]) async {
+    FemProjectState projectState =
+        Provider.of<FemProjectState>(context, listen: false);
+    FemSelectionState selectionState =
+        Provider.of<FemSelectionState>(context, listen: false);
+
+    var femApi = projectState.getFemApi();
+    if (femApi == null) {
+      return SmashUI.errorWidget("Unable to connect to the server.");
+    }
+
+    List<SubField> subfields = await femApi.getSubfield(
+        selectionState.farm.id, selectionState.field!.id,
+        subfieldId: subfieldId);
+    if (subfieldId != null && subfields.length != 1) {
+      return SmashUI.errorWidget(
+          "Unable to retrieve subfield of id ${subfieldId}");
+    }
+
+    setUrlSubstitutions(selectionState);
+    if (subfieldId != null) {
+      return subfields[0];
+    } else {
+      return subfields;
     }
   }
 }

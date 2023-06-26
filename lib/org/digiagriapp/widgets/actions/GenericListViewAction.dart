@@ -131,6 +131,22 @@ class _GenericListRowState extends State<GenericListRow> {
                     doScaffold: false,
                   ),
                   height: 300)));
+    } else if (ffn == "SubField") {
+      exp_widget = Expanded(
+          flex: 3,
+          child: ListTile(
+              contentPadding: const EdgeInsets.all(15),
+              title: SmashUI.titleText(thisLabel,
+                  bold: true,
+                  color: FemColors.mainDecorations,
+                  textAlign: TextAlign.center),
+              subtitle: SizedBox(
+                  child: GenericFormView(
+                    FemFormNames.SUBFIELD_LIST,
+                    widget.thisId,
+                    doScaffold: false,
+                  ),
+                  height: 300)));
     } else if (ffn == "Row") {
       exp_widget = Expanded(
           flex: 3,
