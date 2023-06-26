@@ -313,10 +313,11 @@ class DataFunctions {
     }
 
     List<SubField> subfields = await femApi.getSubfield(
-        selectionState.farm.id, selectionState.field!.id);
+        selectionState.farm.id, selectionState.field!.id,
+        subfieldId: subfieldId);
     if (subfieldId != null && subfields.length != 1) {
       return SmashUI.errorWidget(
-          "Unable to retrieve plant of id ${subfieldId}");
+          "Unable to retrieve subfield of id ${subfieldId}");
     }
 
     setUrlSubstitutions(selectionState);

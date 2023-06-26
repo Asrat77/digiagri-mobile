@@ -131,7 +131,7 @@ class _GenericListRowState extends State<GenericListRow> {
                     doScaffold: false,
                   ),
                   height: 300)));
-    } else if (ffn == "Subfield") {
+    } else if (ffn == "SubField") {
       exp_widget = Expanded(
           flex: 3,
           child: ListTile(

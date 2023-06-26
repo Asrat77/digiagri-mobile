@@ -133,7 +133,7 @@ class _GenericFormViewState extends State<GenericFormView> {
         DataFunctions.DATA_RETRIEVER_FUNCTION[widget.dataTypeName];
     if (dataFunction == null) {
       return SmashUI.errorWidget(
-          "No datafunction available for type: ${widget.dataTypeName}.");
+          "No data function available for type: ${widget.dataTypeName}.");
     }
     if (_data == null) {
       if (widget.id == -1) {
