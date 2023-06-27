@@ -79,32 +79,46 @@ class MapViewAction extends AbstractToolbarAction {
     diff_lat = (env.getMaxY() - env.getMinY()) * multiplier;
     diff_long = (env.getMaxX() - env.getMinX()) * multiplier;
     var backgroundMap = await FemMaps.getMapFromPreferences();
-    var mapController = MapController();
-    var fmap = FlutterMap(
-      key: ValueKey("value"),
-      mapController: mapController,
-      options: MapOptions(
-          onMapCreated: (mapController) {
-            mapController.fitBounds(
-              LatLngBounds(
-                  LatLng(env.getMinY() - diff_lat, env.getMinX() - diff_long),
-                  LatLng(env.getMaxY() + diff_lat, env.getMaxX() + diff_long)),
-            );
-          },
-          bounds: LatLngBounds(
-              LatLng(env.getMinY() - diff_lat, env.getMinX() - diff_long),
-              LatLng(env.getMaxY() + diff_lat, env.getMaxX() + diff_long)),
-          plugins: [
-            GpsPositionPlugin(),
-          ]),
-      layers: [
-        backgroundMap,
-        PolygonLayerOptions(
-          polygons: polygons,
-        ),
-        GpsPositionPluginOption(),
-      ],
+
+    var fmap = SmashMapWidget();
+    fmap.setInitParameters(
+      initBounds: JTS.Envelope.fromCoordinates(
+        JTS.Coordinate(env.getMinX() - diff_lat, env.getMinY() - diff_long),
+        JTS.Coordinate(env.getMaxX() + diff_lat, env.getMaxY() + diff_long),
+      ),
     );
+    fmap.addPostLayer(backgroundMap);
+    fmap.addPostLayer(PolygonLayer(
+      polygons: polygons,
+    ));
+    fmap.addPostLayer(GpsPositionLayer());
+
+    // var mapController = MapController();
+    // var fmap = FlutterMap(
+    //   key: ValueKey("value"),
+    //   mapController: mapController,
+    //   options: MapOptions(
+    //       onMapCreated: (mapController) {
+    //         mapController.fitBounds(
+    //           LatLngBounds(
+    //               LatLng(env.getMinY() - diff_lat, env.getMinX() - diff_long),
+    //               LatLng(env.getMaxY() + diff_lat, env.getMaxX() + diff_long)),
+    //         );
+    //       },
+    //       bounds: LatLngBounds(
+    //           LatLng(env.getMinY() - diff_lat, env.getMinX() - diff_long),
+    //           LatLng(env.getMaxY() + diff_lat, env.getMaxX() + diff_long)),
+    //       plugins: [
+    //         GpsPositionPlugin(),
+    //       ]),
+    //   layers: [
+    //     backgroundMap,
+    //     PolygonLayerOptions(
+    //       polygons: polygons,
+    //     ),
+    //     GpsPositionPluginOption(),
+    //   ],
+    // );
     return fmap;
   }
 }

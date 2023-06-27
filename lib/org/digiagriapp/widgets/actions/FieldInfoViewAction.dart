@@ -116,28 +116,40 @@ class FieldInfoViewAction extends AbstractToolbarAction {
     bool? allPlants =
         await GpPreferences().getBoolean(FemApi.APP_ALL_PLANTS, false);
 
-    var mapController = MapController();
-    var fmap = FlutterMap(
-      mapController: mapController,
-      options: MapOptions(
-          // onMapCreated: (mapController) {
-          //   mapController.fitBounds(LatLngBounds(
-          //       LatLng(wsen[1], wsen[0]), LatLng(wsen[3], wsen[2])));
-          // },
-          bounds:
-              LatLngBounds(LatLng(wsen[1], wsen[0]), LatLng(wsen[3], wsen[2])),
-          plugins: [
-            GpsPositionPlugin(),
-          ]),
-      layers: [
-        backgroundMap,
-        PolygonLayerOptions(
-          polygons: polygons,
-        ),
-        PolylineLayerOptions(polylines: polylines),
-        GpsPositionPluginOption(),
-      ],
+    var fmap = SmashMapWidget();
+    fmap.setInitParameters(
+      initBounds: JTS.Envelope.fromCoordinates(
+          JTS.Coordinate(wsen[0], wsen[1]), JTS.Coordinate(wsen[2], wsen[3])),
     );
+    fmap.addPostLayer(backgroundMap);
+    fmap.addPostLayer(PolygonLayer(
+      polygons: polygons,
+    ));
+    fmap.addPostLayer(PolylineLayer(polylines: polylines));
+    fmap.addPostLayer(GpsPositionLayer());
+
+    // var mapController = MapController();
+    // var fmap = FlutterMap(
+    //   mapController: mapController,
+    //   options: MapOptions(
+    //       // onMapCreated: (mapController) {
+    //       //   mapController.fitBounds(LatLngBounds(
+    //       //       LatLng(wsen[1], wsen[0]), LatLng(wsen[3], wsen[2])));
+    //       // },
+    //       bounds:
+    //           LatLngBounds(LatLng(wsen[1], wsen[0]), LatLng(wsen[3], wsen[2])),
+    //       plugins: [
+    //         GpsPositionPlugin(),
+    //       ]),
+    //   layers: [
+    //     backgroundMap,
+    //     PolygonLayer(
+    //       polygons: polygons,
+    //     ),
+    //     PolylineLayerOptions(polylines: polylines),
+    //     GpsPositionPluginOption(),
+    //   ],
+    // );
 
     errorMap = {};
     List<FieldPlant> plants =
@@ -189,7 +201,7 @@ class FieldInfoViewAction extends AbstractToolbarAction {
             });
         points.add(marker);
       }
-      fmap.layers.add(MarkerLayerOptions(markers: points));
+      fmap.addPostLayer(MarkerLayer(markers: points));
     }
 
     var map = Container(

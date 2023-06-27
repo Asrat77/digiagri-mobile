@@ -15,25 +15,26 @@ const APP_NAME = "DigiAgriApp";
 class FemMaps {
   static final KEY_BACKGROUND_MAP = "FEM_KEY_BACKGROUND_MAP";
   static var BACKGROUND_MAPS = {
-    "OpenStreetMap": TileLayerOptions(
+    "OpenStreetMap": TileLayer(
         urlTemplate: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
         subdomains: ['a', 'b', 'c']),
-    "Sentinel cloudfree": TileLayerOptions(
+    "Sentinel cloudfree": TileLayer(
         wmsOptions: WMSTileLayerOptions(
           baseUrl: 'https://{s}.s2maps-tiles.eu/wms/?',
           layers: ['s2cloudless-2020_3857'],
         ),
         subdomains: const ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'])
   };
+
   static var DEFAULT_BACKGROUND_MAP =
       BACKGROUND_MAPS[FemApi.DEFAULT_BACKGROUND_MAP_NAME];
 
-  static TileLayerOptions getMap(String name) {
+  static TileLayer getMap(String name) {
     var map = BACKGROUND_MAPS[name] ?? DEFAULT_BACKGROUND_MAP;
     return map!;
   }
 
-  static Future<TileLayerOptions> getMapFromPreferences() async {
+  static Future<TileLayer> getMapFromPreferences() async {
     String? name = await GpPreferences().getString(
         FemMaps.KEY_BACKGROUND_MAP, FemDefaultConfig.mapsBackgroundName);
     if (name == null) {

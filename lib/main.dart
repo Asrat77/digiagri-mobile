@@ -24,7 +24,10 @@ MultiProvider getMainWidget() {
       ChangeNotifierProvider(create: (_) => FemProjectState()),
       ChangeNotifierProvider(create: (_) => FemGenericListHandler()),
       ChangeNotifierProvider(create: (_) => FemGpsState()),
-      ChangeNotifierProvider(create: (_) => FemSelectionState())
+      ChangeNotifierProvider(create: (_) => FemSelectionState()),
+      ChangeNotifierProvider(create: (_) => SmashMapBuilder()),
+      ChangeNotifierProvider(create: (_) => SmashMapState()),
+      ChangeNotifierProvider(create: (_) => GeometryEditorState())
     ],
     child: const FemFieldsApp(),
   );
