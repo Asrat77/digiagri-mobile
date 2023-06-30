@@ -162,6 +162,19 @@ class _GenericFormViewState extends State<GenericFormView> {
 
     formHelper.setData(_data);
 
+    PresentationMode presentationMode = PresentationMode();
+    if (_editMode) {
+      presentationMode.isReadOnly = false;
+      presentationMode.doIgnoreEmpties = false;
+    } else {
+      presentationMode.isReadOnly = true;
+      presentationMode.doIgnoreEmpties = true;
+    }
+    presentationMode.detailMode = DetailMode.NORMAL;
+    presentationMode.labelTextColor = FemColors.mainDecorationsDarker;
+    presentationMode.doValueBold = false;
+    presentationMode.doLabelBold = true;
+
     var geometryJson = formHelper.getGeometry();
     if (geometryJson != null && geometryJson.isNotEmpty) {
       var wsen = [];
@@ -219,12 +232,15 @@ class _GenericFormViewState extends State<GenericFormView> {
           Expanded(
               flex: 1,
               child: MasterDetailPage(formHelper,
-                  doScaffold: false, isReadOnly: !_editMode))
+                  doScaffold: false, presentationMode: presentationMode))
         ],
       );
     } else {
-      return MasterDetailPage(formHelper,
-          doScaffold: false, isReadOnly: !_editMode);
+      return MasterDetailPage(
+        formHelper,
+        doScaffold: false,
+        presentationMode: presentationMode,
+      );
     }
   }
 
