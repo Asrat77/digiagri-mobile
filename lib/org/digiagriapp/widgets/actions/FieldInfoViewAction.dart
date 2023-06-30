@@ -118,14 +118,17 @@ class FieldInfoViewAction extends AbstractToolbarAction {
 
     var fmap = SmashMapWidget();
     fmap.setInitParameters(
+      maxZoom: 25,
       initBounds: JTS.Envelope.fromCoordinates(
           JTS.Coordinate(wsen[0], wsen[1]), JTS.Coordinate(wsen[2], wsen[3])),
     );
     fmap.addPostLayer(backgroundMap);
     fmap.addPostLayer(PolygonLayer(
+      key: ValueKey("FEM_FIELDS_LAYER"),
       polygons: polygons,
     ));
-    fmap.addPostLayer(PolylineLayer(polylines: polylines));
+    fmap.addPostLayer(
+        PolylineLayer(key: ValueKey("FEM_ROWS_LAYER"), polylines: polylines));
     fmap.addPostLayer(GpsPositionLayer());
 
     // var mapController = MapController();
@@ -201,7 +204,8 @@ class FieldInfoViewAction extends AbstractToolbarAction {
             });
         points.add(marker);
       }
-      fmap.addPostLayer(MarkerLayer(markers: points));
+      fmap.addPostLayer(
+          MarkerLayer(key: ValueKey("FEM_PLANTS_LAYER"), markers: points));
     }
 
     var map = Container(

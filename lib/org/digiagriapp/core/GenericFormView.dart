@@ -264,7 +264,7 @@ class _GenericFormViewState extends State<GenericFormView> {
             child: Icon(
           MdiIcons.tree,
           size: size,
-          color: SmashColors.mainDecorationsDarker,
+          color: FemColors.mainDecorationsDarker,
         )),
       );
       return MarkerLayer(
@@ -284,10 +284,10 @@ class _GenericFormViewState extends State<GenericFormView> {
           linecoords.map((coords) => LatLng(coords[1], coords[0])).toList();
       final line = Polyline(
         points: pointsList,
-        color: SmashColors.mainDecorationsDarker,
+        color: FemColors.mainSelection,
         strokeWidth: 5,
-        borderColor: SmashColors.mainBackground,
-        borderStrokeWidth: 5,
+        //borderColor: FemColors.mainSelection,
+        //borderStrokeWidth: 5,
       );
       polylines.add(line);
 
