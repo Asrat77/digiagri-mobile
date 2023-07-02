@@ -3,69 +3,48 @@
  * Use of this source code is governed by a GPL3 license that can be
  * found in the LICENSE file.
  */
-import 'dart:async';
-
 import 'package:digiagriapp/org/digiagriapp/core/models.dart';
+import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/plugin_api.dart';
 import 'package:latlong2/latlong.dart' hide Path;
 import 'package:provider/provider.dart';
 
-/// Plugin to show the current GPS position
-class GpsPositionPlugin implements MapPlugin {
-  @override
-  Widget createLayer(
-      LayerOptions options, MapState mapState, Stream<void> stream) {
-    if (options is GpsPositionPluginOption) {
-      return GpsPositionLayer(options, mapState, stream);
-    }
-    throw Exception('Unknown options type for GpsPositionPlugin: $options');
-  }
-
-  @override
-  bool supportsLayer(LayerOptions options) {
-    return options is GpsPositionPluginOption;
-  }
-}
-
-/// Options class to define the marker configuration.
-class GpsPositionPluginOption extends LayerOptions {
-  Color markerColor;
-  Color markerColorStale;
-  double markerSize;
-
-  GpsPositionPluginOption({
-    this.markerColor = Colors.black,
-    this.markerColorStale = Colors.grey,
-    this.markerSize = 30,
-  });
-}
-
 /// The gps position layer with the rendeing and refresh logic.
 class GpsPositionLayer extends StatelessWidget {
-  final GpsPositionPluginOption gpsPositionLayerOpts;
-  final MapState map;
-  final Stream<void> stream;
-
-  const GpsPositionLayer(this.gpsPositionLayerOpts, this.map, this.stream,
-      {Key? key})
-      : super(key: key);
+  final Color markerColor;
+  final Color markerColorStale;
+  Color? markerColorLogging;
+  final double markerSize;
+  GpsPositionLayer({
+    this.markerColor = Colors.black,
+    this.markerColorStale = Colors.grey,
+    this.markerColorLogging,
+    this.markerSize = 10,
+  }) : super(key: ValueKey("SMASH_GPSPOSITIONLAYER")) {
+    markerColorLogging ??= FemColors.gpsLogging;
+  }
 
   @override
   Widget build(BuildContext context) {
     FemGpsState gpsState = Provider.of<FemGpsState>(context, listen: false);
+    var map = FlutterMapState.maybeOf(context)!;
 
     return CustomPaint(
-      painter: CurrentGpsPositionPainter(gpsPositionLayerOpts, gpsState, map),
+      painter: CurrentGpsPositionPainter(markerColor, markerColorStale,
+          markerColorLogging, markerSize, gpsState, map),
     );
   }
 }
 
 /// A custom painter to draw the gps position.
 class CurrentGpsPositionPainter extends CustomPainter {
-  MapState map;
+  FlutterMapState map;
+  Color markerColor;
+  Color markerColorStale;
+  Color? markerColorLogging;
+  double markerSize;
   FemGpsState gpsState;
-  GpsPositionPluginOption gpsPositionLayerOpts;
   Paint paintStrokeWhite = Paint()
     ..color = Colors.white
     ..style = PaintingStyle.stroke
@@ -81,7 +60,8 @@ class CurrentGpsPositionPainter extends CustomPainter {
     ..color = Colors.black
     ..style = PaintingStyle.fill;
 
-  CurrentGpsPositionPainter(this.gpsPositionLayerOpts, this.gpsState, this.map)
+  CurrentGpsPositionPainter(this.markerColor, this.markerColorStale,
+      this.markerColorLogging, this.markerSize, this.gpsState, this.map)
       : super(repaint: gpsState);
 
   @override
@@ -89,7 +69,7 @@ class CurrentGpsPositionPainter extends CustomPainter {
     var pos = gpsState.lastPosition;
     if (pos != null) {
       LatLng mainPosLL = LatLng(pos.latitude, pos.longitude);
-      var bounds = map.getBounds();
+      var bounds = map.bounds;
       if (!bounds.contains(mainPosLL)) {
         return;
       }
@@ -98,17 +78,17 @@ class CurrentGpsPositionPainter extends CustomPainter {
       Paint paintStroke;
       Paint paintFill;
       if (gpsState.hasFix()) {
-        color = gpsPositionLayerOpts.markerColor;
+        color = markerColor;
         paintStroke = paintStrokeWhite;
         paintFill = paintFillWhite;
       } else {
-        color = gpsPositionLayerOpts.markerColorStale;
+        color = markerColorStale;
         paintStroke = paintStrokeWhite;
         paintFill = paintFillWhite;
       }
 
-      CustomPoint pixelOrigin = map.getPixelOrigin();
-      var radius = gpsPositionLayerOpts.markerSize / 2;
+      CustomPoint pixelOrigin = map.pixelOrigin;
+      var radius = markerSize / 2;
 
       CustomPoint mainPosPixel = map.project(mainPosLL);
       double mainCenterX = (mainPosPixel.x - pixelOrigin.x).toDouble();

@@ -1,3 +1,4 @@
+import 'package:dart_jts/dart_jts.dart' as JTS;
 import 'package:digiagriapp/org/digiagriapp/core/FemForms.dart';
 import 'package:digiagriapp/org/digiagriapp/core/gps_position_plugin.dart';
 import 'package:digiagriapp/org/digiagriapp/core/models.dart';
@@ -161,6 +162,19 @@ class _GenericFormViewState extends State<GenericFormView> {
 
     formHelper.setData(_data);
 
+    PresentationMode presentationMode = PresentationMode();
+    if (_editMode) {
+      presentationMode.isReadOnly = false;
+      presentationMode.doIgnoreEmpties = false;
+    } else {
+      presentationMode.isReadOnly = true;
+      presentationMode.doIgnoreEmpties = true;
+    }
+    presentationMode.detailMode = DetailMode.NORMAL;
+    presentationMode.labelTextColor = FemColors.mainDecorationsDarker;
+    presentationMode.doValueBold = false;
+    presentationMode.doLabelBold = true;
+
     var geometryJson = formHelper.getGeometry();
     if (geometryJson != null && geometryJson.isNotEmpty) {
       var wsen = [];
@@ -168,21 +182,46 @@ class _GenericFormViewState extends State<GenericFormView> {
       var d = 0.001;
 
       var backgroundMap = await FemMaps.getMapFromPreferences();
-      var mapController = MapController();
-      var fmap = FlutterMap(
-        mapController: mapController,
-        options: MapOptions(
-            bounds: LatLngBounds(LatLng(wsen[1] - d, wsen[0] - d),
-                LatLng(wsen[3] + d, wsen[2] + d)),
-            plugins: [
-              GpsPositionPlugin(),
-            ]),
-        layers: [
-          backgroundMap,
-          if (geomLayer != null) geomLayer,
-          GpsPositionPluginOption(),
-        ],
+
+      var fmap = SmashMapWidget();
+      fmap.setInitParameters(
+        initBounds: JTS.Envelope.fromCoordinates(
+            JTS.Coordinate(wsen[0] - d, wsen[1] - d),
+            JTS.Coordinate(wsen[2] + d, wsen[3] + d)),
       );
+      fmap.addPostLayer(backgroundMap);
+      if (geomLayer != null) fmap.addPostLayer(geomLayer);
+      fmap.addPostLayer(GpsPositionLayer());
+
+      // ffmap.setTapHandlers(
+      //   handleTap: (ll, zoom) async {
+      //     await GeometryEditManager().onMapTap(context, ll);
+      //   },
+      //   handleLongTap: (ll, zoom) {
+      //     GeometryEditManager().onMapLongTap(context, ll, zoom.round());
+      //   },
+      // );
+
+      // ffmap.setOnPositionChanged((newPosition, hasGest) {
+      //   mapState.setLastPositionQuiet(
+      //       LatLngExt.fromLatLng(newPosition.center!).toCoordinate(),
+      //       newPosition.zoom!);
+      // });
+
+      // var fmap = FlutterMap(
+      //   mapController: mapController,
+      //   options: MapOptions(
+      //       bounds: LatLngBounds(LatLng(wsen[1] - d, wsen[0] - d),
+      //           LatLng(wsen[3] + d, wsen[2] + d)),
+      //       plugins: [
+      //         GpsPositionPlugin(),
+      //       ]),
+      //   layers: [
+      //     backgroundMap,
+      //     if (geomLayer != null) geomLayer,
+      //     GpsPositionPluginOption(),
+      //   ],
+      // );
 
       return Row(
         children: [
@@ -193,16 +232,19 @@ class _GenericFormViewState extends State<GenericFormView> {
           Expanded(
               flex: 1,
               child: MasterDetailPage(formHelper,
-                  doScaffold: false, isReadOnly: !_editMode))
+                  doScaffold: false, presentationMode: presentationMode))
         ],
       );
     } else {
-      return MasterDetailPage(formHelper,
-          doScaffold: false, isReadOnly: !_editMode);
+      return MasterDetailPage(
+        formHelper,
+        doScaffold: false,
+        presentationMode: presentationMode,
+      );
     }
   }
 
-  LayerOptions? getGeometryLayer(String geometryJson, List wsen) {
+  Widget? getGeometryLayer(String geometryJson, List wsen) {
     var geom;
     if (geometryJson.contains("Point")) {
       geom = GeoJSONPoint.fromJSON(geometryJson);
@@ -222,10 +264,10 @@ class _GenericFormViewState extends State<GenericFormView> {
             child: Icon(
           MdiIcons.tree,
           size: size,
-          color: SmashColors.mainDecorationsDarker,
+          color: FemColors.mainDecorationsDarker,
         )),
       );
-      return MarkerLayerOptions(
+      return MarkerLayer(
         markers: [marker],
       );
     } else if (geometryJson.contains("LineString")) {
@@ -242,14 +284,14 @@ class _GenericFormViewState extends State<GenericFormView> {
           linecoords.map((coords) => LatLng(coords[1], coords[0])).toList();
       final line = Polyline(
         points: pointsList,
-        color: SmashColors.mainDecorationsDarker,
+        color: FemColors.mainSelection,
         strokeWidth: 5,
-        borderColor: SmashColors.mainBackground,
-        borderStrokeWidth: 5,
+        //borderColor: FemColors.mainSelection,
+        //borderStrokeWidth: 5,
       );
       polylines.add(line);
 
-      return PolylineLayerOptions(polylines: polylines);
+      return PolylineLayer(polylines: polylines);
     } else if (geometryJson.contains("Polygon")) {
       geom = GeoJSONPolygon.fromJSON(geometryJson);
       if (geom.bbox != null) {
@@ -272,7 +314,7 @@ class _GenericFormViewState extends State<GenericFormView> {
         );
         polygons.add(poly);
       }
-      return PolygonLayerOptions(
+      return PolygonLayer(
         polygons: polygons,
       );
     }
