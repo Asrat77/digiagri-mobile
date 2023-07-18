@@ -85,8 +85,29 @@ class FieldInfoViewAction extends AbstractToolbarAction {
       polygons.add(poly);
     }
 
-    // get all rows for the field
     Map<String, dynamic> errorMap = {};
+    // get all subfield for the field
+    List<SubField> subfields =
+        await femApi.getSubfield(farmId, field.id, error: errorMap);
+    List<Polygon> subfield_polygons = [];
+    for (SubField subfield in subfields) {
+      var subgeom = subfield.geom;
+      if (subgeom != null) {
+        List<List<List<double>>> coordinates = subgeom.coordinates;
+        List<List<double>> polygonsList = coordinates[0];
+        var pointsList =
+            polygonsList.map((coords) => LatLng(coords[1], coords[0])).toList();
+        final poly = Polygon(
+          points: pointsList,
+          color: FemColors.mainDangerDark,
+          borderColor: FemColors.mainDangerDark,
+          borderStrokeWidth: 2,
+        );
+        subfield_polygons.add(poly);
+      }
+    }
+
+    // get all rows for the field
     List<FieldRow> rows =
         await femApi.getFieldRows(farmId, field.id, error: errorMap);
     List<Polyline> polylines = [];
@@ -126,6 +147,10 @@ class FieldInfoViewAction extends AbstractToolbarAction {
     fmap.addPostLayer(PolygonLayer(
       key: ValueKey("FEM_FIELDS_LAYER"),
       polygons: polygons,
+    ));
+    fmap.addPostLayer(PolygonLayer(
+      key: ValueKey("FEM_SUBFIELDS_LAYER"),
+      polygons: subfield_polygons,
     ));
     fmap.addPostLayer(
         PolylineLayer(key: ValueKey("FEM_ROWS_LAYER"), polylines: polylines));
