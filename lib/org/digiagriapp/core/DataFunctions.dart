@@ -16,6 +16,7 @@ class DataFunctions {
     FemFormNames.ROWS_LIST: getRowsFunction,
     FemFormNames.PLANTS_LIST: getPlantsFunction,
     FemFormNames.SUBFIELD_LIST: getSubfieldsFunction,
+    FemFormNames.MATERIAL: getMaterialsFunction,
   };
   static final DATA_CREATOR_FUNCTION = {
     FemFormNames.PLANTS: createPlantFunction,
@@ -23,6 +24,7 @@ class DataFunctions {
     FemFormNames.MACHINERYS: createMachineryFunction,
     FemFormNames.FIELDS: createFieldFunction,
     FemFormNames.SUBFIELD: createSubfieldFunction,
+    FemFormNames.MATERIAL: createMaterialFunction,
   };
   static final DATA_UPLOAD_FUNCTION = {
     FemFormNames.PLANTS: uploadPlantFunction,
@@ -30,6 +32,7 @@ class DataFunctions {
     FemFormNames.MACHINERYS: uploadMachineryFunction,
     FemFormNames.FIELDS: uploadFieldFunction,
     FemFormNames.SUBFIELD: uploadSubfieldFunction,
+    FemFormNames.MATERIAL: uploadMaterialFunction,
   };
 
   static void setUrlSubstitutions(FemSelectionState selectionState) {
@@ -94,6 +97,38 @@ class DataFunctions {
           error: errorMap);
     } else {
       await femApi.putMachinery(selectionState.farm.id, machineryId, dataMap,
+          error: errorMap);
+    }
+    if (errorMap.isNotEmpty) {
+      return errorMap['error'] ?? "Machinery upload error";
+    }
+
+    return null;
+  }
+
+  static Future<String?> uploadMaterialFunction(BuildContext context,
+      int materialId, Map<String, dynamic> dataMap) async {
+    FemProjectState projectState =
+        Provider.of<FemProjectState>(context, listen: false);
+    FemSelectionState selectionState =
+        Provider.of<FemSelectionState>(context, listen: false);
+
+    var femApi = projectState.getFemApi();
+    if (femApi == null) {
+      return "Unable to connect to the server.";
+    }
+
+    Map<String, dynamic> errorMap = {};
+    if (materialId == -1) {
+      // a new plant is uploaded, remove the id, it will be server generated
+      dataMap.remove('id');
+
+      await femApi.postMaterial(
+          selectionState.farm.id, selectionState.field?.id, dataMap,
+          error: errorMap);
+    } else {
+      await femApi.putMaterial(
+          selectionState.farm.id, selectionState.field?.id, materialId, dataMap,
           error: errorMap);
     }
     if (errorMap.isNotEmpty) {
@@ -177,6 +212,11 @@ class DataFunctions {
   static dynamic createMachineryFunction() {
     Machinery fmachinery = Machinery();
     return fmachinery.toMap();
+  }
+
+  static dynamic createMaterialFunction() {
+    MaterialData fmaterial = MaterialData();
+    return fmaterial.toMap();
   }
 
   static dynamic createFieldFunction() {
@@ -271,6 +311,34 @@ class DataFunctions {
       return machinerys[0];
     } else {
       return machinerys;
+    }
+  }
+
+  static Future<dynamic> getMaterialsFunction(BuildContext context,
+      [int? materialId]) async {
+    FemProjectState projectState =
+        Provider.of<FemProjectState>(context, listen: false);
+    FemSelectionState selectionState =
+        Provider.of<FemSelectionState>(context, listen: false);
+
+    var femApi = projectState.getFemApi();
+    if (femApi == null) {
+      return SmashUI.errorWidget("Unable to connect to the server.");
+    }
+
+    List<MaterialData> materials = await femApi.getMaterials(
+        selectionState.farm.id, selectionState.field?.id,
+        materialId: materialId);
+    if (materialId != null && materials.length != 1) {
+      return SmashUI.errorWidget(
+          "Unable to retrieve plant of id ${materialId}");
+    }
+
+    setUrlSubstitutions(selectionState);
+    if (materialId != null) {
+      return materials[0];
+    } else {
+      return materials;
     }
   }
 

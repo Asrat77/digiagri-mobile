@@ -7,7 +7,7 @@ import 'package:digiagriapp/org/digiagriapp/core/gps_position_plugin.dart';
 import 'package:digiagriapp/org/digiagriapp/core/models.dart';
 import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
 import 'package:digiagriapp/org/digiagriapp/widgets/actions/toolbaractions.dart';
-import 'package:digiagriapp/org/digiagriapp/widgets/designs/DesignDataPage.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/materials/MaterialDataPage.dart';
 import 'package:digiagriapp/org/digiagriapp/widgets/fields/FieldPage.dart';
 import 'package:digiagriapp/org/digiagriapp/widgets/fields/ImageUploadButton.dart';
 import 'package:digiagriapp/org/digiagriapp/widgets/irrigationdata_widgets.dart';
@@ -239,7 +239,7 @@ class FieldInfoViewAction extends AbstractToolbarAction {
           border: Border.all(color: FemColors.mainDecorations, width: 2)),
       child: fmap,
     );
-    ListTile? design;
+    ListTile? material;
     ListTile? irrigation;
     var infoList = [
       ["Parent Farm", field.parentFarmName, MdiIcons.formatTitle],
@@ -252,14 +252,14 @@ class FieldInfoViewAction extends AbstractToolbarAction {
         MdiIcons.crosshairsGps
       ],
     ];
-    if (field.design is String) {
-      design = ListTile(
+    if (field.material is String) {
+      material = ListTile(
         leading:
             Icon(MdiIcons.tree, size: 50, color: FemColors.mainDecorations),
-        title: FemUI.getListTileTitle(field.design as String),
+        title: FemUI.getListTileTitle(field.material as String),
       );
     } else {
-      List<Widget> widgets = field.design.map((d) {
+      List<Widget> widgets = field.material.map((d) {
         var id = d['id'];
         var name = d['text'];
         if (d['active'] == true) {
@@ -278,7 +278,7 @@ class FieldInfoViewAction extends AbstractToolbarAction {
                         context,
                         MaterialPageRoute(
                             builder: (context) =>
-                                DesignDataPage(farmId, field, id)));
+                                MaterialDataPage(farmId, field, id)));
                   },
                   icon: const Icon(MdiIcons.play))
             ],
@@ -288,7 +288,7 @@ class FieldInfoViewAction extends AbstractToolbarAction {
         }
       }).toList();
 
-      design = ListTile(
+      material = ListTile(
         leading:
             Icon(MdiIcons.tree, size: 50, color: FemColors.mainDecorations),
         title: FemUI.getListTileTitle('Active cultivars'),
@@ -348,8 +348,8 @@ class FieldInfoViewAction extends AbstractToolbarAction {
               subtitle: FemUI.getListTileText(e[1].toString()),
             ))
         .toList();
-    if (design != null) {
-      infoTiles.add(design);
+    if (material != null) {
+      infoTiles.add(material);
     }
     if (irrigation != null) {
       infoTiles.add(irrigation);

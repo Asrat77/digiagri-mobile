@@ -1,15 +1,15 @@
 import 'package:digiagriapp/org/digiagriapp/api/models.dart';
 import 'package:digiagriapp/org/digiagriapp/core/models.dart';
 import 'package:digiagriapp/org/digiagriapp/widgets/actions/toolbaractions.dart';
-import 'package:digiagriapp/org/digiagriapp/widgets/designs/DesignWidgetState.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/materials/MaterialWidgetState.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
 
-class FieldCultivarsViewAction extends AbstractToolbarAction {
+class FieldMaterialsViewAction extends AbstractToolbarAction {
   @override
   String getName() {
-    return "Cultivars";
+    return "Material";
   }
 
   @override
@@ -31,34 +31,34 @@ class FieldCultivarsViewAction extends AbstractToolbarAction {
 
         return widget;
       },
-      future: _getCultivars(
+      future: _getMaterials(
           context, projectState, selectionState.farm.id, selectionState.field!),
     );
   }
 
   /// Get the data from the server for a given [farmId] and [field] and generate
   /// all widgets from these.
-  Future<Widget> _getCultivars(BuildContext context,
+  Future<Widget> _getMaterials(BuildContext context,
       FemProjectState projectState, int farmId, Field field) async {
     var femApi = projectState.getFemApi();
     if (femApi == null) {
       return SmashUI.errorWidget("Unable to connect to the server.");
     }
 
-    var designList = await femApi.getDesigns(farmId, field.id);
+    var materialList = await femApi.getMaterials(farmId, field.id);
 
-    if (designList.isNotEmpty) {
-      List<Widget> designWidgets = [];
-      for (var design in designList!) {
-        var designCont = DesignWidget(farmId, field, design);
-        designWidgets.add(designCont);
+    if (materialList.isNotEmpty) {
+      List<Widget> materialWidgets = [];
+      for (var material in materialList!) {
+        var materialCont = MaterialWidget(farmId, field, material);
+        materialWidgets.add(materialCont);
       }
 
       return SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
-          children: designWidgets,
+          children: materialWidgets,
         ),
       );
     } else {

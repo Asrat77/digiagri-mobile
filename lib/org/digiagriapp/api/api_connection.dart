@@ -19,16 +19,16 @@ final _fieldImagesUrl = _fieldsUrl + '/images/';
 final _fieldPlantsUrl = _fieldsUrl + '/plants/{}';
 final _fieldWatersUrl = _fieldsUrl + '/waters/{}';
 final _fieldRowPlantsUrl = _fieldRowsUrl + '/plants/{}';
-final _fieldDesignsUrl = _fieldsUrl + '/designs/{}';
+final _fieldMaterialsUrl = _fieldsUrl + '/materials/{}';
 final _subfieldsUrl = _fieldsUrl + '/subfields/{}';
 final _subfieldWatersUrl = _subfieldsUrl + '/waters/{}';
 final _subfieldRowsUrl = _subfieldsUrl + '/rows/{}';
-final _rowDesignsUrl = _fieldRowsUrl + '/designs/{}';
+final _rowMaterialsUrl = _fieldRowsUrl + '/materials/{}';
 final _rowWatersUrl = _fieldRowsUrl + '/waters/{}';
 final _rowSubfieldWatersUrl = _subfieldRowsUrl + '/waters/{}';
 final _rowChartUrl = _fieldRowsUrl + '/chart/{}';
-final _plantFieldDesignsUrl = _fieldPlantsUrl + '/designs/{}';
-final _plantRowDesignsUrl = _fieldRowPlantsUrl + '/designs/{}';
+final _plantFieldMaterialsUrl = _fieldPlantsUrl + '/materials/{}';
+final _plantRowMaterialsUrl = _fieldRowPlantsUrl + '/materials/{}';
 final _plantChartUrl = _fieldPlantsUrl + '/chart/{}';
 final _remoteBands = _baseUrl + '/remote-bands/{}';
 final _farmRemoteSensors = _baseUrl + '/remote-sensors/{}';
@@ -477,12 +477,12 @@ class FemApi extends ApiUtils {
     }
   }
 
-  Future<List<DesignData>> getDesigns(farmId, fieldId,
-      {rowId, plantId, designId, Map<String, dynamic>? error}) async {
+  Future<List<MaterialData>> getMaterials(farmId, fieldId,
+      {rowId, plantId, materialId, Map<String, dynamic>? error}) async {
     String url;
     if (plantId != null) {
       if (rowId != null) {
-        url = _plantRowDesignsUrl.format([
+        url = _plantRowMaterialsUrl.format([
           apiVersion,
           farmId.toString(),
           fieldId.toString(),
@@ -491,7 +491,7 @@ class FemApi extends ApiUtils {
           ''
         ]);
       } else {
-        url = _plantFieldDesignsUrl.format([
+        url = _plantFieldMaterialsUrl.format([
           apiVersion,
           farmId.toString(),
           fieldId.toString(),
@@ -500,7 +500,7 @@ class FemApi extends ApiUtils {
         ]);
       }
     } else if (rowId != null) {
-      url = _rowDesignsUrl.format([
+      url = _rowMaterialsUrl.format([
         apiVersion,
         farmId.toString(),
         fieldId.toString(),
@@ -509,7 +509,7 @@ class FemApi extends ApiUtils {
       ]);
     } else {
       // TODO add subfield when they will be accessible
-      url = _fieldDesignsUrl
+      url = _fieldMaterialsUrl
           .format([apiVersion, farmId.toString(), fieldId.toString(), '']);
     }
 
@@ -517,18 +517,44 @@ class FemApi extends ApiUtils {
       url = url + "/";
     }
 
-    if (designId != null) {
-      url = url + designId.toString() + "/";
+    if (materialId != null) {
+      url = url + materialId.toString() + "/";
     }
-    dynamic designsList = await doGet(url, error: error);
-    if ((error != null && error.isNotEmpty) || designsList == null) {
-      return <DesignData>[];
+    dynamic materialsList = await doGet(url, error: error);
+    if ((error != null && error.isNotEmpty) || materialsList == null) {
+      return <MaterialData>[];
     }
-    if (designsList is List) {
-      return designsList.map((e) => DesignData()..populateFromMap(e)).toList();
+    if (materialsList is List) {
+      return materialsList
+          .map((e) => MaterialData()..populateFromMap(e))
+          .toList();
     } else {
-      return [DesignData()..populateFromMap(designsList)];
+      return [MaterialData()..populateFromMap(materialsList)];
     }
+  }
+
+  Future<void> postMaterial(farmId, fieldId, dataMap,
+      {Map<String, dynamic>? error}) async {
+    var url = _fieldMaterialsUrl
+        .format([apiVersion, farmId.toString(), fieldId.toString(), ""]);
+    if (!url.endsWith("/")) {
+      url = url + "/";
+    }
+    await doPost(url, dataMap, error: error);
+  }
+
+  Future<void> putMaterial(farmId, fieldId, materialId, dataMap,
+      {Map<String, dynamic>? error}) async {
+    var url = _fieldMaterialsUrl.format([
+      apiVersion,
+      farmId.toString(),
+      fieldId.toString(),
+      materialId.toString()
+    ]);
+    if (!url.endsWith("/")) {
+      url = url + "/";
+    }
+    await doPut(url, dataMap, error: error);
   }
 
   Future<List<IrrigationData>> getIrrigations(farmId, fieldId,

@@ -117,7 +117,7 @@ class Farm extends SerializableObj<Farm> {
 class Field extends SerializableObj<Field> {
   late int id;
   late String name;
-  late List<dynamic> design;
+  late List<dynamic> material;
   late String currentCulti;
   late int parentFarmName;
   late int? soil;
@@ -137,7 +137,7 @@ class Field extends SerializableObj<Field> {
     if (id != null) {
       this.id = id;
       name = map["name"] ?? "No Name";
-      design = map["design"] ?? [];
+      material = map["material"] ?? [];
       currentCulti = map["current_culti"] ?? "No cultivation";
       soil = map["soil"] ?? null;
       parentFarmName = map["farm"] ?? "No parent farm set.";
@@ -172,7 +172,7 @@ class Field extends SerializableObj<Field> {
     return {
       "id": id,
       "name": name,
-      "design": design,
+      "material": material,
       "current_culti": currentCulti,
       "soil": soil,
       "farm": parentFarmName,
@@ -189,7 +189,7 @@ class Field extends SerializableObj<Field> {
 class SubField extends SerializableObj<SubField> {
   late int id;
   late String name;
-  late List<dynamic> design;
+  late List<dynamic> material;
   late String currentCulti;
   late int parentFieldName;
   late GeoJSONPolygon geom;
@@ -207,7 +207,7 @@ class SubField extends SerializableObj<SubField> {
     if (id != null) {
       this.id = id;
       name = map["name"] ?? "No Name";
-      design = map["design"] ?? [];
+      material = map["material"] ?? [];
       currentCulti = map["current_culti"] ?? "No cultivation";
       parentFieldName = map["field"];
       irrigation = map["irrigation"] ?? [];
@@ -240,7 +240,7 @@ class SubField extends SerializableObj<SubField> {
     return {
       "id": id,
       "name": name,
-      "design": design,
+      "material": material,
       "current_culti": currentCulti,
       "farm": parentFieldName,
       "geom": geom.toJSON(),
@@ -255,7 +255,7 @@ class SubField extends SerializableObj<SubField> {
 class FieldRow extends SerializableObj<FieldRow> {
   late int id;
   late String name;
-  List<dynamic>? design;
+  List<dynamic>? material;
   String? currentCulti;
   int? parentFieldName;
   GeoJSONLineString? geom;
@@ -272,7 +272,7 @@ class FieldRow extends SerializableObj<FieldRow> {
     if (id != null) {
       this.id = id;
       name = map["name"] ?? "No Name";
-      design = map["design"] ?? [];
+      material = map["material"] ?? [];
       currentCulti = map["current_culti"] ?? "No cultivation";
       parentFieldName = map["field"];
       irrigation = map["irrigation"] ?? [];
@@ -301,7 +301,7 @@ class FieldRow extends SerializableObj<FieldRow> {
       "id": id,
       "name": name,
       "field": parentFieldName,
-      "design": design,
+      "material": material,
       "current_culti": currentCulti,
       "geom": geom?.toJSON(),
       "stats": statsMap,
@@ -314,7 +314,7 @@ class FieldRow extends SerializableObj<FieldRow> {
 class FieldPlant extends SerializableObj<FieldPlant> {
   int? id;
   String? name;
-  List<dynamic>? design;
+  List<dynamic>? material;
   String? currentCulti;
   int? parentFieldName;
   int? parentRowName;
@@ -334,7 +334,7 @@ class FieldPlant extends SerializableObj<FieldPlant> {
     if (id != null) {
       this.id = id;
       name = map["name"] ?? "No Name";
-      design = map["design"] ?? [];
+      material = map["material"] ?? [];
       currentCulti = map["current_culti"] ?? "No cultivation";
       parentFieldName = map["field"];
       parentRowName = map["row"] ?? null;
@@ -367,7 +367,7 @@ class FieldPlant extends SerializableObj<FieldPlant> {
       "name": name,
       "field": parentFieldName,
       "row": parentRowName,
-      "design": design,
+      "material": material,
       "current_culti": currentCulti,
       "block": block,
       "position": position,
@@ -410,7 +410,7 @@ class ChartData extends SerializableObj<ChartData> {
   }
 }
 
-class DesignData extends SerializableObj<DesignData> {
+class MaterialData extends SerializableObj<MaterialData> {
   late int id;
   late String start;
   String? end;
@@ -432,7 +432,7 @@ class DesignData extends SerializableObj<DesignData> {
   }
 
   @override
-  DesignData populateFromMap(map) {
+  MaterialData populateFromMap(map) {
     id = map["id"];
     start = map["start"];
     end = map["end"];

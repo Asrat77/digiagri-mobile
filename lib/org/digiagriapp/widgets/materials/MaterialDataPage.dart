@@ -10,11 +10,11 @@ import 'package:smashlibs/smashlibs.dart';
 ///
 /// This includes the map and info parts and the charts available from the
 /// downloaded data.
-class DesignDataPage extends StatefulWidget {
-  const DesignDataPage(
+class MaterialDataPage extends StatefulWidget {
+  const MaterialDataPage(
     this.farmId,
     this.field,
-    this.designId, {
+    this.materialId, {
     Key? key,
     this.plant,
     this.row,
@@ -22,15 +22,15 @@ class DesignDataPage extends StatefulWidget {
   }) : super(key: key);
   final int farmId;
   final Field field;
-  final int designId;
+  final int materialId;
   final FieldPlant? plant;
   final FieldRow? row;
 
   @override
-  State<DesignDataPage> createState() => _DesignDataPageState();
+  State<MaterialDataPage> createState() => _MaterialDataPageState();
 }
 
-class _DesignDataPageState extends State<DesignDataPage> {
+class _MaterialDataPageState extends State<MaterialDataPage> {
   late bool _isLandscape;
   List<ChartData>? dataList;
 
@@ -62,18 +62,18 @@ class _DesignDataPageState extends State<DesignDataPage> {
             child: widget,
           );
         },
-        future: _getDesignData(
+        future: _getMaterialData(
           context,
           projectState,
           widget.farmId,
           widget.field,
-          widget.designId,
+          widget.materialId,
           widget.row,
           widget.plant,
         ),
       );
     }
-    var title = "Desing for ";
+    var title = "Material for ";
     if (widget.plant != null) {
       title += "plant ${widget.plant?.name}";
     } else if (widget.row != null) {
@@ -95,12 +95,12 @@ class _DesignDataPageState extends State<DesignDataPage> {
 
   /// Get the data from the server for a given [farmId] and [field] and generate
   /// all widgets from these.
-  Future<Widget> _getDesignData(
+  Future<Widget> _getMaterialData(
       BuildContext context,
       FemProjectState projectState,
       int farmId,
       Field field,
-      int designId,
+      int materialId,
       FieldRow? row,
       FieldPlant? plant) async {
     List<Widget> widgets = [];
@@ -109,17 +109,17 @@ class _DesignDataPageState extends State<DesignDataPage> {
       return SmashUI.errorWidget("Unable to connect to the server.");
     }
 
-    List<DesignData> design = await femApi.getDesigns(farmId, field.id,
-        designId: designId, rowId: row?.id, plantId: plant?.id);
+    List<MaterialData> material = await femApi.getMaterials(farmId, field.id,
+        materialId: materialId, rowId: row?.id, plantId: plant?.id);
     // widgets.add(Padding(
     //   padding: const EdgeInsets.all(15.0),
     //   child: FemUI.getTitle("Plant: ${plant?.name} (${plant?.id})"),
     // ));
-    if (design.length > 1) {
+    if (material.length > 1) {
       return SmashUI.errorWidget(
-          "Problem to get info for cultivation $designId");
+          "Problem to get info for cultivation $materialId");
     }
-    var cultivar = design[0];
+    var cultivar = material[0];
 
     var infoList = [
       //["Parent Farm", row., MdiIcons.formatTitle],

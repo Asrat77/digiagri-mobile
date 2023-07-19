@@ -1,30 +1,30 @@
 import 'package:digiagriapp/org/digiagriapp/api/models.dart';
 import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
-import 'package:digiagriapp/org/digiagriapp/widgets/designs/DesignDataPage.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/materials/MaterialDataPage.dart';
 import 'package:flutter/material.dart';
 import 'package:smashlibs/smashlibs.dart';
 
-class DesignWidget extends StatefulWidget {
+class MaterialWidget extends StatefulWidget {
   final int farmId;
   final Field field;
-  final DesignData design;
+  final MaterialData material;
   final FieldRow? row;
   final FieldPlant? plant;
-  const DesignWidget(
+  const MaterialWidget(
     this.farmId,
     this.field,
-    this.design, {
+    this.material, {
     Key? key,
     this.row,
     this.plant,
   }) : super(key: key);
 
   @override
-  State<DesignWidget> createState() => _DesignWidgetState();
+  State<MaterialWidget> createState() => _MaterialWidgetState();
 }
 
-class _DesignWidgetState extends State<DesignWidget> {
+class _MaterialWidgetState extends State<MaterialWidget> {
   List<Widget> statsWidgets = [];
   late String title;
   late String subtitle;
@@ -33,21 +33,21 @@ class _DesignWidgetState extends State<DesignWidget> {
   late int farmId;
   late int fieldId;
   late Field field;
-  late DesignData design;
+  late MaterialData material;
   late FieldRow? row;
   late FieldPlant? plant;
 
   @override
   void initState() {
-    title = "${widget.design.specie} ${widget.design.variety}";
-    subtitle = "${widget.design.start} ";
-    if (widget.design.end != null) {
-      subtitle += " ${widget.design.end}";
+    title = "${widget.material.specie} ${widget.material.variety}";
+    subtitle = "${widget.material.start} ";
+    if (widget.material.end != null) {
+      subtitle += " ${widget.material.end}";
     }
     farmId = widget.farmId;
     field = widget.field;
     fieldId = field.id;
-    design = widget.design;
+    material = widget.material;
     row = widget.row;
     plant = widget.plant;
   }
@@ -90,10 +90,10 @@ class _DesignWidgetState extends State<DesignWidget> {
                   Navigator.push(
                       context,
                       MaterialPageRoute(
-                          builder: (context) => DesignDataPage(
+                          builder: (context) => MaterialDataPage(
                                 farmId,
                                 field,
-                                design.id,
+                                material.id,
                                 plant: plant,
                                 row: row,
                               )));

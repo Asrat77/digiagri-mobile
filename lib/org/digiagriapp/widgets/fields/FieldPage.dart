@@ -3,7 +3,7 @@ import 'package:digiagriapp/org/digiagriapp/core/FemForms.dart';
 import 'package:digiagriapp/org/digiagriapp/core/models.dart';
 import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
 import 'package:digiagriapp/org/digiagriapp/widgets/actions/FieldChartsViewAction.dart';
-import 'package:digiagriapp/org/digiagriapp/widgets/actions/FieldCultivarsViewAction.dart';
+import 'package:digiagriapp/org/digiagriapp/widgets/actions/FieldMaterialsViewAction.dart';
 import 'package:digiagriapp/org/digiagriapp/widgets/actions/FieldInfoViewAction.dart';
 import 'package:digiagriapp/org/digiagriapp/widgets/actions/FieldIrrigationsViewAction.dart';
 import 'package:digiagriapp/org/digiagriapp/widgets/actions/GenericListViewAction.dart';
@@ -30,14 +30,14 @@ class _FieldPageState extends State<FieldPage> {
   List<ChartData>? dataList;
   List<ChartData>? remoteList;
   List<IrrigationData>? irriList;
-  List<DesignData>? designList;
+  List<MaterialData>? materialList;
   List<bool> expansionPanelItemIsOpenList = [];
 
   var actionsList = <AbstractToolbarAction>[
     FieldInfoViewAction(),
     FieldChartsViewAction(),
     // FieldRowsViewAction(),
-    FieldCultivarsViewAction(),
+    FieldMaterialsViewAction(),
     FieldIrrigationsViewAction(),
     // FieldPlantsViewAction(),
     GenericListViewAction(FemFormNames.SUBFIELD),
