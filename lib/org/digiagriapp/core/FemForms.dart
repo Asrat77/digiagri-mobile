@@ -20,7 +20,7 @@ class FemFormNames {
   static final ROWS = "Row";
   static final ROWS_LIST = "Row_list";
   static final SUBFIELD = "SubField";
-  static final SUBFIELD_LIST = "Subfield_list";
+  static final SUBFIELD_LIST = "SubField_list";
   static final MACHINERYS = "Machinery";
   static final MATERIAL = "Material";
 }
