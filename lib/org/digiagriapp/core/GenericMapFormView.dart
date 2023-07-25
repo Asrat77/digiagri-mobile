@@ -13,14 +13,14 @@ import 'package:smashlibs/smashlibs.dart';
 
 import 'DataFunctions.dart';
 
-class GenericFormView extends StatefulWidget {
+class GenericMapFormView extends StatefulWidget {
   final String dataTypeName;
   final String title;
   final int id;
   final bool canEdit;
   final bool editMode;
   final bool doScaffold;
-  GenericFormView(this.dataTypeName, this.id,
+  GenericMapFormView(this.dataTypeName, this.id,
       {Key? key,
       this.title = "",
       this.canEdit = true,
@@ -29,11 +29,11 @@ class GenericFormView extends StatefulWidget {
       : super(key: key);
 
   @override
-  State<GenericFormView> createState() =>
-      _GenericFormViewState(dataTypeName, editMode);
+  State<GenericMapFormView> createState() =>
+      _GenericMapFormViewState(dataTypeName, editMode);
 }
 
-class _GenericFormViewState extends State<GenericFormView> {
+class _GenericMapFormViewState extends State<GenericMapFormView> {
   bool _editMode;
   String _dataTypeName;
   Key _refreshKey = UniqueKey();
@@ -41,7 +41,7 @@ class _GenericFormViewState extends State<GenericFormView> {
   late FemFormHelper formHelper;
   var _data;
 
-  _GenericFormViewState(this._dataTypeName, this._editMode) {
+  _GenericMapFormViewState(this._dataTypeName, this._editMode) {
     formHelper = FemFormHelper(_dataTypeName);
   }
 

@@ -1,6 +1,6 @@
 import 'package:digiagriapp/org/digiagriapp/api/models.dart';
 import 'package:digiagriapp/org/digiagriapp/core/DataFunctions.dart';
-import 'package:digiagriapp/org/digiagriapp/core/GenericFormView.dart';
+import 'package:digiagriapp/org/digiagriapp/core/GenericMapFormView.dart';
 import 'package:digiagriapp/org/digiagriapp/core/FemForms.dart';
 import 'package:digiagriapp/org/digiagriapp/core/models.dart';
 import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
@@ -125,7 +125,7 @@ class _GenericListRowState extends State<GenericListRow> {
                   color: FemColors.mainDecorations,
                   textAlign: TextAlign.center),
               subtitle: SizedBox(
-                  child: GenericFormView(
+                  child: GenericMapFormView(
                     FemFormNames.FIELDS_LIST,
                     widget.thisId,
                     doScaffold: false,
@@ -141,7 +141,7 @@ class _GenericListRowState extends State<GenericListRow> {
                   color: FemColors.mainDecorations,
                   textAlign: TextAlign.center),
               subtitle: SizedBox(
-                  child: GenericFormView(
+                  child: GenericMapFormView(
                     FemFormNames.SUBFIELD_LIST,
                     widget.thisId,
                     doScaffold: false,
@@ -157,7 +157,7 @@ class _GenericListRowState extends State<GenericListRow> {
                   color: FemColors.mainDecorations,
                   textAlign: TextAlign.center),
               subtitle: SizedBox(
-                  child: GenericFormView(
+                  child: GenericMapFormView(
                     FemFormNames.ROWS_LIST,
                     widget.thisId,
                     doScaffold: false,
@@ -173,7 +173,7 @@ class _GenericListRowState extends State<GenericListRow> {
                   color: FemColors.mainDecorations,
                   textAlign: TextAlign.center),
               subtitle: SizedBox(
-                  child: GenericFormView(
+                  child: GenericMapFormView(
                     FemFormNames.PLANTS_LIST,
                     widget.thisId,
                     doScaffold: false,
@@ -233,7 +233,7 @@ class _GenericListRowState extends State<GenericListRow> {
                   Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => GenericFormView(ffn, thisId),
+                        builder: (context) => GenericMapFormView(ffn, thisId),
                       ));
                 },
                 icon: const Icon(MdiIcons.play))

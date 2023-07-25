@@ -2,7 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dart_jts/dart_jts.dart' as JTS;
 import 'package:digiagriapp/org/digiagriapp/api/api_connection.dart';
 import 'package:digiagriapp/org/digiagriapp/api/models.dart';
-import 'package:digiagriapp/org/digiagriapp/core/GenericFormView.dart';
+import 'package:digiagriapp/org/digiagriapp/core/GenericMapFormView.dart';
 import 'package:digiagriapp/org/digiagriapp/core/gps_position_plugin.dart';
 import 'package:digiagriapp/org/digiagriapp/core/models.dart';
 import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
@@ -201,7 +201,7 @@ class FieldInfoViewAction extends AbstractToolbarAction {
                             Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (context) => GenericFormView(
+                                  builder: (context) => GenericMapFormView(
                                       FemFormNames.PLANTS, plant.id!),
                                 ));
                           },
