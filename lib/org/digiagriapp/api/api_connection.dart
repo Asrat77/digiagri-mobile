@@ -597,7 +597,7 @@ class FemApi extends ApiUtils {
     if (plantId != null) {
       if (rowId != null) {
         if (subfieldId != null) {
-          url = _subfieldRowsPlantsUrl.format([
+          url = _plantSubfieldRowOperationUrl.format([
             apiVersion,
             farmId.toString(),
             fieldId.toString(),
@@ -607,7 +607,7 @@ class FemApi extends ApiUtils {
             ''
           ]);
         } else {
-          url = _plantRowMaterialsUrl.format([
+          url = _plantFieldRowOperationUrl.format([
             apiVersion,
             farmId.toString(),
             fieldId.toString(),
@@ -618,7 +618,7 @@ class FemApi extends ApiUtils {
         }
       } else {
         if (subfieldId != null) {
-          url = _rowSubfieldOperationUrl.format([
+          url = _plantSubfieldOperationUrl.format([
             apiVersion,
             farmId.toString(),
             fieldId.toString(),
@@ -627,7 +627,7 @@ class FemApi extends ApiUtils {
             '',
           ]);
         } else {
-          url = _plantFieldMaterialsUrl.format([
+          url = _plantFieldOperationUrl.format([
             apiVersion,
             farmId.toString(),
             fieldId.toString(),
