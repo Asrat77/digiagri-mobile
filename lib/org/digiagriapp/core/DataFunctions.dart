@@ -17,6 +17,7 @@ class DataFunctions {
     FemFormNames.PLANTS_LIST: getPlantsFunction,
     FemFormNames.SUBFIELD_LIST: getSubfieldsFunction,
     FemFormNames.MATERIAL: getMaterialsFunction,
+    FemFormNames.OPERATION: getOperationsFunction,
   };
   static final DATA_CREATOR_FUNCTION = {
     FemFormNames.PLANTS: createPlantFunction,
@@ -25,6 +26,7 @@ class DataFunctions {
     FemFormNames.FIELDS: createFieldFunction,
     FemFormNames.SUBFIELD: createSubfieldFunction,
     FemFormNames.MATERIAL: createMaterialFunction,
+    FemFormNames.OPERATION: createOperationFunction,
   };
   static final DATA_UPLOAD_FUNCTION = {
     FemFormNames.PLANTS: uploadPlantFunction,
@@ -33,6 +35,7 @@ class DataFunctions {
     FemFormNames.FIELDS: uploadFieldFunction,
     FemFormNames.SUBFIELD: uploadSubfieldFunction,
     FemFormNames.MATERIAL: uploadMaterialFunction,
+    FemFormNames.OPERATION: uploadOperationFunction,
   };
 
   static void setUrlSubstitutions(FemSelectionState selectionState) {
@@ -97,6 +100,36 @@ class DataFunctions {
           error: errorMap);
     } else {
       await femApi.putMachinery(selectionState.farm.id, machineryId, dataMap,
+          error: errorMap);
+    }
+    if (errorMap.isNotEmpty) {
+      return errorMap['error'] ?? "Machinery upload error";
+    }
+
+    return null;
+  }
+
+  static Future<String?> uploadOperationFunction(BuildContext context,
+      int operationId, Map<String, dynamic> dataMap) async {
+    FemProjectState projectState =
+        Provider.of<FemProjectState>(context, listen: false);
+    FemSelectionState selectionState =
+        Provider.of<FemSelectionState>(context, listen: false);
+
+    var femApi = projectState.getFemApi();
+    if (femApi == null) {
+      return "Unable to connect to the server.";
+    }
+
+    Map<String, dynamic> errorMap = {};
+    if (operationId == -1) {
+      // a new plant is uploaded, remove the id, it will be server generated
+      dataMap.remove('id');
+
+      await femApi.postMachinery(selectionState.farm.id, dataMap,
+          error: errorMap);
+    } else {
+      await femApi.putMachinery(selectionState.farm.id, operationId, dataMap,
           error: errorMap);
     }
     if (errorMap.isNotEmpty) {
@@ -229,6 +262,11 @@ class DataFunctions {
     return sfield.toMap();
   }
 
+  static dynamic createOperationFunction() {
+    Operation ope = Operation();
+    return ope.toMap();
+  }
+
   /// Get rows. If a single is asked, a [SerializableObj] is returned,
   /// else, a list of it.
   static Future<dynamic> getRowsFunction(BuildContext context,
@@ -311,6 +349,34 @@ class DataFunctions {
       return machinerys[0];
     } else {
       return machinerys;
+    }
+  }
+
+  static Future<dynamic> getOperationsFunction(BuildContext context,
+      [int? operationId]) async {
+    FemProjectState projectState =
+        Provider.of<FemProjectState>(context, listen: false);
+    FemSelectionState selectionState =
+        Provider.of<FemSelectionState>(context, listen: false);
+
+    var femApi = projectState.getFemApi();
+    if (femApi == null) {
+      return SmashUI.errorWidget("Unable to connect to the server.");
+    }
+
+    List<Operation> operations = await femApi.getOperation(
+        selectionState.farm.id, selectionState.field?.id,
+        operationId: operationId);
+    if (operationId != null && operations.length != 1) {
+      return SmashUI.errorWidget(
+          "Unable to retrieve operation of id ${operationId}");
+    }
+
+    setUrlSubstitutions(selectionState);
+    if (operationId != null) {
+      return operations[0];
+    } else {
+      return operations;
     }
   }
 

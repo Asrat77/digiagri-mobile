@@ -20,15 +20,24 @@ final _fieldPlantsUrl = _fieldsUrl + '/plants/{}';
 final _fieldWatersUrl = _fieldsUrl + '/waters/{}';
 final _fieldRowPlantsUrl = _fieldRowsUrl + '/plants/{}';
 final _fieldMaterialsUrl = _fieldsUrl + '/materials/{}';
+final _fieldOperationsUrl = _fieldsUrl + '/operations/{}';
 final _subfieldsUrl = _fieldsUrl + '/subfields/{}';
 final _subfieldWatersUrl = _subfieldsUrl + '/waters/{}';
 final _subfieldRowsUrl = _subfieldsUrl + '/rows/{}';
+final _subfieldPlantsUrl = _subfieldsUrl + '/plants/{}';
+final _subfieldRowsPlantsUrl = _subfieldRowsUrl + '/plants/{}';
+final _subfieldOperationUrl = _subfieldsUrl + '/operations/{}';
 final _rowMaterialsUrl = _fieldRowsUrl + '/materials/{}';
 final _rowWatersUrl = _fieldRowsUrl + '/waters/{}';
 final _rowSubfieldWatersUrl = _subfieldRowsUrl + '/waters/{}';
 final _rowChartUrl = _fieldRowsUrl + '/chart/{}';
+final _rowOperationUrl = _fieldRowsUrl + '/operations/{}';
+final _rowSubfieldOperationUrl = _subfieldRowsUrl + '/operations/{}';
 final _plantFieldMaterialsUrl = _fieldPlantsUrl + '/materials/{}';
 final _plantRowMaterialsUrl = _fieldRowPlantsUrl + '/materials/{}';
+final _plantSubfieldRowOperationUrl = _subfieldRowsPlantsUrl + '/operations/{}';
+final _plantSubfieldOperationUrl = _subfieldPlantsUrl + '/operations/{}';
+final _plantFieldOperationUrl = _fieldPlantsUrl + '/operations/{}';
 final _plantChartUrl = _fieldPlantsUrl + '/chart/{}';
 final _remoteBands = _baseUrl + '/remote-bands/{}';
 final _farmRemoteSensors = _baseUrl + '/remote-sensors/{}';
@@ -477,6 +486,11 @@ class FemApi extends ApiUtils {
     }
   }
 
+  /// Get the list of material for a field, row, plant, from the server.
+  ///
+  /// If [error] contains something after the call, then something went wrong, and the
+  /// key "error" can be used to get a message for the user.
+  /// TODO add subfield
   Future<List<MaterialData>> getMaterials(farmId, fieldId,
       {rowId, plantId, materialId, Map<String, dynamic>? error}) async {
     String url;
@@ -557,6 +571,139 @@ class FemApi extends ApiUtils {
     await doPut(url, dataMap, error: error);
   }
 
+  /// Get the list of material for a field, row, plant, from the server.
+  ///
+  /// If [error] contains something after the call, then something went wrong, and the
+  /// key "error" can be used to get a message for the user.
+  /// TODO add subfield
+  Future<List<Operation>> getOperation(farmId, fieldId,
+      {subfieldId,
+      rowId,
+      plantId,
+      operationId,
+      Map<String, dynamic>? error}) async {
+    String url;
+
+    if (plantId != null) {
+      if (rowId != null) {
+        if (subfieldId != null) {
+          url = _subfieldRowsPlantsUrl.format([
+            apiVersion,
+            farmId.toString(),
+            fieldId.toString(),
+            subfieldId.toString(),
+            rowId.toString(),
+            plantId.toString(),
+            ''
+          ]);
+        } else {
+          url = _plantRowMaterialsUrl.format([
+            apiVersion,
+            farmId.toString(),
+            fieldId.toString(),
+            rowId.toString(),
+            plantId.toString(),
+            ''
+          ]);
+        }
+      } else {
+        if (subfieldId != null) {
+          url = _rowSubfieldOperationUrl.format([
+            apiVersion,
+            farmId.toString(),
+            fieldId.toString(),
+            subfieldId.toString(),
+            rowId.toString(),
+            '',
+          ]);
+        } else {
+          url = _plantFieldMaterialsUrl.format([
+            apiVersion,
+            farmId.toString(),
+            fieldId.toString(),
+            plantId.toString(),
+            ''
+          ]);
+        }
+      }
+    } else if (rowId != null) {
+      if (subfieldId != null) {
+        url = _rowSubfieldOperationUrl.format([
+          apiVersion,
+          farmId.toString(),
+          fieldId.toString(),
+          subfieldId.toString(),
+          rowId.toString(),
+          ''
+        ]);
+      } else {
+        url = _rowOperationUrl.format([
+          apiVersion,
+          farmId.toString(),
+          fieldId.toString(),
+          rowId.toString(),
+          ''
+        ]);
+      }
+    } else if (subfieldId != null) {
+      url = _subfieldOperationUrl.format([
+        apiVersion,
+        farmId.toString(),
+        fieldId.toString(),
+        subfieldId.toString(),
+        ''
+      ]);
+    } else {
+      url = _fieldOperationsUrl
+          .format([apiVersion, farmId.toString(), fieldId.toString(), '']);
+    }
+
+    if (!url.endsWith("/")) {
+      url = url + "/";
+    }
+
+    if (operationId != null) {
+      url = url + operationId.toString() + "/";
+    }
+    dynamic operationList = await doGet(url, error: error);
+    if ((error != null && error.isNotEmpty) || operationList == null) {
+      return <Operation>[];
+    }
+    if (operationList is List) {
+      return operationList.map((e) => Operation()..populateFromMap(e)).toList();
+    } else {
+      return [Operation()..populateFromMap(operationList)];
+    }
+  }
+
+  Future<void> postOperation(farmId, fieldId, dataMap,
+      {Map<String, dynamic>? error}) async {
+    var url = _fieldMaterialsUrl
+        .format([apiVersion, farmId.toString(), fieldId.toString(), ""]);
+    if (!url.endsWith("/")) {
+      url = url + "/";
+    }
+    await doPost(url, dataMap, error: error);
+  }
+
+  Future<void> putOperation(farmId, fieldId, operationId, dataMap,
+      {Map<String, dynamic>? error}) async {
+    var url = _fieldMaterialsUrl.format([
+      apiVersion,
+      farmId.toString(),
+      fieldId.toString(),
+      operationId.toString()
+    ]);
+    if (!url.endsWith("/")) {
+      url = url + "/";
+    }
+    await doPut(url, dataMap, error: error);
+  }
+
+  /// Get the list of irrigation for a field, subfield, row from the server.
+  ///
+  /// If [error] contains something after the call, then something went wrong, and the
+  /// key "error" can be used to get a message for the user.
   Future<List<IrrigationData>> getIrrigations(farmId, fieldId,
       {subfieldId, rowId, irrigationId, Map<String, dynamic>? error}) async {
     String url;
@@ -616,6 +763,10 @@ class FemApi extends ApiUtils {
     }
   }
 
+  /// Get the list of rows for a field from the server.
+  ///
+  /// If [error] contains something after the call, then something went wrong, and the
+  /// key "error" can be used to get a message for the user.
   Future<List<RemoteBandData>> getRemoteBands(
       {sensorId, Map<String, dynamic>? error}) async {
     String url;
@@ -666,6 +817,12 @@ class FemApi extends ApiUtils {
     }
   }
 
+  /// Get the list of machinaries for a field from the server.
+  /// Add new machinery to the server
+  /// Update an existing machinery
+  ///
+  /// If [error] contains something after the call, then something went wrong, and the
+  /// key "error" can be used to get a message for the user.
   Future<List<Machinery>> getMachinerys(farmId,
       {machineryId, Map<String, dynamic>? error}) async {
     String url;

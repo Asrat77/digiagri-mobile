@@ -1,6 +1,7 @@
 import 'package:digiagriapp/org/digiagriapp/api/models.dart';
 import 'package:digiagriapp/org/digiagriapp/core/DataFunctions.dart';
 import 'package:digiagriapp/org/digiagriapp/core/GenericMapFormView.dart';
+import 'package:digiagriapp/org/digiagriapp/core/GenericFormView.dart';
 import 'package:digiagriapp/org/digiagriapp/core/FemForms.dart';
 import 'package:digiagriapp/org/digiagriapp/core/models.dart';
 import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
@@ -101,6 +102,7 @@ class _GenericListRowState extends State<GenericListRow> {
   late String thisLabel;
   late String ffn;
   late Widget exp_widget;
+  late IconButton icon;
 
   @override
   void initState() {
@@ -115,6 +117,7 @@ class _GenericListRowState extends State<GenericListRow> {
     _screenWidth = ScreenUtilities.getWidth(context);
     _isLargeScreen = ScreenUtilities.isLargeScreen(context);
     var imagesWidth = _screenWidth / FemUI.IMAGES_WIDTH_PERC;
+    bool geometries = true;
     if (ffn == "Field") {
       exp_widget = Expanded(
           flex: 3,
@@ -180,6 +183,7 @@ class _GenericListRowState extends State<GenericListRow> {
                   ),
                   height: 300)));
     } else {
+      geometries = false;
       exp_widget = Expanded(
         flex: 3,
         child: ListTile(
@@ -196,6 +200,31 @@ class _GenericListRowState extends State<GenericListRow> {
         ),
       );
     }
+    if (geometries == true) {
+      icon = IconButton(
+          iconSize: imagesWidth / 2.0,
+          color: FemColors.mainDecorations,
+          onPressed: () async {
+            Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => GenericMapFormView(ffn, thisId),
+                ));
+          },
+          icon: const Icon(MdiIcons.play));
+    } else {
+      icon = IconButton(
+          iconSize: imagesWidth / 2.0,
+          color: FemColors.mainDecorations,
+          onPressed: () async {
+            Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => GenericFormView(ffn, thisId),
+                ));
+          },
+          icon: const Icon(MdiIcons.play));
+    }
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5.0),
       child: Container(
@@ -209,7 +238,7 @@ class _GenericListRowState extends State<GenericListRow> {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: <Widget>[
             exp_widget,
-
+            icon
             // if (_isLargeScreen)
             //   if (statsWidgets.isNotEmpty)
             //     Expanded(
@@ -226,17 +255,6 @@ class _GenericListRowState extends State<GenericListRow> {
             //         ),
             //       ),
             //     ),
-            IconButton(
-                iconSize: imagesWidth / 2.0,
-                color: FemColors.mainDecorations,
-                onPressed: () async {
-                  Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => GenericMapFormView(ffn, thisId),
-                      ));
-                },
-                icon: const Icon(MdiIcons.play))
           ],
         ),
       ),

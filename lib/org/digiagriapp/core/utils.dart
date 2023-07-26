@@ -1,6 +1,7 @@
 // ignore_for_file: constant_identifier_names
 
 import 'dart:io';
+import 'dart:collection';
 
 import 'package:digiagriapp/org/digiagriapp/api/api_connection.dart';
 import 'package:digiagriapp/org/digiagriapp/core/FemForms.dart';
@@ -402,5 +403,20 @@ Uri urlHttp(base, url, parameters) {
     return Uri.http(base!, url, parameters);
   } else {
     return Uri.http(base!, url);
+  }
+}
+
+class ExtendableList<E> extends ListBase<E> {
+  final List<E> l = [];
+  ExtendableList();
+
+  void set length(int newLength) {
+    l.length = newLength;
+  }
+
+  int get length => l.length;
+  E operator [](int index) => l[index];
+  void operator []=(int index, E value) {
+    l[index] = value;
   }
 }

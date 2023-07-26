@@ -40,6 +40,7 @@ class _FieldPageState extends State<FieldPage> {
     FieldMaterialsViewAction(),
     FieldIrrigationsViewAction(),
     // FieldPlantsViewAction(),
+    GenericListViewAction(FemFormNames.OPERATION),
     GenericListViewAction(FemFormNames.SUBFIELD),
     GenericListViewAction(FemFormNames.ROWS),
     GenericListViewAction(FemFormNames.PLANTS),

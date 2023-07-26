@@ -1,0 +1,184 @@
+import 'package:dart_jts/dart_jts.dart' as JTS;
+import 'package:digiagriapp/org/digiagriapp/core/FemForms.dart';
+import 'package:digiagriapp/org/digiagriapp/core/gps_position_plugin.dart';
+import 'package:digiagriapp/org/digiagriapp/core/models.dart';
+import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_map/plugin_api.dart';
+import 'package:geojson_vi/geojson_vi.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
+import 'package:provider/provider.dart';
+import 'package:smashlibs/smashlibs.dart';
+
+import 'DataFunctions.dart';
+
+class GenericFormView extends StatefulWidget {
+  final String dataTypeName;
+  final String title;
+  final int id;
+  final bool canEdit;
+  final bool editMode;
+  final bool doScaffold;
+  GenericFormView(this.dataTypeName, this.id,
+      {Key? key,
+      this.title = "",
+      this.canEdit = true,
+      this.editMode = false,
+      this.doScaffold = true})
+      : super(key: key);
+
+  @override
+  State<GenericFormView> createState() =>
+      _GenericFormViewState(dataTypeName, editMode);
+}
+
+class _GenericFormViewState extends State<GenericFormView> {
+  bool _editMode;
+  String _dataTypeName;
+  Key _refreshKey = UniqueKey();
+
+  late FemFormHelper formHelper;
+  var _data;
+
+  _GenericFormViewState(this._dataTypeName, this._editMode) {
+    formHelper = FemFormHelper(_dataTypeName);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    var mainWidget = FutureBuilder(
+      future: getData(),
+      // initialData: InitialData,
+      builder: (BuildContext context, AsyncSnapshot snapshot) {
+        if (snapshot.hasError) {
+          return SmashUI.errorWidget(snapshot.error.toString());
+        } else if (snapshot.connectionState == ConnectionState.none ||
+            snapshot.data == null) {
+          return SmashCircularProgress(label: "Loading data...");
+        }
+
+        Widget widget = snapshot.data! as Widget;
+
+        return widget;
+      },
+    );
+
+    String title = widget.title;
+    if (title.isEmpty) {
+      if (widget.id == -1) {
+        title = "${widget.dataTypeName} - create new";
+      } else {
+        title = "${widget.dataTypeName} - id: ${widget.id}";
+      }
+    }
+
+    var fab = null;
+    var fabLoc = null;
+    if (widget.canEdit) {
+      fab = FloatingActionButton(
+        onPressed: () async {
+          _editMode = !_editMode;
+          if (!_editMode) {
+            // save the data
+            _data = formHelper.getFormChangedData();
+            _refreshKey = UniqueKey();
+            // print("EXITING DATA");
+            // print(_data);
+
+            var uploadFunction =
+                DataFunctions.DATA_UPLOAD_FUNCTION[widget.dataTypeName];
+            String? error = await uploadFunction!(context, widget.id, _data);
+
+            if (error != null) {
+              SmashDialogs.showErrorDialog(context, error);
+            } else {
+              // trigger list reload
+              FemGenericListHandler provider =
+                  Provider.of<FemGenericListHandler>(context, listen: false);
+              Navigator.pop(context);
+              provider.reloadList();
+            }
+          } else {
+            setState(() {});
+          }
+        },
+        tooltip: _editMode ? 'Save' : 'Enter edit mode',
+        child: _editMode
+            ? const Icon(MdiIcons.contentSave)
+            : const Icon(MdiIcons.pencil),
+      );
+      // fabLoc = FloatingActionButtonLocation.endFloat;
+    }
+    if (widget.doScaffold) {
+      return Scaffold(
+        key: _refreshKey,
+        appBar: AppBar(
+          title: Padding(
+            padding: const EdgeInsets.only(top: 5.0, bottom: 5.0),
+            child: SmashUI.titleText(title,
+                bold: true, color: FemColors.mainBackground),
+          ),
+        ),
+        body: mainWidget,
+        floatingActionButtonLocation: fabLoc,
+        floatingActionButton: fab,
+      );
+    } else {
+      return mainWidget;
+    }
+  }
+
+  Future<Widget> getData() async {
+    var dataFunction =
+        DataFunctions.DATA_RETRIEVER_FUNCTION[widget.dataTypeName];
+    if (dataFunction == null) {
+      return SmashUI.errorWidget(
+          "No data function available for type: ${widget.dataTypeName}.");
+    }
+    if (_data == null) {
+      if (widget.id == -1) {
+        // new object creation
+        var creatorFunction =
+            DataFunctions.DATA_CREATOR_FUNCTION[widget.dataTypeName];
+        _data = creatorFunction!();
+        _editMode = true;
+      } else {
+        var dataObj = await dataFunction(context, widget.id);
+        if (dataObj is Widget) {
+          return dataObj;
+        }
+        _data = dataObj.toMap();
+        // print("ENTERING DATA");
+        // print(_data);
+      }
+    }
+
+    FemProjectState projectState =
+        Provider.of<FemProjectState>(context, listen: false);
+    var femApi = projectState.getFemApi();
+    var token = await femApi!.getToken();
+    FormsNetworkSupporter().addHeader("Authorization", "TOKEN ${token}");
+
+    formHelper.setData(_data);
+
+    PresentationMode presentationMode = PresentationMode();
+    if (_editMode) {
+      presentationMode.isReadOnly = false;
+      presentationMode.doIgnoreEmpties = false;
+    } else {
+      presentationMode.isReadOnly = true;
+      presentationMode.doIgnoreEmpties = true;
+    }
+    presentationMode.detailMode = DetailMode.NORMAL;
+    presentationMode.labelTextColor = FemColors.mainDecorationsDarker;
+    presentationMode.doValueBold = false;
+    presentationMode.doLabelBold = true;
+
+    return MasterDetailPage(
+      formHelper,
+      doScaffold: false,
+      presentationMode: presentationMode,
+    );
+  }
+}
