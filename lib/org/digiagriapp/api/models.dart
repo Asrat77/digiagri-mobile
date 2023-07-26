@@ -772,3 +772,70 @@ class Operation extends SerializableObj<Operation> {
   @override
   int get hashCode => id.hashCode;
 }
+
+class Treatment extends SerializableObj<Treatment> {
+  late int id;
+  late String date;
+  late int user;
+  late int typee;
+  late double mixture;
+  //late String type_name;
+  String? note;
+  //late String farm_name;
+  int? machinery;
+  late int adversity;
+  late List<dynamic> products;
+  late List<dynamic> field;
+  late List<dynamic> subfield;
+  late List<dynamic> row;
+  late List<dynamic> plant;
+
+  String getLabel() {
+    return date ?? "unknown-dates";
+  }
+
+  @override
+  Treatment populateFromMap(map) {
+    id = map["id"];
+    date = map["date"];
+    user = map["user"];
+    typee = map["typee"];
+    mixture = map["mixture"];
+    adversity = map["adversity"];
+    machinery = map["machinery"];
+    typee = map["typee"];
+    products = map["products"] ?? null;
+    note = map["note"] ?? "";
+    field = map["field"] ?? null;
+    subfield = map["subfield"] ?? null;
+    row = map["row"] ?? null;
+    plant = map["plant"] ?? null;
+
+    return this;
+  }
+
+  @override
+  Map<String, dynamic> toMap() {
+    return {
+      "id": id,
+      "date": date,
+      "user": user,
+      "mixture": mixture,
+      "adversity": adversity,
+      "machinery": machinery,
+      "typee": typee,
+      "products": products,
+      "note": note,
+      "field": field,
+      "subfield": subfield,
+      "row": row,
+      "plant": plant
+    };
+  }
+
+  @override
+  bool operator ==(other) => other is Treatment && other.id == id;
+
+  @override
+  int get hashCode => id.hashCode;
+}

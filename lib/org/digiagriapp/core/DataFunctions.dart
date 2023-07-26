@@ -18,6 +18,7 @@ class DataFunctions {
     FemFormNames.SUBFIELD_LIST: getSubfieldsFunction,
     FemFormNames.MATERIAL: getMaterialsFunction,
     FemFormNames.OPERATION: getOperationsFunction,
+    FemFormNames.TREATMENT: getTreatmentsFunction,
   };
   static final DATA_CREATOR_FUNCTION = {
     FemFormNames.PLANTS: createPlantFunction,
@@ -27,6 +28,7 @@ class DataFunctions {
     FemFormNames.SUBFIELD: createSubfieldFunction,
     FemFormNames.MATERIAL: createMaterialFunction,
     FemFormNames.OPERATION: createOperationFunction,
+    FemFormNames.TREATMENT: createTreatmentFunction(),
   };
   static final DATA_UPLOAD_FUNCTION = {
     FemFormNames.PLANTS: uploadPlantFunction,
@@ -36,6 +38,7 @@ class DataFunctions {
     FemFormNames.SUBFIELD: uploadSubfieldFunction,
     FemFormNames.MATERIAL: uploadMaterialFunction,
     FemFormNames.OPERATION: uploadOperationFunction,
+    FemFormNames.TREATMENT: uploadTreatmentFunction,
   };
 
   static void setUrlSubstitutions(FemSelectionState selectionState) {
@@ -134,6 +137,38 @@ class DataFunctions {
     }
     if (errorMap.isNotEmpty) {
       return errorMap['error'] ?? "Machinery upload error";
+    }
+
+    return null;
+  }
+
+  static Future<String?> uploadTreatmentFunction(BuildContext context,
+      int treatmentId, Map<String, dynamic> dataMap) async {
+    FemProjectState projectState =
+        Provider.of<FemProjectState>(context, listen: false);
+    FemSelectionState selectionState =
+        Provider.of<FemSelectionState>(context, listen: false);
+
+    var femApi = projectState.getFemApi();
+    if (femApi == null) {
+      return "Unable to connect to the server.";
+    }
+
+    Map<String, dynamic> errorMap = {};
+    if (treatmentId == -1) {
+      // a new plant is uploaded, remove the id, it will be server generated
+      dataMap.remove('id');
+
+      await femApi.postTreatment(
+          selectionState.farm.id, selectionState.field?.id, dataMap,
+          error: errorMap);
+    } else {
+      await femApi.putTreatment(selectionState.farm.id,
+          selectionState.field?.id, treatmentId, dataMap,
+          error: errorMap);
+    }
+    if (errorMap.isNotEmpty) {
+      return errorMap['error'] ?? "Treatment upload error";
     }
 
     return null;
@@ -267,6 +302,11 @@ class DataFunctions {
     return ope.toMap();
   }
 
+  static dynamic createTreatmentFunction() {
+    Treatment treat = Treatment();
+    return treat.toMap();
+  }
+
   /// Get rows. If a single is asked, a [SerializableObj] is returned,
   /// else, a list of it.
   static Future<dynamic> getRowsFunction(BuildContext context,
@@ -377,6 +417,34 @@ class DataFunctions {
       return operations[0];
     } else {
       return operations;
+    }
+  }
+
+  static Future<dynamic> getTreatmentsFunction(BuildContext context,
+      [int? treatmentId]) async {
+    FemProjectState projectState =
+        Provider.of<FemProjectState>(context, listen: false);
+    FemSelectionState selectionState =
+        Provider.of<FemSelectionState>(context, listen: false);
+
+    var femApi = projectState.getFemApi();
+    if (femApi == null) {
+      return SmashUI.errorWidget("Unable to connect to the server.");
+    }
+
+    List<Treatment> treatments = await femApi.getTreatment(
+        selectionState.farm.id, selectionState.field?.id,
+        treatmentId: treatmentId);
+    if (treatmentId != null && treatments.length != 1) {
+      return SmashUI.errorWidget(
+          "Unable to retrieve treatment of id ${treatmentId}");
+    }
+
+    setUrlSubstitutions(selectionState);
+    if (treatmentId != null) {
+      return treatments[0];
+    } else {
+      return treatments;
     }
   }
 
