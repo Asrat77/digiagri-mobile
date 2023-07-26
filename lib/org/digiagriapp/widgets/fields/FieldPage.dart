@@ -36,10 +36,8 @@ class _FieldPageState extends State<FieldPage> {
   var actionsList = <AbstractToolbarAction>[
     FieldInfoViewAction(),
     FieldChartsViewAction(),
-    // FieldRowsViewAction(),
-    FieldMaterialsViewAction(),
-    FieldIrrigationsViewAction(),
-    // FieldPlantsViewAction(),
+    GenericListViewAction(FemFormNames.MATERIAL),
+    GenericListViewAction(FemFormNames.IRRIGATION),
     GenericListViewAction(FemFormNames.OPERATION),
     GenericListViewAction(FemFormNames.TREATMENT),
     GenericListViewAction(FemFormNames.SUBFIELD),

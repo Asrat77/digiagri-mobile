@@ -17,21 +17,21 @@ final _fieldRemoteChartUrl = _fieldsUrl + '/remotechart/';
 final _fieldRowsUrl = _fieldsUrl + '/rows/{}';
 final _fieldImagesUrl = _fieldsUrl + '/images/';
 final _fieldPlantsUrl = _fieldsUrl + '/plants/{}';
-final _fieldWatersUrl = _fieldsUrl + '/waters/{}';
+final _fieldIrrigationsUrl = _fieldsUrl + '/irrigations/{}';
 final _fieldRowPlantsUrl = _fieldRowsUrl + '/plants/{}';
 final _fieldMaterialsUrl = _fieldsUrl + '/materials/{}';
 final _fieldOperationsUrl = _fieldsUrl + '/operations/{}';
 final _fieldTreatmentUrl = _fieldsUrl + '/treatments/{}';
 final _subfieldsUrl = _fieldsUrl + '/subfields/{}';
-final _subfieldWatersUrl = _subfieldsUrl + '/waters/{}';
+final _subfieldIrrigationsUrl = _subfieldsUrl + '/irrigations/{}';
 final _subfieldRowsUrl = _subfieldsUrl + '/rows/{}';
 final _subfieldPlantsUrl = _subfieldsUrl + '/plants/{}';
 final _subfieldRowsPlantsUrl = _subfieldRowsUrl + '/plants/{}';
 final _subfieldOperationUrl = _subfieldsUrl + '/operations/{}';
 final _subfieldTreatmentUrl = _subfieldsUrl + '/treatments/{}';
 final _rowMaterialsUrl = _fieldRowsUrl + '/materials/{}';
-final _rowWatersUrl = _fieldRowsUrl + '/waters/{}';
-final _rowSubfieldWatersUrl = _subfieldRowsUrl + '/waters/{}';
+final _rowIrrigationsUrl = _fieldRowsUrl + '/irrigations/{}';
+final _rowSubfieldIrrigationsUrl = _subfieldRowsUrl + '/irrigations/{}';
 final _rowChartUrl = _fieldRowsUrl + '/chart/{}';
 final _rowOperationUrl = _fieldRowsUrl + '/operations/{}';
 final _rowSubfieldOperationUrl = _subfieldRowsUrl + '/operations/{}';
@@ -848,7 +848,7 @@ class FemApi extends ApiUtils {
     String url;
     if (rowId != null) {
       if (subfieldId != null) {
-        url = _rowSubfieldWatersUrl.format([
+        url = _rowSubfieldIrrigationsUrl.format([
           apiVersion,
           farmId.toString(),
           fieldId.toString(),
@@ -857,7 +857,7 @@ class FemApi extends ApiUtils {
           '',
         ]);
       } else {
-        url = _rowWatersUrl.format([
+        url = _rowIrrigationsUrl.format([
           apiVersion,
           farmId.toString(),
           fieldId.toString(),
@@ -866,7 +866,7 @@ class FemApi extends ApiUtils {
         ]);
       }
     } else if (subfieldId != null) {
-      url = _subfieldWatersUrl.format([
+      url = _subfieldIrrigationsUrl.format([
         apiVersion,
         farmId.toString(),
         fieldId.toString(),
@@ -874,7 +874,7 @@ class FemApi extends ApiUtils {
         '',
       ]);
     } else {
-      url = _fieldWatersUrl.format([
+      url = _fieldIrrigationsUrl.format([
         apiVersion,
         farmId.toString(),
         fieldId.toString(),
@@ -889,17 +889,39 @@ class FemApi extends ApiUtils {
     if (irrigationId != null) {
       url = url + irrigationId.toString() + "/";
     }
-    dynamic watersList = await doGet(url, error: error);
-    if (watersList == null || (error != null && error.isNotEmpty)) {
+    dynamic irriList = await doGet(url, error: error);
+    if (irriList == null || (error != null && error.isNotEmpty)) {
       return <IrrigationData>[];
     }
-    if (watersList is List) {
-      return watersList
-          .map((e) => IrrigationData()..populateFromMap(e))
-          .toList();
+    if (irriList is List) {
+      return irriList.map((e) => IrrigationData()..populateFromMap(e)).toList();
     } else {
-      return [IrrigationData()..populateFromMap(watersList)];
+      return [IrrigationData()..populateFromMap(irriList)];
     }
+  }
+
+  Future<void> postIrrigation(farmId, fieldId, dataMap,
+      {Map<String, dynamic>? error}) async {
+    var url = _fieldIrrigationsUrl
+        .format([apiVersion, farmId.toString(), fieldId.toString(), ""]);
+    if (!url.endsWith("/")) {
+      url = url + "/";
+    }
+    await doPost(url, dataMap, error: error);
+  }
+
+  Future<void> putIrrigation(farmId, fieldId, irrigationId, dataMap,
+      {Map<String, dynamic>? error}) async {
+    var url = _fieldIrrigationsUrl.format([
+      apiVersion,
+      farmId.toString(),
+      fieldId.toString(),
+      irrigationId.toString()
+    ]);
+    if (!url.endsWith("/")) {
+      url = url + "/";
+    }
+    await doPut(url, dataMap, error: error);
   }
 
   /// Get the list of rows for a field from the server.

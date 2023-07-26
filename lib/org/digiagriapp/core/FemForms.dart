@@ -25,6 +25,7 @@ class FemFormNames {
   static final MATERIAL = "Material";
   static final OPERATION = "Operation";
   static final TREATMENT = "Treatment";
+  static final IRRIGATION = "Irrigation";
 }
 
 /// a map keeping reference between form name and icon
@@ -39,7 +40,7 @@ Map FEM_ICONS = {
   "Charts": MdiIcons.chartBarStacked,
   FemFormNames.ROWS: MdiIcons.landRowsHorizontal,
   FemFormNames.MATERIAL: MdiIcons.sprout,
-  "Irrigations": MdiIcons.waterPump,
+  FemFormNames.IRRIGATION: MdiIcons.waterPump,
   FemFormNames.PLANTS: MdiIcons.tree,
   FemFormNames.SUBFIELD: MdiIcons.landPlots,
   FemFormNames.OPERATION: MdiIcons.cog,
@@ -58,7 +59,7 @@ Map FEM_TABNAMES = {
   "Charts": "Charts",
   FemFormNames.ROWS: "Rows",
   FemFormNames.MATERIAL: "Materials",
-  "Irrigations": "Irrigations",
+  FemFormNames.IRRIGATION: "Irrigations",
   FemFormNames.PLANTS: "Plants",
   FemFormNames.SUBFIELD: "Subfields",
   FemFormNames.OPERATION: "Operations",

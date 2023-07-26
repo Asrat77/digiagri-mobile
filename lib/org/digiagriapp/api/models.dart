@@ -528,12 +528,12 @@ class OpeningData extends SerializableObj<OpeningData> {
 class IrrigationData extends SerializableObj<IrrigationData> {
   late int id;
   late int irriType;
-  late int field;
   late bool active;
-  int? row;
-  int? subfield;
+  late List<dynamic> field;
+  late List<dynamic> subfield;
+  late List<dynamic> row;
   late List<dynamic> openings;
-  Float? value;
+  double? value;
   int? unit;
 
   String getLabel() {
@@ -544,9 +544,9 @@ class IrrigationData extends SerializableObj<IrrigationData> {
   IrrigationData populateFromMap(map) {
     id = map["id"];
     irriType = map["irri_type"];
-    field = map["field"];
-    subfield = map["subfield"];
-    row = map["row"];
+    field = map["field"] ?? [];
+    subfield = map["subfield"] ?? [];
+    row = map["row"] ?? [];
     openings = map["openings"] ?? [];
     value = map["value"];
     unit = map["unit"];
@@ -739,10 +739,10 @@ class Operation extends SerializableObj<Operation> {
     typee = map["typee"];
     //type_name = map["type_name"];
     note = map["note"] ?? "";
-    field = map["field"] ?? null;
-    subfield = map["subfield"] ?? null;
-    row = map["row"] ?? null;
-    plant = map["plant"] ?? null;
+    field = map["field"] ?? [];
+    subfield = map["subfield"] ?? [];
+    row = map["row"] ?? [];
+    plant = map["plant"] ?? [];
 
     return this;
   }
@@ -804,12 +804,12 @@ class Treatment extends SerializableObj<Treatment> {
     adversity = map["adversity"];
     machinery = map["machinery"];
     typee = map["typee"];
-    products = map["products"] ?? null;
+    products = map["products"] ?? [];
     note = map["note"] ?? "";
-    field = map["field"] ?? null;
-    subfield = map["subfield"] ?? null;
-    row = map["row"] ?? null;
-    plant = map["plant"] ?? null;
+    field = map["field"] ?? [];
+    subfield = map["subfield"] ?? [];
+    row = map["row"] ?? [];
+    plant = map["plant"] ?? [];
 
     return this;
   }
