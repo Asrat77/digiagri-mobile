@@ -41,7 +41,7 @@ class _IrrigationWidgetState extends State<IrrigationWidget> {
   void initState() {
     title = widget.irrigation.irriType.toString();
     subtitle = "";
-    for (var opening in widget.irrigation.openings) {
+    for (var opening in widget.irrigation.openings!) {
       OpeningData open = OpeningData()..populateFromMap(opening);
       subtitle += "${open.toString()} \n";
     }
@@ -94,7 +94,7 @@ class _IrrigationWidgetState extends State<IrrigationWidget> {
                           builder: (context) => IrrigationDataPage(
                                 farmId,
                                 field,
-                                irrigation.id,
+                                irrigation.id!,
                                 row: row,
                                 subfield: subfield,
                               )));

@@ -526,13 +526,13 @@ class OpeningData extends SerializableObj<OpeningData> {
 }
 
 class IrrigationData extends SerializableObj<IrrigationData> {
-  late int id;
-  late int irriType;
-  late bool active;
-  late List<dynamic> field;
-  late List<dynamic> subfield;
-  late List<dynamic> row;
-  late List<dynamic> openings;
+  int? id;
+  int? irriType;
+  bool? active;
+  List<dynamic>? field;
+  List<dynamic>? subfield;
+  List<dynamic>? row;
+  List<dynamic>? openings;
   double? value;
   int? unit;
 
@@ -710,19 +710,19 @@ class Machinery extends SerializableObj<Machinery> {
 }
 
 class Operation extends SerializableObj<Operation> {
-  late int id;
-  late String date;
-  late int user;
+  int? id;
+  String? date;
+  int? user;
   int? typee;
   //late String type_name;
   String? note;
   //late String farm_name;
   int? machinery;
   //late String brand_name;
-  late List<dynamic> field;
-  late List<dynamic> subfield;
-  late List<dynamic> row;
-  late List<dynamic> plant;
+  List<dynamic>? field;
+  List<dynamic>? subfield;
+  List<dynamic>? row;
+  List<dynamic>? plant;
 
   String getLabel() {
     return date ?? "unknown-dates";
@@ -774,21 +774,21 @@ class Operation extends SerializableObj<Operation> {
 }
 
 class Treatment extends SerializableObj<Treatment> {
-  late int id;
-  late String date;
-  late int user;
-  late int typee;
-  late double mixture;
+  int? id;
+  String? date;
+  int? user;
+  int? typee;
+  double? mixture;
   //late String type_name;
   String? note;
   //late String farm_name;
   int? machinery;
-  late int adversity;
-  late List<dynamic> products;
-  late List<dynamic> field;
-  late List<dynamic> subfield;
-  late List<dynamic> row;
-  late List<dynamic> plant;
+  int? adversity;
+  List<dynamic>? products;
+  List<dynamic>? field;
+  List<dynamic>? subfield;
+  List<dynamic>? row;
+  List<dynamic>? plant;
 
   String getLabel() {
     return date ?? "unknown-dates";

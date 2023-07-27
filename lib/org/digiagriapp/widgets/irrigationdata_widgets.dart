@@ -139,7 +139,7 @@ class _IrrigationDataPageState extends State<IrrigationDataPage> {
       infoList.add(['Row name', rowname, MdiIcons.vectorPolyline]);
     }
 
-    infoList.add(["Irrigation type", irrigation.irriType, MdiIcons.waterPump]);
+    infoList.add(["Irrigation type", irrigation.irriType!, MdiIcons.waterPump]);
 
     if (irrigation.value != null) {
       String outtext;
@@ -152,7 +152,7 @@ class _IrrigationDataPageState extends State<IrrigationDataPage> {
     }
 
     String outtext = "";
-    for (var openingStr in irrigation.openings) {
+    for (var openingStr in irrigation.openings!) {
       OpeningData opening = OpeningData()..populateFromMap(openingStr);
       if (opening.endDate == null) {
         outtext +=
