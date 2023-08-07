@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.hydrologis" "\0"
-            VALUE "FileDescription", "femfields" "\0"
+            VALUE "CompanyName", "org.digiagriapp" "\0"
+            VALUE "FileDescription", "digiagriapp" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "femfields" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2022 com.hydrologis. All rights reserved." "\0"
-            VALUE "OriginalFilename", "femfields.exe" "\0"
-            VALUE "ProductName", "femfields" "\0"
+            VALUE "InternalName", "digiagriapp" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2022 org.digiagriapp. All rights reserved." "\0"
+            VALUE "OriginalFilename", "digiagriapp.exe" "\0"
+            VALUE "ProductName", "DigiAgriApp" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END
