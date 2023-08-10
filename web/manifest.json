@@ -1,11 +1,11 @@
 {
-    "name": "femfields",
-    "short_name": "femfields",
+    "name": "DigiAgriApp",
+    "short_name": "digiagriapp",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "DigiAgriApp: the FOSS solution for your field",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

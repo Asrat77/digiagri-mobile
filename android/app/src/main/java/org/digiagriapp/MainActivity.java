@@ -1,4 +1,4 @@
-package com.hydrologis.femfields;
+package org.digiagriapp;
 
 import io.flutter.embedding.android.FlutterActivity;
 
