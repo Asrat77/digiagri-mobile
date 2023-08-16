@@ -28,16 +28,18 @@ dependencies:
   # path: ../flutter_geopackage/
   #  git:
   #    url: https://github.com/moovida/flutter_geopackage.git
-  dart_hydrologis_db: ^1.0.0+1
+  dart_hydrologis_db: ^1.1.0
   # path: ../dart_hydrologis_db/
   # git:
   #  url: https://github.com/moovida/dart_hydrologis_db.git
   smashlibs:
     path: ./smashlibs/
       
-  dart_hydrologis_utils: ^0.6.1
+  dart_hydrologis_utils: ^0.8.1
     # path: ../dart_hydrologis_utils/
  
+  dart_jts: ^0.2.3
+    # path: ../dart_jts/
 
 
   #######################################
@@ -50,8 +52,6 @@ dependencies:
 
   latlong2: ^0.8.1
   
-  dart_jts: ^0.2.2
-    # path: ../dart_jts/
 
   # MIT
   geolocator: ^9.0.0
@@ -64,7 +64,7 @@ dependencies:
   #  <key>NSLocationAlwaysUsageDescription</key>
   #  <string>The app needs access to location in background to be able to log geographic shapes on the territory also while walking with the screen off or during phone calls.</string>
   
-  material_design_icons_flutter: ^6.0.7096
+  material_design_icons_flutter: ^7.0.7296
 
   # BSD
   fl_chart: ^0.51.0
