@@ -3,8 +3,8 @@
  * Use of this source code is governed by a GPL3 license that can be
  * found in the LICENSE file.
  */
-import 'package:digiagriapp/org/digiagriapp/core/models.dart';
-import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/plugin_api.dart';
 import 'package:latlong2/latlong.dart' hide Path;

@@ -1,16 +1,16 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dart_jts/dart_jts.dart' as JTS;
-import 'package:digiagriapp/org/digiagriapp/api/api_connection.dart';
-import 'package:digiagriapp/org/digiagriapp/api/models.dart';
-import 'package:digiagriapp/org/digiagriapp/core/GenericMapFormView.dart';
-import 'package:digiagriapp/org/digiagriapp/core/gps_position_plugin.dart';
-import 'package:digiagriapp/org/digiagriapp/core/models.dart';
-import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
-import 'package:digiagriapp/org/digiagriapp/widgets/actions/toolbaractions.dart';
-import 'package:digiagriapp/org/digiagriapp/widgets/materials/MaterialDataPage.dart';
-import 'package:digiagriapp/org/digiagriapp/widgets/fields/FieldPage.dart';
-import 'package:digiagriapp/org/digiagriapp/widgets/fields/ImageUploadButton.dart';
-import 'package:digiagriapp/org/digiagriapp/widgets/irrigationdata_widgets.dart';
+import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
+import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/GenericMapFormView.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/gps_position_plugin.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/toolbaractions.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/materials/MaterialDataPage.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/fields/FieldPage.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/fields/ImageUploadButton.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/irrigationdata_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/plugin_api.dart';
 import 'package:latlong2/latlong.dart';
@@ -19,7 +19,7 @@ import 'package:provider/provider.dart';
 import 'dart:convert';
 import 'package:smashlibs/smashlibs.dart';
 import 'package:swipe_image_gallery/swipe_image_gallery.dart';
-import 'package:digiagriapp/org/digiagriapp/core/FemForms.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/FemForms.dart';
 
 class FieldInfoViewAction extends AbstractToolbarAction {
   @override
@@ -280,7 +280,7 @@ class FieldInfoViewAction extends AbstractToolbarAction {
                             builder: (context) =>
                                 MaterialDataPage(farmId, field, id)));
                   },
-                  icon: const Icon(MdiIcons.play))
+                  icon: Icon(MdiIcons.play))
             ],
           );
         } else {
@@ -321,7 +321,7 @@ class FieldInfoViewAction extends AbstractToolbarAction {
                             builder: (context) =>
                                 IrrigationDataPage(farmId, field, id)));
                   },
-                  icon: const Icon(MdiIcons.play))
+                  icon: Icon(MdiIcons.play))
             ],
           );
         } else {

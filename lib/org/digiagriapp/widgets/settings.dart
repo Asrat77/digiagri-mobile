@@ -7,10 +7,10 @@
 import 'dart:convert';
 
 import 'package:after_layout/after_layout.dart';
-import 'package:digiagriapp/org/digiagriapp/api/api_connection.dart';
-import 'package:digiagriapp/org/digiagriapp/api/models.dart';
-import 'package:digiagriapp/org/digiagriapp/core/models.dart';
-import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
+import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
+import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:flutter/material.dart' hide Form;
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
@@ -88,7 +88,7 @@ class ServerSettings extends StatefulWidget {
 }
 
 class ServerSettingsState extends State<ServerSettings> with AfterLayoutMixin {
-  static const iconData = MdiIcons.cloudLock;
+  static var iconData = MdiIcons.cloudLock;
 
   String? _serverUrl;
   String? _serverUser;
@@ -346,7 +346,7 @@ class VisualizationSettings extends StatefulWidget {
 
 class VisualizationSettingsState extends State<VisualizationSettings>
     with AfterLayoutMixin {
-  static const iconData = MdiIcons.viewDashboard;
+  static var iconData = MdiIcons.viewDashboard;
 
   bool? _allPlants = false;
   bool? _allCharts = true;

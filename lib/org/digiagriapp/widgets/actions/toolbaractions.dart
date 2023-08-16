@@ -1,6 +1,6 @@
-import 'package:digiagriapp/org/digiagriapp/core/GenericMapFormView.dart';
-import 'package:digiagriapp/org/digiagriapp/core/FemForms.dart';
-import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/GenericMapFormView.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/FemForms.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:flutter/material.dart';
 
 abstract class AbstractToolbarAction {

@@ -2,15 +2,16 @@ import 'dart:convert';
 
 import 'package:dart_hydrologis_utils/dart_hydrologis_utils.dart'
     hide TextStyle;
-import 'package:digiagriapp/org/digiagriapp/api/api_connection.dart';
-import 'package:digiagriapp/org/digiagriapp/api/models.dart';
-import 'package:digiagriapp/org/digiagriapp/core/models.dart';
-import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
-import 'package:digiagriapp/org/digiagriapp/widgets/settings.dart';
+import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
+import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/settings.dart';
 import 'package:flutter/material.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
+import 'package:geoimage/geoimage.dart';
 
 class ImageUploadButton extends StatefulWidget {
   final Field field;

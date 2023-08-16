@@ -1,8 +1,8 @@
-import 'package:digiagriapp/org/digiagriapp/api/api_connection.dart';
-import 'package:digiagriapp/org/digiagriapp/api/models.dart';
-import 'package:digiagriapp/org/digiagriapp/core/models.dart';
-import 'package:digiagriapp/org/digiagriapp/widgets/actions/toolbaractions.dart';
-import 'package:digiagriapp/org/digiagriapp/widgets/chart_widget.dart';
+import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
+import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/toolbaractions.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/chart_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';

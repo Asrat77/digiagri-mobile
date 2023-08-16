@@ -1,7 +1,7 @@
-import 'package:digiagriapp/org/digiagriapp/api/models.dart';
-import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
+import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
-import 'package:digiagriapp/org/digiagriapp/widgets/irrigationdata_widgets.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/irrigationdata_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:smashlibs/smashlibs.dart';
 
@@ -99,7 +99,7 @@ class _IrrigationWidgetState extends State<IrrigationWidget> {
                                 subfield: subfield,
                               )));
                 },
-                icon: const Icon(MdiIcons.play))
+                icon: Icon(MdiIcons.play))
           ],
         ),
       ),

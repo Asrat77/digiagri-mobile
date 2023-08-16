@@ -1,8 +1,8 @@
 import 'package:dart_jts/dart_jts.dart' as JTS;
-import 'package:digiagriapp/org/digiagriapp/core/FemForms.dart';
-import 'package:digiagriapp/org/digiagriapp/core/gps_position_plugin.dart';
-import 'package:digiagriapp/org/digiagriapp/core/models.dart';
-import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/FemForms.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/gps_position_plugin.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/plugin_api.dart';
 import 'package:geojson_vi/geojson_vi.dart';
@@ -104,9 +104,7 @@ class _GenericFormViewState extends State<GenericFormView> {
           }
         },
         tooltip: _editMode ? 'Save' : 'Enter edit mode',
-        child: _editMode
-            ? const Icon(MdiIcons.contentSave)
-            : const Icon(MdiIcons.pencil),
+        child: _editMode ? Icon(MdiIcons.contentSave) : Icon(MdiIcons.pencil),
       );
       // fabLoc = FloatingActionButtonLocation.endFloat;
     }

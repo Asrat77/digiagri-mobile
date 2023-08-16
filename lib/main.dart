@@ -1,11 +1,11 @@
 import 'dart:convert';
 
-import 'package:digiagriapp/org/digiagriapp/api/models.dart';
-import 'package:digiagriapp/org/digiagriapp/core/models.dart';
-import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
-import 'package:digiagriapp/org/digiagriapp/widgets/about.dart';
-import 'package:digiagriapp/org/digiagriapp/widgets/fields/FieldsListPage.dart';
-import 'package:digiagriapp/org/digiagriapp/widgets/settings.dart';
+import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/about.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/fields/FieldsListPage.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/settings.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
@@ -361,7 +361,7 @@ class _FemHomePageState extends State<FemHomePage> {
                         MaterialPageRoute(
                             builder: (context) => FieldsListPage()));
                   },
-                  icon: const Icon(MdiIcons.play))
+                  icon: Icon(MdiIcons.play))
             ],
           ),
         ),

@@ -3,8 +3,8 @@
 import 'dart:io';
 import 'dart:collection';
 
-import 'package:digiagriapp/org/digiagriapp/api/api_connection.dart';
-import 'package:digiagriapp/org/digiagriapp/core/FemForms.dart';
+import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/FemForms.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/plugin_api.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';

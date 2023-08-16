@@ -1,11 +1,11 @@
-import 'package:digiagriapp/org/digiagriapp/api/models.dart';
-import 'package:digiagriapp/org/digiagriapp/core/DataFunctions.dart';
-import 'package:digiagriapp/org/digiagriapp/core/GenericMapFormView.dart';
-import 'package:digiagriapp/org/digiagriapp/core/GenericFormView.dart';
-import 'package:digiagriapp/org/digiagriapp/core/FemForms.dart';
-import 'package:digiagriapp/org/digiagriapp/core/models.dart';
-import 'package:digiagriapp/org/digiagriapp/core/utils.dart';
-import 'package:digiagriapp/org/digiagriapp/widgets/actions/toolbaractions.dart';
+import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/DataFunctions.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/GenericMapFormView.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/GenericFormView.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/FemForms.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/toolbaractions.dart';
 import 'package:flutter/material.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
@@ -211,7 +211,7 @@ class _GenericListRowState extends State<GenericListRow> {
                   builder: (context) => GenericMapFormView(ffn, thisId),
                 ));
           },
-          icon: const Icon(MdiIcons.play));
+          icon: Icon(MdiIcons.play));
     } else {
       icon = IconButton(
           iconSize: imagesWidth / 2.0,
@@ -223,7 +223,7 @@ class _GenericListRowState extends State<GenericListRow> {
                   builder: (context) => GenericFormView(ffn, thisId),
                 ));
           },
-          icon: const Icon(MdiIcons.play));
+          icon: Icon(MdiIcons.play));
     }
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5.0),
