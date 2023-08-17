@@ -83,6 +83,15 @@ class FemForm {
   }
 
   static Future<void> saveForms(List<FemForm> forms) async {
+    // first remove existing
+    var namesList = await GpPreferences().getStringList(FORM_NAMES_LIST, []);
+    for (var name in namesList!) {
+      var key = PREF_PATTERN + name;
+      await GpPreferences().remove(key);
+    }
+    await GpPreferences().remove(FORM_NAMES_LIST);
+
+    // then add new ones
     var names = <String>[];
     for (var form in forms) {
       var key = PREF_PATTERN + form.name;
@@ -90,6 +99,8 @@ class FemForm {
       await GpPreferences().setString(key, form.json);
     }
     await GpPreferences().setStringList(FORM_NAMES_LIST, names);
+
+    TagsManager().reset();
   }
 
   static String? getFormByName(String name) {

@@ -22,7 +22,7 @@ MultiProvider getMainWidget() {
   return MultiProvider(
     providers: [
       ChangeNotifierProvider(create: (_) => FemProjectState()),
-      ChangeNotifierProvider(create: (_) => FemGenericListHandler()),
+      ChangeNotifierProvider(create: (_) => GenricReloader()),
       ChangeNotifierProvider(create: (_) => FemGpsState()),
       ChangeNotifierProvider(create: (_) => FemSelectionState()),
       ChangeNotifierProvider(create: (_) => SmashMapBuilder()),
@@ -67,7 +67,9 @@ class FemFieldsApp extends StatelessWidget {
       debugShowMaterialGrid: false,
       debugShowCheckedModeBanner: false,
       showPerformanceOverlay: false,
-      home: const WelcomeWidget(),
+      home: WelcomeWidget(
+        key: UniqueKey(),
+      ),
     );
   }
 }
@@ -106,7 +108,10 @@ class WelcomeWidgetState extends State<WelcomeWidget> {
     Widget widgetToLoad;
     if (_initFinished) {
       // load projects page
-      widgetToLoad = const FemHomePage(title: APP_NAME);
+      widgetToLoad = FemHomePage(
+        title: APP_NAME,
+        key: UniqueKey(),
+      );
     } else {
       // show ongoing progress
       widgetToLoad = Scaffold(
@@ -205,60 +210,62 @@ class _FemHomePageState extends State<FemHomePage> {
 
   @override
   Widget build(BuildContext context) {
-    FemProjectState projectState =
-        Provider.of<FemProjectState>(context, listen: false);
-    _screenWidth = ScreenUtilities.getWidth(context);
-    Widget? mainWidget;
-    if (projectState.getToken() == null) {
-      mainWidget = Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Center(
-              child: SmashUI.errorWidget(
-                  "Please login to the server in the settings page to use the app."),
-            ),
-            Center(
-                child: TextButton(
-              style: TextButton.styleFrom(backgroundColor: Colors.red),
-              child: const Text(
-                "Go to login settings page",
-                style:
-                    TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+    return Consumer<GenricReloader>(builder: (context, provObject, child) {
+      FemProjectState projectState =
+          Provider.of<FemProjectState>(context, listen: false);
+      _screenWidth = ScreenUtilities.getWidth(context);
+      Widget? mainWidget;
+      if (projectState.getToken() == null) {
+        mainWidget = Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Center(
+                child: SmashUI.errorWidget(
+                    "Please login to the server in the settings page to use the app."),
               ),
-              onPressed: () async {
-                Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (context) => const ServerSettings()));
-              },
-            ))
-          ]);
-    } else {
-      mainWidget = farmWidget(projectState);
-    }
+              Center(
+                  child: TextButton(
+                style: TextButton.styleFrom(backgroundColor: Colors.red),
+                child: const Text(
+                  "Go to login settings page",
+                  style: TextStyle(
+                      color: Colors.white, fontWeight: FontWeight.bold),
+                ),
+                onPressed: () async {
+                  Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (context) => const ServerSettings()));
+                },
+              ))
+            ]);
+      } else {
+        mainWidget = farmWidget(projectState);
+      }
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Padding(
-          padding: const EdgeInsets.only(top: 5.0, bottom: 5.0),
-          child: SmashUI.titleText(APP_NAME,
-              bold: true, color: FemColors.mainBackground),
-        ),
-      ),
-      body: mainWidget,
-      drawer: Drawer(
-          child: ListView(
-        children: [
-          Container(
-            margin: const EdgeInsets.only(bottom: 20),
-            color: FemColors.mainBackground,
-            child: DrawerHeader(child: Image.asset("assets/logo.png")),
+      return Scaffold(
+        appBar: AppBar(
+          title: Padding(
+            padding: const EdgeInsets.only(top: 5.0, bottom: 5.0),
+            child: SmashUI.titleText(APP_NAME,
+                bold: true, color: FemColors.mainBackground),
           ),
-          Column(children: getDrawerTilesList(context)),
-        ],
-      )),
-    );
+        ),
+        body: mainWidget,
+        drawer: Drawer(
+            child: ListView(
+          children: [
+            Container(
+              margin: const EdgeInsets.only(bottom: 20),
+              color: FemColors.mainBackground,
+              child: DrawerHeader(child: Image.asset("assets/logo.png")),
+            ),
+            Column(children: getDrawerTilesList(context)),
+          ],
+        )),
+      );
+    });
   }
 
   Widget farmWidget(FemProjectState projectState) {

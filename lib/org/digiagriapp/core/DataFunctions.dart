@@ -55,9 +55,21 @@ class DataFunctions {
 
   static void convertToIntList(Map<String, dynamic> dataMap, String field) {
     var data = dataMap[field];
-    if (data != null && data is String) {
-      var intList = data.split(";").map((e) => int.parse(e)).toList();
-      dataMap[field] = intList;
+    if (data != null) {
+      if (data is String) {
+        List<int> intList;
+        if (data.isEmpty) {
+          intList = [];
+        } else {
+          intList = data.split(";").map((e) => int.parse(e)).toList();
+          intList.removeWhere((e) => e == -1);
+        }
+        dataMap[field] = intList;
+      } else if (data is int && data == -1) {
+        dataMap[field] = [];
+      }
+    } else {
+      dataMap[field] = [];
     }
   }
 
@@ -197,22 +209,24 @@ class DataFunctions {
       return "Unable to connect to the server.";
     }
 
-    convertToIntList(dataMap, "field");
-    convertToIntList(dataMap, "subfield");
-    convertToIntList(dataMap, "row");
-    convertToIntList(dataMap, "openings");
+    Map<String, dynamic> dataMapToSend = Map.from(dataMap);
+
+    convertToIntList(dataMapToSend, "field");
+    convertToIntList(dataMapToSend, "subfield");
+    convertToIntList(dataMapToSend, "row");
+    convertToIntList(dataMapToSend, "openings");
 
     Map<String, dynamic> errorMap = {};
     if (treatmentId == -1) {
       // a new plant is uploaded, remove the id, it will be server generated
-      dataMap.remove('id');
+      dataMapToSend.remove('id');
 
       await femApi.postIrrigation(
-          selectionState.farm.id, selectionState.field?.id, dataMap,
+          selectionState.farm.id, selectionState.field?.id, dataMapToSend,
           error: errorMap);
     } else {
       await femApi.putIrrigation(selectionState.farm.id,
-          selectionState.field?.id, treatmentId, dataMap,
+          selectionState.field?.id, treatmentId, dataMapToSend,
           error: errorMap);
     }
     if (errorMap.isNotEmpty) {

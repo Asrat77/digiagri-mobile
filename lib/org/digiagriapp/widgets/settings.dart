@@ -11,6 +11,8 @@ import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
 import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
+import 'package:dart_hydrologis_utils/dart_hydrologis_utils.dart'
+    hide TextStyle;
 import 'package:flutter/material.dart' hide Form;
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
@@ -292,10 +294,13 @@ class ServerSettingsState extends State<ServerSettings> with AfterLayoutMixin {
                             serverError = null;
                             var errorMsg = await projectState.login();
                             if (errorMsg != null) {
-                              setState(() {
-                                serverError = errorMsg;
-                              });
+                              serverError = errorMsg;
                             }
+                            GenricReloader reloader =
+                                Provider.of<GenricReloader>(context,
+                                    listen: false);
+                            reloader.reload();
+                            setState(() {});
                           } catch (e) {
                             setState(() {
                               if (e is StateError) {
@@ -322,7 +327,8 @@ class ServerSettingsState extends State<ServerSettings> with AfterLayoutMixin {
                                   "You are not connected, please login.",
                                   bold: true,
                                   color: FemColors.mainDanger)
-                              : SmashUI.titleText("You are already connected"),
+                              : SmashUI.titleText(
+                                  "Last valid connection at ${TimeUtilities.ISO8601_TS_FORMATTER.format(DateTime.now())}"),
                     ),
                   ),
                 ],
