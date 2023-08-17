@@ -53,6 +53,14 @@ class DataFunctions {
     }
   }
 
+  static void convertToIntList(Map<String, dynamic> dataMap, String field) {
+    var data = dataMap[field];
+    if (data != null && data is String) {
+      var intList = data.split(";").map((e) => int.parse(e)).toList();
+      dataMap[field] = intList;
+    }
+  }
+
 // TODO implement upload functions
   static Future<String?> uploadPlantFunction(
       BuildContext context, int plantId, Map<String, dynamic> dataMap) async {
@@ -188,6 +196,11 @@ class DataFunctions {
     if (femApi == null) {
       return "Unable to connect to the server.";
     }
+
+    convertToIntList(dataMap, "field");
+    convertToIntList(dataMap, "subfield");
+    convertToIntList(dataMap, "row");
+    convertToIntList(dataMap, "openings");
 
     Map<String, dynamic> errorMap = {};
     if (treatmentId == -1) {
