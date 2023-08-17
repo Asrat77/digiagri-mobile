@@ -1,6 +1,5 @@
 import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/DataFunctions.dart';
-import 'package:DigiAgriApp/org/digiagriapp/core/GenericMapFormView.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/GenericFormView.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/FemForms.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
@@ -117,7 +116,6 @@ class _GenericListRowState extends State<GenericListRow> {
     _screenWidth = ScreenUtilities.getWidth(context);
     _isLargeScreen = ScreenUtilities.isLargeScreen(context);
     var imagesWidth = _screenWidth / FemUI.IMAGES_WIDTH_PERC;
-    bool geometries = true;
     if (ffn == "Field") {
       exp_widget = Expanded(
           flex: 3,
@@ -128,7 +126,7 @@ class _GenericListRowState extends State<GenericListRow> {
                   color: FemColors.mainDecorations,
                   textAlign: TextAlign.center),
               subtitle: SizedBox(
-                  child: GenericMapFormView(
+                  child: GenericFormView(
                     FemFormNames.FIELDS_LIST,
                     widget.thisId,
                     doScaffold: false,
@@ -144,7 +142,7 @@ class _GenericListRowState extends State<GenericListRow> {
                   color: FemColors.mainDecorations,
                   textAlign: TextAlign.center),
               subtitle: SizedBox(
-                  child: GenericMapFormView(
+                  child: GenericFormView(
                     FemFormNames.SUBFIELD_LIST,
                     widget.thisId,
                     doScaffold: false,
@@ -160,7 +158,7 @@ class _GenericListRowState extends State<GenericListRow> {
                   color: FemColors.mainDecorations,
                   textAlign: TextAlign.center),
               subtitle: SizedBox(
-                  child: GenericMapFormView(
+                  child: GenericFormView(
                     FemFormNames.ROWS_LIST,
                     widget.thisId,
                     doScaffold: false,
@@ -176,14 +174,13 @@ class _GenericListRowState extends State<GenericListRow> {
                   color: FemColors.mainDecorations,
                   textAlign: TextAlign.center),
               subtitle: SizedBox(
-                  child: GenericMapFormView(
+                  child: GenericFormView(
                     FemFormNames.PLANTS_LIST,
                     widget.thisId,
                     doScaffold: false,
                   ),
                   height: 300)));
     } else {
-      geometries = false;
       exp_widget = Expanded(
         flex: 3,
         child: ListTile(
@@ -200,31 +197,17 @@ class _GenericListRowState extends State<GenericListRow> {
         ),
       );
     }
-    if (geometries == true) {
-      icon = IconButton(
-          iconSize: imagesWidth / 2.0,
-          color: FemColors.mainDecorations,
-          onPressed: () async {
-            Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => GenericMapFormView(ffn, thisId),
-                ));
-          },
-          icon: Icon(MdiIcons.play));
-    } else {
-      icon = IconButton(
-          iconSize: imagesWidth / 2.0,
-          color: FemColors.mainDecorations,
-          onPressed: () async {
-            Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => GenericFormView(ffn, thisId),
-                ));
-          },
-          icon: Icon(MdiIcons.play));
-    }
+    icon = IconButton(
+        iconSize: imagesWidth / 2.0,
+        color: FemColors.mainDecorations,
+        onPressed: () async {
+          Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => GenericFormView(ffn, thisId),
+              ));
+        },
+        icon: Icon(MdiIcons.play));
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5.0),
       child: Container(

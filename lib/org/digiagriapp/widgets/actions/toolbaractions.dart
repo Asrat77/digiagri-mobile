@@ -1,4 +1,4 @@
-import 'package:DigiAgriApp/org/digiagriapp/core/GenericMapFormView.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/GenericFormView.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/FemForms.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:flutter/material.dart';
@@ -38,7 +38,7 @@ abstract class AbstractToolbarAction {
     Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (context) => GenericMapFormView(getName(), -1),
+          builder: (context) => GenericFormView(getName(), -1),
         ));
   }
 }

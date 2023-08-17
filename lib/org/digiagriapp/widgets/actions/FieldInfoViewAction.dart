@@ -1,25 +1,23 @@
-import 'package:cached_network_image/cached_network_image.dart';
-import 'package:dart_jts/dart_jts.dart' as JTS;
 import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
 import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
-import 'package:DigiAgriApp/org/digiagriapp/core/GenericMapFormView.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/FemForms.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/GenericFormView.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/gps_position_plugin.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/toolbaractions.dart';
-import 'package:DigiAgriApp/org/digiagriapp/widgets/materials/MaterialDataPage.dart';
-import 'package:DigiAgriApp/org/digiagriapp/widgets/fields/FieldPage.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/fields/ImageUploadButton.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/irrigationdata_widgets.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/materials/MaterialDataPage.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:dart_jts/dart_jts.dart' as JTS;
 import 'package:flutter/material.dart';
 import 'package:flutter_map/plugin_api.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
-import 'dart:convert';
 import 'package:smashlibs/smashlibs.dart';
 import 'package:swipe_image_gallery/swipe_image_gallery.dart';
-import 'package:DigiAgriApp/org/digiagriapp/core/FemForms.dart';
 
 class FieldInfoViewAction extends AbstractToolbarAction {
   @override
@@ -201,7 +199,7 @@ class FieldInfoViewAction extends AbstractToolbarAction {
                             Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (context) => GenericMapFormView(
+                                  builder: (context) => GenericFormView(
                                       FemFormNames.PLANTS, plant.id!),
                                 ));
                           },

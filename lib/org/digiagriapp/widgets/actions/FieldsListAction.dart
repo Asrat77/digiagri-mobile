@@ -5,7 +5,7 @@ import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/toolbaractions.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/fields/FieldPage.dart';
-import 'package:DigiAgriApp/org/digiagriapp/core/GenericMapFormView.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/GenericFormView.dart';
 
 import 'package:flutter/material.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
@@ -103,7 +103,7 @@ class FieldsListAction extends AbstractToolbarAction {
                         color: FemColors.mainDecorations,
                         textAlign: TextAlign.center),
                     subtitle: SizedBox(
-                        child: GenericMapFormView(
+                        child: GenericFormView(
                           FemFormNames.FIELDS_LIST,
                           field.id,
                           doScaffold: false,
