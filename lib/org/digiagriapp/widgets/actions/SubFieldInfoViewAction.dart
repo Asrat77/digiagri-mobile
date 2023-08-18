@@ -39,19 +39,14 @@ class SubFieldInfoViewAction extends AbstractToolbarAction {
 
         return widget;
       },
-      future: _getSubFieldData(context, projectState, selectionState.farm.id,
-          selectionState.field!, selectionState.subfield!),
+      future: _getSubFieldData(context, projectState, selectionState),
     );
   }
 
   /// Get the data from the server for a given [farmId] and [field] and generate
   /// all widgets from these.
-  Future<Widget> _getSubFieldData(
-      BuildContext context,
-      FemProjectState projectState,
-      int farmId,
-      Field field,
-      SubField subField) async {
+  Future<Widget> _getSubFieldData(BuildContext context,
+      FemProjectState projectState, FemSelectionState selectionState) async {
     var _isLandscape = ScreenUtilities.isLandscape(context);
     var _isLargeScreen = ScreenUtilities.isLargeScreen(context);
 
@@ -65,8 +60,12 @@ class SubFieldInfoViewAction extends AbstractToolbarAction {
     //   child: FemUI.getTitle("Field: ${field.name} (${field.id})"),
     // ));
 
+    var farm = selectionState.farm;
+    var field = selectionState.field!;
+    var subfield = selectionState.subfield!;
+
     List<Polygon> subFieldPolygons = [];
-    var geom = subField.geom;
+    var geom = subfield.geom;
     List<double> wsen = geom.bbox;
     List<List<List<double>>> coordinates = geom.coordinates;
     for (List<List<double>> polygonCoords in coordinates) {
@@ -84,9 +83,8 @@ class SubFieldInfoViewAction extends AbstractToolbarAction {
     Map<String, dynamic> errorMap = {};
 
     // get all rows for the subfield
-    // TODO Luca: add getSubfieldRows api
-    List<FieldRow> rows =
-        await femApi.getFieldRows(farmId, field.id, error: errorMap);
+    List<FieldRow> rows = await femApi.getFieldRows(farm.id, field.id,
+        subfieldId: subfield.id, error: errorMap);
     List<Polyline> rowsPolylines = [];
 
     for (FieldRow row in rows) {
@@ -127,9 +125,8 @@ class SubFieldInfoViewAction extends AbstractToolbarAction {
     fmap.addPostLayer(GpsPositionLayer());
 
     errorMap = {};
-    // TODO Luca: add getSubfieldRowPlants (or similar) api
-    List<FieldPlant> plants =
-        await femApi.getFieldPlants(farmId, field.id, error: errorMap);
+    List<FieldPlant> plants = await femApi.getFieldPlants(farm.id, field.id,
+        subfieldId: subfield.id, error: errorMap);
     if (allPlants!) {
       // get all plants for the field
       List<Marker> points = [];
@@ -190,10 +187,10 @@ class SubFieldInfoViewAction extends AbstractToolbarAction {
     var infoList = [
       ["Parent Farm", field.parentFarmName, MdiIcons.formatTitle],
       ["Parent Field", field.name, MdiIcons.formatTitle],
-      ["Subfield name", subField.name, MdiIcons.identifier],
+      ["Subfield name", subfield.name, MdiIcons.identifier],
       [
         "Position",
-        "Lon: ${subField.centroid.coordinates[0].toStringAsFixed(7)}  Lat: ${subField.centroid.coordinates[1].toStringAsFixed(7)}",
+        "Lon: ${subfield.centroid.coordinates[0].toStringAsFixed(7)}  Lat: ${subfield.centroid.coordinates[1].toStringAsFixed(7)}",
         MdiIcons.crosshairsGps
       ],
     ];

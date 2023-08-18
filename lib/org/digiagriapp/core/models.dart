@@ -183,6 +183,7 @@ class FemSelectionState extends ChangeNotifier {
   late Farm _farm;
   Field? _field;
   SubField? _subField;
+  FieldRow? _row;
 
   Farm get farm => _farm;
 
@@ -190,25 +191,38 @@ class FemSelectionState extends ChangeNotifier {
 
   SubField? get subfield => _subField;
 
-  void onFarmSelection(farm) {
+  FieldRow? get row => _row;
+
+  void onFarmSelection(Farm farm) {
     this._farm = farm;
 
     // reset other items
     this._field = null;
     this._subField = null;
+    this._row = null;
     notifyListeners();
   }
 
-  void onFieldSelection(field) {
+  void onFieldSelection(Field? field) {
     this._field = field;
 
     // reset other items
     this._subField = null;
+    this._row = null;
     notifyListeners();
   }
 
-  void onSubFieldSelection(subField) {
+  void onSubFieldSelection(SubField? subField) {
     this._subField = subField;
+
+    // reset other items
+    this._row = null;
+
+    notifyListeners();
+  }
+
+  void onRowSelection(FieldRow? row) {
+    this._row = row;
 
     // reset other items
 

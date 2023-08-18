@@ -214,7 +214,8 @@ class FemApi extends ApiUtils {
   /// If [error] contains something after the call, then something went wrong, and the
   /// key "error" can be used to get a message for the user.
   Future<List<FieldRow>> getFieldRows(farmId, fieldId,
-      {rowId, Map<String, dynamic>? error}) async {
+      {subfieldId, rowId, Map<String, dynamic>? error}) async {
+    // TODO Luca: add subfieldId logic
     rowId ??= "";
     var url = _fieldRowsUrl.format(
         [apiVersion, farmId.toString(), fieldId.toString(), rowId.toString()]);
@@ -432,7 +433,8 @@ class FemApi extends ApiUtils {
   /// If [error] contains something after the call, then something went wrong, and the
   /// key "error" can be used to get a message for the user.
   Future<List<FieldPlant>> getFieldPlants(farmId, fieldId,
-      {plantId, Map<String, dynamic>? error}) async {
+      {subfieldId, rowId, plantId, Map<String, dynamic>? error}) async {
+    // TODO Luca: add subfieldId and rowId logic
     plantId ??= "";
     var url = _fieldPlantsUrl.format([
       apiVersion,

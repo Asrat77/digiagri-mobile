@@ -389,14 +389,18 @@ class DataFunctions {
     }
 
     List<FieldRow> rows = await femApi.getFieldRows(
-        selectionState.farm.id, selectionState.field!.id,
-        rowId: rowId);
-    if (rowId != null && rows.length != 1) {
-      return SmashUI.errorWidget("Unable to retrieve plant of id ${rowId}");
+      selectionState.farm.id,
+      selectionState.field!.id,
+      subfieldId: selectionState.subfield?.id,
+      rowId: selectionState.row?.id,
+    );
+    if (selectionState.row?.id != null && rows.length != 1) {
+      return SmashUI.errorWidget(
+          "Unable to retrieve plant of id ${selectionState.row?.id}");
     }
 
     setUrlSubstitutions(selectionState);
-    if (rowId != null) {
+    if (selectionState.row?.id != null) {
       return rows[0];
     } else {
       return rows;
@@ -416,7 +420,9 @@ class DataFunctions {
     }
 
     List<FieldPlant> plants = await femApi.getFieldPlants(
-        selectionState.farm.id, selectionState.field!.id,
+        selectionState.farm.id, selectionState.field?.id,
+        subfieldId: selectionState.subfield?.id,
+        rowId: selectionState.row?.id,
         plantId: plantId);
     if (plantId != null && plants.length != 1) {
       return SmashUI.errorWidget("Unable to retrieve plant of id ${plantId}");
