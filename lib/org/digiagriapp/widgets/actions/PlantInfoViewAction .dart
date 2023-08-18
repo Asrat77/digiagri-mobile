@@ -63,84 +63,65 @@ class PlantInfoViewAction extends AbstractToolbarAction {
     var field = selectionState.field!;
     var subfield = selectionState.subfield;
     var row = selectionState.row;
+    var plant = selectionState.plant;
 
     Map<String, dynamic> errorMap = {};
 
-    // get all rows for the subfield
-    List<FieldRow> rows = await femApi.getRows(farm.id, field.id,
-        subfieldId: subfield?.id, rowId: row?.id, error: errorMap);
-    List<Polyline> rowsPolylines = [];
-
-    if (rows.length != 1 || rows[0].geom == null) {
-      return SmashUI.errorWidget("Unable to load row data.");
-    }
-    var rowgeom = rows[0].geom;
-    List<double> wsen = rowgeom!.bbox;
-    List<List<double>> rowcoords = rowgeom.coordinates;
-    var pointsList =
-        rowcoords.map((coords) => LatLng(coords[1], coords[0])).toList();
-    final line = Polyline(
-      points: pointsList,
-      color: FemColors.mainWarning,
-      strokeWidth: 2,
-      borderColor: FemColors.grayBackground,
-      borderStrokeWidth: 3,
-    );
-    rowsPolylines.add(line);
-
     var backgroundMap = await FemMaps.getMapFromPreferences();
 
-    bool? allPlants =
-        await GpPreferences().getBoolean(FemApi.APP_ALL_PLANTS, false);
+    List<FieldPlant> plants = await femApi.getPlants(farm.id, field.id,
+        subfieldId: subfield?.id,
+        rowId: row?.id,
+        plantId: plant?.id,
+        error: errorMap);
+
+    if (plants.length != 1) {
+      return SmashUI.errorWidget("Unable to get plant data.");
+    }
+    // get all plants for the field
+
+    var plantgeom = plants[0].geom;
+    final LatLng location =
+        LatLng(plantgeom!.coordinates[1], plantgeom.coordinates[0]);
+    final marker = Marker(
+        point: location,
+        builder: (ctx) {
+          return ConstrainedBox(
+              constraints: BoxConstraints.tight(const Size(1, 1)),
+              child: MouseRegion(
+                  cursor: SystemMouseCursors.click,
+                  child: GestureDetector(
+                      onTap: () async {
+                        Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => GenericFormView(
+                                  FemFormNames.PLANTS, plant!.id!),
+                            ));
+                      },
+                      child: const Icon(
+                        Icons.circle,
+                        size: 10,
+                        color: Color.fromRGBO(255, 0, 0, 0.8),
+                      ))));
+        });
+    List<Marker> points = [marker];
+
+    var env = LatLngBoundsExt.fromCoordinate(
+            LatLngExt.fromLatLng(location).toCoordinate(), 0.001)
+        .toEnvelope();
 
     var fmap = SmashMapWidget();
     fmap.setInitParameters(
       maxZoom: 25,
-      initBounds: JTS.Envelope.fromCoordinates(
-          JTS.Coordinate(wsen[0], wsen[1]), JTS.Coordinate(wsen[2], wsen[3])),
+      initBounds: env,
     );
     fmap.addPostLayer(backgroundMap);
-    fmap.addPostLayer(PolylineLayer(
-        key: ValueKey("FEM_ROWS_LAYER"), polylines: rowsPolylines));
+    fmap.addPostLayer(
+        MarkerLayer(key: ValueKey("FEM_PLANTS_LAYER"), markers: points));
     fmap.addPostLayer(GpsPositionLayer());
 
     errorMap = {};
-    if (allPlants!) {
-      List<FieldPlant> plants = await femApi.getPlants(farm.id, field.id,
-          subfieldId: subfield?.id, rowId: row?.id, error: errorMap);
-      // get all plants for the field
-      List<Marker> points = [];
-      for (FieldPlant plant in plants) {
-        var plantgeom = plant.geom;
-        final LatLng location =
-            LatLng(plantgeom!.coordinates[1], plantgeom.coordinates[0]);
-        final marker = Marker(
-            point: location,
-            builder: (ctx) {
-              return ConstrainedBox(
-                  constraints: BoxConstraints.tight(const Size(1, 1)),
-                  child: MouseRegion(
-                      cursor: SystemMouseCursors.click,
-                      child: GestureDetector(
-                          onTap: () async {
-                            Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => GenericFormView(
-                                      FemFormNames.PLANTS, plant.id!),
-                                ));
-                          },
-                          child: const Icon(
-                            Icons.circle,
-                            size: 10,
-                            color: Color.fromRGBO(255, 0, 0, 0.8),
-                          ))));
-            });
-        points.add(marker);
-      }
-      fmap.addPostLayer(
-          MarkerLayer(key: ValueKey("FEM_PLANTS_LAYER"), markers: points));
-    }
 
     var map = Container(
       decoration: BoxDecoration(

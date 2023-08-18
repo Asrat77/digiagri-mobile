@@ -6,10 +6,8 @@ import 'package:DigiAgriApp/org/digiagriapp/core/gps_position_plugin.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/toolbaractions.dart';
-import 'package:DigiAgriApp/org/digiagriapp/widgets/fields/ImageUploadButton.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/irrigationdata_widgets.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/materials/MaterialDataPage.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dart_jts/dart_jts.dart' as JTS;
 import 'package:flutter/material.dart';
 import 'package:flutter_map/plugin_api.dart';
@@ -17,7 +15,6 @@ import 'package:latlong2/latlong.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
-import 'package:swipe_image_gallery/swipe_image_gallery.dart';
 
 class FieldInfoViewAction extends AbstractToolbarAction {
   @override
@@ -133,8 +130,6 @@ class FieldInfoViewAction extends AbstractToolbarAction {
     }
 
     // get images
-    List<FieldImage> imagesList =
-        await femApi.getFieldImageIds(farmId, field.id);
     var backgroundMap = await FemMaps.getMapFromPreferences();
 
     bool? allPlants =
@@ -158,29 +153,6 @@ class FieldInfoViewAction extends AbstractToolbarAction {
     fmap.addPostLayer(
         PolylineLayer(key: ValueKey("FEM_ROWS_LAYER"), polylines: polylines));
     fmap.addPostLayer(GpsPositionLayer());
-
-    // var mapController = MapController();
-    // var fmap = FlutterMap(
-    //   mapController: mapController,
-    //   options: MapOptions(
-    //       // onMapCreated: (mapController) {
-    //       //   mapController.fitBounds(LatLngBounds(
-    //       //       LatLng(wsen[1], wsen[0]), LatLng(wsen[3], wsen[2])));
-    //       // },
-    //       bounds:
-    //           LatLngBounds(LatLng(wsen[1], wsen[0]), LatLng(wsen[3], wsen[2])),
-    //       plugins: [
-    //         GpsPositionPlugin(),
-    //       ]),
-    //   layers: [
-    //     backgroundMap,
-    //     PolygonLayer(
-    //       polygons: polygons,
-    //     ),
-    //     PolylineLayerOptions(polylines: polylines),
-    //     GpsPositionPluginOption(),
-    //   ],
-    // );
 
     errorMap = {};
     List<FieldPlant> plants =
@@ -365,50 +337,15 @@ class FieldInfoViewAction extends AbstractToolbarAction {
     width = width - pad - space;
     var height = ScreenUtilities.getHeight(context) - pad;
 
-    var token = await femApi.getToken();
-    Container? tabButtons;
-
-    var addImageButton = Padding(
-      padding: const EdgeInsets.only(right: 8.0),
-      child: ImageUploadButton(farmId, field),
-    );
-    if (imagesList.isNotEmpty) {
-      TextButton imageButton =
-          makeImageButton(context, imagesList, femApi, farmId, field, token);
-
-      tabButtons = Container(
-        height: 70,
-        color: FemColors.mainDecorations,
-        child: ButtonBar(
-          children: [addImageButton, imageButton],
-        ),
-      );
-    } else {
-      tabButtons = Container(
-        height: 70,
-        color: FemColors.mainDecorations,
-        child: ButtonBar(
-          children: [addImageButton],
-        ),
-      );
-    }
     var infoCard = Container(
       width: halfWidth,
       decoration: BoxDecoration(
           borderRadius: const BorderRadius.all(Radius.circular(5)),
           border: Border.all(color: FemColors.mainDecorations, width: 2)),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.max,
-          children: [
-            tabButtons,
-            ListView(
-              scrollDirection: Axis.vertical,
-              shrinkWrap: true,
-              children: infoTiles,
-            )
-          ],
-        ),
+      child: ListView(
+        scrollDirection: Axis.vertical,
+        shrinkWrap: true,
+        children: infoTiles,
       ),
     );
 
@@ -450,69 +387,5 @@ class FieldInfoViewAction extends AbstractToolbarAction {
         ],
       );
     }
-  }
-
-  TextButton makeImageButton(BuildContext context, List<FieldImage> imagesList,
-      FemApi femApi, int farmId, Field field, String token) {
-    var imageButton = TextButton(
-      style: SmashUI.defaultFlatButtonStyle(color: FemColors.mainBackground),
-      child: Padding(
-        padding: const EdgeInsets.all(8.0),
-        child: Text(
-          "images",
-          textAlign: TextAlign.center,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-              color: FemColors.mainBackground,
-              fontWeight: FontWeight.bold,
-              fontSize: 22),
-        ),
-      ),
-      onPressed: () {
-        SwipeImageGallery(
-          context: context,
-          // onSwipe: (index) => print(index),
-          itemBuilder: (context, index) {
-            var image = imagesList[index];
-            var fieldImageUrl =
-                femApi.getFieldImageUrl(farmId, field.id, image.id);
-
-            var height = ScreenUtilities.getHeight(context);
-            return Center(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Expanded(
-                    flex: 10,
-                    child: CachedNetworkImage(
-                        // height: height * 0.7,
-                        key: ValueKey(image.id),
-                        imageUrl: fieldImageUrl,
-                        placeholder: (context, url) =>
-                            const Center(child: CircularProgressIndicator()),
-                        errorWidget: (context, url, error) {
-                          return Center(
-                              child: SmashUI.errorWidget(
-                                  "Unable to load image with id: ${image.id}"));
-                        },
-                        httpHeaders: {
-                          "Authorization": "TOKEN $token",
-                        }),
-                  ),
-                  Expanded(
-                      flex: 1,
-                      child: FemUI.getChartTitle(
-                          "${image.sensor} / ${image.timestamp}")),
-                ],
-              ),
-            );
-          },
-          backgroundColor: FemColors.mainBackground,
-          itemCount: imagesList.length,
-        ).show();
-      },
-    );
-    return imageButton;
   }
 }

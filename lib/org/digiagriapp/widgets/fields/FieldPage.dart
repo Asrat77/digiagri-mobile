@@ -5,6 +5,7 @@ import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/FieldChartsViewAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/FieldMaterialsViewAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/FieldInfoViewAction.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/FieldImagesViewAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/FieldIrrigationsViewAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/GenericListViewAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/toolbaractions.dart';
@@ -35,6 +36,7 @@ class _FieldPageState extends State<FieldPage> {
 
   var actionsList = <AbstractToolbarAction>[
     FieldInfoViewAction(),
+    FieldImagesViewAction(),
     FieldChartsViewAction(),
     GenericListViewAction(FemFormNames.MATERIAL),
     GenericListViewAction(FemFormNames.IRRIGATION),

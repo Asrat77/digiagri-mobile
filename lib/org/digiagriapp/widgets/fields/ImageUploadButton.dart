@@ -33,7 +33,8 @@ class _ImageUploadButtonState extends State<ImageUploadButton> {
     var femApi = projectState.getFemApi();
 
     if (!_isUploading) {
-      return IconButton(
+      return FloatingActionButton(
+        tooltip: "Add new image.",
         onPressed: () async {
           _isUploading = true;
           setState(() {});
@@ -117,7 +118,7 @@ class _ImageUploadButtonState extends State<ImageUploadButton> {
           }
           setState(() {});
         },
-        icon: Icon(
+        child: Icon(
           MdiIcons.plusCircleOutline,
           color: FemColors.mainBackground,
           size: 36,
