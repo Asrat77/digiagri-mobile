@@ -141,10 +141,10 @@ class _MaterialDataPageState extends State<MaterialDataPage> {
     }
 
     infoList.addAll([
-      ["Family", cultivar.family, MdiIcons.nature],
-      ["Genus", cultivar.genus, MdiIcons.tree],
-      ["Specie", cultivar.specie, MdiIcons.flowerPoppy],
-      ["Variety", cultivar.variety, MdiIcons.corn],
+      ["Family", cultivar.family!, MdiIcons.nature],
+      ["Genus", cultivar.genus!, MdiIcons.tree],
+      ["Specie", cultivar.specie!, MdiIcons.flowerPoppy],
+      ["Variety", cultivar.variety!, MdiIcons.corn],
       ["Rootstock", cultivar.rootstock ?? "", MdiIcons.sprout],
       ["Clone", cultivar.clone ?? "", MdiIcons.flowerTulip],
       ["Spacing", cultivar.spacing ?? "", MdiIcons.formatLineWeight],

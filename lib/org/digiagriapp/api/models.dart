@@ -115,16 +115,16 @@ class Farm extends SerializableObj<Farm> {
 
 // Field object used in the fields list view.
 class Field extends SerializableObj<Field> {
-  late int id;
-  late String name;
-  late List<dynamic> material;
-  late String currentCulti;
-  late int parentFarmName;
-  late int? soil;
-  late String imageB64;
-  late GeoJSONMultiPolygon geom;
-  late GeoJSONPoint centroid;
-  late List<dynamic> irrigation;
+  int? id;
+  String name = "";
+  List<dynamic> material = [];
+  String currentCulti = "";
+  int? parentFarmName;
+  int? soil;
+  String imageB64 = "";
+  GeoJSONMultiPolygon? geom;
+  GeoJSONPoint? centroid;
+  List<dynamic> irrigation = [];
   Map statsMap = {};
 
   String getLabel() {
@@ -136,11 +136,11 @@ class Field extends SerializableObj<Field> {
     var id = map["id"];
     if (id != null) {
       this.id = id;
-      name = map["name"] ?? "No Name";
+      name = map["name"] ?? "";
       material = map["material"] ?? [];
-      currentCulti = map["current_culti"] ?? "No cultivation";
+      currentCulti = map["current_culti"] ?? "";
       soil = map["soil"] ?? null;
-      parentFarmName = map["farm"] ?? "No parent farm set.";
+      parentFarmName = map["farm"] ?? null;
       imageB64 = map["image"] ?? "";
       irrigation = map["irrigation"] ?? [];
       var geomMap = map["geom"];
@@ -177,8 +177,8 @@ class Field extends SerializableObj<Field> {
       "soil": soil,
       "farm": parentFarmName,
       "image": imageB64,
-      "geom": geom.toJSON(),
-      "centroid": centroid.toJSON(),
+      "geom": geom!.toJSON(),
+      "centroid": centroid!.toJSON(),
       "stats": statsMap,
       "irrigation": irrigation,
     };
@@ -411,15 +411,15 @@ class ChartData extends SerializableObj<ChartData> {
 }
 
 class MaterialData extends SerializableObj<MaterialData> {
-  late int id;
-  late String start;
+  int? id;
+  String start = "";
   String? end;
-  late int parentFarm;
-  late int variety;
-  late int specie;
-  late int genus;
-  late int family;
-  late bool active;
+  int? parentFarm;
+  int? variety;
+  int? specie;
+  int? genus;
+  int? family;
+  bool? active;
   String? spacing;
   String? system;
   String? form;
@@ -474,12 +474,12 @@ class MaterialData extends SerializableObj<MaterialData> {
 }
 
 class OpeningData extends SerializableObj<OpeningData> {
-  late int id;
-  late String startDate;
-  late String endDate;
-  late String startTime;
-  late String endTime;
-  late String repeat;
+  int? id;
+  String startDate = "";
+  String? endDate;
+  String? startTime;
+  String? endTime;
+  String repeat = "";
 
   String getLabel() {
     return "$id";

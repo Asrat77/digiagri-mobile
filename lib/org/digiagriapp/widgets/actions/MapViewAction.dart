@@ -61,7 +61,7 @@ class MapViewAction extends AbstractToolbarAction {
     List<Polygon> polygons = [];
     JTS.Envelope env = JTS.Envelope.empty();
     for (Field field in fieldsList) {
-      var geom = field.geom;
+      var geom = field.geom!;
       List<double> wsen = geom.bbox;
       env.expandToInclude(wsen[0], wsen[1]);
       env.expandToInclude(wsen[2], wsen[3]);

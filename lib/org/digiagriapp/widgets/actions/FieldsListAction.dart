@@ -110,7 +110,7 @@ class FieldsListAction extends AbstractToolbarAction {
                     subtitle: SizedBox(
                         child: GenericFormView(
                           FemFormNames.FIELDS_LIST,
-                          field.id,
+                          field.id!,
                           doScaffold: false,
                         ),
                         height: 300)),

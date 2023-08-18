@@ -46,7 +46,7 @@ class _MaterialWidgetState extends State<MaterialWidget> {
     }
     farmId = widget.farmId;
     field = widget.field;
-    fieldId = field.id;
+    fieldId = field.id!;
     material = widget.material;
     row = widget.row;
     plant = widget.plant;
@@ -93,7 +93,7 @@ class _MaterialWidgetState extends State<MaterialWidget> {
                           builder: (context) => MaterialDataPage(
                                 farmId,
                                 field,
-                                material.id,
+                                material.id!,
                                 plant: plant,
                                 row: row,
                               )));

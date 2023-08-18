@@ -90,8 +90,8 @@ class DataFunctions {
     if (plantId == -1) {
       // a new plant is uploaded, remove the id, it will be server generated
       dataMap.remove('id');
-      await femApi.postFieldPlant(
-          selectionState.farm.id, selectionState.field!.id, plantId, dataMap,
+      await femApi.postPlant(
+          selectionState.farm.id, selectionState.field!.id, dataMap,
           error: errorMap);
     } else {
       throw Exception();
@@ -422,7 +422,7 @@ class DataFunctions {
       return SmashUI.errorWidget("Unable to connect to the server.");
     }
 
-    List<FieldPlant> plants = await femApi.getFieldPlants(
+    List<FieldPlant> plants = await femApi.getPlants(
         selectionState.farm.id, selectionState.field?.id,
         subfieldId: selectionState.subfield?.id,
         rowId: selectionState.row?.id,

@@ -72,7 +72,7 @@ class FieldInfoViewAction extends AbstractToolbarAction {
     // ));
 
     List<Polygon> polygons = [];
-    var geom = field.geom;
+    var geom = field.geom!;
     List<double> wsen = geom.bbox;
     List<List<List<List<double>>>> coordinates = geom.coordinates;
     List<List<List<double>>> polygonsList = coordinates[0];
@@ -112,7 +112,7 @@ class FieldInfoViewAction extends AbstractToolbarAction {
 
     // get all rows for the field
     List<FieldRow> rows =
-        await femApi.getFieldRows(farmId, field.id, error: errorMap);
+        await femApi.getRows(farmId, field.id, error: errorMap);
     List<Polyline> polylines = [];
 
     for (FieldRow row in rows) {
@@ -184,7 +184,7 @@ class FieldInfoViewAction extends AbstractToolbarAction {
 
     errorMap = {};
     List<FieldPlant> plants =
-        await femApi.getFieldPlants(farmId, field.id, error: errorMap);
+        await femApi.getPlants(farmId, field.id, error: errorMap);
     if (allPlants!) {
       // get all plants for the field
       List<Marker> points = [];
@@ -251,7 +251,7 @@ class FieldInfoViewAction extends AbstractToolbarAction {
       ["Soil", field.soil, MdiIcons.terrain],
       [
         "Position",
-        "Lon: ${field.centroid.coordinates[0].toStringAsFixed(7)}  Lat: ${field.centroid.coordinates[1].toStringAsFixed(7)}",
+        "Lon: ${field.centroid!.coordinates[0].toStringAsFixed(7)}  Lat: ${field.centroid!.coordinates[1].toStringAsFixed(7)}",
         MdiIcons.crosshairsGps
       ],
     ];
