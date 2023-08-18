@@ -88,7 +88,7 @@ class SubFieldInfoViewAction extends AbstractToolbarAction {
     Map<String, dynamic> errorMap = {};
 
     // get all rows for the subfield
-    List<FieldRow> rows = await femApi.getFieldRows(farm.id, field.id,
+    List<FieldRow> rows = await femApi.getRows(farm.id, field.id,
         subfieldId: subfield.id, error: errorMap);
     List<Polyline> rowsPolylines = [];
 
@@ -130,7 +130,7 @@ class SubFieldInfoViewAction extends AbstractToolbarAction {
     fmap.addPostLayer(GpsPositionLayer());
 
     errorMap = {};
-    List<FieldPlant> plants = await femApi.getFieldPlants(farm.id, field.id,
+    List<FieldPlant> plants = await femApi.getPlants(farm.id, field.id,
         subfieldId: subfield.id, error: errorMap);
     if (allPlants!) {
       // get all plants for the field

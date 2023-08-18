@@ -47,7 +47,7 @@ class _IrrigationWidgetState extends State<IrrigationWidget> {
     }
     farmId = widget.farmId;
     field = widget.field;
-    fieldId = field.id;
+    fieldId = field.id!;
     irrigation = widget.irrigation;
     row = widget.row;
     subfield = widget.subfield;
