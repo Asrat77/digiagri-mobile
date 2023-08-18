@@ -12,6 +12,11 @@ class FieldChartsViewAction extends AbstractToolbarAction {
   List<ChartData>? remoteList;
 
   @override
+  bool canAddNew() {
+    return false;
+  }
+
+  @override
   String getName() {
     return "Charts";
   }

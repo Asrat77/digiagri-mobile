@@ -7,6 +7,9 @@ abstract class AbstractToolbarAction {
   /// Get the name of the action
   String getName();
 
+  /// signals if the current action needs an add button on top.
+  bool canAddNew();
+
   /// Get the action representing wiget.
   Widget getActionTitleWidget() {
     var name = getName();

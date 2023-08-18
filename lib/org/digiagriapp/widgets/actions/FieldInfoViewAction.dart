@@ -26,6 +26,11 @@ class FieldInfoViewAction extends AbstractToolbarAction {
   }
 
   @override
+  bool canAddNew() {
+    return false;
+  }
+
+  @override
   Widget getViewWidget(BuildContext context) {
     FemProjectState projectState =
         Provider.of<FemProjectState>(context, listen: false);

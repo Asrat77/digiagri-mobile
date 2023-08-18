@@ -91,12 +91,13 @@ class _FieldPageState extends State<FieldPage> {
               bold: true, color: FemColors.mainBackground),
         ),
         actions: [
-          IconButton(
-              onPressed: () {
-                currentAction?.addNewAction(context);
-              },
-              tooltip: 'Add new',
-              icon: Icon(MdiIcons.plus))
+          if (currentAction != null && currentAction!.canAddNew())
+            IconButton(
+                onPressed: () {
+                  currentAction!.addNewAction(context);
+                },
+                tooltip: 'Add new',
+                icon: Icon(MdiIcons.plus))
         ],
       ),
       body: mainWidget,

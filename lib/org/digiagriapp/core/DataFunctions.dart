@@ -388,19 +388,22 @@ class DataFunctions {
       return SmashUI.errorWidget("Unable to connect to the server.");
     }
 
+    if (rowId == null) {
+      rowId = selectionState.row?.id;
+    }
+
     List<FieldRow> rows = await femApi.getFieldRows(
       selectionState.farm.id,
       selectionState.field!.id,
       subfieldId: selectionState.subfield?.id,
-      rowId: selectionState.row?.id,
+      rowId: rowId,
     );
-    if (selectionState.row?.id != null && rows.length != 1) {
-      return SmashUI.errorWidget(
-          "Unable to retrieve plant of id ${selectionState.row?.id}");
+    if (rowId != null && rows.length != 1) {
+      return SmashUI.errorWidget("Unable to retrieve plant of id ${rowId}");
     }
 
     setUrlSubstitutions(selectionState);
-    if (selectionState.row?.id != null) {
+    if (rowId != null) {
       return rows[0];
     } else {
       return rows;

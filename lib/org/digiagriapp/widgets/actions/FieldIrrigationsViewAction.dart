@@ -13,6 +13,11 @@ class FieldIrrigationsViewAction extends AbstractToolbarAction {
   }
 
   @override
+  bool canAddNew() {
+    return true;
+  }
+
+  @override
   Widget getViewWidget(BuildContext context) {
     FemProjectState projectState =
         Provider.of<FemProjectState>(context, listen: false);

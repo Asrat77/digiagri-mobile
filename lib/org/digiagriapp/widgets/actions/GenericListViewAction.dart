@@ -22,6 +22,11 @@ class GenericListViewAction extends AbstractToolbarAction {
   }
 
   @override
+  bool canAddNew() {
+    return true;
+  }
+
+  @override
   Widget getViewWidget(BuildContext context) {
     return Consumer<GenricReloader>(builder: (context, provObject, child) {
       return FutureBuilder(
