@@ -501,7 +501,7 @@ class DataFunctions {
 
     List<Treatment> treatments = await femApi.getTreatment(
         selectionState.farm.id, selectionState.field?.id,
-        treatmentId: treatmentId);
+        subfieldId: selectionState.subfield?.id, treatmentId: treatmentId);
     if (treatmentId != null && treatments.length != 1) {
       return SmashUI.errorWidget(
           "Unable to retrieve treatment of id ${treatmentId}");

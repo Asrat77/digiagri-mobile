@@ -1,3 +1,4 @@
+import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
 import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/DataFunctions.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/GenericFormView.dart';
@@ -5,6 +6,7 @@ import 'package:DigiAgriApp/org/digiagriapp/core/FemForms.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/toolbaractions.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/fields/SubfieldPage.dart';
 import 'package:flutter/material.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
@@ -100,7 +102,6 @@ class _GenericListRowState extends State<GenericListRow> {
   late String thisLabel;
   late String ffn;
   late Widget exp_widget;
-  late IconButton icon;
 
   @override
   void initState() {
@@ -196,15 +197,21 @@ class _GenericListRowState extends State<GenericListRow> {
         ),
       );
     }
-    icon = IconButton(
+    var selectionButton = IconButton(
         iconSize: imagesWidth / 2.0,
         color: FemColors.mainDecorations,
         onPressed: () async {
-          Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => GenericFormView(ffn, thisId),
-              ));
+          var view = await getViewForType();
+          if (view != null) {
+            Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => view,
+                ));
+          } else {
+            SmashDialogs.showWarningDialog(
+                context, "Unable to load view for ${widget.thisLabel}");
+          }
         },
         icon: Icon(MdiIcons.play));
     return Padding(
@@ -220,7 +227,7 @@ class _GenericListRowState extends State<GenericListRow> {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: <Widget>[
             exp_widget,
-            icon
+            selectionButton
             // if (_isLargeScreen)
             //   if (statsWidgets.isNotEmpty)
             //     Expanded(
@@ -241,5 +248,32 @@ class _GenericListRowState extends State<GenericListRow> {
         ),
       ),
     );
+  }
+
+  Future<Widget?> getViewForType() async {
+    FemProjectState projectState =
+        Provider.of<FemProjectState>(context, listen: false);
+    var femApi = projectState.getFemApi();
+    if (femApi == null) {
+      return SmashUI.errorWidget("Unable to connect to the server.");
+    }
+    if (ffn == "SubField") {
+      FemSelectionState selectionState =
+          Provider.of<FemSelectionState>(context, listen: false);
+      List<SubField> subFields = await femApi.getSubfield(
+          selectionState.farm.id, selectionState.field!.id,
+          subfieldId: thisId);
+      if (subFields.length != 1) {
+        return null;
+      }
+      selectionState.onSubFieldSelection(subFields[0]);
+      return SubfieldPage();
+    } else if (ffn == "Row") {
+      return SubfieldPage();
+    } else if (ffn == "Plant") {
+      return SubfieldPage();
+    } else {
+      return GenericFormView(ffn, thisId);
+    }
   }
 }
