@@ -134,7 +134,8 @@ class PlantInfoViewAction extends AbstractToolbarAction {
       ["Parent Field", field.name, MdiIcons.formatTitle],
       if (subfield != null)
         ["Parent Subfield", subfield.name, MdiIcons.identifier],
-      ["Row name", row?.name, MdiIcons.identifier],
+      if (row != null) ["Parent Row", row.name, MdiIcons.identifier],
+      ["Plant name", plant?.name, MdiIcons.identifier],
     ];
     var infoTiles = infoList
         .map((e) => ListTile(
