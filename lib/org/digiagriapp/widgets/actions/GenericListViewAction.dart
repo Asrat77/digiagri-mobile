@@ -262,9 +262,9 @@ class _GenericListRowState extends State<GenericListRow> {
     if (femApi == null) {
       return SmashUI.errorWidget("Unable to connect to the server.");
     }
+    FemSelectionState selectionState =
+        Provider.of<FemSelectionState>(context, listen: false);
     if (ffn == "SubField") {
-      FemSelectionState selectionState =
-          Provider.of<FemSelectionState>(context, listen: false);
       List<SubField> subFields = await femApi.getSubfield(
           selectionState.farm.id, selectionState.field!.id,
           subfieldId: thisId);
@@ -274,6 +274,13 @@ class _GenericListRowState extends State<GenericListRow> {
       selectionState.onSubFieldSelection(subFields[0]);
       return SubfieldPage();
     } else if (ffn == "Row") {
+      List<FieldRow> rows = await femApi.getFieldRows(
+          selectionState.farm.id, selectionState.field!.id,
+          subfieldId: thisId);
+      if (rows.length != 1) {
+        return null;
+      }
+      selectionState.onRowSelection(rows[0]);
       return SubfieldPage();
     } else if (ffn == "Plant") {
       return SubfieldPage();

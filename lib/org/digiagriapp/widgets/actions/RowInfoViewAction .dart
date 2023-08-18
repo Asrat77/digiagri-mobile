@@ -1,0 +1,252 @@
+import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
+import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/FemForms.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/GenericFormView.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/gps_position_plugin.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/toolbaractions.dart';
+import 'package:dart_jts/dart_jts.dart' as JTS;
+import 'package:flutter/material.dart';
+import 'package:flutter_map/plugin_api.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
+import 'package:provider/provider.dart';
+import 'package:smashlibs/smashlibs.dart';
+
+class RowInfoViewAction extends AbstractToolbarAction {
+  @override
+  String getName() {
+    return "Info";
+  }
+
+  @override
+  bool canAddNew() {
+    return false;
+  }
+
+  @override
+  Widget getViewWidget(BuildContext context) {
+    FemProjectState projectState =
+        Provider.of<FemProjectState>(context, listen: false);
+    FemSelectionState selectionState =
+        Provider.of<FemSelectionState>(context, listen: false);
+    return FutureBuilder(
+      builder: (context, projectSnap) {
+        if (projectSnap.hasError) {
+          return SmashUI.errorWidget(projectSnap.error.toString());
+        } else if (projectSnap.connectionState == ConnectionState.none ||
+            projectSnap.data == null) {
+          return SmashCircularProgress(label: "Loading data...");
+        }
+
+        Widget widget = projectSnap.data! as Widget;
+
+        return widget;
+      },
+      future: _getRowData(context, projectState, selectionState),
+    );
+  }
+
+  /// Get the data from the server for a given [farmId] and [field] and generate
+  /// all widgets from these.
+  Future<Widget> _getRowData(BuildContext context, FemProjectState projectState,
+      FemSelectionState selectionState) async {
+    var _isLandscape = ScreenUtilities.isLandscape(context);
+    var _isLargeScreen = ScreenUtilities.isLargeScreen(context);
+
+    var femApi = projectState.getFemApi();
+    if (femApi == null) {
+      return SmashUI.errorWidget("Unable to connect to the server.");
+    }
+
+    // widgets.add(Padding(
+    //   padding: const EdgeInsets.all(15.0),
+    //   child: FemUI.getTitle("Field: ${field.name} (${field.id})"),
+    // ));
+
+    var farm = selectionState.farm;
+    var field = selectionState.field!;
+    var subfield = selectionState.subfield!;
+    var row = selectionState.row!;
+
+    Map<String, dynamic> errorMap = {};
+
+    // get all rows for the subfield
+    List<FieldRow> rows = await femApi.getFieldRows(farm.id, field.id,
+        subfieldId: subfield.id, rowId: row.id, error: errorMap);
+    List<Polyline> rowsPolylines = [];
+
+    if (rows.length != 1 || rows[0].geom == null) {
+      return SmashUI.errorWidget("Unable to load row data.");
+    }
+    var rowgeom = rows[0].geom;
+    List<double> wsen = rowgeom!.bbox;
+    List<List<double>> rowcoords = rowgeom.coordinates;
+    var pointsList =
+        rowcoords.map((coords) => LatLng(coords[1], coords[0])).toList();
+    final line = Polyline(
+      points: pointsList,
+      color: FemColors.mainWarning,
+      strokeWidth: 2,
+      borderColor: FemColors.grayBackground,
+      borderStrokeWidth: 3,
+    );
+    rowsPolylines.add(line);
+
+    var backgroundMap = await FemMaps.getMapFromPreferences();
+
+    bool? allPlants =
+        await GpPreferences().getBoolean(FemApi.APP_ALL_PLANTS, false);
+
+    var fmap = SmashMapWidget();
+    fmap.setInitParameters(
+      maxZoom: 25,
+      initBounds: JTS.Envelope.fromCoordinates(
+          JTS.Coordinate(wsen[0], wsen[1]), JTS.Coordinate(wsen[2], wsen[3])),
+    );
+    fmap.addPostLayer(backgroundMap);
+    fmap.addPostLayer(PolylineLayer(
+        key: ValueKey("FEM_ROWS_LAYER"), polylines: rowsPolylines));
+    fmap.addPostLayer(GpsPositionLayer());
+
+    errorMap = {};
+    List<FieldPlant> plants = await femApi.getFieldPlants(farm.id, field.id,
+        subfieldId: subfield.id, error: errorMap);
+    if (allPlants!) {
+      // get all plants for the field
+      List<Marker> points = [];
+      for (FieldPlant plant in plants) {
+        var plantgeom = plant.geom;
+        final LatLng location =
+            LatLng(plantgeom!.coordinates[1], plantgeom.coordinates[0]);
+        final marker = Marker(
+            point: location,
+            builder: (ctx) {
+              return ConstrainedBox(
+                  constraints: BoxConstraints.tight(const Size(1, 1)),
+                  child: MouseRegion(
+                      cursor: SystemMouseCursors.click,
+                      child: GestureDetector(
+                          onTap: () async {
+                            Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => GenericFormView(
+                                      FemFormNames.PLANTS, plant.id!),
+                                ));
+                          },
+                          child: const Icon(
+                            Icons.circle,
+                            size: 10,
+                            color: Color.fromRGBO(255, 0, 0, 0.8),
+                          ))));
+              // return IconButton(
+              //   onPressed: () async {
+              //     Navigator.push(
+              //         context,
+              //         MaterialPageRoute(
+              //             builder: (context) => PlantDataPage(farmId, field,
+              //                 plant: plant, row: null)));
+              //   },
+              //   icon: const Icon(Icons.circle),
+              //   color: FemColors.mainDanger,
+              //   iconSize: 10.0,
+              //   padding: EdgeInsets.zero,
+              //   constraints: const BoxConstraints(),
+              // );
+              // return MarkerIcon(Icons.circle, FemColors.mainDanger, 10.0, null,
+              //     null, FemColors.mainBackground.withAlpha(90));
+            });
+        points.add(marker);
+      }
+      fmap.addPostLayer(
+          MarkerLayer(key: ValueKey("FEM_PLANTS_LAYER"), markers: points));
+    }
+
+    var map = Container(
+      decoration: BoxDecoration(
+          borderRadius: const BorderRadius.all(Radius.circular(5)),
+          border: Border.all(color: FemColors.mainDecorations, width: 2)),
+      child: fmap,
+    );
+    var infoList = [
+      ["Parent Farm", field.parentFarmName, MdiIcons.formatTitle],
+      ["Parent Field", field.name, MdiIcons.formatTitle],
+      ["Subfield name", subfield.name, MdiIcons.identifier],
+      [
+        "Position",
+        "Lon: ${subfield.centroid.coordinates[0].toStringAsFixed(7)}  Lat: ${subfield.centroid.coordinates[1].toStringAsFixed(7)}",
+        MdiIcons.crosshairsGps
+      ],
+    ];
+    var infoTiles = infoList
+        .map((e) => ListTile(
+              leading: Icon(e[2] as IconData,
+                  size: 50, color: FemColors.mainDecorations),
+              title: FemUI.getListTileTitle(e[0] as String),
+              subtitle: FemUI.getListTileText(e[1].toString()),
+            ))
+        .toList();
+
+    var pad = 5.0;
+    var space = 10.0;
+    var width = ScreenUtilities.getWidth(context);
+    var halfWidth = width / 2 - pad - space;
+    width = width - pad - space;
+    var height = ScreenUtilities.getHeight(context) - pad;
+
+    var infoCard = Container(
+      width: halfWidth,
+      decoration: BoxDecoration(
+          borderRadius: const BorderRadius.all(Radius.circular(5)),
+          border: Border.all(color: FemColors.mainDecorations, width: 2)),
+      child: SingleChildScrollView(
+        child: ListView(
+          scrollDirection: Axis.vertical,
+          shrinkWrap: true,
+          children: infoTiles,
+        ),
+      ),
+    );
+
+    if (_isLandscape) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 8.0, bottom: 8.0),
+        child: Center(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                child: map,
+                width: halfWidth,
+              ),
+              const SizedBox(width: 20),
+              SizedBox(
+                child: infoCard,
+                width: halfWidth,
+              ),
+            ],
+          ),
+        ),
+      );
+    } else {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            child: infoCard,
+            height: height,
+          ),
+          const SizedBox(width: 20),
+          SizedBox(
+            child: map,
+            height: height,
+          ),
+        ],
+      );
+    }
+  }
+}
