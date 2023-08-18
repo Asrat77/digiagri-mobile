@@ -2,8 +2,6 @@ import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/FemForms.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
-import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/FieldChartsViewAction.dart';
-import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/FieldInfoViewAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/GenericListViewAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/SubFieldInfoViewAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/toolbaractions.dart';
@@ -24,10 +22,6 @@ class SubfieldPage extends StatefulWidget {
 }
 
 class _SubfieldPageState extends State<SubfieldPage> {
-  late bool _isLandscape;
-  late bool _isLargeScreen;
-  List<ChartData>? dataList;
-  List<ChartData>? remoteList;
   List<IrrigationData>? irriList;
   List<MaterialData>? materialList;
   List<bool> expansionPanelItemIsOpenList = [];
@@ -51,10 +45,6 @@ class _SubfieldPageState extends State<SubfieldPage> {
   Widget build(BuildContext context) {
     FemProjectState projectState =
         Provider.of<FemProjectState>(context, listen: false);
-    FemSelectionState selectionState =
-        Provider.of<FemSelectionState>(context, listen: false);
-    _isLandscape = !ScreenUtilities.isPortrait(context);
-    _isLargeScreen = !ScreenUtilities.isLargeScreen(context);
 
     if (projectState.getToken() == null) {
       mainWidget = Center(

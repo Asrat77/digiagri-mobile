@@ -67,14 +67,14 @@ class RowInfoViewAction extends AbstractToolbarAction {
 
     var farm = selectionState.farm;
     var field = selectionState.field!;
-    var subfield = selectionState.subfield!;
-    var row = selectionState.row!;
+    var subfield = selectionState.subfield;
+    var row = selectionState.row;
 
     Map<String, dynamic> errorMap = {};
 
     // get all rows for the subfield
-    List<FieldRow> rows = await femApi.getFieldRows(farm.id, field.id,
-        subfieldId: subfield.id, rowId: row.id, error: errorMap);
+    List<FieldRow> rows = await femApi.getRows(farm.id, field.id,
+        subfieldId: subfield?.id, rowId: row?.id, error: errorMap);
     List<Polyline> rowsPolylines = [];
 
     if (rows.length != 1 || rows[0].geom == null) {
@@ -111,9 +111,9 @@ class RowInfoViewAction extends AbstractToolbarAction {
     fmap.addPostLayer(GpsPositionLayer());
 
     errorMap = {};
-    List<FieldPlant> plants = await femApi.getFieldPlants(farm.id, field.id,
-        subfieldId: subfield.id, error: errorMap);
     if (allPlants!) {
+      List<FieldPlant> plants = await femApi.getPlants(farm.id, field.id,
+          subfieldId: subfield?.id, rowId: row?.id, error: errorMap);
       // get all plants for the field
       List<Marker> points = [];
       for (FieldPlant plant in plants) {
@@ -141,22 +141,6 @@ class RowInfoViewAction extends AbstractToolbarAction {
                             size: 10,
                             color: Color.fromRGBO(255, 0, 0, 0.8),
                           ))));
-              // return IconButton(
-              //   onPressed: () async {
-              //     Navigator.push(
-              //         context,
-              //         MaterialPageRoute(
-              //             builder: (context) => PlantDataPage(farmId, field,
-              //                 plant: plant, row: null)));
-              //   },
-              //   icon: const Icon(Icons.circle),
-              //   color: FemColors.mainDanger,
-              //   iconSize: 10.0,
-              //   padding: EdgeInsets.zero,
-              //   constraints: const BoxConstraints(),
-              // );
-              // return MarkerIcon(Icons.circle, FemColors.mainDanger, 10.0, null,
-              //     null, FemColors.mainBackground.withAlpha(90));
             });
         points.add(marker);
       }
@@ -173,12 +157,9 @@ class RowInfoViewAction extends AbstractToolbarAction {
     var infoList = [
       ["Parent Farm", field.parentFarmName, MdiIcons.formatTitle],
       ["Parent Field", field.name, MdiIcons.formatTitle],
-      ["Subfield name", subfield.name, MdiIcons.identifier],
-      [
-        "Position",
-        "Lon: ${subfield.centroid.coordinates[0].toStringAsFixed(7)}  Lat: ${subfield.centroid.coordinates[1].toStringAsFixed(7)}",
-        MdiIcons.crosshairsGps
-      ],
+      if (subfield != null)
+        ["Parent Subfield", subfield.name, MdiIcons.identifier],
+      ["Row name", row?.name, MdiIcons.identifier],
     ];
     var infoTiles = infoList
         .map((e) => ListTile(

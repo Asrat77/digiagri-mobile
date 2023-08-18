@@ -2,10 +2,8 @@ import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/FemForms.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
-import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/FieldChartsViewAction.dart';
-import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/FieldInfoViewAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/GenericListViewAction.dart';
-import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/SubFieldInfoViewAction.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/RowInfoViewAction%20.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/toolbaractions.dart';
 import 'package:flutter/material.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
@@ -24,16 +22,12 @@ class RowPage extends StatefulWidget {
 }
 
 class _RowPageState extends State<RowPage> {
-  late bool _isLandscape;
-  late bool _isLargeScreen;
-  List<ChartData>? dataList;
-  List<ChartData>? remoteList;
   List<IrrigationData>? irriList;
   List<MaterialData>? materialList;
   List<bool> expansionPanelItemIsOpenList = [];
 
   var actionsList = <AbstractToolbarAction>[
-    SubFieldInfoViewAction(),
+    RowInfoViewAction(),
     // FieldChartsViewAction(),
     // GenericListViewAction(FemFormNames.MATERIAL),
     // GenericListViewAction(FemFormNames.IRRIGATION),
@@ -51,10 +45,6 @@ class _RowPageState extends State<RowPage> {
   Widget build(BuildContext context) {
     FemProjectState projectState =
         Provider.of<FemProjectState>(context, listen: false);
-    FemSelectionState selectionState =
-        Provider.of<FemSelectionState>(context, listen: false);
-    _isLandscape = !ScreenUtilities.isPortrait(context);
-    _isLargeScreen = !ScreenUtilities.isLargeScreen(context);
 
     if (projectState.getToken() == null) {
       mainWidget = Center(

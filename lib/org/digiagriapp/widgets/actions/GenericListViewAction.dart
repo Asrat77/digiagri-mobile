@@ -6,6 +6,8 @@ import 'package:DigiAgriApp/org/digiagriapp/core/FemForms.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/toolbaractions.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/fields/RowPage.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/fields/PlantPage.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/fields/SubfieldPage.dart';
 import 'package:flutter/material.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
@@ -266,7 +268,7 @@ class _GenericListRowState extends State<GenericListRow> {
         Provider.of<FemSelectionState>(context, listen: false);
     if (ffn == "SubField") {
       List<SubField> subFields = await femApi.getSubfield(
-          selectionState.farm.id, selectionState.field!.id,
+          selectionState.farm.id, selectionState.field?.id,
           subfieldId: thisId);
       if (subFields.length != 1) {
         return null;
@@ -274,16 +276,25 @@ class _GenericListRowState extends State<GenericListRow> {
       selectionState.onSubFieldSelection(subFields[0]);
       return SubfieldPage();
     } else if (ffn == "Row") {
-      List<FieldRow> rows = await femApi.getFieldRows(
-          selectionState.farm.id, selectionState.field!.id,
-          subfieldId: thisId);
+      List<FieldRow> rows = await femApi.getRows(
+          selectionState.farm.id, selectionState.field?.id,
+          subfieldId: selectionState.subfield?.id, rowId: thisId);
       if (rows.length != 1) {
         return null;
       }
       selectionState.onRowSelection(rows[0]);
-      return SubfieldPage();
+      return RowPage();
     } else if (ffn == "Plant") {
-      return SubfieldPage();
+      List<FieldPlant> plants = await femApi.getPlants(
+          selectionState.farm.id, selectionState.field!.id,
+          subfieldId: selectionState.subfield?.id,
+          rowId: selectionState.row?.id,
+          plantId: thisId);
+      if (plants.length != 1) {
+        return null;
+      }
+      selectionState.onPlantSelection(plants[0]);
+      return PlantPage();
     } else {
       return GenericFormView(ffn, thisId);
     }

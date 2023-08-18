@@ -130,9 +130,9 @@ class SubFieldInfoViewAction extends AbstractToolbarAction {
     fmap.addPostLayer(GpsPositionLayer());
 
     errorMap = {};
-    List<FieldPlant> plants = await femApi.getPlants(farm.id, field.id,
-        subfieldId: subfield.id, error: errorMap);
     if (allPlants!) {
+      List<FieldPlant> plants = await femApi.getPlants(farm.id, field.id,
+          subfieldId: subfield.id, error: errorMap);
       // get all plants for the field
       List<Marker> points = [];
       for (FieldPlant plant in plants) {

@@ -392,7 +392,7 @@ class DataFunctions {
       rowId = selectionState.row?.id;
     }
 
-    List<FieldRow> rows = await femApi.getFieldRows(
+    List<FieldRow> rows = await femApi.getRows(
       selectionState.farm.id,
       selectionState.field!.id,
       subfieldId: selectionState.subfield?.id,

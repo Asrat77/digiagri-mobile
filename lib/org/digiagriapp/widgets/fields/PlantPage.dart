@@ -5,6 +5,7 @@ import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/FieldChartsViewAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/FieldInfoViewAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/GenericListViewAction.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/PlantInfoViewAction%20.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/SubFieldInfoViewAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/toolbaractions.dart';
 import 'package:flutter/material.dart';
@@ -16,32 +17,20 @@ import 'package:smashlibs/smashlibs.dart';
 ///
 /// This includes the map and info parts and the charts available from the
 /// downloaded data.
-class RowPage extends StatefulWidget {
-  const RowPage({Key? key}) : super(key: key);
+class PlantPage extends StatefulWidget {
+  const PlantPage({Key? key}) : super(key: key);
 
   @override
-  State<RowPage> createState() => _RowPageState();
+  State<PlantPage> createState() => _PlantPageState();
 }
 
-class _RowPageState extends State<RowPage> {
-  late bool _isLandscape;
-  late bool _isLargeScreen;
-  List<ChartData>? dataList;
-  List<ChartData>? remoteList;
+class _PlantPageState extends State<PlantPage> {
   List<IrrigationData>? irriList;
   List<MaterialData>? materialList;
-  List<bool> expansionPanelItemIsOpenList = [];
 
   var actionsList = <AbstractToolbarAction>[
-    SubFieldInfoViewAction(),
-    // FieldChartsViewAction(),
-    // GenericListViewAction(FemFormNames.MATERIAL),
-    // GenericListViewAction(FemFormNames.IRRIGATION),
-    // GenericListViewAction(FemFormNames.OPERATION),
+    PlantInfoViewAction(),
     GenericListViewAction(FemFormNames.TREATMENT),
-    // GenericListViewAction(FemFormNames.SUBFIELD),
-    GenericListViewAction(FemFormNames.ROWS),
-    GenericListViewAction(FemFormNames.PLANTS),
   ];
 
   Widget? mainWidget;
@@ -51,10 +40,6 @@ class _RowPageState extends State<RowPage> {
   Widget build(BuildContext context) {
     FemProjectState projectState =
         Provider.of<FemProjectState>(context, listen: false);
-    FemSelectionState selectionState =
-        Provider.of<FemSelectionState>(context, listen: false);
-    _isLandscape = !ScreenUtilities.isPortrait(context);
-    _isLargeScreen = !ScreenUtilities.isLargeScreen(context);
 
     if (projectState.getToken() == null) {
       mainWidget = Center(
