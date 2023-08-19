@@ -71,6 +71,9 @@ class SubFieldInfoViewAction extends AbstractToolbarAction {
 
     List<Polygon> subFieldPolygons = [];
     var geom = subfield.geom;
+    if (geom == null) {
+      return SmashUI.errorWidget("Could not load subfield geometry.");
+    }
     List<double> wsen = geom.bbox;
     List<List<List<double>>> coordinates = geom.coordinates;
     for (List<List<double>> polygonCoords in coordinates) {
@@ -195,7 +198,7 @@ class SubFieldInfoViewAction extends AbstractToolbarAction {
       ["Subfield name", subfield.name, MdiIcons.identifier],
       [
         "Position",
-        "Lon: ${subfield.centroid.coordinates[0].toStringAsFixed(7)}  Lat: ${subfield.centroid.coordinates[1].toStringAsFixed(7)}",
+        "Lon: ${subfield.centroid!.coordinates[0].toStringAsFixed(7)}  Lat: ${subfield.centroid!.coordinates[1].toStringAsFixed(7)}",
         MdiIcons.crosshairsGps
       ],
     ];
@@ -232,40 +235,74 @@ class SubFieldInfoViewAction extends AbstractToolbarAction {
     if (_isLandscape) {
       return Padding(
         padding: const EdgeInsets.only(top: 8.0, bottom: 8.0),
-        child: Center(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              SizedBox(
-                child: map,
-                width: halfWidth,
-              ),
-              const SizedBox(width: 20),
-              SizedBox(
-                child: infoCard,
-                width: halfWidth,
-              ),
-            ],
+        child: Stack(children: [
+          Center(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox(
+                  child: map,
+                  width: halfWidth,
+                ),
+                const SizedBox(width: 20),
+                SizedBox(
+                  child: infoCard,
+                  width: halfWidth,
+                ),
+              ],
+            ),
           ),
-        ),
+          getEditButton(context, subfield)
+        ]),
       );
     } else {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SizedBox(
-            child: infoCard,
-            height: height,
-          ),
-          const SizedBox(width: 20),
-          SizedBox(
-            child: map,
-            height: height,
-          ),
-        ],
-      );
+      return Stack(children: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(
+              child: infoCard,
+              height: height,
+            ),
+            const SizedBox(width: 20),
+            SizedBox(
+              child: map,
+              height: height,
+            ),
+          ],
+        ),
+        getEditButton(context, subfield),
+      ]);
     }
+  }
+
+  Align getEditButton(BuildContext context, SubField subfield) {
+    return Align(
+      alignment: Alignment.bottomRight,
+      child: Padding(
+        padding: const EdgeInsets.all(8.0),
+        child: FloatingActionButton(
+          tooltip: "Edit subfield.",
+          onPressed: () async {
+            await Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) =>
+                      GenericFormView(FemFormNames.SUBFIELD, subfield.id!),
+                ));
+            GenricReloader provider =
+                Provider.of<GenricReloader>(context, listen: false);
+            provider.reload();
+          },
+          child: Icon(
+            MdiIcons.pencil,
+            color: FemColors.mainBackground,
+            size: 36,
+          ),
+        ),
+      ),
+    );
   }
 }

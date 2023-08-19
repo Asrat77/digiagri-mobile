@@ -203,42 +203,58 @@ class FemSelectionState extends ChangeNotifier {
     this._field = null;
     this._subField = null;
     this._row = null;
+    this._plant = null;
     notifyListeners();
   }
 
   void onFieldSelection(Field? field) {
+    onFieldSelectionSilently(field);
+    notifyListeners();
+  }
+
+  void onFieldSelectionSilently(Field? field) {
     this._field = field;
 
     // reset other items
     this._subField = null;
     this._row = null;
-    notifyListeners();
+    this._plant = null;
   }
 
   void onSubFieldSelection(SubField? subField) {
+    onSubFieldSelectionSilently(subField);
+    notifyListeners();
+  }
+
+  void onSubFieldSelectionSilently(SubField? subField) {
     this._subField = subField;
 
     // reset other items
     this._row = null;
-
-    notifyListeners();
+    this._plant = null;
   }
 
   void onRowSelection(FieldRow? row) {
+    onRowSelectionSilently(row);
+    notifyListeners();
+  }
+
+  void onRowSelectionSilently(FieldRow? row) {
     this._row = row;
 
     // reset other items
     this._plant = null;
-
-    notifyListeners();
   }
 
   void onPlantSelection(FieldPlant? plant) {
+    onPlantSelectionSilently(plant);
+    notifyListeners();
+  }
+
+  void onPlantSelectionSilently(FieldPlant? plant) {
     this._plant = plant;
 
     // reset other items
-
-    notifyListeners();
   }
 }
 

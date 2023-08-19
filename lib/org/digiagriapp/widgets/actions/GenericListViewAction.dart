@@ -122,6 +122,8 @@ class _GenericListRowState extends State<GenericListRow> {
   Widget build(BuildContext context) {
     _screenWidth = ScreenUtilities.getWidth(context);
     _isLargeScreen = ScreenUtilities.isLargeScreen(context);
+    FemSelectionState selectionState =
+        Provider.of<FemSelectionState>(context, listen: false);
     var imagesWidth = _screenWidth / FemUI.IMAGES_WIDTH_PERC;
     if (ffn == "Field") {
       exp_widget = Expanded(
@@ -139,6 +141,7 @@ class _GenericListRowState extends State<GenericListRow> {
                     doScaffold: false,
                   ),
                   height: 300)));
+      selectionState.onFieldSelectionSilently(null);
     } else if (ffn == "SubField") {
       exp_widget = Expanded(
           flex: 3,
@@ -155,6 +158,7 @@ class _GenericListRowState extends State<GenericListRow> {
                     doScaffold: false,
                   ),
                   height: 300)));
+      selectionState.onSubFieldSelectionSilently(null);
     } else if (ffn == "Row") {
       exp_widget = Expanded(
           flex: 3,
@@ -171,6 +175,7 @@ class _GenericListRowState extends State<GenericListRow> {
                     doScaffold: false,
                   ),
                   height: 300)));
+      selectionState.onRowSelectionSilently(null);
     } else if (ffn == "Plant") {
       exp_widget = Expanded(
           flex: 3,
@@ -187,6 +192,7 @@ class _GenericListRowState extends State<GenericListRow> {
                     doScaffold: false,
                   ),
                   height: 300)));
+      selectionState.onPlantSelectionSilently(null);
     } else {
       exp_widget = Expanded(
         flex: 3,
@@ -210,11 +216,12 @@ class _GenericListRowState extends State<GenericListRow> {
         onPressed: () async {
           var view = await getViewForType();
           if (view != null) {
-            Navigator.push(
+            await Navigator.push(
                 context,
                 MaterialPageRoute(
                   builder: (context) => view,
                 ));
+            if (mounted) setState(() {});
           } else {
             SmashDialogs.showWarningDialog(
                 context, "Unable to load view for ${widget.thisLabel}");

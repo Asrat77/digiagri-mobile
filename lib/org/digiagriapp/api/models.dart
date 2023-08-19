@@ -187,14 +187,14 @@ class Field extends SerializableObj<Field> {
 
 // Field object used in the fields list view.
 class SubField extends SerializableObj<SubField> {
-  late int id;
-  late String name;
-  late List<dynamic> material;
-  late String currentCulti;
-  late int parentFieldName;
-  late GeoJSONPolygon geom;
-  late GeoJSONPoint centroid;
-  late List<dynamic> irrigation;
+  int? id;
+  String name = "";
+  List<dynamic> material = [];
+  String? currentCulti;
+  int? parentFieldName;
+  GeoJSONPolygon? geom;
+  GeoJSONPoint? centroid;
+  List<dynamic> irrigation = [];
   Map statsMap = {};
 
   String getLabel() {
@@ -243,8 +243,8 @@ class SubField extends SerializableObj<SubField> {
       "material": material,
       "current_culti": currentCulti,
       "farm": parentFieldName,
-      "geom": geom.toJSON(),
-      "centroid": centroid.toJSON(),
+      "geom": geom?.toJSON(),
+      "centroid": centroid?.toJSON(),
       "stats": statsMap,
       "irrigation": irrigation,
     };

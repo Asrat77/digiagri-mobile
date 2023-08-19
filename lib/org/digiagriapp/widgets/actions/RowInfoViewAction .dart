@@ -194,40 +194,74 @@ class RowInfoViewAction extends AbstractToolbarAction {
     if (_isLandscape) {
       return Padding(
         padding: const EdgeInsets.only(top: 8.0, bottom: 8.0),
-        child: Center(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              SizedBox(
-                child: map,
-                width: halfWidth,
-              ),
-              const SizedBox(width: 20),
-              SizedBox(
-                child: infoCard,
-                width: halfWidth,
-              ),
-            ],
+        child: Stack(children: [
+          Center(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox(
+                  child: map,
+                  width: halfWidth,
+                ),
+                const SizedBox(width: 20),
+                SizedBox(
+                  child: infoCard,
+                  width: halfWidth,
+                ),
+              ],
+            ),
           ),
-        ),
+          getEditButton(context, row!)
+        ]),
       );
     } else {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SizedBox(
-            child: infoCard,
-            height: height,
-          ),
-          const SizedBox(width: 20),
-          SizedBox(
-            child: map,
-            height: height,
-          ),
-        ],
-      );
+      return Stack(children: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(
+              child: infoCard,
+              height: height,
+            ),
+            const SizedBox(width: 20),
+            SizedBox(
+              child: map,
+              height: height,
+            ),
+          ],
+        ),
+        getEditButton(context, row!),
+      ]);
     }
+  }
+
+  Align getEditButton(BuildContext context, FieldRow row) {
+    return Align(
+      alignment: Alignment.bottomRight,
+      child: Padding(
+        padding: const EdgeInsets.all(8.0),
+        child: FloatingActionButton(
+          tooltip: "Edit row.",
+          onPressed: () async {
+            await Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) =>
+                      GenericFormView(FemFormNames.ROWS, row.id),
+                ));
+            GenricReloader provider =
+                Provider.of<GenricReloader>(context, listen: false);
+            provider.reload();
+          },
+          child: Icon(
+            MdiIcons.pencil,
+            color: FemColors.mainBackground,
+            size: 36,
+          ),
+        ),
+      ),
+    );
   }
 }
