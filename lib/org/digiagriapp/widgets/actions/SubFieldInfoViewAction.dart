@@ -196,6 +196,7 @@ class SubFieldInfoViewAction extends AbstractToolbarAction {
       ["Parent Farm", field.parentFarmName, MdiIcons.formatTitle],
       ["Parent Field", field.name, MdiIcons.formatTitle],
       ["Subfield name", subfield.name, MdiIcons.identifier],
+      ["Area (m²)", subfield.area, MdiIcons.vectorSquare],
       [
         "Position",
         "Lon: ${subfield.centroid!.coordinates[0].toStringAsFixed(7)}  Lat: ${subfield.centroid!.coordinates[1].toStringAsFixed(7)}",

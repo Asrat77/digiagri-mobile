@@ -160,6 +160,7 @@ class RowInfoViewAction extends AbstractToolbarAction {
       if (subfield != null)
         ["Parent Subfield", subfield.name, MdiIcons.identifier],
       ["Row name", row?.name, MdiIcons.identifier],
+      ["Length (m)", row?.length, MdiIcons.vectorLine],
     ];
     var infoTiles = infoList
         .map((e) => ListTile(

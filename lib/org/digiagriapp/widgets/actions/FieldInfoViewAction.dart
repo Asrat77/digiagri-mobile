@@ -54,7 +54,7 @@ class FieldInfoViewAction extends AbstractToolbarAction {
   /// Get the data from the server for a given [farmId] and [field] and generate
   /// all widgets from these.
   Future<Widget> _getFieldData(BuildContext context,
-      FemProjectState projectState, int farmId, Field field) async {
+      FemProjectState projectState, int farmId, Field infield) async {
     var _isLandscape = ScreenUtilities.isLandscape(context);
     var _isLargeScreen = ScreenUtilities.isLargeScreen(context);
 
@@ -67,7 +67,8 @@ class FieldInfoViewAction extends AbstractToolbarAction {
     //   padding: const EdgeInsets.all(15.0),
     //   child: FemUI.getTitle("Field: ${field.name} (${field.id})"),
     // ));
-
+    List<Field> fields = await femApi.getFields(farmId, fieldId: infield.id);
+    Field field = fields[0];
     List<Polygon> polygons = [];
     var geom = field.geom!;
     List<double> wsen = geom.bbox;
@@ -219,59 +220,65 @@ class FieldInfoViewAction extends AbstractToolbarAction {
     var infoList = [
       ["Parent Farm", field.parentFarmName, MdiIcons.formatTitle],
       ["Field Name", field.name, MdiIcons.formatTitle],
-      ["Field Id", field.id, MdiIcons.identifier],
       ["Soil", field.soil, MdiIcons.terrain],
+      ["Area (m²)", field.area, MdiIcons.vectorSquare],
       [
         "Position",
         "Lon: ${field.centroid!.coordinates[0].toStringAsFixed(7)}  Lat: ${field.centroid!.coordinates[1].toStringAsFixed(7)}",
         MdiIcons.crosshairsGps
       ],
     ];
-    if (field.material is String) {
-      material = ListTile(
-        leading:
-            Icon(MdiIcons.tree, size: 50, color: FemColors.mainDecorations),
-        title: FemUI.getListTileTitle(field.material as String),
-      );
-    } else {
-      List<Widget> widgets = field.material.map((d) {
-        var id = d['id'];
-        var name = d['text'];
-        if (d['active'] == true) {
-          if (_isLargeScreen) {
-            name = name.toString().split(',')[0];
+    for (MapEntry entry in field.statsMap.entries) {
+      infoList.add(
+          [entry.key.replaceAll("_", " "), entry.value, MdiIcons.information]);
+    }
+    if (field.material.isNotEmpty) {
+      if (field.material is String) {
+        material = ListTile(
+          leading:
+              Icon(MdiIcons.tree, size: 50, color: FemColors.mainDecorations),
+          title: FemUI.getListTileTitle(field.material as String),
+        );
+      } else {
+        List<Widget> widgets = field.material.map((d) {
+          var id = d['id'];
+          var name = d['text'];
+          if (d['active'] == true) {
+            if (_isLargeScreen) {
+              name = name.toString().split(',')[0];
+            }
+            return Row(
+              children: <Widget>[
+                Expanded(
+                  flex: 5,
+                  child: FemUI.getListTileText(name),
+                ),
+                IconButton(
+                    onPressed: () async {
+                      Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (context) =>
+                                  MaterialDataPage(farmId, field, id)));
+                    },
+                    icon: Icon(MdiIcons.play))
+              ],
+            );
+          } else {
+            return Row();
           }
-          return Row(
-            children: <Widget>[
-              Expanded(
-                flex: 5,
-                child: FemUI.getListTileText(name),
-              ),
-              IconButton(
-                  onPressed: () async {
-                    Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (context) =>
-                                MaterialDataPage(farmId, field, id)));
-                  },
-                  icon: Icon(MdiIcons.play))
-            ],
-          );
-        } else {
-          return Row();
-        }
-      }).toList();
+        }).toList();
 
-      material = ListTile(
-        leading:
-            Icon(MdiIcons.tree, size: 50, color: FemColors.mainDecorations),
-        title: FemUI.getListTileTitle('Active cultivars'),
-        subtitle: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: widgets,
-        ),
-      );
+        material = ListTile(
+          leading:
+              Icon(MdiIcons.tree, size: 50, color: FemColors.mainDecorations),
+          title: FemUI.getListTileTitle('Active cultivars'),
+          subtitle: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: widgets,
+          ),
+        );
+      }
     }
 
     if (field.irrigation.isNotEmpty) {
@@ -304,15 +311,17 @@ class FieldInfoViewAction extends AbstractToolbarAction {
         }
       }).toList();
 
-      irrigation = ListTile(
-        leading: Icon(MdiIcons.waterPump,
-            size: 50, color: FemColors.mainDecorations),
-        title: FemUI.getListTileTitle('Active irrigations'),
-        subtitle: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: widgets,
-        ),
-      );
+      if (widgets.length > 0) {
+        irrigation = ListTile(
+          leading: Icon(MdiIcons.waterPump,
+              size: 50, color: FemColors.mainDecorations),
+          title: FemUI.getListTileTitle('Active irrigations'),
+          subtitle: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: widgets,
+          ),
+        );
+      }
     }
 
     var infoTiles = infoList
