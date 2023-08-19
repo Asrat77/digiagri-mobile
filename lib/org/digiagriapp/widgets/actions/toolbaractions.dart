@@ -1,7 +1,9 @@
 import 'package:DigiAgriApp/org/digiagriapp/core/GenericFormView.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/FemForms.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 abstract class AbstractToolbarAction {
   /// Get the name of the action
@@ -37,11 +39,14 @@ abstract class AbstractToolbarAction {
   Widget getViewWidget(BuildContext context);
 
   /// Add a new object using the generic view for this type.
-  void addNewAction(BuildContext context) {
-    Navigator.push(
+  Future<void> addNewAction(BuildContext context) async {
+    await Navigator.push(
         context,
         MaterialPageRoute(
           builder: (context) => GenericFormView(getName(), -1),
         ));
+    GenricReloader provider =
+        Provider.of<GenricReloader>(context, listen: false);
+    provider.reload();
   }
 }

@@ -72,14 +72,15 @@ class _FieldsListPageState extends State<FieldsListPage> {
               bold: true, color: FemColors.mainBackground),
         ),
         actions: [
-          IconButton(
-              onPressed: () {
-                if (currentAction != null) {
-                  currentAction!.addNewAction(context);
-                }
-              },
-              tooltip: 'Add new',
-              icon: Icon(MdiIcons.plus))
+          if (currentAction != null && currentAction!.canAddNew())
+            IconButton(
+                onPressed: () {
+                  if (currentAction != null) {
+                    currentAction!.addNewAction(context);
+                  }
+                },
+                tooltip: 'Add new',
+                icon: Icon(MdiIcons.plus))
         ],
       ),
       body: visibleWidget!,

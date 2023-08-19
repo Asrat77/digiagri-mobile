@@ -177,8 +177,8 @@ class Field extends SerializableObj<Field> {
       "soil": soil,
       "farm": parentFarmName,
       "image": imageB64,
-      "geom": geom!.toJSON(),
-      "centroid": centroid!.toJSON(),
+      "geom": geom?.toJSON(),
+      "centroid": centroid?.toJSON(),
       "stats": statsMap,
       "irrigation": irrigation,
     };

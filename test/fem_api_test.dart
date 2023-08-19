@@ -103,7 +103,7 @@ void main() {
       var fieldId = 1;
       var error = <String, dynamic>{};
       List<FieldRow> rowData =
-          await femApi!.getFieldRows(farmId, fieldId, error: error);
+          await femApi!.getRows(farmId, fieldId, error: error);
       if (rowData.isEmpty) {
         print(error);
       }
@@ -132,7 +132,7 @@ void main() {
       var fieldId = 1;
       var error = <String, dynamic>{};
       List<FieldPlant> plantData =
-          await femApi!.getFieldPlants(farmId, fieldId, error: error);
+          await femApi!.getPlants(farmId, fieldId, error: error);
       if (plantData.isEmpty) {
         print(error);
       }
@@ -147,7 +147,7 @@ void main() {
       var rowId = 1;
       var error = <String, dynamic>{};
       List<FieldPlant> plantData =
-          await femApi!.getFieldRowPlants(farmId, fieldId, rowId, error: error);
+          await femApi!.getPlants(farmId, fieldId, rowId: rowId, error: error);
       if (plantData.isEmpty) {
         print(error);
       }
