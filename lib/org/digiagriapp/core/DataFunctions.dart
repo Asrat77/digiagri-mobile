@@ -595,7 +595,7 @@ class DataFunctions {
     List<Field> fields =
         await femApi.getFields(selectionState.farm.id, fieldId: fieldId);
     if (fieldId != null && fields.length != 1) {
-      return SmashUI.errorWidget("Unable to retrieve plant of id ${fieldId}");
+      return SmashUI.errorWidget("Unable to retrieve field of id ${fieldId}");
     }
 
     setUrlSubstitutions(selectionState);
