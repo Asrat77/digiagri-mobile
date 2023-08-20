@@ -229,8 +229,8 @@ class FieldInfoViewAction extends AbstractToolbarAction {
       ],
     ];
     for (MapEntry entry in field.statsMap.entries) {
-      infoList.add(
-          [entry.key.replaceAll("_", " "), entry.value, MdiIcons.information]);
+      String label = entry.key.replaceAll("_", " ");
+      infoList.add([label.toCapitalized(), entry.value, MdiIcons.information]);
     }
     if (field.material.isNotEmpty) {
       if (field.material is String) {
