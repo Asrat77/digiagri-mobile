@@ -10,6 +10,7 @@ import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/FieldIrrigationsView
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/GenericListViewAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/toolbaractions.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
@@ -71,20 +72,29 @@ class _FieldPageState extends State<FieldPage> {
       }
     }
 
-    var bottomBarActionWidgets = <Widget>[Spacer(flex: 1)];
+    var lowBarHeight = 60.0;
+    var inset = 15.0;
+    var bottomBarActionWidgets = <Widget>[
+      SizedBox(width: inset, child: Container())
+    ];
     for (var action in actionsList) {
-      bottomBarActionWidgets.add(TextButton(
-        style: SmashUI.defaultFlatButtonStyle(color: FemColors.mainBackground),
-        child: action.getActionTitleWidget(),
-        onPressed: () async {
-          mainWidget = action.getViewWidget(context);
-          currentAction = action;
-          setState(() {});
-        },
+      bottomBarActionWidgets.add(SizedBox(
+        height: lowBarHeight - 8,
+        width: 100,
+        child: TextButton(
+          style:
+              SmashUI.defaultFlatButtonStyle(color: FemColors.mainBackground),
+          child: action.getActionTitleWidget(),
+          onPressed: () async {
+            mainWidget = action.getViewWidget(context);
+            currentAction = action;
+            setState(() {});
+          },
+        ),
       ));
-      bottomBarActionWidgets.add(Spacer(flex: 1));
+      bottomBarActionWidgets.add(SizedBox(width: inset, child: Container()));
     }
-
+    final scrollController = ScrollController();
     return Scaffold(
       appBar: AppBar(
         title: Padding(
@@ -104,13 +114,36 @@ class _FieldPageState extends State<FieldPage> {
       ),
       body: mainWidget,
       bottomNavigationBar: BottomAppBar(
-        shape: const CircularNotchedRectangle(),
-        height: 60,
-        color: FemColors.mainDecorations,
-        child: Row(
-          children: bottomBarActionWidgets,
-        ),
-      ),
+          shape: const CircularNotchedRectangle(),
+          height: lowBarHeight,
+          color: FemColors.mainDecorations,
+          child: Padding(
+            padding: const EdgeInsets.all(3.0),
+            child: Scrollbar(
+              controller: scrollController,
+              child: ListView.builder(
+                physics: const AlwaysScrollableScrollPhysics(),
+                scrollDirection: Axis.horizontal,
+                itemCount: bottomBarActionWidgets.length,
+                itemBuilder: (BuildContext context, int index) {
+                  return bottomBarActionWidgets[index];
+                },
+                controller: scrollController,
+              ),
+              //  ListView.builder(
+              //   scrollDirection: Axis.horizontal,
+              //   children: bottomBarActionWidgets,
+              // ),
+            ),
+          )
+          // SingleChildScrollView(
+          //   scrollDirection: Axis.horizontal,
+          //   child: Row(
+          //     mainAxisSize: MainAxisSize.min,
+          //     children: bottomBarActionWidgets,
+          //   ),
+          // ),
+          ),
       // floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
       // floatingActionButton: FloatingActionButton(
       //   onPressed: () {},
