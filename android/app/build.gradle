@@ -76,11 +76,11 @@ android {
 
 // START WORKAROUND for hanging build
 // this change also brings "multiDexEnabled true" in defaultConfig
-configurations.all {
-    resolutionStrategy {
-        force 'com.google.android.gms:play-services-location:17.0.0'
-    }
-}
+// configurations.all {
+//     resolutionStrategy {
+//         force 'com.google.android.gms:play-services-location:17.0.0'
+//     }
+// }
 // END WORKAROUND
 
 flutter {
@@ -95,6 +95,8 @@ dependencies {
     // implementation 'androidx.work:work-runtime-ktx:2.7.0'
               // For Java
     implementation 'androidx.work:work-runtime:2.7.1'
+
+    implementation 'com.google.android.gms:play-services-location:17.0.0'
 
     // For Kotlin
     implementation 'androidx.work:work-runtime-ktx:2.7.1'
