@@ -324,7 +324,7 @@ class _FemHomePageState extends State<FemHomePage> {
       if (farm.address != null) {
         String text = "Address: ${farm.address}";
         if (farm.municipality != null) {
-          text = text + " ${farm.municipality}";
+          text = text + ", ${farm.municipality}";
         }
         infos.add(SmashUI.normalText(text));
       }
