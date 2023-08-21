@@ -68,19 +68,19 @@ class RowInfoViewAction extends AbstractToolbarAction {
     var farm = selectionState.farm;
     var field = selectionState.field!;
     var subfield = selectionState.subfield;
-    var row = selectionState.row;
 
-    Map<String, dynamic> errorMap = {};
-
-    // get all rows for the subfield
     List<FieldRow> rows = await femApi.getRows(farm.id, field.id,
-        subfieldId: subfield?.id, rowId: row?.id, error: errorMap);
-    List<Polyline> rowsPolylines = [];
-
+        subfieldId: subfield?.id, rowId: selectionState.row!.id);
     if (rows.length != 1 || rows[0].geom == null) {
       return SmashUI.errorWidget("Unable to load row data.");
     }
-    var rowgeom = rows[0].geom;
+    var row = rows[0];
+
+    Map<String, dynamic> errorMap = {};
+
+    List<Polyline> rowsPolylines = [];
+
+    var rowgeom = row.geom;
     List<double> wsen = rowgeom!.bbox;
     List<List<double>> rowcoords = rowgeom.coordinates;
     var pointsList =
@@ -154,14 +154,26 @@ class RowInfoViewAction extends AbstractToolbarAction {
           border: Border.all(color: FemColors.mainDecorations, width: 2)),
       child: fmap,
     );
+    String fieldview = field.name;
+    if (farm.short_code != null) {
+      fieldview += " (${farm.short_code})";
+    } else {
+      fieldview += " (${farm.name})";
+    }
     var infoList = [
-      ["Parent Farm", field.parentFarm, MdiIcons.formatTitle],
-      ["Parent Field", field.name, MdiIcons.formatTitle],
+      ["Parent Field", fieldview, MdiIcons.formatTitle],
       if (subfield != null)
         ["Parent Subfield", subfield.name, MdiIcons.identifier],
-      ["Row name", row?.name, MdiIcons.identifier],
-      ["Length (m)", row?.length, MdiIcons.vectorLine],
+      ["Row name", row.name, MdiIcons.identifier],
+      ["Length (m)", row.length, MdiIcons.vectorLine],
     ];
+    for (MapEntry entry in row.statsMap.entries) {
+      if (entry.value > 0 && entry.value != null) {
+        String label = entry.key.replaceAll("_", " ");
+        infoList
+            .add([label.toCapitalized(), entry.value, MdiIcons.information]);
+      }
+    }
     var infoTiles = infoList
         .map((e) => ListTile(
               leading: Icon(e[2] as IconData,
