@@ -707,17 +707,29 @@ class Machinery extends SerializableObj<Machinery> {
   int? id;
   String? model;
   int? farm;
+  String? farm_name;
   //late String farm_name;
   int? brand;
+  String? brand_name;
   //late String brand_name;
   int? type;
+  String? type_name;
   //late String type_name;
   String? uid;
   int? year;
   int? capacity;
 
   String getLabel() {
-    return model ?? "unknown model";
+    String this_brand = brand_name ?? "";
+    String this_model = model ?? "";
+    if (this_brand != "" && this_model != "") {
+      return "${this_brand}, ${this_model}";
+    } else if (this_brand == "" && this_model != "") {
+      return this_brand;
+    } else if (this_brand != "" && this_model == "") {
+      return this_model;
+    }
+    return id.toString();
   }
 
   @override
@@ -725,11 +737,11 @@ class Machinery extends SerializableObj<Machinery> {
     id = map["id"];
     model = map["model"] ?? "no model";
     farm = map["farm"];
-    //farm_name = map["farm_name"];
+    farm_name = map["farm_name"];
     brand = map["brand"];
-    //brand_name = map["brand_name"];
+    brand_name = map["brand_name"];
     type = map["typee"];
-    //type_name = map["type_name"];
+    type_name = map["type_name"];
     uid = map["uid"] ?? "";
     year = map["year"] ?? null;
     capacity = map["capacity"] ?? null;
@@ -742,11 +754,11 @@ class Machinery extends SerializableObj<Machinery> {
       "id": id,
       "model": model,
       "farm": farm,
-      //"farm_name": farm_name,
+      "farm_name": farm_name,
       "brand": brand,
-      //"brand_name": brand_name,
+      "brand_name": brand_name,
       "typee": type,
-      //"type_name": type_name,
+      "type_name": type_name,
       "uid": uid,
       "year": year,
       "capacity": capacity
