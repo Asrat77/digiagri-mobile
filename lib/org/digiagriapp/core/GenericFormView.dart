@@ -94,8 +94,8 @@ class _GenericFormViewState extends State<GenericFormView> {
               SmashDialogs.showErrorDialog(context, error);
             } else {
               // trigger list reload
-              GenricReloader provider =
-                  Provider.of<GenricReloader>(context, listen: false);
+              GenericReloader provider =
+                  Provider.of<GenericReloader>(context, listen: false);
               Navigator.pop(context);
               provider.reload();
             }

@@ -218,7 +218,7 @@ class FieldInfoViewAction extends AbstractToolbarAction {
     ListTile? material;
     ListTile? irrigation;
     var infoList = [
-      ["Parent Farm", field.parentFarmName, MdiIcons.formatTitle],
+      ["Parent Farm", field.parentFarm, MdiIcons.formatTitle],
       ["Field Name", field.name, MdiIcons.formatTitle],
       ["Soil", field.soil, MdiIcons.terrain],
       ["Area (m²)", field.area, MdiIcons.vectorSquare],
@@ -418,8 +418,8 @@ class FieldInfoViewAction extends AbstractToolbarAction {
                   builder: (context) =>
                       GenericFormView(FemFormNames.FIELDS, field.id!),
                 ));
-            GenricReloader provider =
-                Provider.of<GenricReloader>(context, listen: false);
+            GenericReloader provider =
+                Provider.of<GenericReloader>(context, listen: false);
             provider.reload();
           },
           child: Icon(

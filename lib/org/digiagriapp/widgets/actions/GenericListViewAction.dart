@@ -30,7 +30,7 @@ class GenericListViewAction extends AbstractToolbarAction {
 
   @override
   Widget getViewWidget(BuildContext context) {
-    return Consumer<GenricReloader>(builder: (context, provObject, child) {
+    return Consumer<GenericReloader>(builder: (context, provObject, child) {
       return FutureBuilder(
         builder: (context, projectSnap) {
           if (projectSnap.hasError) {

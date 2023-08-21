@@ -45,8 +45,8 @@ abstract class AbstractToolbarAction {
         MaterialPageRoute(
           builder: (context) => GenericFormView(getName(), -1),
         ));
-    GenricReloader provider =
-        Provider.of<GenricReloader>(context, listen: false);
+    GenericReloader provider =
+        Provider.of<GenericReloader>(context, listen: false);
     provider.reload();
   }
 }

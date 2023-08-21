@@ -130,7 +130,7 @@ class PlantInfoViewAction extends AbstractToolbarAction {
       child: fmap,
     );
     var infoList = [
-      ["Parent Farm", field.parentFarmName, MdiIcons.formatTitle],
+      ["Parent Farm", field.parentFarm, MdiIcons.formatTitle],
       ["Parent Field", field.name, MdiIcons.formatTitle],
       if (subfield != null)
         ["Parent Subfield", subfield.name, MdiIcons.identifier],
@@ -227,8 +227,8 @@ class PlantInfoViewAction extends AbstractToolbarAction {
                   builder: (context) =>
                       GenericFormView(FemFormNames.PLANTS, plant.id!),
                 ));
-            GenricReloader provider =
-                Provider.of<GenricReloader>(context, listen: false);
+            GenericReloader provider =
+                Provider.of<GenericReloader>(context, listen: false);
             provider.reload();
           },
           child: Icon(

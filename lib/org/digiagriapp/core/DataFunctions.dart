@@ -103,7 +103,37 @@ class DataFunctions {
     return null;
   }
 
-  static void uploadRowFunction() {}
+  static Future<String?> uploadRowFunction(
+      BuildContext context, int rowId, Map<String, dynamic> dataMap) async {
+    FemProjectState projectState =
+        Provider.of<FemProjectState>(context, listen: false);
+    FemSelectionState selectionState =
+        Provider.of<FemSelectionState>(context, listen: false);
+
+    var femApi = projectState.getFemApi();
+    if (femApi == null) {
+      return "Unable to connect to the server.";
+    }
+
+    Map<String, dynamic> errorMap = {};
+    if (rowId == -1) {
+      // a new row is uploaded, remove the id, it will be server generated
+      dataMap.remove('id');
+
+      await femApi.postRow(
+          selectionState.farm.id, selectionState.field!.id, dataMap,
+          error: errorMap);
+    } else {
+      await femApi.putRow(selectionState.farm.id, selectionState.field!.id,
+          selectionState.row!.id, dataMap,
+          subfieldId: selectionState.subfield?.id, error: errorMap);
+    }
+    if (errorMap.isNotEmpty) {
+      return errorMap['error'] ?? "Field upload error";
+    }
+
+    return null;
+  }
 
   static Future<String?> uploadMachineryFunction(BuildContext context,
       int machineryId, Map<String, dynamic> dataMap) async {
@@ -298,7 +328,7 @@ class DataFunctions {
   }
 
   static Future<String?> uploadSubfieldFunction(BuildContext context,
-      int fieldId, int subfieldId, Map<String, dynamic> dataMap) async {
+      int subFieldId, Map<String, dynamic> dataMap) async {
     FemProjectState projectState =
         Provider.of<FemProjectState>(context, listen: false);
     FemSelectionState selectionState =
@@ -310,7 +340,7 @@ class DataFunctions {
     }
 
     Map<String, dynamic> errorMap = {};
-    if (fieldId == -1) {
+    if (subFieldId == -1) {
       // a new subfield is uploaded, remove the id, it will be server generated
       dataMap.remove('id');
 
@@ -318,8 +348,8 @@ class DataFunctions {
           selectionState.farm.id, selectionState.field!.id, dataMap,
           error: errorMap);
     } else {
-      await femApi.putSubfield(
-          selectionState.farm.id, selectionState.field!.id, subfieldId, dataMap,
+      await femApi.putSubfield(selectionState.farm.id, selectionState.field!.id,
+          selectionState.subfield!.id, dataMap,
           error: errorMap);
     }
     if (errorMap.isNotEmpty) {

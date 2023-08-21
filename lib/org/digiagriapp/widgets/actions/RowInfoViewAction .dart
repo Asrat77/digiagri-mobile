@@ -155,7 +155,7 @@ class RowInfoViewAction extends AbstractToolbarAction {
       child: fmap,
     );
     var infoList = [
-      ["Parent Farm", field.parentFarmName, MdiIcons.formatTitle],
+      ["Parent Farm", field.parentFarm, MdiIcons.formatTitle],
       ["Parent Field", field.name, MdiIcons.formatTitle],
       if (subfield != null)
         ["Parent Subfield", subfield.name, MdiIcons.identifier],
@@ -250,10 +250,10 @@ class RowInfoViewAction extends AbstractToolbarAction {
                 context,
                 MaterialPageRoute(
                   builder: (context) =>
-                      GenericFormView(FemFormNames.ROWS, row.id),
+                      GenericFormView(FemFormNames.ROWS, row.id!),
                 ));
-            GenricReloader provider =
-                Provider.of<GenricReloader>(context, listen: false);
+            GenericReloader provider =
+                Provider.of<GenericReloader>(context, listen: false);
             provider.reload();
           },
           child: Icon(

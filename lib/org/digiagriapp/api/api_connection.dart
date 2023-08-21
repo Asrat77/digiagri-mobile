@@ -261,7 +261,8 @@ class FemApi extends ApiUtils {
   }
 
   Future<void> postRow(farmId, fieldId, dataMap,
-      {Map<String, dynamic>? error}) async {
+      {subfieldId, Map<String, dynamic>? error}) async {
+    // TODO Luca: add subfield option
     var url = _fieldRowsUrl
         .format([apiVersion, farmId.toString(), fieldId.toString(), ""]);
     if (!url.endsWith("/")) {
@@ -271,7 +272,8 @@ class FemApi extends ApiUtils {
   }
 
   Future<void> putRow(farmId, fieldId, rowId, dataMap,
-      {Map<String, dynamic>? error}) async {
+      {subfieldId, Map<String, dynamic>? error}) async {
+    // TODO Luca: add subfield option
     var url = _fieldRowsUrl.format(
         [apiVersion, farmId.toString(), fieldId.toString(), rowId.toString()]);
     if (!url.endsWith("/")) {

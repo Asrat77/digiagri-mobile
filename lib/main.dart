@@ -22,7 +22,7 @@ MultiProvider getMainWidget() {
   return MultiProvider(
     providers: [
       ChangeNotifierProvider(create: (_) => FemProjectState()),
-      ChangeNotifierProvider(create: (_) => GenricReloader()),
+      ChangeNotifierProvider(create: (_) => GenericReloader()),
       ChangeNotifierProvider(create: (_) => FemGpsState()),
       ChangeNotifierProvider(create: (_) => FemSelectionState()),
       ChangeNotifierProvider(create: (_) => SmashMapBuilder()),
@@ -210,7 +210,7 @@ class _FemHomePageState extends State<FemHomePage> {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<GenricReloader>(builder: (context, provObject, child) {
+    return Consumer<GenericReloader>(builder: (context, provObject, child) {
       FemProjectState projectState =
           Provider.of<FemProjectState>(context, listen: false);
       _screenWidth = ScreenUtilities.getWidth(context);

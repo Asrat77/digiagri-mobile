@@ -296,8 +296,8 @@ class ServerSettingsState extends State<ServerSettings> with AfterLayoutMixin {
                             if (errorMsg != null) {
                               serverError = errorMsg;
                             }
-                            GenricReloader reloader =
-                                Provider.of<GenricReloader>(context,
+                            GenericReloader reloader =
+                                Provider.of<GenericReloader>(context,
                                     listen: false);
                             reloader.reload();
                             setState(() {});
