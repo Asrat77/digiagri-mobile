@@ -67,7 +67,10 @@ class SubFieldInfoViewAction extends AbstractToolbarAction {
 
     var farm = selectionState.farm;
     var field = selectionState.field!;
-    var subfield = selectionState.subfield!;
+
+    List<SubField> fields = await femApi.getSubfield(farm.id, field.id,
+        subfieldId: selectionState.subfield!.id);
+    SubField subfield = fields[0];
 
     List<Polygon> subFieldPolygons = [];
     var geom = subfield.geom;
@@ -192,10 +195,18 @@ class SubFieldInfoViewAction extends AbstractToolbarAction {
           border: Border.all(color: FemColors.mainDecorations, width: 2)),
       child: fmap,
     );
+    String fieldview = field.name;
+    if (farm.short_code != null) {
+      fieldview += " (${farm.short_code})";
+    } else {
+      fieldview += " (${farm.name})";
+    }
     var infoList = [
-      ["Parent Farm", field.parentFarm, MdiIcons.formatTitle],
-      ["Parent Field", field.name, MdiIcons.formatTitle],
+      ["Parent Field", fieldview, MdiIcons.formatTitle],
       ["Subfield name", subfield.name, MdiIcons.identifier],
+      //TODO add check is soilName and managementName is not null
+      ["Soil", field.soilName, MdiIcons.terrain],
+      ["Management", field.managementName, MdiIcons.compost],
       ["Area (m²)", subfield.area, MdiIcons.vectorSquare],
       [
         "Position",
@@ -203,6 +214,10 @@ class SubFieldInfoViewAction extends AbstractToolbarAction {
         MdiIcons.crosshairsGps
       ],
     ];
+    for (MapEntry entry in subfield.statsMap.entries) {
+      String label = entry.key.replaceAll("_", " ");
+      infoList.add([label.toCapitalized(), entry.value, MdiIcons.information]);
+    }
     var infoTiles = infoList
         .map((e) => ListTile(
               leading: Icon(e[2] as IconData,

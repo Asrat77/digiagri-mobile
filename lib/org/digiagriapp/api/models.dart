@@ -251,15 +251,15 @@ class SubField extends SerializableObj<SubField> {
       }
 
       for (var key in map.keys) {
+        var value = map[key];
         if (key.endsWith("_count")) {
-          var value = map[key];
           if (value != null) {
             key = key.replaceFirst("_count", "");
             statsMap[key] = value;
           }
-          if (key == "row_length") {
-            statsMap["row_length"] = value;
-          }
+        }
+        if (key == "row_length") {
+          statsMap["row_length"] = value;
         }
       }
     } else {

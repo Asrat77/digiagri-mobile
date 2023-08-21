@@ -47,14 +47,14 @@ class FieldInfoViewAction extends AbstractToolbarAction {
         return widget;
       },
       future: _getFieldData(
-          context, projectState, selectionState.farm.id, selectionState.field!),
+          context, projectState, selectionState.farm, selectionState.field!),
     );
   }
 
   /// Get the data from the server for a given [farmId] and [field] and generate
   /// all widgets from these.
   Future<Widget> _getFieldData(BuildContext context,
-      FemProjectState projectState, int farmId, Field infield) async {
+      FemProjectState projectState, Farm farm, Field infield) async {
     var _isLandscape = ScreenUtilities.isLandscape(context);
     var _isLargeScreen = ScreenUtilities.isLargeScreen(context);
 
@@ -67,7 +67,7 @@ class FieldInfoViewAction extends AbstractToolbarAction {
     //   padding: const EdgeInsets.all(15.0),
     //   child: FemUI.getTitle("Field: ${field.name} (${field.id})"),
     // ));
-    List<Field> fields = await femApi.getFields(farmId, fieldId: infield.id);
+    List<Field> fields = await femApi.getFields(farm.id, fieldId: infield.id);
     Field field = fields[0];
     List<Polygon> polygons = [];
     var geom = field.geom!;
@@ -89,7 +89,7 @@ class FieldInfoViewAction extends AbstractToolbarAction {
     Map<String, dynamic> errorMap = {};
     // get all subfield for the field
     List<SubField> subfields =
-        await femApi.getSubfield(farmId, field.id, error: errorMap);
+        await femApi.getSubfield(farm.id, field.id, error: errorMap);
     List<Polygon> subfield_polygons = [];
     for (SubField subfield in subfields) {
       var subgeom = subfield.geom;
@@ -110,7 +110,7 @@ class FieldInfoViewAction extends AbstractToolbarAction {
 
     // get all rows for the field
     List<FieldRow> rows =
-        await femApi.getRows(farmId, field.id, error: errorMap);
+        await femApi.getRows(farm.id, field.id, error: errorMap);
     List<Polyline> polylines = [];
 
     for (FieldRow row in rows) {
@@ -157,7 +157,7 @@ class FieldInfoViewAction extends AbstractToolbarAction {
 
     errorMap = {};
     List<FieldPlant> plants =
-        await femApi.getPlants(farmId, field.id, error: errorMap);
+        await femApi.getPlants(farm.id, field.id, error: errorMap);
     if (allPlants!) {
       // get all plants for the field
       List<Marker> points = [];
@@ -191,7 +191,7 @@ class FieldInfoViewAction extends AbstractToolbarAction {
               //     Navigator.push(
               //         context,
               //         MaterialPageRoute(
-              //             builder: (context) => PlantDataPage(farmId, field,
+              //             builder: (context) => PlantDataPage(farm.id, field,
               //                 plant: plant, row: null)));
               //   },
               //   icon: const Icon(Icons.circle),
@@ -217,10 +217,17 @@ class FieldInfoViewAction extends AbstractToolbarAction {
     );
     ListTile? material;
     ListTile? irrigation;
+    String fieldview = field.name;
+    if (farm.short_code != null) {
+      fieldview += " (${farm.short_code})";
+    } else {
+      fieldview += " (${farm.name})";
+    }
     var infoList = [
-      ["Parent Farm", field.parentFarm, MdiIcons.formatTitle],
-      ["Field Name", field.name, MdiIcons.formatTitle],
-      ["Soil", field.soil, MdiIcons.terrain],
+      ["Field Name", fieldview, MdiIcons.formatTitle],
+      //TODO add check is soilName and managementName is not null
+      ["Soil", field.soilName, MdiIcons.terrain],
+      ["Management", field.managementName, MdiIcons.compost],
       ["Area (m²)", field.area, MdiIcons.vectorSquare],
       [
         "Position",
@@ -259,7 +266,7 @@ class FieldInfoViewAction extends AbstractToolbarAction {
                           context,
                           MaterialPageRoute(
                               builder: (context) =>
-                                  MaterialDataPage(farmId, field, id)));
+                                  MaterialDataPage(farm.id, field, id)));
                     },
                     icon: Icon(MdiIcons.play))
               ],
@@ -301,7 +308,7 @@ class FieldInfoViewAction extends AbstractToolbarAction {
                         context,
                         MaterialPageRoute(
                             builder: (context) =>
-                                IrrigationDataPage(farmId, field, id)));
+                                IrrigationDataPage(farm.id, field, id)));
                   },
                   icon: Icon(MdiIcons.play))
             ],
