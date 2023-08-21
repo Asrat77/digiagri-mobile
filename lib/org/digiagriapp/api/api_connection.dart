@@ -782,7 +782,7 @@ class FemApi extends ApiUtils {
 
   Future<void> postOperation(farmId, fieldId, dataMap,
       {Map<String, dynamic>? error}) async {
-    var url = _fieldMaterialsUrl
+    var url = _fieldOperationsUrl
         .format([apiVersion, farmId.toString(), fieldId.toString(), ""]);
     if (!url.endsWith("/")) {
       url = url + "/";
@@ -792,7 +792,7 @@ class FemApi extends ApiUtils {
 
   Future<void> putOperation(farmId, fieldId, operationId, dataMap,
       {Map<String, dynamic>? error}) async {
-    var url = _fieldMaterialsUrl.format([
+    var url = _fieldOperationsUrl.format([
       apiVersion,
       farmId.toString(),
       fieldId.toString(),
@@ -911,7 +911,7 @@ class FemApi extends ApiUtils {
 
   Future<void> postTreatment(farmId, fieldId, dataMap,
       {Map<String, dynamic>? error}) async {
-    var url = _fieldMaterialsUrl
+    var url = _fieldTreatmentUrl
         .format([apiVersion, farmId.toString(), fieldId.toString(), ""]);
     if (!url.endsWith("/")) {
       url = url + "/";
@@ -921,7 +921,7 @@ class FemApi extends ApiUtils {
 
   Future<void> putTreatment(farmId, fieldId, treatmentId, dataMap,
       {Map<String, dynamic>? error}) async {
-    var url = _fieldMaterialsUrl.format([
+    var url = _fieldTreatmentUrl.format([
       apiVersion,
       farmId.toString(),
       fieldId.toString(),

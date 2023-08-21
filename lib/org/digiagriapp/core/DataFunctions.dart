@@ -53,6 +53,26 @@ class DataFunctions {
     }
   }
 
+  static void checkNull(Map<String, dynamic> dataMap, dynamic field) {
+    List<String> fieldList;
+    if (field is List) {
+      fieldList = field.map((e) => e.toString()).toList();
+    } else {
+      fieldList = [field.toString()];
+    }
+    for (var field in fieldList) {
+      var data = dataMap[field];
+      if (data != null) {
+        if (data is int && data == -1) {
+          dataMap[field] = null;
+        }
+        if (data is String && data == "") {
+          dataMap[field] = null;
+        }
+      }
+    }
+  }
+
   static void convertToIntList(Map<String, dynamic> dataMap, String field) {
     var data = dataMap[field];
     if (data != null) {
@@ -85,6 +105,9 @@ class DataFunctions {
     if (femApi == null) {
       return "Unable to connect to the server.";
     }
+
+    checkNull(dataMap, "row");
+    checkNull(dataMap, "subfield");
 
     Map<String, dynamic> errorMap = {};
     if (plantId == -1) {
@@ -124,8 +147,8 @@ class DataFunctions {
           selectionState.farm.id, selectionState.field!.id, dataMap,
           error: errorMap);
     } else {
-      await femApi.putRow(selectionState.farm.id, selectionState.field!.id,
-          selectionState.row!.id, dataMap,
+      await femApi.putRow(
+          selectionState.farm.id, selectionState.field!.id, rowId, dataMap,
           subfieldId: selectionState.subfield?.id, error: errorMap);
     }
     if (errorMap.isNotEmpty) {
@@ -177,15 +200,22 @@ class DataFunctions {
       return "Unable to connect to the server.";
     }
 
+    convertToIntList(dataMap, "field");
+    convertToIntList(dataMap, "subfield");
+    convertToIntList(dataMap, "row");
+    convertToIntList(dataMap, "plant");
+
     Map<String, dynamic> errorMap = {};
     if (operationId == -1) {
       // a new plant is uploaded, remove the id, it will be server generated
       dataMap.remove('id');
 
-      await femApi.postMachinery(selectionState.farm.id, dataMap,
+      await femApi.postOperation(
+          selectionState.farm.id, selectionState.field?.id, dataMap,
           error: errorMap);
     } else {
-      await femApi.putMachinery(selectionState.farm.id, operationId, dataMap,
+      await femApi.putOperation(selectionState.farm.id,
+          selectionState.field?.id, operationId, dataMap,
           error: errorMap);
     }
     if (errorMap.isNotEmpty) {
@@ -206,6 +236,25 @@ class DataFunctions {
     if (femApi == null) {
       return "Unable to connect to the server.";
     }
+
+    checkNull(dataMap, [
+      "date",
+      "user",
+      "mixture",
+      "adversity",
+      "machinery",
+      "typee",
+      "note",
+      "field",
+      "subfield",
+      "row",
+      "plant"
+    ]);
+    convertToIntList(dataMap, "field");
+    convertToIntList(dataMap, "subfield");
+    convertToIntList(dataMap, "row");
+    convertToIntList(dataMap, "plant");
+    convertToIntList(dataMap, "products");
 
     Map<String, dynamic> errorMap = {};
     if (treatmentId == -1) {
@@ -278,6 +327,11 @@ class DataFunctions {
       return "Unable to connect to the server.";
     }
 
+    checkNull(dataMap,
+        ["spacing", "system", "form", "status", "clone", "rootstock", "end"]);
+    convertToIntList(dataMap, "field");
+    convertToIntList(dataMap, "subfield");
+
     Map<String, dynamic> errorMap = {};
     if (materialId == -1) {
       // a new plant is uploaded, remove the id, it will be server generated
@@ -348,8 +402,8 @@ class DataFunctions {
           selectionState.farm.id, selectionState.field!.id, dataMap,
           error: errorMap);
     } else {
-      await femApi.putSubfield(selectionState.farm.id, selectionState.field!.id,
-          selectionState.subfield!.id, dataMap,
+      await femApi.putSubfield(
+          selectionState.farm.id, selectionState.field!.id, subFieldId, dataMap,
           error: errorMap);
     }
     if (errorMap.isNotEmpty) {
