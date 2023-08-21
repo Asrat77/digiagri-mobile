@@ -415,8 +415,12 @@ class FieldInfoViewAction extends AbstractToolbarAction {
             await Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) =>
-                      GenericFormView(FemFormNames.FIELDS, field.id!),
+                  builder: (context) => GenericFormView(
+                    FemFormNames.FIELDS,
+                    field.id!,
+                    canEdit: true,
+                    editMode: true,
+                  ),
                 ));
             GenericReloader provider =
                 Provider.of<GenericReloader>(context, listen: false);

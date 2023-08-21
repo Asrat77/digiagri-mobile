@@ -224,8 +224,9 @@ class PlantInfoViewAction extends AbstractToolbarAction {
             await Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) =>
-                      GenericFormView(FemFormNames.PLANTS, plant.id!),
+                  builder: (context) => GenericFormView(
+                      FemFormNames.PLANTS, plant.id!,
+                      canEdit: true),
                 ));
             GenericReloader provider =
                 Provider.of<GenericReloader>(context, listen: false);

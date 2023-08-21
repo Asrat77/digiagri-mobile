@@ -43,7 +43,7 @@ abstract class AbstractToolbarAction {
     await Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (context) => GenericFormView(getName(), -1),
+          builder: (context) => GenericFormView(getName(), -1, canEdit: true),
         ));
     GenericReloader provider =
         Provider.of<GenericReloader>(context, listen: false);

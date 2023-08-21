@@ -290,8 +290,12 @@ class SubFieldInfoViewAction extends AbstractToolbarAction {
             await Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) =>
-                      GenericFormView(FemFormNames.SUBFIELD, subfield.id!),
+                  builder: (context) => GenericFormView(
+                    FemFormNames.SUBFIELD,
+                    subfield.id!,
+                    canEdit: true,
+                    editMode: true,
+                  ),
                 ));
             GenericReloader provider =
                 Provider.of<GenericReloader>(context, listen: false);

@@ -249,8 +249,12 @@ class RowInfoViewAction extends AbstractToolbarAction {
             await Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) =>
-                      GenericFormView(FemFormNames.ROWS, row.id!),
+                  builder: (context) => GenericFormView(
+                    FemFormNames.ROWS,
+                    row.id!,
+                    canEdit: true,
+                    editMode: true,
+                  ),
                 ));
             GenericReloader provider =
                 Provider.of<GenericReloader>(context, listen: false);
