@@ -322,7 +322,11 @@ class _FemHomePageState extends State<FemHomePage> {
 
       List<Widget> infos = [];
       if (farm.address != null) {
-        infos.add(SmashUI.normalText("Address: ${farm.address}"));
+        String text = "Address: ${farm.address}";
+        if (farm.municipality != null) {
+          text = text + " ${farm.municipality}";
+        }
+        infos.add(SmashUI.normalText(text));
       }
       if (farm.website != null) {
         infos.add(SmashUI.normalText("Website: ${farm.website}"));

@@ -77,6 +77,9 @@ class Farm extends SerializableObj<Farm> {
   late String name;
   late String? address;
   late String? website;
+  late String? short_code;
+  late String? municipality;
+  late String? ref;
   String? email;
   late String imageB64;
 
@@ -89,11 +92,14 @@ class Farm extends SerializableObj<Farm> {
     var id = map["id"];
     if (id != null) {
       this.id = id;
-      name = map["name"] ?? "No Name";
+      name = map["name"] ?? "";
       address = map["address"];
       website = map["website"];
       imageB64 = map["image"];
       email = map["email"];
+      short_code = map["short_code"];
+      municipality = map["municipality"];
+      ref = map["ref"];
     } else {
       throw ArgumentError("A Farm needs a unique id.");
     }
@@ -109,6 +115,9 @@ class Farm extends SerializableObj<Farm> {
       "website": website,
       "image": imageB64,
       "email": email,
+      "short_code": short_code,
+      "municipality": municipality,
+      "ref": ref
     };
   }
 }
