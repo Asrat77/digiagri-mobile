@@ -221,7 +221,14 @@ class _GenericListRowState extends State<GenericListRow> {
                 MaterialPageRoute(
                   builder: (context) => view,
                 ));
-            if (mounted) setState(() {});
+            if (ffn == "SubField") {
+              selectionState.onSubFieldSelection(null);
+            } else if (ffn == "Row") {
+              selectionState.onRowSelection(null);
+            } else if (ffn == "Plant") {
+              selectionState.onPlantSelection(null);
+            }
+            // if (mounted) setState(() {});
           } else {
             SmashDialogs.showWarningDialog(
                 context, "Unable to load view for ${widget.thisLabel}");

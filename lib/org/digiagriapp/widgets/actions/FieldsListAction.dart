@@ -137,8 +137,9 @@ class FieldsListAction extends AbstractToolbarAction {
                     FemSelectionState selectionState =
                         Provider.of<FemSelectionState>(context, listen: false);
                     selectionState.onFieldSelection(field);
-                    Navigator.push(context,
+                    await Navigator.push(context,
                         MaterialPageRoute(builder: (context) => FieldPage()));
+                    selectionState.onFieldSelectionSilently(null);
                   },
                   icon: Icon(MdiIcons.play))
             ],
