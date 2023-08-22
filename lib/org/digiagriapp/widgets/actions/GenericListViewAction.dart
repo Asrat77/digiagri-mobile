@@ -65,6 +65,18 @@ class GenericListViewAction extends AbstractToolbarAction {
     if (dataObj is Widget) {
       return dataObj;
     }
+    if (!(dataObj is List)) {
+      // TODO check this workaround (should be solved differently)
+      FemSelectionState selectionState =
+          Provider.of<FemSelectionState>(context, listen: false);
+      if (_type == "Row") {
+        selectionState.onRowSelectionSilently(null);
+      }
+      dataObj = await dataFunction(context);
+      if (dataObj is Widget) {
+        return dataObj;
+      }
+    }
     List<SerializableObj> dataList = dataObj;
 
     // get all rows for the field
@@ -221,13 +233,6 @@ class _GenericListRowState extends State<GenericListRow> {
                 MaterialPageRoute(
                   builder: (context) => view,
                 ));
-            if (ffn == "SubField") {
-              selectionState.onSubFieldSelection(null);
-            } else if (ffn == "Row") {
-              selectionState.onRowSelection(null);
-            } else if (ffn == "Plant") {
-              selectionState.onPlantSelection(null);
-            }
             // if (mounted) setState(() {});
           } else {
             SmashDialogs.showWarningDialog(

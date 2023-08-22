@@ -5,6 +5,8 @@ import 'dart:collection';
 
 import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/FemForms.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/about.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/settings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/plugin_api.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
@@ -164,6 +166,45 @@ class FemUI {
           fontWeight: FontWeight.normal,
           fontSize: 18),
     );
+  }
+
+  static List<Widget> getDrawerTilesList(BuildContext context) {
+    double iconSize = SmashUI.MEDIUM_ICON_SIZE;
+
+    Color c = FemColors.mainDecorations;
+    return [
+      ListTile(
+        leading: Icon(
+          Icons.settings,
+          color: c,
+          size: iconSize,
+        ),
+        title: SmashUI.normalText(
+          "Settings",
+          bold: true,
+          color: c,
+        ),
+        onTap: () async {
+          Navigator.of(context).pop();
+          await Navigator.push(context,
+              MaterialPageRoute(builder: (context) => const SettingsWidget()));
+        },
+      ),
+      ListTile(
+        leading: Icon(
+          MdiIcons.informationOutline,
+          color: c,
+          size: iconSize,
+        ),
+        title: SmashUI.normalText(
+          "About",
+          bold: true,
+          color: c,
+        ),
+        onTap: () => Navigator.push(context,
+            MaterialPageRoute(builder: (context) => const AboutPage())),
+      ),
+    ];
   }
 }
 

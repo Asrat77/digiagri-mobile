@@ -111,7 +111,41 @@ class _FieldPageState extends State<FieldPage> {
                 tooltip: 'Add new',
                 icon: Icon(MdiIcons.plus))
         ],
+        leadingWidth: 80,
+        leading: Builder(
+          builder: (BuildContext context) {
+            return Row(
+              children: [
+                IconButton(
+                  icon: const Icon(Icons.menu),
+                  onPressed: () {
+                    Scaffold.of(context).openDrawer();
+                  },
+                  tooltip:
+                      MaterialLocalizations.of(context).openAppDrawerTooltip,
+                ),
+                IconButton(
+                  icon: const Icon(Icons.arrow_back),
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                  },
+                ),
+              ],
+            );
+          },
+        ),
       ),
+      drawer: Drawer(
+          child: ListView(
+        children: [
+          Container(
+            margin: const EdgeInsets.only(bottom: 20),
+            color: FemColors.mainBackground,
+            child: DrawerHeader(child: Image.asset("assets/logo.png")),
+          ),
+          Column(children: FemUI.getDrawerTilesList(context)),
+        ],
+      )),
       body: mainWidget,
       bottomNavigationBar: BottomAppBar(
           shape: const CircularNotchedRectangle(),

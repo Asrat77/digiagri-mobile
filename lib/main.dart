@@ -261,7 +261,7 @@ class _FemHomePageState extends State<FemHomePage> {
               color: FemColors.mainBackground,
               child: DrawerHeader(child: Image.asset("assets/logo.png")),
             ),
-            Column(children: getDrawerTilesList(context)),
+            Column(children: FemUI.getDrawerTilesList(context)),
           ],
         )),
       );
@@ -392,44 +392,5 @@ class _FemHomePageState extends State<FemHomePage> {
           ));
     }
     return widgets;
-  }
-
-  List<Widget> getDrawerTilesList(BuildContext context) {
-    double iconSize = SmashUI.MEDIUM_ICON_SIZE;
-
-    Color c = FemColors.mainDecorations;
-    return [
-      ListTile(
-        leading: Icon(
-          Icons.settings,
-          color: c,
-          size: iconSize,
-        ),
-        title: SmashUI.normalText(
-          "Settings",
-          bold: true,
-          color: c,
-        ),
-        onTap: () async {
-          Navigator.of(context).pop();
-          await Navigator.push(context,
-              MaterialPageRoute(builder: (context) => const SettingsWidget()));
-        },
-      ),
-      ListTile(
-        leading: Icon(
-          MdiIcons.informationOutline,
-          color: c,
-          size: iconSize,
-        ),
-        title: SmashUI.normalText(
-          "About",
-          bold: true,
-          color: c,
-        ),
-        onTap: () => Navigator.push(context,
-            MaterialPageRoute(builder: (context) => const AboutPage())),
-      ),
-    ];
   }
 }

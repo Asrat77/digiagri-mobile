@@ -66,6 +66,29 @@ class _FieldsListPageState extends State<FieldsListPage> {
 
     return Scaffold(
       appBar: AppBar(
+        leadingWidth: 80,
+        leading: Builder(
+          builder: (BuildContext context) {
+            return Row(
+              children: [
+                IconButton(
+                  icon: const Icon(Icons.menu),
+                  onPressed: () {
+                    Scaffold.of(context).openDrawer();
+                  },
+                  tooltip:
+                      MaterialLocalizations.of(context).openAppDrawerTooltip,
+                ),
+                IconButton(
+                  icon: const Icon(Icons.arrow_back),
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                  },
+                ),
+              ],
+            );
+          },
+        ),
         title: Padding(
           padding: const EdgeInsets.only(top: 5.0, bottom: 5.0),
           child: SmashUI.titleText(currentAction!.getName(),
@@ -92,6 +115,17 @@ class _FieldsListPageState extends State<FieldsListPage> {
           children: bottomBarActionWidgets,
         ),
       ),
+      drawer: Drawer(
+          child: ListView(
+        children: [
+          Container(
+            margin: const EdgeInsets.only(bottom: 20),
+            color: FemColors.mainBackground,
+            child: DrawerHeader(child: Image.asset("assets/logo.png")),
+          ),
+          Column(children: FemUI.getDrawerTilesList(context)),
+        ],
+      )),
       // floatingActionButtonLocation: FloatingActionButtonLocation.endDocked,
       // floatingActionButton: FloatingActionButton(
       //   onPressed: () {},
