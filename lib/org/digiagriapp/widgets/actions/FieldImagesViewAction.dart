@@ -133,7 +133,7 @@ class FieldImagesViewAction extends AbstractToolbarAction {
                     tag: 'firstimage',
                     child: firstImage,
                   )
-                : SmashUI.errorWidget("No images available."),
+                : Center(child: SmashUI.titleText("No data available.")),
           ),
         ),
         Align(
