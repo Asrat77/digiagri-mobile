@@ -135,6 +135,7 @@ class Field extends SerializableObj<Field> {
   GeoJSONPoint? centroid;
   int? management;
   String? managementName;
+  Map lastsMap = {};
   Map statsMap = {};
 
   String getLabel() {
@@ -167,12 +168,17 @@ class Field extends SerializableObj<Field> {
         var value = map[key];
         if (key.endsWith("_count")) {
           if (value != null) {
-            key = key.replaceFirst("_count", "");
+            key = key.replaceFirst("_count", "_number");
             statsMap[key] = value;
           }
         }
         if (key == "row_length") {
           statsMap["row_length"] = value;
+        }
+        if (key.startsWith("last_")) {
+          if (value != null) {
+            lastsMap[key] = value;
+          }
         }
       }
     } else {
@@ -195,7 +201,8 @@ class Field extends SerializableObj<Field> {
       "image": imageB64,
       "geom": geom?.toJSON(),
       "centroid": centroid?.toJSON(),
-      "stats": statsMap
+      "stats": statsMap,
+      "lasts": lastsMap
     };
   }
 }
@@ -211,6 +218,7 @@ class SubField extends SerializableObj<SubField> {
   GeoJSONPolygon? geom;
   GeoJSONPoint? centroid;
   Map statsMap = {};
+  Map lastsMap = {};
 
   String getLabel() {
     return name;
@@ -239,12 +247,17 @@ class SubField extends SerializableObj<SubField> {
         var value = map[key];
         if (key.endsWith("_count")) {
           if (value != null) {
-            key = key.replaceFirst("_count", "");
+            key = key.replaceFirst("_count", "_number");
             statsMap[key] = value;
           }
         }
         if (key == "row_length") {
           statsMap["row_length"] = value;
+        }
+        if (key.startsWith("last_")) {
+          if (value != null) {
+            lastsMap[key] = value;
+          }
         }
       }
     } else {
@@ -263,6 +276,7 @@ class SubField extends SerializableObj<SubField> {
       "geom": geom?.toJSON(),
       "centroid": centroid?.toJSON(),
       "stats": statsMap,
+      "lasts": lastsMap,
       "management": management,
       "management_name": managementName
     };
@@ -278,6 +292,7 @@ class FieldRow extends SerializableObj<FieldRow> {
   double? length;
   GeoJSONLineString? geom;
   Map statsMap = {};
+  Map lastsMap = {};
 
   String getLabel() {
     return name;
@@ -297,11 +312,16 @@ class FieldRow extends SerializableObj<FieldRow> {
         geom = GeoJSONLineString.fromMap(geomMap);
       }
       for (var key in map.keys) {
+        var value = map[key];
         if (key.endsWith("_count")) {
-          var value = map[key];
           if (value != null) {
-            key = key.replaceFirst("_count", "");
+            key = key.replaceFirst("_count", "_number");
             statsMap[key] = value;
+          }
+        }
+        if (key.startsWith("last_")) {
+          if (value != null) {
+            lastsMap[key] = value;
           }
         }
       }
@@ -320,7 +340,8 @@ class FieldRow extends SerializableObj<FieldRow> {
       "subfield": parentSubField,
       "length": length,
       "geom": geom?.toJSON(),
-      "stats": statsMap
+      "stats": statsMap,
+      "lasts": lastsMap
     };
   }
 }
@@ -337,6 +358,7 @@ class FieldPlant extends SerializableObj<FieldPlant> {
   String? tag;
   GeoJSONPoint? geom;
   Map statsMap = {};
+  Map lastsMap = {};
 
   String getLabel() {
     return name ?? "no name";
@@ -359,11 +381,16 @@ class FieldPlant extends SerializableObj<FieldPlant> {
         geom = GeoJSONPoint.fromMap(geomMap);
       }
       for (var key in map.keys) {
+        var value = map[key];
         if (key.endsWith("_count")) {
-          var value = map[key];
           if (value != null) {
-            key = key.replaceFirst("_count", "");
+            key = key.replaceFirst("_count", "_number");
             statsMap[key] = value;
+          }
+        }
+        if (key.startsWith("last_")) {
+          if (value != null) {
+            lastsMap[key] = value;
           }
         }
       }
@@ -385,7 +412,8 @@ class FieldPlant extends SerializableObj<FieldPlant> {
       "position": position,
       "tag": tag,
       "geom": geom?.toJSON(),
-      "stats": statsMap
+      "stats": statsMap,
+      "lasts": lastsMap
     };
   }
 }
@@ -443,7 +471,7 @@ class MaterialData extends SerializableObj<MaterialData> {
   String? rootstock;
 
   String getLabel() {
-    return "${variety_name} ${start}"; // TODO check
+    return "${variety_name} ${start}";
   }
 
   @override

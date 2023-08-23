@@ -235,9 +235,21 @@ class FieldInfoViewAction extends AbstractToolbarAction {
         MdiIcons.crosshairsGps
       ],
     ];
-    for (MapEntry entry in field.statsMap.entries) {
-      String label = entry.key.replaceAll("_", " ");
+    for (MapEntry entry in field.lastsMap.entries) {
+      String label = "";
+      if (entry.key.endsWith("_material")) {
+        label = "Active material";
+      } else {
+        label = entry.key.replaceAll("_", " ");
+      }
       infoList.add([label.toCapitalized(), entry.value, MdiIcons.information]);
+    }
+    for (MapEntry entry in field.statsMap.entries) {
+      if (entry.value > 0 && entry.value != null) {
+        String label = entry.key.replaceAll("_", " ");
+        infoList
+            .add([label.toCapitalized(), entry.value, MdiIcons.information]);
+      }
     }
     // if (field.material.isNotEmpty) {
     //   if (field.material is String) {

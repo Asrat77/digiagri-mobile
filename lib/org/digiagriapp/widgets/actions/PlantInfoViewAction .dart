@@ -137,6 +137,22 @@ class PlantInfoViewAction extends AbstractToolbarAction {
       if (row != null) ["Parent Row", row.name, MdiIcons.identifier],
       ["Plant name", plant?.name, MdiIcons.identifier],
     ];
+    for (MapEntry entry in plant!.lastsMap.entries) {
+      String label = "";
+      if (entry.key.endsWith("_material")) {
+        label = "Active material";
+      } else {
+        label = entry.key.replaceAll("_", " ");
+      }
+      infoList.add([label.toCapitalized(), entry.value, MdiIcons.information]);
+    }
+    for (MapEntry entry in plant.statsMap.entries) {
+      if (entry.value > 0 && entry.value != null) {
+        String label = entry.key.replaceAll("_", " ");
+        infoList
+            .add([label.toCapitalized(), entry.value, MdiIcons.information]);
+      }
+    }
     var infoTiles = infoList
         .map((e) => ListTile(
               leading: Icon(e[2] as IconData,

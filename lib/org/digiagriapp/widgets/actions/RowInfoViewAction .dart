@@ -167,6 +167,15 @@ class RowInfoViewAction extends AbstractToolbarAction {
       ["Row name", row.name, MdiIcons.identifier],
       ["Length (m)", row.length, MdiIcons.vectorLine],
     ];
+    for (MapEntry entry in row.lastsMap.entries) {
+      String label = "";
+      if (entry.key.endsWith("_material")) {
+        label = "Active material";
+      } else {
+        label = entry.key.replaceAll("_", " ");
+      }
+      infoList.add([label.toCapitalized(), entry.value, MdiIcons.information]);
+    }
     for (MapEntry entry in row.statsMap.entries) {
       if (entry.value > 0 && entry.value != null) {
         String label = entry.key.replaceAll("_", " ");
