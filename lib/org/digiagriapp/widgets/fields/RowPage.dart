@@ -87,7 +87,7 @@ class _RowPageState extends State<RowPage> {
               tooltip: 'Add new',
               icon: Icon(MdiIcons.plus))
         ],
-        leadingWidth: 80,
+        leadingWidth: 100,
         leading: Builder(
           builder: (BuildContext context) {
             return Row(

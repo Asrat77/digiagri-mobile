@@ -83,8 +83,8 @@ class FemApi extends ApiUtils {
     // if (!url.endsWith("/")) {
     //   url = url + "/";
     // }
-    Map<String, dynamic> formsData = await doGet(url, error: error);
-    if (error != null && error.isNotEmpty) {
+    Map<String, dynamic>? formsData = await doGet(url, error: error);
+    if ((error != null && error.isNotEmpty) || formsData == null) {
       return <FemForm>[];
     }
     if (formsData.isNotEmpty) {
@@ -1171,7 +1171,16 @@ class ApiUtils {
       );
       if (response.statusCode != 200) {
         if (error != null) {
-          dynamic resp = jsonDecode(response.body);
+          dynamic resp;
+          try {
+            resp = jsonDecode(response.body);
+          } catch (e) {
+            var msg = e.toString();
+            if (msg.contains("doctype html")) {
+              msg = "please contact your server administrator.";
+            }
+            resp = {"detail": msg};
+          }
           error.putIfAbsent(
               "error",
               () =>
@@ -1184,8 +1193,9 @@ class ApiUtils {
       if (error != null) {
         error.putIfAbsent(
             "error", () => "An error occurred while getting data from: $uri");
-        error.putIfAbsent("exception", () => e);
+        // error.putIfAbsent("exception", () => e);
       }
+      return null;
     }
   }
 

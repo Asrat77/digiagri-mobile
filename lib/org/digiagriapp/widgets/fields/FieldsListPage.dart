@@ -66,7 +66,7 @@ class _FieldsListPageState extends State<FieldsListPage> {
 
     return Scaffold(
       appBar: AppBar(
-        leadingWidth: 80,
+        leadingWidth: 100,
         leading: Builder(
           builder: (BuildContext context) {
             return Row(
