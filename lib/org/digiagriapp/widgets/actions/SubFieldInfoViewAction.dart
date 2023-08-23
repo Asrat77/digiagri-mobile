@@ -214,9 +214,21 @@ class SubFieldInfoViewAction extends AbstractToolbarAction {
         MdiIcons.crosshairsGps
       ],
     ];
-    for (MapEntry entry in subfield.statsMap.entries) {
-      String label = entry.key.replaceAll("_", " ");
+    for (MapEntry entry in subfield.lastsMap.entries) {
+      String label = "";
+      if (entry.key.endsWith("_material")) {
+        label = "Active material";
+      } else {
+        label = entry.key.replaceAll("_", " ");
+      }
       infoList.add([label.toCapitalized(), entry.value, MdiIcons.information]);
+    }
+    for (MapEntry entry in subfield.statsMap.entries) {
+      if (entry.value > 0 && entry.value != null) {
+        String label = entry.key.replaceAll("_", " ");
+        infoList
+            .add([label.toCapitalized(), entry.value, MdiIcons.information]);
+      }
     }
     var infoTiles = infoList
         .map((e) => ListTile(
