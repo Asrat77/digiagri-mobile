@@ -126,8 +126,6 @@ class Farm extends SerializableObj<Farm> {
 class Field extends SerializableObj<Field> {
   int? id;
   String name = "";
-  List<dynamic> material = [];
-  String currentCulti = "";
   int? parentFarm;
   int? soil;
   String? soilName;
@@ -135,7 +133,6 @@ class Field extends SerializableObj<Field> {
   String imageB64 = "";
   GeoJSONMultiPolygon? geom;
   GeoJSONPoint? centroid;
-  List<dynamic> irrigation = [];
   int? management;
   String? managementName;
   Map statsMap = {};
@@ -150,8 +147,6 @@ class Field extends SerializableObj<Field> {
     if (id != null) {
       this.id = id;
       name = map["name"] ?? "";
-      material = map["material"] ?? [];
-      currentCulti = map["current_culti"] ?? "";
       soil = map["soil"] ?? null;
       soilName = map["soil_name"] ?? null;
       management = map["management"] ?? null;
@@ -159,7 +154,6 @@ class Field extends SerializableObj<Field> {
       area = map["area"] ?? null;
       parentFarm = map["farm"] ?? null;
       imageB64 = map["image"] ?? "";
-      irrigation = map["irrigation"] ?? [];
       var geomMap = map["geom"];
       if (geomMap != null) {
         geom = GeoJSONMultiPolygon.fromMap(geomMap);
@@ -192,8 +186,6 @@ class Field extends SerializableObj<Field> {
     return {
       "id": id,
       "name": name,
-      "material": material,
-      "current_culti": currentCulti,
       "soil": soil,
       "soil_name": soilName,
       "management": management,
@@ -203,8 +195,7 @@ class Field extends SerializableObj<Field> {
       "image": imageB64,
       "geom": geom?.toJSON(),
       "centroid": centroid?.toJSON(),
-      "stats": statsMap,
-      "irrigation": irrigation,
+      "stats": statsMap
     };
   }
 }
@@ -213,15 +204,12 @@ class Field extends SerializableObj<Field> {
 class SubField extends SerializableObj<SubField> {
   int? id;
   String name = "";
-  List<dynamic> material = [];
-  String? currentCulti;
   int? parentField;
   double? area;
   int? management;
   String? managementName;
   GeoJSONPolygon? geom;
   GeoJSONPoint? centroid;
-  List<dynamic> irrigation = [];
   Map statsMap = {};
 
   String getLabel() {
@@ -234,11 +222,8 @@ class SubField extends SerializableObj<SubField> {
     if (id != null) {
       this.id = id;
       name = map["name"] ?? "No Name";
-      material = map["material"] ?? [];
-      currentCulti = map["current_culti"] ?? "No cultivation";
       parentField = map["field"];
       area = map["area"];
-      irrigation = map["irrigation"] ?? [];
       management = map["management"] ?? null;
       managementName = map["management_name"] ?? null;
       var geomMap = map["geom"];
@@ -273,16 +258,13 @@ class SubField extends SerializableObj<SubField> {
     return {
       "id": id,
       "name": name,
-      "material": material,
-      "current_culti": currentCulti,
       "field": parentField,
       "area": area,
       "geom": geom?.toJSON(),
       "centroid": centroid?.toJSON(),
       "stats": statsMap,
-      "irrigation": irrigation,
       "management": management,
-      "management_name": managementName,
+      "management_name": managementName
     };
   }
 }
@@ -291,13 +273,10 @@ class SubField extends SerializableObj<SubField> {
 class FieldRow extends SerializableObj<FieldRow> {
   int? id;
   String name = "";
-  List<dynamic>? material;
-  String? currentCulti;
   int? parentField;
   int? parentSubField;
   double? length;
   GeoJSONLineString? geom;
-  List<dynamic>? irrigation;
   Map statsMap = {};
 
   String getLabel() {
@@ -310,12 +289,9 @@ class FieldRow extends SerializableObj<FieldRow> {
     if (id != null) {
       this.id = id;
       name = map["name"] ?? "No Name";
-      material = map["material"] ?? [];
-      currentCulti = map["current_culti"] ?? "No cultivation";
       parentField = map["field"];
       parentSubField = map["subfield"];
       length = map["length"] ?? null;
-      irrigation = map["irrigation"] ?? [];
       var geomMap = map["geom"];
       if (geomMap != null) {
         geom = GeoJSONLineString.fromMap(geomMap);
@@ -343,11 +319,8 @@ class FieldRow extends SerializableObj<FieldRow> {
       "field": parentField,
       "subfield": parentSubField,
       "length": length,
-      "material": material,
-      "current_culti": currentCulti,
       "geom": geom?.toJSON(),
-      "stats": statsMap,
-      "irrigation": irrigation,
+      "stats": statsMap
     };
   }
 }
@@ -356,8 +329,6 @@ class FieldRow extends SerializableObj<FieldRow> {
 class FieldPlant extends SerializableObj<FieldPlant> {
   int? id;
   String? name;
-  List<dynamic>? material;
-  String? currentCulti;
   int? parentFieldName;
   int? parentSubFieldName;
   int? parentRowName;
@@ -377,8 +348,6 @@ class FieldPlant extends SerializableObj<FieldPlant> {
     if (id != null) {
       this.id = id;
       name = map["name"] ?? "No Name";
-      material = map["material"] ?? [];
-      currentCulti = map["current_culti"] ?? "No cultivation";
       parentFieldName = map["field"];
       parentSubFieldName = map["subfield"];
       parentRowName = map["row"] ?? null;
@@ -412,13 +381,11 @@ class FieldPlant extends SerializableObj<FieldPlant> {
       "field": parentFieldName,
       "subfield": parentSubFieldName,
       "row": parentRowName,
-      "material": material,
-      "current_culti": currentCulti,
       "block": block,
       "position": position,
       "tag": tag,
       "geom": geom?.toJSON(),
-      "stats": statsMap,
+      "stats": statsMap
     };
   }
 }
