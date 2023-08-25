@@ -223,8 +223,9 @@ class SubFieldInfoViewAction extends AbstractToolbarAction {
       }
       infoList.add([label.toCapitalized(), entry.value, MdiIcons.information]);
     }
+
     for (MapEntry entry in subfield.statsMap.entries) {
-      if (entry.value > 0 && entry.value != null) {
+      if (entry.value != null && entry.value > 0) {
         String label = entry.key.replaceAll("_", " ");
         infoList
             .add([label.toCapitalized(), entry.value, MdiIcons.information]);
