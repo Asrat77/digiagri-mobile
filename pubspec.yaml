@@ -88,6 +88,14 @@ dependencies:
   # BSD-3-Clause
   flutter_markdown: ^0.6.17 
 
+# Uncomment this for publishing on F-Droid
+#fdependency_overrides:
+#f  geolocator_android:
+#f    git:
+#f      url: https://github.com/Zverik/flutter-geolocator.git
+#f      ref: floss
+#f      path: geolocator_android
+
 dev_dependencies:
   lints: ^1.0.0
   test: ^1.16.0
