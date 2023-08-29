@@ -225,9 +225,9 @@ class FieldInfoViewAction extends AbstractToolbarAction {
     }
     var infoList = [
       ["Field Name", fieldview, MdiIcons.formatTitle],
-      //TODO add check is soilName and managementName is not null
-      ["Soil", field.soilName, MdiIcons.terrain],
-      ["Management", field.managementName, MdiIcons.compost],
+      if (field.soilName != null) ["Soil", field.soilName, MdiIcons.terrain],
+      if (field.managementName != null)
+        ["Management", field.managementName, MdiIcons.compost],
       ["Area (m²)", field.area, MdiIcons.vectorSquare],
       [
         "Position",
@@ -251,6 +251,8 @@ class FieldInfoViewAction extends AbstractToolbarAction {
             .add([label.toCapitalized(), entry.value, MdiIcons.information]);
       }
     }
+    if (field.note != null)
+      infoList.add(["Note", field.note, MdiIcons.information]);
     // if (field.material.isNotEmpty) {
     //   if (field.material is String) {
     //     material = ListTile(

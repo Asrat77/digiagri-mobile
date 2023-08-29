@@ -135,6 +135,7 @@ class Field extends SerializableObj<Field> {
   GeoJSONPoint? centroid;
   int? management;
   String? managementName;
+  String? note;
   Map lastsMap = {};
   Map statsMap = {};
 
@@ -155,6 +156,7 @@ class Field extends SerializableObj<Field> {
       area = map["area"] ?? null;
       parentFarm = map["farm"] ?? null;
       imageB64 = map["image"] ?? "";
+      note = map["note"] ?? null;
       var geomMap = map["geom"];
       if (geomMap != null) {
         geom = GeoJSONMultiPolygon.fromMap(geomMap);
@@ -193,6 +195,7 @@ class Field extends SerializableObj<Field> {
       "id": id,
       "name": name,
       "soil": soil,
+      "note": note,
       "soil_name": soilName,
       "management": management,
       "management_name": managementName,
@@ -217,6 +220,7 @@ class SubField extends SerializableObj<SubField> {
   String? managementName;
   GeoJSONPolygon? geom;
   GeoJSONPoint? centroid;
+  String? note;
   Map statsMap = {};
   Map lastsMap = {};
 
@@ -234,6 +238,7 @@ class SubField extends SerializableObj<SubField> {
       area = map["area"];
       management = map["management"] ?? null;
       managementName = map["management_name"] ?? null;
+      note = map["note"] ?? null;
       var geomMap = map["geom"];
       if (geomMap != null) {
         geom = GeoJSONPolygon.fromMap(geomMap);
@@ -273,6 +278,7 @@ class SubField extends SerializableObj<SubField> {
       "name": name,
       "field": parentField,
       "area": area,
+      "note": note,
       "geom": geom?.toJSON(),
       "centroid": centroid?.toJSON(),
       "stats": statsMap,
@@ -291,6 +297,7 @@ class FieldRow extends SerializableObj<FieldRow> {
   int? parentSubField;
   double? length;
   GeoJSONLineString? geom;
+  String? note;
   Map statsMap = {};
   Map lastsMap = {};
 
@@ -307,6 +314,7 @@ class FieldRow extends SerializableObj<FieldRow> {
       parentField = map["field"];
       parentSubField = map["subfield"];
       length = map["length"] ?? null;
+      note = map["note"] ?? null;
       var geomMap = map["geom"];
       if (geomMap != null) {
         geom = GeoJSONLineString.fromMap(geomMap);
@@ -339,6 +347,7 @@ class FieldRow extends SerializableObj<FieldRow> {
       "field": parentField,
       "subfield": parentSubField,
       "length": length,
+      "note": note,
       "geom": geom?.toJSON(),
       "stats": statsMap,
       "lasts": lastsMap
@@ -357,6 +366,7 @@ class FieldPlant extends SerializableObj<FieldPlant> {
   int? position;
   String? tag;
   GeoJSONPoint? geom;
+  String? note;
   Map statsMap = {};
   Map lastsMap = {};
 
@@ -373,9 +383,10 @@ class FieldPlant extends SerializableObj<FieldPlant> {
       parentFieldName = map["field"];
       parentSubFieldName = map["subfield"];
       parentRowName = map["row"] ?? null;
-      block = map["block"];
-      position = map["position"];
-      tag = map["tag"] ?? "No tag code";
+      block = map["block"] ?? null;
+      position = map["position"] ?? null;
+      tag = map["tag"] ?? null;
+      note = map["note"] ?? null;
       var geomMap = map["geom"];
       if (geomMap != null) {
         geom = GeoJSONPoint.fromMap(geomMap);
@@ -411,6 +422,7 @@ class FieldPlant extends SerializableObj<FieldPlant> {
       "block": block,
       "position": position,
       "tag": tag,
+      "note": note,
       "geom": geom?.toJSON(),
       "stats": statsMap,
       "lasts": lastsMap

@@ -29,7 +29,9 @@ final _subfieldPlantsUrl = _subfieldsUrl + '/plants/{}';
 final _subfieldRowsPlantsUrl = _subfieldRowsUrl + '/plants/{}';
 final _subfieldOperationUrl = _subfieldsUrl + '/operations/{}';
 final _subfieldTreatmentUrl = _subfieldsUrl + '/treatments/{}';
+final _subfieldMaterialsUrl = _subfieldsUrl + '/materials/{}';
 final _rowMaterialsUrl = _fieldRowsUrl + '/materials/{}';
+final _rowSubfieldMaterialsUrl = _subfieldRowsUrl + '/materials/{}';
 final _rowIrrigationsUrl = _fieldRowsUrl + '/irrigations/{}';
 final _rowSubfieldIrrigationsUrl = _subfieldRowsUrl + '/irrigations/{}';
 final _rowChartUrl = _fieldRowsUrl + '/chart/{}';
@@ -38,7 +40,9 @@ final _rowSubfieldOperationUrl = _subfieldRowsUrl + '/operations/{}';
 final _rowTreatmentUrl = _fieldRowsUrl + '/treatments/{}';
 final _rowSubfieldTreatmentUrl = _subfieldRowsUrl + '/treatments/{}';
 final _plantFieldMaterialsUrl = _fieldPlantsUrl + '/materials/{}';
-final _plantRowMaterialsUrl = _fieldRowPlantsUrl + '/materials/{}';
+final _plantFieldRowMaterialUrl = _fieldRowPlantsUrl + '/materials/{}';
+final _plantSubfieldRowMaterialUrl = _subfieldRowsPlantsUrl + '/materials/{}';
+final _plantSubfieldMaterialUrl = _subfieldPlantsUrl + '/materials/{}';
 final _plantSubfieldRowOperationUrl = _subfieldRowsPlantsUrl + '/operations/{}';
 final _plantSubfieldOperationUrl = _subfieldPlantsUrl + '/operations/{}';
 final _plantFieldOperationUrl = _fieldPlantsUrl + '/operations/{}';
@@ -597,37 +601,83 @@ class FemApi extends ApiUtils {
   /// key "error" can be used to get a message for the user.
   /// TODO add subfield
   Future<List<MaterialData>> getMaterials(farmId, fieldId,
-      {rowId, plantId, materialId, Map<String, dynamic>? error}) async {
+      {subfieldId,
+      rowId,
+      plantId,
+      materialId,
+      Map<String, dynamic>? error}) async {
     String url;
+
     if (plantId != null) {
       if (rowId != null) {
-        url = _plantRowMaterialsUrl.format([
+        if (subfieldId != null) {
+          url = _plantSubfieldRowMaterialUrl.format([
+            apiVersion,
+            farmId.toString(),
+            fieldId.toString(),
+            subfieldId.toString(),
+            rowId.toString(),
+            plantId.toString(),
+            ''
+          ]);
+        } else {
+          url = _plantFieldRowMaterialUrl.format([
+            apiVersion,
+            farmId.toString(),
+            fieldId.toString(),
+            rowId.toString(),
+            plantId.toString(),
+            ''
+          ]);
+        }
+      } else {
+        if (subfieldId != null) {
+          url = _plantSubfieldMaterialUrl.format([
+            apiVersion,
+            farmId.toString(),
+            fieldId.toString(),
+            subfieldId.toString(),
+            rowId.toString(),
+            '',
+          ]);
+        } else {
+          url = _plantFieldMaterialsUrl.format([
+            apiVersion,
+            farmId.toString(),
+            fieldId.toString(),
+            plantId.toString(),
+            ''
+          ]);
+        }
+      }
+    } else if (rowId != null) {
+      if (subfieldId != null) {
+        url = _rowSubfieldMaterialsUrl.format([
+          apiVersion,
+          farmId.toString(),
+          fieldId.toString(),
+          subfieldId.toString(),
+          rowId.toString(),
+          ''
+        ]);
+      } else {
+        url = _rowMaterialsUrl.format([
           apiVersion,
           farmId.toString(),
           fieldId.toString(),
           rowId.toString(),
-          plantId.toString(),
-          ''
-        ]);
-      } else {
-        url = _plantFieldMaterialsUrl.format([
-          apiVersion,
-          farmId.toString(),
-          fieldId.toString(),
-          plantId.toString(),
           ''
         ]);
       }
-    } else if (rowId != null) {
-      url = _rowMaterialsUrl.format([
+    } else if (subfieldId != null) {
+      url = _subfieldMaterialsUrl.format([
         apiVersion,
         farmId.toString(),
         fieldId.toString(),
-        rowId.toString(),
+        subfieldId.toString(),
         ''
       ]);
     } else {
-      // TODO add subfield when they will be accessible
       url = _fieldMaterialsUrl
           .format([apiVersion, farmId.toString(), fieldId.toString(), '']);
     }

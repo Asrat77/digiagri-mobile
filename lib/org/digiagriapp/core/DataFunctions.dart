@@ -108,6 +108,9 @@ class DataFunctions {
 
     checkNull(dataMap, "row");
     checkNull(dataMap, "subfield");
+    checkNull(dataMap, "position");
+    checkNull(dataMap, "block");
+    checkNull(dataMap, "tag ");
 
     Map<String, dynamic> errorMap = {};
     if (plantId == -1) {
@@ -117,7 +120,9 @@ class DataFunctions {
           selectionState.farm.id, selectionState.field!.id, dataMap,
           error: errorMap);
     } else {
-      throw Exception();
+      await femApi.putPlant(
+          selectionState.farm.id, selectionState.field!.id, plantId, dataMap,
+          error: errorMap);
     }
     if (errorMap.isNotEmpty) {
       return errorMap['detail'] ?? "Plant upload error";
@@ -152,7 +157,7 @@ class DataFunctions {
           subfieldId: selectionState.subfield?.id, error: errorMap);
     }
     if (errorMap.isNotEmpty) {
-      return errorMap['error'] ?? "Field upload error";
+      return errorMap['error'] ?? "Row upload error";
     }
 
     return null;
@@ -200,6 +205,8 @@ class DataFunctions {
       return "Unable to connect to the server.";
     }
 
+    checkNull(dataMap, ["date", "machinery", "user", "typee"]);
+
     convertToIntList(dataMap, "field");
     convertToIntList(dataMap, "subfield");
     convertToIntList(dataMap, "row");
@@ -219,7 +226,7 @@ class DataFunctions {
           error: errorMap);
     }
     if (errorMap.isNotEmpty) {
-      return errorMap['error'] ?? "Machinery upload error";
+      return errorMap['error'] ?? "Operation upload error";
     }
 
     return null;
@@ -309,7 +316,7 @@ class DataFunctions {
           error: errorMap);
     }
     if (errorMap.isNotEmpty) {
-      return errorMap['error'] ?? "Treatment upload error";
+      return errorMap['error'] ?? "Irrigation upload error";
     }
 
     return null;
@@ -331,6 +338,8 @@ class DataFunctions {
         ["spacing", "system", "form", "status", "clone", "rootstock", "end"]);
     convertToIntList(dataMap, "field");
     convertToIntList(dataMap, "subfield");
+    convertToIntList(dataMap, "row");
+    convertToIntList(dataMap, "plant");
 
     Map<String, dynamic> errorMap = {};
     if (materialId == -1) {
@@ -346,7 +355,7 @@ class DataFunctions {
           error: errorMap);
     }
     if (errorMap.isNotEmpty) {
-      return errorMap['error'] ?? "Machinery upload error";
+      return errorMap['error'] ?? "Material upload error";
     }
 
     return null;
@@ -407,7 +416,7 @@ class DataFunctions {
           error: errorMap);
     }
     if (errorMap.isNotEmpty) {
-      return errorMap['error'] ?? "Field upload error";
+      return errorMap['error'] ?? "Subield upload error";
     }
 
     return null;
@@ -483,7 +492,7 @@ class DataFunctions {
       rowId: rowId,
     );
     if (rowId != null && rows.length != 1) {
-      return SmashUI.errorWidget("Unable to retrieve plant of id ${rowId}");
+      return SmashUI.errorWidget("Unable to retrieve row of id ${rowId}");
     }
 
     setUrlSubstitutions(selectionState);
@@ -541,7 +550,7 @@ class DataFunctions {
         .getMachinerys(selectionState.farm.id, machineryId: machineryId);
     if (machineryId != null && machinerys.length != 1) {
       return SmashUI.errorWidget(
-          "Unable to retrieve plant of id ${machineryId}");
+          "Unable to retrieve machinery of id ${machineryId}");
     }
 
     setUrlSubstitutions(selectionState);
@@ -566,6 +575,9 @@ class DataFunctions {
 
     List<Operation> operations = await femApi.getOperation(
         selectionState.farm.id, selectionState.field?.id,
+        subfieldId: selectionState.subfield?.id,
+        rowId: selectionState.row?.id,
+        plantId: selectionState.plant?.id,
         operationId: operationId);
     if (operationId != null && operations.length != 1) {
       return SmashUI.errorWidget(
@@ -594,7 +606,10 @@ class DataFunctions {
 
     List<Treatment> treatments = await femApi.getTreatment(
         selectionState.farm.id, selectionState.field?.id,
-        subfieldId: selectionState.subfield?.id, treatmentId: treatmentId);
+        subfieldId: selectionState.subfield?.id,
+        rowId: selectionState.row?.id,
+        plantId: selectionState.plant?.id,
+        treatmentId: treatmentId);
     if (treatmentId != null && treatments.length != 1) {
       return SmashUI.errorWidget(
           "Unable to retrieve treatment of id ${treatmentId}");
@@ -622,10 +637,13 @@ class DataFunctions {
 
     List<MaterialData> materials = await femApi.getMaterials(
         selectionState.farm.id, selectionState.field?.id,
+        subfieldId: selectionState.subfield?.id,
+        rowId: selectionState.row?.id,
+        plantId: selectionState.plant?.id,
         materialId: materialId);
     if (materialId != null && materials.length != 1) {
       return SmashUI.errorWidget(
-          "Unable to retrieve plant of id ${materialId}");
+          "Unable to retrieve material of id ${materialId}");
     }
 
     setUrlSubstitutions(selectionState);
@@ -650,6 +668,8 @@ class DataFunctions {
 
     List<IrrigationData> irrigations = await femApi.getIrrigations(
         selectionState.farm.id, selectionState.field?.id,
+        subfieldId: selectionState.subfield?.id,
+        rowId: selectionState.row?.id,
         irrigationId: irrigationId);
     if (irrigationId != null && irrigations.length != 1) {
       return SmashUI.errorWidget(
