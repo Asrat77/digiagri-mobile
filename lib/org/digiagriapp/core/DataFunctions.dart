@@ -297,6 +297,9 @@ class DataFunctions {
 
     Map<String, dynamic> dataMapToSend = Map.from(dataMap);
 
+    checkNull(dataMapToSend, "unit");
+    checkNull(dataMapToSend, "value");
+
     convertToIntList(dataMapToSend, "field");
     convertToIntList(dataMapToSend, "subfield");
     convertToIntList(dataMapToSend, "row");
