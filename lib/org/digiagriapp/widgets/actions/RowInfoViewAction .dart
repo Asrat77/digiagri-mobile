@@ -183,6 +183,8 @@ class RowInfoViewAction extends AbstractToolbarAction {
             .add([label.toCapitalized(), entry.value, MdiIcons.information]);
       }
     }
+    if (row.note != null)
+      infoList.add(["Note", row.note, MdiIcons.information]);
     var infoTiles = infoList
         .map((e) => ListTile(
               leading: Icon(e[2] as IconData,

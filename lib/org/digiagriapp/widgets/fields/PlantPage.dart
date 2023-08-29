@@ -25,11 +25,15 @@ class PlantPage extends StatefulWidget {
 }
 
 class _PlantPageState extends State<PlantPage> {
+  late bool _isLandscape;
+  late bool _isLargeScreen;
   List<IrrigationData>? irriList;
   List<MaterialData>? materialList;
 
   var actionsList = <AbstractToolbarAction>[
     PlantInfoViewAction(),
+    GenericListViewAction(FemFormNames.MATERIAL),
+    GenericListViewAction(FemFormNames.OPERATION),
     GenericListViewAction(FemFormNames.TREATMENT),
   ];
 
@@ -40,6 +44,10 @@ class _PlantPageState extends State<PlantPage> {
   Widget build(BuildContext context) {
     FemProjectState projectState =
         Provider.of<FemProjectState>(context, listen: false);
+    FemSelectionState selectionState =
+        Provider.of<FemSelectionState>(context, listen: false);
+    _isLandscape = !ScreenUtilities.isPortrait(context);
+    _isLargeScreen = !ScreenUtilities.isLargeScreen(context);
 
     if (projectState.getToken() == null) {
       mainWidget = Center(
@@ -53,20 +61,29 @@ class _PlantPageState extends State<PlantPage> {
       }
     }
 
-    var bottomBarActionWidgets = <Widget>[Spacer(flex: 1)];
+    var lowBarHeight = 60.0;
+    var inset = 15.0;
+    var bottomBarActionWidgets = <Widget>[
+      SizedBox(width: inset, child: Container())
+    ];
     for (var action in actionsList) {
-      bottomBarActionWidgets.add(TextButton(
-        style: SmashUI.defaultFlatButtonStyle(color: FemColors.mainBackground),
-        child: action.getActionTitleWidget(),
-        onPressed: () async {
-          mainWidget = action.getViewWidget(context);
-          currentAction = action;
-          setState(() {});
-        },
+      bottomBarActionWidgets.add(SizedBox(
+        height: lowBarHeight - 8,
+        width: 100,
+        child: TextButton(
+          style:
+              SmashUI.defaultFlatButtonStyle(color: FemColors.mainBackground),
+          child: action.getActionTitleWidget(),
+          onPressed: () async {
+            mainWidget = action.getViewWidget(context);
+            currentAction = action;
+            setState(() {});
+          },
+        ),
       ));
-      bottomBarActionWidgets.add(Spacer(flex: 1));
+      bottomBarActionWidgets.add(SizedBox(width: inset, child: Container()));
     }
-
+    final scrollController = ScrollController();
     return Scaffold(
       appBar: AppBar(
         title: Padding(
@@ -75,12 +92,13 @@ class _PlantPageState extends State<PlantPage> {
               bold: true, color: FemColors.mainBackground),
         ),
         actions: [
-          IconButton(
-              onPressed: () {
-                currentAction?.addNewAction(context);
-              },
-              tooltip: 'Add new',
-              icon: Icon(MdiIcons.plus))
+          if (currentAction != null && currentAction!.canAddNew())
+            IconButton(
+                onPressed: () {
+                  currentAction!.addNewAction(context);
+                },
+                tooltip: 'Add new',
+                icon: Icon(MdiIcons.plus))
         ],
         leadingWidth: 100,
         leading: Builder(
@@ -119,13 +137,36 @@ class _PlantPageState extends State<PlantPage> {
       )),
       body: mainWidget,
       bottomNavigationBar: BottomAppBar(
-        shape: const CircularNotchedRectangle(),
-        height: 60,
-        color: FemColors.mainDecorations,
-        child: Row(
-          children: bottomBarActionWidgets,
-        ),
-      ),
+          shape: const CircularNotchedRectangle(),
+          height: lowBarHeight,
+          color: FemColors.mainDecorations,
+          child: Padding(
+            padding: const EdgeInsets.all(3.0),
+            child: Scrollbar(
+              controller: scrollController,
+              child: ListView.builder(
+                physics: const AlwaysScrollableScrollPhysics(),
+                scrollDirection: Axis.horizontal,
+                itemCount: bottomBarActionWidgets.length,
+                itemBuilder: (BuildContext context, int index) {
+                  return bottomBarActionWidgets[index];
+                },
+                controller: scrollController,
+              ),
+              //  ListView.builder(
+              //   scrollDirection: Axis.horizontal,
+              //   children: bottomBarActionWidgets,
+              // ),
+            ),
+          )
+          // SingleChildScrollView(
+          //   scrollDirection: Axis.horizontal,
+          //   child: Row(
+          //     mainAxisSize: MainAxisSize.min,
+          //     children: bottomBarActionWidgets,
+          //   ),
+          // ),
+          ),
       // floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
       // floatingActionButton: FloatingActionButton(
       //   onPressed: () {},

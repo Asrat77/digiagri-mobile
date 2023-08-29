@@ -153,6 +153,8 @@ class PlantInfoViewAction extends AbstractToolbarAction {
             .add([label.toCapitalized(), entry.value, MdiIcons.information]);
       }
     }
+    if (plant.note != null)
+      infoList.add(["Note", plant.note, MdiIcons.information]);
     var infoTiles = infoList
         .map((e) => ListTile(
               leading: Icon(e[2] as IconData,
@@ -241,8 +243,11 @@ class PlantInfoViewAction extends AbstractToolbarAction {
                 context,
                 MaterialPageRoute(
                   builder: (context) => GenericFormView(
-                      FemFormNames.PLANTS, plant.id!,
-                      canEdit: true),
+                    FemFormNames.PLANTS,
+                    plant.id!,
+                    canEdit: true,
+                    editMode: true,
+                  ),
                 ));
             GenericReloader provider =
                 Provider.of<GenericReloader>(context, listen: false);
