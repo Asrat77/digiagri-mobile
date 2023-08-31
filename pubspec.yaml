@@ -1,5 +1,5 @@
 name: DigiAgriApp
-description: DigiAgriApp, the FOSS application to manage your agricultural field 
+description: DigiAgriApp, the FOSS application to manage your agricultural field
 version: 0.1.0
 
 # The following line prevents the package from being accidentally published to
@@ -34,10 +34,10 @@ dependencies:
   #  url: https://github.com/moovida/dart_hydrologis_db.git
   smashlibs:
     path: ./smashlibs/
-      
+
   dart_hydrologis_utils: ^0.8.1
     # path: ../dart_hydrologis_utils/
- 
+
   dart_jts: ^0.2.3
     # path: ../dart_jts/
 
@@ -51,7 +51,7 @@ dependencies:
   # flutter_map: ^1.1.0
 
   latlong2: ^0.8.1
-  
+
 
   # MIT
   geolocator: ^9.0.0
@@ -63,7 +63,7 @@ dependencies:
   #  <string>The app needs access to location in background to be able to log geographic shapes on the territory also while walking with the screen off or during phone calls.</string>
   #  <key>NSLocationAlwaysUsageDescription</key>
   #  <string>The app needs access to location in background to be able to log geographic shapes on the territory also while walking with the screen off or during phone calls.</string>
-  
+
   material_design_icons_flutter: ^7.0.7296
 
   # BSD
@@ -86,7 +86,7 @@ dependencies:
   geojson_vi: ^2.0.7
 
   # BSD-3-Clause
-  flutter_markdown: ^0.6.17 
+  flutter_markdown: ^0.6.17
 
 # Uncomment this for publishing on F-Droid
 #fdependency_overrides:
@@ -115,7 +115,9 @@ flutter:
   # To add assets to your application, add an assets section, like this:
   assets:
     - assets/logo.png
-  
+    - assets/fem_logo.png
+    - assets/vrt_logo.png
+
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/assets-and-images/#resolution-aware
