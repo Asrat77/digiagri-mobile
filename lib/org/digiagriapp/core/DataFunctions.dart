@@ -20,6 +20,7 @@ class DataFunctions {
     FemFormNames.OPERATION: getOperationsFunction,
     FemFormNames.TREATMENT: getTreatmentsFunction,
     FemFormNames.IRRIGATION: getIrrigationFunction,
+    FemFormNames.EVIDENCES: getEvidencesFunction,
   };
   static final DATA_CREATOR_FUNCTION = {
     FemFormNames.PLANTS: createPlantFunction,
@@ -31,6 +32,7 @@ class DataFunctions {
     FemFormNames.OPERATION: createOperationFunction,
     FemFormNames.TREATMENT: createTreatmentFunction,
     FemFormNames.IRRIGATION: createIrrigationtFunction,
+    FemFormNames.EVIDENCES: createEvidenceFunction,
   };
   static final DATA_UPLOAD_FUNCTION = {
     FemFormNames.PLANTS: uploadPlantFunction,
@@ -42,6 +44,7 @@ class DataFunctions {
     FemFormNames.OPERATION: uploadOperationFunction,
     FemFormNames.TREATMENT: uploadTreatmentFunction,
     FemFormNames.IRRIGATION: uploadIrrigationFunction,
+    FemFormNames.EVIDENCES: uploadEvidenceFunction,
   };
 
   static void setUrlSubstitutions(FemSelectionState selectionState) {
@@ -425,6 +428,36 @@ class DataFunctions {
     return null;
   }
 
+  static Future<String?> uploadEvidenceFunction(BuildContext context,
+      int evidenceId, Map<String, dynamic> dataMap) async {
+    FemProjectState projectState =
+        Provider.of<FemProjectState>(context, listen: false);
+    FemSelectionState selectionState =
+        Provider.of<FemSelectionState>(context, listen: false);
+
+    var femApi = projectState.getFemApi();
+    if (femApi == null) {
+      return "Unable to connect to the server.";
+    }
+
+    Map<String, dynamic> errorMap = {};
+    if (evidenceId == -1) {
+      // a new field is uploaded, remove the id, it will be server generated
+      dataMap.remove('id');
+
+      await femApi.postEvidence(selectionState.farm.id, dataMap,
+          error: errorMap);
+    } else {
+      await femApi.putEvidence(selectionState.farm.id, evidenceId, dataMap,
+          error: errorMap);
+    }
+    if (errorMap.isNotEmpty) {
+      return errorMap['error'] ?? "Field upload error";
+    }
+
+    return null;
+  }
+
   static dynamic createPlantFunction() {
     FieldPlant fplant = FieldPlant();
     return fplant.toMap();
@@ -468,6 +501,11 @@ class DataFunctions {
   static dynamic createIrrigationtFunction() {
     IrrigationData irri = IrrigationData();
     return irri.toMap();
+  }
+
+  static dynamic createEvidenceFunction() {
+    Evidence evi = Evidence();
+    return evi.toMap();
   }
 
   /// Get rows. If a single is asked, a [SerializableObj] is returned,
@@ -738,6 +776,33 @@ class DataFunctions {
       return subfields[0];
     } else {
       return subfields;
+    }
+  }
+
+  static Future<dynamic> getEvidencesFunction(BuildContext context,
+      [int? evidenceId]) async {
+    FemProjectState projectState =
+        Provider.of<FemProjectState>(context, listen: false);
+    FemSelectionState selectionState =
+        Provider.of<FemSelectionState>(context, listen: false);
+
+    var femApi = projectState.getFemApi();
+    if (femApi == null) {
+      return SmashUI.errorWidget("Unable to connect to the server.");
+    }
+
+    List<Evidence> fields = await femApi.getEvidences(selectionState.farm.id,
+        evidenceId: evidenceId);
+    if (evidenceId != null && fields.length != 1) {
+      return SmashUI.errorWidget(
+          "Unable to retrieve field of id ${evidenceId}");
+    }
+
+    setUrlSubstitutions(selectionState);
+    if (evidenceId != null) {
+      return fields[0];
+    } else {
+      return fields;
     }
   }
 }
