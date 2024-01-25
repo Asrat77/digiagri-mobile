@@ -949,9 +949,9 @@ class Evidence extends SerializableObj<Evidence> {
   String? description;
   String? start_date;
   String? end_date;
-  int? farmId;
+  List<dynamic>? farmId;
   List<dynamic>? user;
-  int? year_type;
+  String? year_type;
   List<dynamic>? typee;
   List<dynamic>? theories;
 
