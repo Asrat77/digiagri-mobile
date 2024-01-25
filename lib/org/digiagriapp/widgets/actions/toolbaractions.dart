@@ -21,13 +21,10 @@ abstract class AbstractToolbarAction {
     if (icon != null) {
       return Tooltip(
         message: uiName,
-        child: Padding(
-          padding: const EdgeInsets.all(5.0),
-          child: Icon(
-            icon,
-            size: 46,
-            color: FemColors.mainBackground,
-          ),
+        child: Icon(
+          icon,
+          size: 38,
+          color: FemColors.mainBackground,
         ),
       );
     } else {
