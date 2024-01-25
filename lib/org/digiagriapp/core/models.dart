@@ -91,7 +91,7 @@ class FemProjectState extends ChangeNotifier {
       } on StateError catch (e) {
         return e.message;
       } catch (e) {
-        return "Unable to get token. Check your settings.";
+        return "Unable to get token. ${e.toString()}.";
       }
       FemApi femApi = FemApi();
       femApi.setConfiguration(config);
