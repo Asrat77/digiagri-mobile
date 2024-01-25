@@ -117,7 +117,7 @@ class FemForm {
 }
 
 class FemFormHelper extends AFormhelper {
-  late Map<String, dynamic> sectionMap;
+  late SmashSection section;
 
   // the data used to fill the form and that
   // need to be sent back with the changed data
@@ -125,10 +125,15 @@ class FemFormHelper extends AFormhelper {
 
   FemFormHelper(String formName) {
     var formJsonString = FemForm.getFormByName(formName);
-    TagsManager().reset();
-    TagsManager().readTags(tagsString: formJsonString);
-    var sectionsMap = TagsManager().getSectionsMap();
-    sectionMap = sectionsMap.values.first;
+
+    var tm = TagsManager();
+    tm.readTags(tagsString: formJsonString);
+    section = tm.getTags().getSections()[0];
+  }
+
+  @override
+  SmashSection getSection() {
+    return section;
   }
 
   @override
@@ -146,27 +151,15 @@ class FemFormHelper extends AFormhelper {
     return null;
   }
 
-  /// Get the section map.
-  ///
-  /// The map is read every tiome it is needed, sicne it will be the container
-  /// for the data and needs to be updated.
-  ///
-  /// The call of this method, sets the current sectiondata
-  @override
-  Map<String, dynamic> getSectionMap() {
-    return sectionMap;
-  }
-
   @override
   String getSectionName() {
-    return sectionMap['sectionname'];
+    return section.sectionName ?? "unknown section name";
   }
 
   @override
-  Future<List<Widget>> getThumbnailsFromDb(BuildContext context,
-      Map<String, dynamic> itemsMap, List<String> imageSplit) {
-    // TODO: implement getThumbnailsFromDb
-    throw UnimplementedError();
+  Future<List<Widget>> getThumbnailsFromDb(
+      BuildContext context, SmashFormItem formItem, List<String> imageSplit) {
+    return Future.value([]);
   }
 
   @override
@@ -197,22 +190,12 @@ class FemFormHelper extends AFormhelper {
   }
 
   dynamic getGeometry() {
-    var formNames = TagsManager.getFormNames4Section(sectionMap);
-    for (var formName in formNames) {
-      var form = TagsManager.getForm4Name(formName, sectionMap);
-      if (form != null) {
-        var formItems = TagsManager.getFormItems(form);
-        int length = formItems.length;
-
-        for (int i = 0; i < length; i++) {
-          Map<String, dynamic> itemObject = formItems[i];
-          if (itemObject.containsKey(TAG_KEY)) {
-            String objKey = itemObject[TAG_KEY].trim();
-            if (objKey == "geom") {
-              // TODO change after the type geometry has been added to the libs
-              return itemObject[TAG_VALUE];
-            }
-          }
+    var forms = section.getForms();
+    for (var form in forms) {
+      var formItems = form.getFormItems();
+      for (SmashFormItem formItem in formItems) {
+        if (formItem.isGeometric) {
+          return formItem.value;
         }
       }
     }

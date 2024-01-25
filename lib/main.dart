@@ -41,7 +41,6 @@ class FemFieldsApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = ThemeData();
     return MaterialApp(
       localizationsDelegates: [
         SLL.delegate,
@@ -53,16 +52,55 @@ class FemFieldsApp extends StatelessWidget {
         Locale('en'),
       ],
       title: APP_NAME,
-      theme: theme.copyWith(
-        colorScheme: theme.colorScheme.copyWith(
-          primary: FemColors.mainDecorations,
-          secondary: FemColors.mainSelection,
+      theme: ThemeData(
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: FemColors.mainDecorations,
           background: FemColors.mainBackground,
+          primary: FemColors.mainDecorations,
+          // secondary: FemColors.mainSelection,
+          brightness: Brightness.light,
         ),
-        dividerColor: FemColors.mainDecorationsDarker,
+        appBarTheme: AppBarTheme(
+          backgroundColor: FemColors.mainDecorations,
+          foregroundColor: FemColors.mainBackground,
+          titleTextStyle: TextStyle(
+            color: FemColors.mainBackground,
+            fontWeight: FontWeight.bold,
+            fontSize: SmashUI.BIG_SIZE,
+          ),
+        ),
+        bottomAppBarTheme: BottomAppBarTheme(
+          color: FemColors.mainDecorations,
+        ),
+        tabBarTheme: TabBarTheme(
+            labelColor: FemColors.mainBackground,
+            unselectedLabelColor: Colors.grey.shade400),
+        cardTheme: CardTheme(
+          surfaceTintColor: FemColors.mainBackground,
+          color: FemColors.mainBackground,
+        ),
+        drawerTheme: DrawerThemeData(
+          backgroundColor: FemColors.mainBackground,
+          surfaceTintColor: FemColors.mainBackground,
+        ),
+        dialogTheme: DialogTheme(
+          backgroundColor: FemColors.mainBackground,
+          shape: BeveledRectangleBorder(
+            borderRadius: BorderRadius.circular(10.0),
+            side: BorderSide(
+              color: FemColors.mainDecorations,
+              width: 2.0,
+            ),
+          ),
+          surfaceTintColor: FemColors.mainBackground,
+          titleTextStyle: TextStyle(
+            color: FemColors.mainDecorations,
+            fontWeight: FontWeight.bold,
+            fontSize: SmashUI.BIG_SIZE,
+          ),
+        ),
         visualDensity: VisualDensity.adaptivePlatformDensity,
-        primaryTextTheme:
-            const TextTheme(titleLarge: TextStyle(color: Colors.white)),
       ),
       debugShowMaterialGrid: false,
       debugShowCheckedModeBanner: false,
