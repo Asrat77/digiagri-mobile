@@ -105,7 +105,7 @@ class FemForm {
     }
     await GpPreferences().setStringList(FORM_NAMES_LIST, names);
 
-    TagsManager().reset();
+    // TagsManager().reset();
   }
 
   static String? getFormByName(String name) {

@@ -113,7 +113,7 @@ class DataFunctions {
     checkNull(dataMap, "subfield");
     checkNull(dataMap, "position");
     checkNull(dataMap, "block");
-    checkNull(dataMap, "tag ");
+    checkNull(dataMap, "tag");
 
     Map<String, dynamic> errorMap = {};
     if (plantId == -1) {
@@ -145,6 +145,7 @@ class DataFunctions {
     if (femApi == null) {
       return "Unable to connect to the server.";
     }
+    checkNull(dataMap, "subfield");
 
     Map<String, dynamic> errorMap = {};
     if (rowId == -1) {

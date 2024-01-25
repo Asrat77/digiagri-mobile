@@ -80,6 +80,12 @@ class _GenericFormViewState extends State<GenericFormView> {
         onPressed: () async {
           _editMode = !_editMode;
           if (!_editMode) {
+            if (GeometryEditManager().isEditing()) {
+              SmashDialogs.showErrorDialog(context,
+                  "You are still editing a geometry. Please finish editing before saving.");
+              return;
+            }
+
             // save the data
             _data = formHelper.getFormChangedData();
             _refreshKey = UniqueKey();
