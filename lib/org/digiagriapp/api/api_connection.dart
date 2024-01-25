@@ -10,6 +10,7 @@ import 'package:DigiAgriApp/org/digiagriapp/core/FemForms.dart';
 final _tokenUrl = "api/token-auth/";
 final _baseUrl = 'api/{}';
 final _farmsUrl = _baseUrl + '/farms/{}';
+final _evidencesUrl = _farmsUrl + '/evidences/{}';
 final _fieldsUrl = _farmsUrl + '/fields/{}';
 final _fieldDataUrl = _fieldsUrl + '/data';
 final _fieldChartUrl = _fieldsUrl + '/chart/{}';
@@ -1164,6 +1165,48 @@ class FemApi extends ApiUtils {
       {Map<String, dynamic>? error}) async {
     var url = _machineryUrl
         .format([apiVersion, farmId.toString(), machineryId.toString()]);
+    if (!url.endsWith("/")) {
+      url = url + "/";
+    }
+    await doPut(url, dataMap, error: error);
+  }
+
+  /// Get the list of fields from the server.
+  ///
+  /// If [error] contains something after the call, then something went wrong, and the
+  /// key "error" can be used to get a message for the user.
+  Future<List<Evidence>> getEvidences(farmId,
+      {evidenceId, Map<String, dynamic>? error}) async {
+    evidenceId ??= "";
+    var url = _evidencesUrl
+        .format([apiVersion, farmId.toString(), evidenceId.toString()]);
+    if (!url.endsWith("/")) {
+      url = url + "/";
+    }
+    dynamic fieldsList = await doGet(url, error: error);
+    if (fieldsList == null || (error != null && error.isNotEmpty)) {
+      return <Evidence>[];
+    }
+    if (fieldsList is List) {
+      return fieldsList.map((e) => Evidence()..populateFromMap(e)).toList();
+    } else {
+      return [Evidence()..populateFromMap(fieldsList)];
+    }
+  }
+
+  Future<void> postEvidence(farmId, dataMap,
+      {Map<String, dynamic>? error}) async {
+    var url = _evidencesUrl.format([apiVersion, farmId.toString(), ""]);
+    if (!url.endsWith("/")) {
+      url = url + "/";
+    }
+    await doPost(url, dataMap, error: error);
+  }
+
+  Future<void> putEvidence(farmId, evidenceId, dataMap,
+      {Map<String, dynamic>? error}) async {
+    var url = _evidencesUrl
+        .format([apiVersion, farmId.toString(), evidenceId.toString()]);
     if (!url.endsWith("/")) {
       url = url + "/";
     }

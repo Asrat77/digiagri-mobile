@@ -26,6 +26,7 @@ class FemFormNames {
   static final OPERATION = "Operation";
   static final TREATMENT = "Treatment";
   static final IRRIGATION = "Irrigation";
+  static final EVIDENCES = "Evidence";
 }
 
 /// a map keeping reference between form name and icon
@@ -46,6 +47,7 @@ Map FEM_ICONS = {
   FemFormNames.SUBFIELD: MdiIcons.landPlots,
   FemFormNames.OPERATION: MdiIcons.cog,
   FemFormNames.TREATMENT: MdiIcons.spray,
+  FemFormNames.EVIDENCES: MdiIcons.microscope,
 };
 
 /// a map keeping reference between form name and tab name
@@ -66,6 +68,7 @@ Map FEM_TABNAMES = {
   FemFormNames.SUBFIELD: "Subfields",
   FemFormNames.OPERATION: "Operations",
   FemFormNames.TREATMENT: "Treatments",
+  FemFormNames.EVIDENCES: "Evidences",
 };
 
 class FemForm {

@@ -942,3 +942,59 @@ class Treatment extends SerializableObj<Treatment> {
   @override
   int get hashCode => id.hashCode;
 }
+
+class Evidence extends SerializableObj<Evidence> {
+  int? id;
+  String? name;
+  String? description;
+  String? start_date;
+  String? end_date;
+  int? farmId;
+  List<dynamic>? user;
+  int? year_type;
+  List<dynamic>? typee;
+  List<dynamic>? theories;
+
+  String getLabel() {
+    String output = "${name} ${start_date}";
+    if (end_date != null) {
+      output = output + "- ${end_date}";
+    }
+    return output;
+  }
+
+  @override
+  Evidence populateFromMap(map) {
+    id = map["id"];
+    name = map["name"];
+    start_date = map["start_date"];
+    end_date = map["end_date"];
+    user = map["user"] ?? [];
+    year_type = map["year_type"];
+    theories = map["theories"] ?? [];
+    typee = map["typee"] ?? [];
+    farmId = map["farm"];
+
+    return this;
+  }
+
+  @override
+  Map<String, dynamic> toMap() {
+    return {
+      "id": id,
+      "start_date": start_date,
+      "end_date": end_date,
+      "user": user,
+      "typee": typee,
+      "year_type": year_type,
+      "theories": theories,
+      "farm": farmId,
+    };
+  }
+
+  @override
+  bool operator ==(other) => other is Evidence && other.id == id;
+
+  @override
+  int get hashCode => id.hashCode;
+}

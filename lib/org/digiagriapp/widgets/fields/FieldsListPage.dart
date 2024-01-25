@@ -25,6 +25,7 @@ class _FieldsListPageState extends State<FieldsListPage> {
     FieldsListAction(),
     MapViewAction(),
     GenericListViewAction(FemFormNames.MACHINERYS),
+    GenericListViewAction(FemFormNames.EVIDENCES),
     //SamplingViewAction(),
   ];
 
