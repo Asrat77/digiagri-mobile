@@ -360,15 +360,7 @@ class FieldInfoViewAction extends AbstractToolbarAction {
     //   infoTiles.add(irrigation);
     // }
 
-    var pad = 5.0;
-    var space = 10.0;
-    var width = ScreenUtilities.getWidth(context);
-    var halfWidth = width / 2 - pad - space;
-    width = width - pad - space;
-    var height = ScreenUtilities.getHeight(context) - pad;
-
     var infoCard = Container(
-      width: halfWidth,
       decoration: BoxDecoration(
           borderRadius: const BorderRadius.all(Radius.circular(5)),
           border: Border.all(color: FemColors.mainDecorations, width: 2)),
@@ -381,21 +373,23 @@ class FieldInfoViewAction extends AbstractToolbarAction {
 
     if (_isLandscape) {
       return Padding(
-        padding: const EdgeInsets.only(top: 8.0, bottom: 8.0),
+        padding: const EdgeInsets.all(8.0),
         child: Stack(children: [
           Center(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                SizedBox(
-                  child: map,
-                  width: halfWidth,
+                Expanded(
+                  flex: 1,
+                  child: Padding(
+                    padding: const EdgeInsets.only(right: 5.0),
+                    child: map,
+                  ),
                 ),
-                const SizedBox(width: 20),
-                SizedBox(
+                Expanded(
+                  flex: 1,
                   child: infoCard,
-                  width: halfWidth,
                 ),
               ],
             ),
@@ -405,20 +399,25 @@ class FieldInfoViewAction extends AbstractToolbarAction {
       );
     } else {
       return Stack(children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SizedBox(
-              child: infoCard,
-              height: height,
-            ),
-            const SizedBox(width: 20),
-            SizedBox(
-              child: map,
-              height: height,
-            ),
-          ],
+        Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Expanded(
+                flex: 1,
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 8.0),
+                  child: infoCard,
+                ),
+              ),
+              Expanded(
+                flex: 1,
+                child: map,
+              ),
+            ],
+          ),
         ),
         getEditButton(context, field),
       ]);
