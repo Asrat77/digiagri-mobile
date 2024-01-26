@@ -469,6 +469,7 @@ class MaterialData extends SerializableObj<MaterialData> {
   List<dynamic>? field;
   List<dynamic>? subfield;
   List<dynamic>? row;
+  List<dynamic>? plant;
   int? variety;
   String? variety_name;
   String? specie;
@@ -481,6 +482,10 @@ class MaterialData extends SerializableObj<MaterialData> {
   String? status;
   String? clone;
   String? rootstock;
+  int? rootstock_clone;
+  int? creation_type;
+  int? nursery;
+  int? supplier;
 
   String getLabel() {
     return "${variety_name} ${start}";
@@ -494,6 +499,7 @@ class MaterialData extends SerializableObj<MaterialData> {
     field = map["field"] ?? [];
     subfield = map["subfield"] ?? [];
     row = map["row"] ?? [];
+    plant = map["plant"] ?? [];
     variety = map["variety"];
     variety_name = map["variety_name"];
     specie = map["specie"];
@@ -505,7 +511,11 @@ class MaterialData extends SerializableObj<MaterialData> {
     status = map["status"];
     clone = map["clone"];
     rootstock = map["rootstock"];
+    rootstock_clone = map["rootstock_clone"];
     active = map["active"];
+    creation_type = map["creation_type"];
+    nursery = map["nursery"];
+    supplier = map["supplier"];
     return this;
   }
 
@@ -518,6 +528,7 @@ class MaterialData extends SerializableObj<MaterialData> {
       "field": field,
       "subfield": subfield,
       "row": row,
+      "plant": plant,
       "variety": variety,
       "variety_name": variety_name,
       "specie": specie,
@@ -529,7 +540,11 @@ class MaterialData extends SerializableObj<MaterialData> {
       "status": status,
       "clone": clone,
       "rootstock": rootstock,
+      "rootstock_clone": rootstock_clone,
       "active": active,
+      "nursery": nursery,
+      "creation_type": creation_type,
+      "supplier": supplier
     };
   }
 }
