@@ -179,6 +179,8 @@ class DataFunctions {
       return "Unable to connect to the server.";
     }
 
+    checkNull(dataMap, ["capacity", "uid", "year"]);
+
     Map<String, dynamic> errorMap = {};
     if (machineryId == -1) {
       // a new plant is uploaded, remove the id, it will be server generated
@@ -209,7 +211,7 @@ class DataFunctions {
       return "Unable to connect to the server.";
     }
 
-    checkNull(dataMap, ["date", "machinery", "user", "typee"]);
+    checkNull(dataMap, ["date", "machinery", "typee"]);
 
     convertToIntList(dataMap, "field");
     convertToIntList(dataMap, "subfield");
@@ -249,8 +251,6 @@ class DataFunctions {
     }
 
     checkNull(dataMap, [
-      "date",
-      "user",
       "mixture",
       "adversity",
       "machinery",
@@ -341,8 +341,19 @@ class DataFunctions {
       return "Unable to connect to the server.";
     }
 
-    checkNull(dataMap,
-        ["spacing", "system", "form", "status", "clone", "rootstock", "end"]);
+    checkNull(dataMap, [
+      "spacing",
+      "system",
+      "form",
+      "status",
+      "clone",
+      "rootstock",
+      "end",
+      "rootstock_clone",
+      "nursery",
+      "creation_type",
+      "supplier"
+    ]);
     convertToIntList(dataMap, "field");
     convertToIntList(dataMap, "subfield");
     convertToIntList(dataMap, "row");
@@ -380,6 +391,9 @@ class DataFunctions {
       return "Unable to connect to the server.";
     }
 
+    checkNull(dataMap, "soil");
+    checkNull(dataMap, "management");
+
     Map<String, dynamic> errorMap = {};
     if (fieldId == -1) {
       // a new field is uploaded, remove the id, it will be server generated
@@ -408,6 +422,8 @@ class DataFunctions {
     if (femApi == null) {
       return "Unable to connect to the server.";
     }
+
+    checkNull(dataMap, "management");
 
     Map<String, dynamic> errorMap = {};
     if (subFieldId == -1) {
@@ -440,6 +456,12 @@ class DataFunctions {
     if (femApi == null) {
       return "Unable to connect to the server.";
     }
+
+    checkNull(dataMap, "year_type");
+    convertToIntList(dataMap, "typee");
+    convertToIntList(dataMap, "user");
+    convertToIntList(dataMap, "theories");
+    convertToIntList(dataMap, "farm");
 
     Map<String, dynamic> errorMap = {};
     if (evidenceId == -1) {
