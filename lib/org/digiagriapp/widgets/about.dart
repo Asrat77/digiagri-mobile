@@ -7,7 +7,7 @@ import 'package:flutter_markdown/flutter_markdown.dart';
 /// The application information page.
 class AboutPage extends StatelessWidget {
   final String _appName = APP_NAME;
-  final String _version = "0.1.0";
+  final String _version = "0.1.1";
 
   const AboutPage({Key? key}) : super(key: key);
 
