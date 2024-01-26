@@ -50,11 +50,13 @@ class _FieldsListPageState extends State<FieldsListPage> {
         currentAction = actionsList[0];
       }
     }
-
-    var bottomBarActionWidgets = <Widget>[Spacer(flex: 1)];
+    var inset = 15.0;
+    var bottomBarActionWidgets = <Widget>[
+      SizedBox(width: inset, child: Container())
+    ];
     for (var action in actionsList) {
       bottomBarActionWidgets.add(TextButton(
-        style: SmashUI.defaultFlatButtonStyle(color: FemColors.mainBackground),
+        //style: SmashUI.defaultFlatButtonStyle(color: FemColors.mainBackground),
         child: action.getActionTitleWidget(),
         onPressed: () async {
           visibleWidget = action.getViewWidget(context);
@@ -62,7 +64,7 @@ class _FieldsListPageState extends State<FieldsListPage> {
           setState(() {});
         },
       ));
-      bottomBarActionWidgets.add(Spacer(flex: 1));
+      bottomBarActionWidgets.add(SizedBox(width: inset, child: Container()));
     }
 
     return Scaffold(
@@ -110,10 +112,14 @@ class _FieldsListPageState extends State<FieldsListPage> {
       body: visibleWidget!,
       bottomNavigationBar: BottomAppBar(
         shape: const CircularNotchedRectangle(),
-        height: 60,
+        height: 60.0,
         color: FemColors.mainDecorations,
-        child: Row(
-          children: bottomBarActionWidgets,
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: bottomBarActionWidgets,
+          ),
         ),
       ),
       drawer: Drawer(

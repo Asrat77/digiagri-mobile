@@ -67,19 +67,14 @@ class _RowPageState extends State<RowPage> {
       SizedBox(width: inset, child: Container())
     ];
     for (var action in actionsList) {
-      bottomBarActionWidgets.add(SizedBox(
-        height: lowBarHeight - 8,
-        width: 100,
-        child: TextButton(
-          style:
-              SmashUI.defaultFlatButtonStyle(color: FemColors.mainBackground),
-          child: action.getActionTitleWidget(),
-          onPressed: () async {
-            mainWidget = action.getViewWidget(context);
-            currentAction = action;
-            setState(() {});
-          },
-        ),
+      bottomBarActionWidgets.add(TextButton(
+        //style:s SmashUI.defaultFlatButtonStyle(color: FemColors.mainBackground),
+        child: action.getActionTitleWidget(),
+        onPressed: () async {
+          mainWidget = action.getViewWidget(context);
+          currentAction = action;
+          setState(() {});
+        },
       ));
       bottomBarActionWidgets.add(SizedBox(width: inset, child: Container()));
     }
@@ -137,42 +132,17 @@ class _RowPageState extends State<RowPage> {
       )),
       body: mainWidget,
       bottomNavigationBar: BottomAppBar(
-          shape: const CircularNotchedRectangle(),
-          height: lowBarHeight,
-          color: FemColors.mainDecorations,
-          child: Padding(
-            padding: const EdgeInsets.all(3.0),
-            child: Scrollbar(
-              controller: scrollController,
-              child: ListView.builder(
-                physics: const AlwaysScrollableScrollPhysics(),
-                scrollDirection: Axis.horizontal,
-                itemCount: bottomBarActionWidgets.length,
-                itemBuilder: (BuildContext context, int index) {
-                  return bottomBarActionWidgets[index];
-                },
-                controller: scrollController,
-              ),
-              //  ListView.builder(
-              //   scrollDirection: Axis.horizontal,
-              //   children: bottomBarActionWidgets,
-              // ),
-            ),
-          )
-          // SingleChildScrollView(
-          //   scrollDirection: Axis.horizontal,
-          //   child: Row(
-          //     mainAxisSize: MainAxisSize.min,
-          //     children: bottomBarActionWidgets,
-          //   ),
-          // ),
+        shape: const CircularNotchedRectangle(),
+        height: lowBarHeight,
+        color: FemColors.mainDecorations,
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: bottomBarActionWidgets,
           ),
-      // floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
-      // floatingActionButton: FloatingActionButton(
-      //   onPressed: () {},
-      //   tooltip: 'Edit field',
-      //   child: const Icon(MdiIcons.pencil),
-      // ),
+        ),
+      ),
     );
   }
 }
