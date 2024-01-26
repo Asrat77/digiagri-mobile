@@ -53,7 +53,6 @@ class SubFieldInfoViewAction extends AbstractToolbarAction {
   Future<Widget> _getSubFieldData(BuildContext context,
       FemProjectState projectState, FemSelectionState selectionState) async {
     var _isLandscape = ScreenUtilities.isLandscape(context);
-    var _isLargeScreen = ScreenUtilities.isLargeScreen(context);
 
     var femApi = projectState.getFemApi();
     if (femApi == null) {
@@ -204,7 +203,6 @@ class SubFieldInfoViewAction extends AbstractToolbarAction {
     var infoList = [
       ["Parent Field", fieldview, MdiIcons.formatTitle],
       ["Subfield name", subfield.name, MdiIcons.identifier],
-      //TODO add check is soilName and managementName is not null
       if (subfield.managementName != null)
         ["Management", subfield.managementName, MdiIcons.compost],
       ["Area (m²)", subfield.area, MdiIcons.vectorSquare],

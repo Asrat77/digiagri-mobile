@@ -53,7 +53,6 @@ class RowInfoViewAction extends AbstractToolbarAction {
   Future<Widget> _getRowData(BuildContext context, FemProjectState projectState,
       FemSelectionState selectionState) async {
     var _isLandscape = ScreenUtilities.isLandscape(context);
-    var _isLargeScreen = ScreenUtilities.isLargeScreen(context);
 
     var femApi = projectState.getFemApi();
     if (femApi == null) {

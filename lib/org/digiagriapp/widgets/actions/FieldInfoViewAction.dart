@@ -56,7 +56,6 @@ class FieldInfoViewAction extends AbstractToolbarAction {
   Future<Widget> _getFieldData(BuildContext context,
       FemProjectState projectState, Farm farm, Field infield) async {
     var _isLandscape = ScreenUtilities.isLandscape(context);
-    var _isLargeScreen = ScreenUtilities.isLargeScreen(context);
 
     var femApi = projectState.getFemApi();
     if (femApi == null) {
@@ -215,8 +214,7 @@ class FieldInfoViewAction extends AbstractToolbarAction {
           border: Border.all(color: FemColors.mainDecorations, width: 2)),
       child: fmap,
     );
-    // ListTile? material;
-    // ListTile? irrigation;
+
     String fieldview = field.name;
     if (farm.short_code != null) {
       fieldview += " (${farm.short_code})";
