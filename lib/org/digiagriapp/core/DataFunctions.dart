@@ -127,6 +127,7 @@ class DataFunctions {
           selectionState.farm.id, selectionState.field!.id, plantId, dataMap,
           error: errorMap);
     }
+
     if (errorMap.isNotEmpty) {
       return errorMap['detail'] ?? "Plant upload error";
     }
@@ -762,6 +763,7 @@ class DataFunctions {
 
     List<Field> fields =
         await femApi.getFields(selectionState.farm.id, fieldId: fieldId);
+
     if (fieldId != null && fields.length != 1) {
       return SmashUI.errorWidget("Unable to retrieve field of id ${fieldId}");
     }
@@ -818,7 +820,7 @@ class DataFunctions {
         evidenceId: evidenceId);
     if (evidenceId != null && fields.length != 1) {
       return SmashUI.errorWidget(
-          "Unable to retrieve field of id ${evidenceId}");
+          "Unable to retrieve evidence of id ${evidenceId}");
     }
 
     setUrlSubstitutions(selectionState);

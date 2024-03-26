@@ -1,3 +1,4 @@
+import 'package:DigiAgriApp/main.dart';
 import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
 import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/DataFunctions.dart';
@@ -16,7 +17,11 @@ import 'package:smashlibs/smashlibs.dart';
 
 class GenericListViewAction extends AbstractToolbarAction {
   String _type;
-  GenericListViewAction(this._type);
+  late bool multiSelect;
+  GenericListViewAction(
+    this._type,
+    this.multiSelect,
+  );
 
   @override
   String getName() {
@@ -84,8 +89,10 @@ class GenericListViewAction extends AbstractToolbarAction {
       List<Widget> rowsWidgets = [];
       for (var dataItem in dataList) {
         var map = dataItem.toMap();
-        var rowwid = GenericListRow(map['id']!, dataItem.getLabel(), _type);
-        rowsWidgets.add(rowwid);
+
+        var rowId =
+            GenericListRow(map['id']!, dataItem.getLabel(), _type, multiSelect);
+        rowsWidgets.add(rowId);
       }
 
       return SingleChildScrollView(
@@ -106,7 +113,9 @@ class GenericListRow extends StatefulWidget {
   final int thisId;
   final String thisLabel;
   final String ffn;
-  const GenericListRow(this.thisId, this.thisLabel, this.ffn, {Key? key})
+  final bool multiSelect;
+  GenericListRow(this.thisId, this.thisLabel, this.ffn, this.multiSelect,
+      {Key? key})
       : super(key: key);
 
   @override
@@ -222,6 +231,28 @@ class _GenericListRowState extends State<GenericListRow> {
         ),
       );
     }
+
+    var checkBox = IconButton(
+        iconSize: imagesWidth / 2.0,
+        color: FemColors.mainDecorations,
+        onPressed: () async {
+          context.read<SelectedRowsNotifier>().setSelectedRows(context
+                  .read<SelectedRowsNotifier>()
+                  .selectedRows
+                  .contains(thisId)
+              ? context
+                  .read<SelectedRowsNotifier>()
+                  .selectedRows
+                  .where(
+                    (element) => element != thisId,
+                  )
+                  .toList()
+              : [...context.read<SelectedRowsNotifier>().selectedRows, thisId]);
+        },
+        icon: Icon(
+            context.watch<SelectedRowsNotifier>().selectedRows.contains(thisId)
+                ? MdiIcons.checkboxMarkedOutline
+                : MdiIcons.checkboxBlankOutline));
     var selectionButton = IconButton(
         iconSize: imagesWidth / 2.0,
         color: FemColors.mainDecorations,
@@ -240,6 +271,7 @@ class _GenericListRowState extends State<GenericListRow> {
           }
         },
         icon: Icon(MdiIcons.play));
+
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5.0),
       child: Container(
@@ -252,6 +284,7 @@ class _GenericListRowState extends State<GenericListRow> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: <Widget>[
+            if (widget.multiSelect) checkBox,
             exp_widget,
             selectionButton
             // if (_isLargeScreen)

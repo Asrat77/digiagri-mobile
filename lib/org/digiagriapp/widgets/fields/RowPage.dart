@@ -30,11 +30,23 @@ class _RowPageState extends State<RowPage> {
 
   var actionsList = <AbstractToolbarAction>[
     RowInfoViewAction(),
-    GenericListViewAction(FemFormNames.MATERIAL),
-    GenericListViewAction(FemFormNames.IRRIGATION),
-    GenericListViewAction(FemFormNames.OPERATION),
-    GenericListViewAction(FemFormNames.TREATMENT),
-    GenericListViewAction(FemFormNames.PLANTS),
+    GenericListViewAction(
+      FemFormNames.MATERIAL,
+      false,
+    ),
+    GenericListViewAction(
+      FemFormNames.IRRIGATION,
+      false,
+    ),
+    GenericListViewAction(
+      FemFormNames.OPERATION,
+      false,
+    ),
+    GenericListViewAction(FemFormNames.TREATMENT, false),
+    GenericListViewAction(
+      FemFormNames.PLANTS,
+      false,
+    ),
   ];
 
   Widget? mainWidget;

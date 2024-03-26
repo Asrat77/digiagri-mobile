@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:ffi';
 
 import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
@@ -6,7 +7,9 @@ import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/about.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/fields/FieldsListPage.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/settings.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
@@ -14,8 +17,29 @@ import 'package:smashlibs/smashlibs.dart';
 import 'package:smashlibs/generated/l10n.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
+class SelectedRowsNotifier with ChangeNotifier, DiagnosticableTreeMixin {
+  List<int> _selectedRows = [];
+
+  List<int> get selectedRows => _selectedRows;
+
+  void setSelectedRows(List<int> newSelectedRows) {
+    _selectedRows = newSelectedRows;
+    notifyListeners();
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    selectedRows.forEach((element) {
+      properties.add(IntProperty('selectedRows', element));
+    });
+  }
+}
+
 void main() {
-  runApp(getMainWidget());
+  runApp(MultiProvider(providers: [
+    ChangeNotifierProvider(create: (_) => SelectedRowsNotifier()),
+  ], child: getMainWidget()));
 }
 
 MultiProvider getMainWidget() {

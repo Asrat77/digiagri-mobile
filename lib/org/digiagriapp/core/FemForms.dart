@@ -111,6 +111,7 @@ class FemForm {
   static String? getFormByName(String name) {
     var namesList = GpPreferences().getStringListSync(FORM_NAMES_LIST, []);
     var fullPrefsName = PREF_PATTERN + name;
+
     if (namesList!.contains(fullPrefsName)) {
       var formJson = GpPreferences().getStringSync(fullPrefsName);
       return formJson;

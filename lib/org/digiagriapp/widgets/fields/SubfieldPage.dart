@@ -30,12 +30,30 @@ class _SubfieldPageState extends State<SubfieldPage> {
 
   var actionsList = <AbstractToolbarAction>[
     SubFieldInfoViewAction(),
-    GenericListViewAction(FemFormNames.MATERIAL),
-    GenericListViewAction(FemFormNames.IRRIGATION),
-    GenericListViewAction(FemFormNames.OPERATION),
-    GenericListViewAction(FemFormNames.TREATMENT),
-    GenericListViewAction(FemFormNames.ROWS),
-    GenericListViewAction(FemFormNames.PLANTS),
+    GenericListViewAction(
+      FemFormNames.MATERIAL,
+      false,
+    ),
+    GenericListViewAction(
+      FemFormNames.IRRIGATION,
+      false,
+    ),
+    GenericListViewAction(
+      FemFormNames.OPERATION,
+      false,
+    ),
+    GenericListViewAction(
+      FemFormNames.TREATMENT,
+      false,
+    ),
+    GenericListViewAction(
+      FemFormNames.ROWS,
+      false,
+    ),
+    GenericListViewAction(
+      FemFormNames.PLANTS,
+      false,
+    ),
   ];
 
   Widget? mainWidget;

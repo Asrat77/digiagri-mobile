@@ -32,9 +32,18 @@ class _PlantPageState extends State<PlantPage> {
 
   var actionsList = <AbstractToolbarAction>[
     PlantInfoViewAction(),
-    GenericListViewAction(FemFormNames.MATERIAL),
-    GenericListViewAction(FemFormNames.OPERATION),
-    GenericListViewAction(FemFormNames.TREATMENT),
+    GenericListViewAction(
+      FemFormNames.MATERIAL,
+      false,
+    ),
+    GenericListViewAction(
+      FemFormNames.OPERATION,
+      false,
+    ),
+    GenericListViewAction(
+      FemFormNames.TREATMENT,
+      false,
+    ),
   ];
 
   Widget? mainWidget;

@@ -5,7 +5,6 @@ import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/FieldsListAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/GenericListViewAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/MapViewAction.dart';
-import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/SamplingViewAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/toolbaractions.dart';
 import 'package:flutter/material.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
@@ -24,8 +23,11 @@ class _FieldsListPageState extends State<FieldsListPage> {
   var actionsList = <AbstractToolbarAction>[
     FieldsListAction(),
     MapViewAction(),
-    GenericListViewAction(FemFormNames.MACHINERYS),
-    GenericListViewAction(FemFormNames.EVIDENCES),
+    GenericListViewAction(FemFormNames.MACHINERYS, false),
+    GenericListViewAction(
+      FemFormNames.EVIDENCES,
+      false,
+    ),
     //SamplingViewAction(),
   ];
 
