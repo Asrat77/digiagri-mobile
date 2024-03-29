@@ -1,21 +1,18 @@
 import 'dart:convert';
-import 'dart:ffi';
 
 import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
-import 'package:DigiAgriApp/org/digiagriapp/widgets/about.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/fields/FieldsListPage.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/settings.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
-import 'package:smashlibs/generated/l10n.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 
 class SelectedRowsNotifier with ChangeNotifier, DiagnosticableTreeMixin {
   List<int> _selectedRows = [];
@@ -66,15 +63,8 @@ class FemFieldsApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      localizationsDelegates: [
-        SLL.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      supportedLocales: [
-        Locale('en'),
-      ],
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       title: APP_NAME,
       theme: ThemeData(
         useMaterial3: true,

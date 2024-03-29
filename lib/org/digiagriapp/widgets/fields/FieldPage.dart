@@ -1,3 +1,4 @@
+import 'package:DigiAgriApp/main.dart';
 import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/FemForms.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
@@ -14,6 +15,7 @@ import 'package:flutter/rendering.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 /// Page that shows the field data.
 ///
@@ -125,6 +127,7 @@ class _FieldPageState extends State<FieldPage> {
       ));
       bottomBarActionWidgets.add(SizedBox(width: inset, child: Container()));
     }
+
     return Scaffold(
       appBar: AppBar(
         title: Padding(
@@ -133,13 +136,26 @@ class _FieldPageState extends State<FieldPage> {
               bold: true, color: FemColors.mainBackground),
         ),
         actions: [
-          if (currentAction != null && currentAction!.canAddNew())
-            IconButton(
-                onPressed: () {
-                  currentAction!.addNewAction(context);
-                },
-                tooltip: 'Add new',
-                icon: Icon(MdiIcons.plus))
+          Row(
+            children: [
+              if (context
+                      .watch<SelectedRowsNotifier>()
+                      .selectedRows
+                      .isNotEmpty &&
+                  currentAction!.getName() == "Plant")
+                IconButton(
+                    onPressed: () {},
+                    tooltip: AppLocalizations.of(context)!.setOperations,
+                    icon: Icon(MdiIcons.cog)),
+              if (currentAction != null && currentAction!.canAddNew())
+                IconButton(
+                    onPressed: () {
+                      currentAction!.addNewAction(context);
+                    },
+                    tooltip: AppLocalizations.of(context)!.addNew,
+                    icon: Icon(MdiIcons.plus))
+            ],
+          )
         ],
         leadingWidth: 100,
         leading: Builder(
