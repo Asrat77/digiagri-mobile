@@ -1,21 +1,19 @@
 import 'package:DigiAgriApp/main.dart';
 import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/FemForms.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/GenericFormView.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/FieldChartsViewAction.dart';
-import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/FieldMaterialsViewAction.dart';
-import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/FieldInfoViewAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/FieldImagesViewAction.dart';
-import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/FieldIrrigationsViewAction.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/FieldInfoViewAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/GenericListViewAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/toolbaractions.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 /// Page that shows the field data.
 ///
@@ -144,7 +142,14 @@ class _FieldPageState extends State<FieldPage> {
                       .isNotEmpty &&
                   currentAction!.getName() == "Plant")
                 IconButton(
-                    onPressed: () {},
+                    onPressed: () {
+                      Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                GenericFormView("Operation", -1, canEdit: true),
+                          ));
+                    },
                     tooltip: AppLocalizations.of(context)!.setOperations,
                     icon: Icon(MdiIcons.cog)),
               if (currentAction != null && currentAction!.canAddNew())
