@@ -117,7 +117,7 @@ class SubFieldInfoViewAction extends AbstractToolbarAction {
     var backgroundMap = await FemMaps.getMapFromPreferences();
 
     bool? allPlants =
-        await GpPreferences().getBoolean(FemApi.APP_ALL_PLANTS, false);
+        await GpPreferences().getBoolean(FemApi.APP_SUBFIELD_PLANTS, false);
 
     var fmap = SmashMapWidget();
     fmap.setInitParameters(

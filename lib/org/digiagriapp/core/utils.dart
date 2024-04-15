@@ -58,6 +58,7 @@ class FemDefaultConfig {
   static const password = "your pwd";
   static const url = "https://yourserver/";
   static bool allPlants = false;
+  static bool subfieldPlants = false;
   static bool allCharts = true;
   static bool expandCollapsable = false;
   static const mapsBackgroundName = "OpenStreetMap";

@@ -74,6 +74,7 @@ class FemApi extends ApiUtils {
   static const FEMAPI_KEY_REMOTESENSOR = "femapi_sensor";
   static const FEMAPI_KEY_REMOTESENSOR_SELECTED = "femapi_sensor_selected";
   static const APP_ALL_PLANTS = "app_plants";
+  static const APP_SUBFIELD_PLANTS = "subfield_plants";
   static const APP_ALL_CHARTS = "app_charts";
   static const APP_EXPAND_COLLAPSABLE = "app_collapsable";
   static const DEFAULT_BACKGROUND_MAP_NAME = "background_map";
