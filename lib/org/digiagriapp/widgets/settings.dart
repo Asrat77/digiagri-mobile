@@ -356,6 +356,7 @@ class VisualizationSettingsState extends State<VisualizationSettings>
   static var iconData = MdiIcons.viewDashboard;
 
   bool? _allPlants = false;
+  bool? _subfieldPlants = true;
   bool? _allCharts = true;
   bool? _expandCollapsed = false;
   int? _chartDays = 7;
@@ -381,6 +382,8 @@ class VisualizationSettingsState extends State<VisualizationSettings>
   Future<void> getData() async {
     bool? allPlants = await GpPreferences()
         .getBoolean(FemApi.APP_ALL_PLANTS, FemDefaultConfig.allPlants);
+    bool? subfieldPlants = await GpPreferences().getBoolean(
+        FemApi.APP_SUBFIELD_PLANTS, FemDefaultConfig.subfieldPlants);
     bool? allCharts = await GpPreferences()
         .getBoolean(FemApi.APP_ALL_CHARTS, FemDefaultConfig.allCharts);
     bool? expandCollapse = await GpPreferences().getBoolean(
@@ -434,6 +437,7 @@ class VisualizationSettingsState extends State<VisualizationSettings>
     }
     setState(() {
       _allPlants = allPlants;
+      _subfieldPlants = subfieldPlants;
       _allCharts = allCharts;
       _expandCollapsed = expandCollapse;
       _mapsBackgroundName = mapsBackgroundName;
@@ -504,7 +508,7 @@ class VisualizationSettingsState extends State<VisualizationSettings>
       );
       chartDaysWidget = SizedBox(
         width: double.infinity,
-        height: 70,
+        height: 80,
         child: Card(
           margin: SmashUI.defaultMargin(),
           color: FemColors.mainBackground,
@@ -524,7 +528,7 @@ class VisualizationSettingsState extends State<VisualizationSettings>
                   Padding(
                       padding: const EdgeInsets.only(left: 20.0),
                       child: SizedBox(
-                        width: 200,
+                        width: 180,
                         child: TextFormField(
                           enabled: true,
                           controller: _controller,
@@ -662,13 +666,40 @@ class VisualizationSettingsState extends State<VisualizationSettings>
                     title: SmashUI.normalText("Show plants in the field map",
                         bold: true),
                     subtitle: SmashUI.normalText(
-                        "Checked show all the plants in the map, this could require more time if the plants are several thousands; unchecked show only the rows."),
+                        "Checked show all the plants in the field map, this could require more time if the plants are several thousands; unchecked show only the rows."),
                     value: _allPlants,
                     onChanged: (newValue) async {
                       await GpPreferences()
                           .setBoolean(FemApi.APP_ALL_PLANTS, newValue!);
                       setState(() {
                         _allPlants = newValue;
+                      });
+                    },
+                    controlAffinity: ListTileControlAffinity
+                        .leading, //  <-- leading Checkbox
+                  )
+                ],
+              ),
+            ),
+          ),
+          SizedBox(
+            width: double.infinity,
+            child: Card(
+              margin: SmashUI.defaultMargin(),
+              color: FemColors.mainBackground,
+              child: Column(
+                children: <Widget>[
+                  CheckboxListTile(
+                    title: SmashUI.normalText("Show plants in the subfield map",
+                        bold: true),
+                    subtitle: SmashUI.normalText(
+                        "Checked show all the plants in the subfield map, this could require more time if the plants are several thousands; unchecked show only the rows."),
+                    value: _subfieldPlants,
+                    onChanged: (newValue) async {
+                      await GpPreferences()
+                          .setBoolean(FemApi.APP_SUBFIELD_PLANTS, newValue!);
+                      setState(() {
+                        _subfieldPlants = newValue;
                       });
                     },
                     controlAffinity: ListTileControlAffinity

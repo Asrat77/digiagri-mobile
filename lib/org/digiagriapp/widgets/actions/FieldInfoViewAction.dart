@@ -155,10 +155,10 @@ class FieldInfoViewAction extends AbstractToolbarAction {
     fmap.addPostLayer(GpsPositionLayer());
 
     errorMap = {};
-    List<FieldPlant> plants =
-        await femApi.getPlants(farm.id, field.id, error: errorMap);
     if (allPlants!) {
       // get all plants for the field
+      List<FieldPlant> plants =
+          await femApi.getPlants(farm.id, field.id, error: errorMap);
       List<Marker> points = [];
       for (FieldPlant plant in plants) {
         var plantgeom = plant.geom;
