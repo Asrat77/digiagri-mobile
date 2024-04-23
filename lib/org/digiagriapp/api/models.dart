@@ -1013,3 +1013,145 @@ class Evidence extends SerializableObj<Evidence> {
   @override
   int get hashCode => id.hashCode;
 }
+
+class Observation extends SerializableObj<Observation> {
+  int? id;
+  String? time;
+  int? status;
+  String? status_name;
+  String? note;
+  int? observer;
+  String? observer_name;
+  int? adversity;
+  String? adversity_name;
+  List<dynamic>? field;
+  List<dynamic>? subfield;
+  List<dynamic>? row;
+  List<dynamic>? plant;
+
+  String getLabel() {
+    String output = "";
+    if (adversity_name != null) {
+      output = output + " ${adversity_name}";
+    }
+    if (time != null) {
+      output = output + ", ${time}";
+    }
+    return output;
+  }
+
+  @override
+  Observation populateFromMap(map) {
+    id = map["id"];
+    time = map["time"];
+    status = map["status"];
+    status_name = map["status_name"];
+    observer = map["observer"];
+    observer_name = map["observer_name"];
+    adversity = map["adversity"];
+    adversity_name = map["adversity_name"];
+    note = map["note"] ?? "";
+    field = map["field"] ?? [];
+    subfield = map["subfield"] ?? [];
+    row = map["row"] ?? [];
+    plant = map["plant"] ?? [];
+
+    return this;
+  }
+
+  @override
+  Map<String, dynamic> toMap() {
+    return {
+      "id": id,
+      "time": time,
+      "status": status,
+      "status_name": status_name,
+      "adversity": adversity,
+      "adversity_name": adversity_name,
+      "observer": observer,
+      "observer_name": observer_name,
+      "note": note,
+      "field": field,
+      "subfield": subfield,
+      "row": row,
+      "plant": plant
+    };
+  }
+
+  @override
+  bool operator ==(other) => other is Observation && other.id == id;
+
+  @override
+  int get hashCode => id.hashCode;
+}
+
+class Measure extends SerializableObj<Measure> {
+  int? id;
+  String? time;
+  double? value;
+  int? observer;
+  String? observer_name;
+  int? valuetype;
+  String? valuetype_name;
+  bool? integrity;
+  String? note;
+  List<dynamic>? field;
+  List<dynamic>? subfield;
+  List<dynamic>? row;
+  List<dynamic>? plant;
+
+  String getLabel() {
+    String output = value.toString();
+    if (valuetype_name != null) {
+      output = output + " ${valuetype_name}";
+    }
+    if (time != null) {
+      output = output + ", ${time}";
+    }
+    return output;
+  }
+
+  @override
+  Measure populateFromMap(map) {
+    id = map["id"];
+    time = map["time"];
+    valuetype = map["valuetype"];
+    valuetype_name = map["valuetype_name"];
+    observer = map["observer"];
+    observer_name = map["observer_name"];
+    integrity = map["integrity"];
+    value = map["value"];
+    note = map["note"] ?? "";
+    field = map["field"] ?? [];
+    subfield = map["subfield"] ?? [];
+    row = map["row"] ?? [];
+    plant = map["plant"] ?? [];
+
+    return this;
+  }
+
+  @override
+  Map<String, dynamic> toMap() {
+    return {
+      "id": id,
+      "time": time,
+      "valuetype": valuetype,
+      "valuetype_name": valuetype_name,
+      "integrity": integrity,
+      "value": value,
+      "observer": observer,
+      "observer_name": observer_name,
+      "note": note,
+      "field": field,
+      "subfield": subfield,
+      "row": row,
+      "plant": plant
+    };
+  }
+
+  @override
+  bool operator ==(other) => other is Measure && other.id == id;
+
+  @override
+  int get hashCode => id.hashCode;
+}

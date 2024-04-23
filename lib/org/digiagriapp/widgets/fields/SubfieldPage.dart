@@ -47,6 +47,14 @@ class _SubfieldPageState extends State<SubfieldPage> {
       false,
     ),
     GenericListViewAction(
+      FemFormNames.OBSERVATION,
+      false,
+    ),
+    GenericListViewAction(
+      FemFormNames.MEASURE,
+      false,
+    ),
+    GenericListViewAction(
       FemFormNames.ROWS,
       false,
     ),

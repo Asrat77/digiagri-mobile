@@ -44,6 +44,14 @@ class _RowPageState extends State<RowPage> {
     ),
     GenericListViewAction(FemFormNames.TREATMENT, false),
     GenericListViewAction(
+      FemFormNames.OBSERVATION,
+      false,
+    ),
+    GenericListViewAction(
+      FemFormNames.MEASURE,
+      false,
+    ),
+    GenericListViewAction(
       FemFormNames.PLANTS,
       false,
     ),

@@ -61,6 +61,14 @@ class _FieldPageState extends State<FieldPage> {
         false,
       ),
       GenericListViewAction(
+        FemFormNames.OBSERVATION,
+        false,
+      ),
+      GenericListViewAction(
+        FemFormNames.MEASURE,
+        false,
+      ),
+      GenericListViewAction(
         FemFormNames.SUBFIELD,
         false,
       ),
@@ -102,6 +110,8 @@ class _FieldPageState extends State<FieldPage> {
         GenericListViewAction(FemFormNames.IRRIGATION, false),
         GenericListViewAction(FemFormNames.OPERATION, false),
         GenericListViewAction(FemFormNames.TREATMENT, false),
+        GenericListViewAction(FemFormNames.OBSERVATION, false),
+        GenericListViewAction(FemFormNames.MEASURE, false),
         GenericListViewAction(FemFormNames.SUBFIELD, false),
         GenericListViewAction(FemFormNames.ROWS, false),
         GenericListViewAction(FemFormNames.PLANTS, true),

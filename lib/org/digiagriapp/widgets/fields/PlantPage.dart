@@ -44,6 +44,14 @@ class _PlantPageState extends State<PlantPage> {
       FemFormNames.TREATMENT,
       false,
     ),
+    GenericListViewAction(
+      FemFormNames.OBSERVATION,
+      false,
+    ),
+    GenericListViewAction(
+      FemFormNames.MEASURE,
+      false,
+    ),
   ];
 
   Widget? mainWidget;
