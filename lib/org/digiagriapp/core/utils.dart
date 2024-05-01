@@ -1,17 +1,16 @@
 // ignore_for_file: constant_identifier_names
 
-import 'dart:io';
 import 'dart:collection';
+import 'dart:io';
 
 import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
-import 'package:DigiAgriApp/org/digiagriapp/core/FemForms.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/about.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/batch/PlantDeathsBatchAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/settings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/plugin_api.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:smashlibs/smashlibs.dart';
-import 'package:device_info_plus/device_info_plus.dart';
 
 const APP_NAME = "DigiAgriApp";
 
@@ -171,6 +170,53 @@ class FemUI {
 
     Color c = FemColors.mainDecorations;
     return [
+      ListTile(
+        leading: Icon(
+          MdiIcons.binoculars,
+          color: c,
+          size: iconSize,
+        ),
+        title: SmashUI.normalText(
+          "Add observation",
+          bold: true,
+          color: c,
+        ),
+        onTap: () async {
+          Navigator.of(context).pop();
+          await Navigator.push(context,
+              MaterialPageRoute(builder: (context) => const SettingsWidget()));
+        },
+      ),
+      ListTile(
+        leading: Icon(
+          MdiIcons.rulerSquareCompass,
+          color: c,
+          size: iconSize,
+        ),
+        title: SmashUI.normalText(
+          "Add measurement",
+          bold: true,
+          color: c,
+        ),
+        onTap: () async {},
+      ),
+      ListTile(
+        leading: Icon(
+          Icons.playlist_remove,
+          color: c,
+          size: iconSize,
+        ),
+        title: SmashUI.normalText(
+          "Report plant deaths",
+          bold: true,
+          color: c,
+        ),
+        onTap: () async {
+          Navigator.of(context).pop();
+          await Navigator.push(context,
+              MaterialPageRoute(builder: (context) => PlantDeathsBathAction()));
+        },
+      ),
       ListTile(
         leading: Icon(
           Icons.settings,

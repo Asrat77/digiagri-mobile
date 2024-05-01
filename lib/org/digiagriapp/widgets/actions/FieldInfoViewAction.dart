@@ -6,8 +6,6 @@ import 'package:DigiAgriApp/org/digiagriapp/core/gps_position_plugin.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/toolbaractions.dart';
-import 'package:DigiAgriApp/org/digiagriapp/widgets/irrigationdata_widgets.dart';
-import 'package:DigiAgriApp/org/digiagriapp/widgets/materials/MaterialDataPage.dart';
 import 'package:dart_jts/dart_jts.dart' as JTS;
 import 'package:flutter/material.dart';
 import 'package:flutter_map/plugin_api.dart';
