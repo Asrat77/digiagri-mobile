@@ -23,6 +23,8 @@ final _fieldRowPlantsUrl = _fieldRowsUrl + '/plants/{}';
 final _fieldMaterialsUrl = _fieldsUrl + '/materials/{}';
 final _fieldOperationsUrl = _fieldsUrl + '/operations/{}';
 final _fieldTreatmentUrl = _fieldsUrl + '/treatments/{}';
+final _fieldObservationUrl = _fieldsUrl + '/observations/{}';
+final _fieldMeasureUrl = _fieldsUrl + '/measures/{}';
 final _subfieldsUrl = _fieldsUrl + '/subfields/{}';
 final _subfieldIrrigationsUrl = _subfieldsUrl + '/irrigations/{}';
 final _subfieldRowsUrl = _subfieldsUrl + '/rows/{}';
@@ -31,6 +33,8 @@ final _subfieldRowsPlantsUrl = _subfieldRowsUrl + '/plants/{}';
 final _subfieldOperationUrl = _subfieldsUrl + '/operations/{}';
 final _subfieldTreatmentUrl = _subfieldsUrl + '/treatments/{}';
 final _subfieldMaterialsUrl = _subfieldsUrl + '/materials/{}';
+final _subfieldObservationUrl = _subfieldsUrl + '/observations/{}';
+final _subfieldMeasureUrl = _subfieldsUrl + '/measures/{}';
 final _rowMaterialsUrl = _fieldRowsUrl + '/materials/{}';
 final _rowSubfieldMaterialsUrl = _subfieldRowsUrl + '/materials/{}';
 final _rowIrrigationsUrl = _fieldRowsUrl + '/irrigations/{}';
@@ -40,6 +44,10 @@ final _rowOperationUrl = _fieldRowsUrl + '/operations/{}';
 final _rowSubfieldOperationUrl = _subfieldRowsUrl + '/operations/{}';
 final _rowTreatmentUrl = _fieldRowsUrl + '/treatments/{}';
 final _rowSubfieldTreatmentUrl = _subfieldRowsUrl + '/treatments/{}';
+final _rowOsbervationUrl = _fieldRowsUrl + '/observations/{}';
+final _rowMeasureUrl = _fieldRowsUrl + '/measures/{}';
+final _rowSubfieldObservationUrl = _subfieldRowsUrl + '/observations/{}';
+final _rowSubfieldMeasureUrl = _subfieldRowsUrl + '/measures/{}';
 final _plantFieldMaterialsUrl = _fieldPlantsUrl + '/materials/{}';
 final _plantFieldRowMaterialUrl = _fieldRowPlantsUrl + '/materials/{}';
 final _plantSubfieldRowMaterialUrl = _subfieldRowsPlantsUrl + '/materials/{}';
@@ -52,6 +60,15 @@ final _plantFieldTreatmentUrl = _fieldPlantsUrl + '/treatments/{}';
 final _plantFieldRowTreatmentUrl = _fieldRowPlantsUrl + '/treatments/{}';
 final _plantSubfieldTreatmentUrl = _subfieldPlantsUrl + '/treatments/{}';
 final _plantSubfieldRowTreatmentUrl = _subfieldRowsPlantsUrl + '/treatments/{}';
+final _plantFieldObservationsUrl = _fieldPlantsUrl + '/observations/{}';
+final _plantFieldRowObservationUrl = _fieldRowPlantsUrl + '/observations/{}';
+final _plantSubfieldRowObservationUrl =
+    _subfieldRowsPlantsUrl + '/observations/{}';
+final _plantSubfieldObservationUrl = _subfieldPlantsUrl + '/observations/{}';
+final _plantFieldMeasureUrl = _fieldPlantsUrl + '/measures/{}';
+final _plantFieldRowMeasureUrl = _fieldRowPlantsUrl + '/measures/{}';
+final _plantSubfieldRowMeasureUrl = _subfieldRowsPlantsUrl + '/measures/{}';
+final _plantSubfieldMeasureUrl = _subfieldPlantsUrl + '/measures/{}';
 
 final _plantChartUrl = _fieldPlantsUrl + '/chart/{}';
 final _remoteBands = _baseUrl + '/remote-bands/{}';
@@ -728,7 +745,7 @@ class FemApi extends ApiUtils {
     await doPut(url, dataMap, error: error);
   }
 
-  /// Get the list of material for a field, row, plant, from the server.
+  /// Get the list of operation for a field, row, plant, from the server.
   ///
   /// If [error] contains something after the call, then something went wrong, and the
   /// key "error" can be used to get a message for the user.
@@ -1063,6 +1080,264 @@ class FemApi extends ApiUtils {
       farmId.toString(),
       fieldId.toString(),
       irrigationId.toString()
+    ]);
+    if (!url.endsWith("/")) {
+      url = url + "/";
+    }
+    await doPut(url, dataMap, error: error);
+  }
+
+  /// Get the list of observation for a field, row, plant, from the server.
+  ///
+  /// If [error] contains something after the call, then something went wrong, and the
+  /// key "error" can be used to get a message for the user.
+  Future<List<Observation>> getObservation(farmId, fieldId,
+      {subfieldId,
+      rowId,
+      plantId,
+      observationId,
+      Map<String, dynamic>? error}) async {
+    String url;
+
+    if (plantId != null) {
+      if (rowId != null) {
+        if (subfieldId != null) {
+          url = _plantSubfieldRowObservationUrl.format([
+            apiVersion,
+            farmId.toString(),
+            fieldId.toString(),
+            subfieldId.toString(),
+            rowId.toString(),
+            plantId.toString(),
+            ''
+          ]);
+        } else {
+          url = _plantFieldRowObservationUrl.format([
+            apiVersion,
+            farmId.toString(),
+            fieldId.toString(),
+            rowId.toString(),
+            plantId.toString(),
+            ''
+          ]);
+        }
+      } else {
+        if (subfieldId != null) {
+          url = _plantSubfieldObservationUrl.format([
+            apiVersion,
+            farmId.toString(),
+            fieldId.toString(),
+            subfieldId.toString(),
+            rowId.toString(),
+            '',
+          ]);
+        } else {
+          url = _plantFieldObservationsUrl.format([
+            apiVersion,
+            farmId.toString(),
+            fieldId.toString(),
+            plantId.toString(),
+            ''
+          ]);
+        }
+      }
+    } else if (rowId != null) {
+      if (subfieldId != null) {
+        url = _rowSubfieldObservationUrl.format([
+          apiVersion,
+          farmId.toString(),
+          fieldId.toString(),
+          subfieldId.toString(),
+          rowId.toString(),
+          ''
+        ]);
+      } else {
+        url = _rowOsbervationUrl.format([
+          apiVersion,
+          farmId.toString(),
+          fieldId.toString(),
+          rowId.toString(),
+          ''
+        ]);
+      }
+    } else if (subfieldId != null) {
+      url = _subfieldObservationUrl.format([
+        apiVersion,
+        farmId.toString(),
+        fieldId.toString(),
+        subfieldId.toString(),
+        ''
+      ]);
+    } else {
+      url = _fieldObservationUrl
+          .format([apiVersion, farmId.toString(), fieldId.toString(), '']);
+    }
+
+    if (!url.endsWith("/")) {
+      url = url + "/";
+    }
+
+    if (observationId != null) {
+      url = url + observationId.toString() + "/";
+    }
+    dynamic observationList = await doGet(url, error: error);
+    if ((error != null && error.isNotEmpty) || observationList == null) {
+      return <Observation>[];
+    }
+    if (observationList is List) {
+      return observationList
+          .map((e) => Observation()..populateFromMap(e))
+          .toList();
+    } else {
+      return [Observation()..populateFromMap(observationList)];
+    }
+  }
+
+  Future<void> postObservation(farmId, fieldId, dataMap,
+      {Map<String, dynamic>? error}) async {
+    var url = _fieldObservationUrl
+        .format([apiVersion, farmId.toString(), fieldId.toString(), ""]);
+    if (!url.endsWith("/")) {
+      url = url + "/";
+    }
+    await doPost(url, dataMap, error: error);
+  }
+
+  Future<void> putObservation(farmId, fieldId, observationId, dataMap,
+      {Map<String, dynamic>? error}) async {
+    var url = _fieldOperationsUrl.format([
+      apiVersion,
+      farmId.toString(),
+      fieldId.toString(),
+      observationId.toString()
+    ]);
+    if (!url.endsWith("/")) {
+      url = url + "/";
+    }
+    await doPut(url, dataMap, error: error);
+  }
+
+  /// Get the list of observation for a field, row, plant, from the server.
+  ///
+  /// If [error] contains something after the call, then something went wrong, and the
+  /// key "error" can be used to get a message for the user.
+  Future<List<Measure>> getMeasure(farmId, fieldId,
+      {subfieldId,
+      rowId,
+      plantId,
+      measureId,
+      Map<String, dynamic>? error}) async {
+    String url;
+
+    if (plantId != null) {
+      if (rowId != null) {
+        if (subfieldId != null) {
+          url = _plantSubfieldRowMeasureUrl.format([
+            apiVersion,
+            farmId.toString(),
+            fieldId.toString(),
+            subfieldId.toString(),
+            rowId.toString(),
+            plantId.toString(),
+            ''
+          ]);
+        } else {
+          url = _plantFieldRowMeasureUrl.format([
+            apiVersion,
+            farmId.toString(),
+            fieldId.toString(),
+            rowId.toString(),
+            plantId.toString(),
+            ''
+          ]);
+        }
+      } else {
+        if (subfieldId != null) {
+          url = _plantSubfieldMeasureUrl.format([
+            apiVersion,
+            farmId.toString(),
+            fieldId.toString(),
+            subfieldId.toString(),
+            rowId.toString(),
+            '',
+          ]);
+        } else {
+          url = _plantFieldMeasureUrl.format([
+            apiVersion,
+            farmId.toString(),
+            fieldId.toString(),
+            plantId.toString(),
+            ''
+          ]);
+        }
+      }
+    } else if (rowId != null) {
+      if (subfieldId != null) {
+        url = _rowSubfieldMeasureUrl.format([
+          apiVersion,
+          farmId.toString(),
+          fieldId.toString(),
+          subfieldId.toString(),
+          rowId.toString(),
+          ''
+        ]);
+      } else {
+        url = _rowMeasureUrl.format([
+          apiVersion,
+          farmId.toString(),
+          fieldId.toString(),
+          rowId.toString(),
+          ''
+        ]);
+      }
+    } else if (subfieldId != null) {
+      url = _subfieldMeasureUrl.format([
+        apiVersion,
+        farmId.toString(),
+        fieldId.toString(),
+        subfieldId.toString(),
+        ''
+      ]);
+    } else {
+      url = _fieldMeasureUrl
+          .format([apiVersion, farmId.toString(), fieldId.toString(), '']);
+    }
+
+    if (!url.endsWith("/")) {
+      url = url + "/";
+    }
+
+    if (measureId != null) {
+      url = url + measureId.toString() + "/";
+    }
+    dynamic observationList = await doGet(url, error: error);
+    if ((error != null && error.isNotEmpty) || observationList == null) {
+      return <Measure>[];
+    }
+    if (observationList is List) {
+      return observationList.map((e) => Measure()..populateFromMap(e)).toList();
+    } else {
+      return [Measure()..populateFromMap(observationList)];
+    }
+  }
+
+  Future<void> postMeasure(farmId, fieldId, dataMap,
+      {Map<String, dynamic>? error}) async {
+    var url = _fieldMeasureUrl
+        .format([apiVersion, farmId.toString(), fieldId.toString(), ""]);
+    if (!url.endsWith("/")) {
+      url = url + "/";
+    }
+    await doPost(url, dataMap, error: error);
+  }
+
+  Future<void> putMeasure(farmId, fieldId, measureId, dataMap,
+      {Map<String, dynamic>? error}) async {
+    var url = _fieldMeasureUrl.format([
+      apiVersion,
+      farmId.toString(),
+      fieldId.toString(),
+      measureId.toString()
     ]);
     if (!url.endsWith("/")) {
       url = url + "/";
