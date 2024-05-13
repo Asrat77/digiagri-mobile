@@ -1,22 +1,26 @@
 import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/FemForms.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/gps_position_plugin.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
+import 'package:dart_jts/dart_jts.dart' as JTS;
 import 'package:flutter/material.dart';
+import 'package:flutter_map/plugin_api.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
-import 'package:dart_jts/dart_jts.dart' as JTS;
-import 'package:DigiAgriApp/org/digiagriapp/core/gps_position_plugin.dart';
-import 'package:flutter_map/plugin_api.dart';
 
-class PlantDeathsBathAction extends StatefulWidget {
-  const PlantDeathsBathAction({Key? key}) : super(key: key);
+class PlantDeathsBatchAction extends StatefulWidget {
+  const PlantDeathsBatchAction({Key? key}) : super(key: key);
 
   @override
-  PlantDeathsBathActionState createState() => PlantDeathsBathActionState();
+  PlantDeathsBatchActionState createState() => PlantDeathsBatchActionState();
 }
 
-class PlantDeathsBathActionState extends State<PlantDeathsBathAction> {
+class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction> {
+  List<int> deadPlants = [];
+
   Future<Widget> _getFieldData(BuildContext context,
       FemProjectState projectState, Farm farm, Field infield) async {
     var femApi = projectState.getFemApi();
@@ -25,12 +29,53 @@ class PlantDeathsBathActionState extends State<PlantDeathsBathAction> {
     }
     List<Field> fields = await femApi.getFields(farm.id, fieldId: infield.id);
     Field field = fields[0];
-    List<Polygon> polygons = [];
     var geom = field.geom!;
     List<double> wsen = geom.bbox;
     var backgroundMap = await FemMaps.getMapFromPreferences();
-    List<Polygon> subfield_polygons = [];
-    List<Polyline> polylines = [];
+
+    List<FieldPlant> plants = await femApi.getPlants(
+      farm.id,
+      field.id,
+    );
+
+    final markers = plants.map((plant) {
+      return Marker(
+        width: 40.0,
+        height: 40.0,
+        point: LatLng(plant.geom!.coordinates[1], plant.geom!.coordinates[0]),
+        builder: (ctx) => MouseRegion(
+            cursor: SystemMouseCursors.click,
+            child: GestureDetector(
+              onTap: () {
+                setState(() {
+                  if (deadPlants.contains(plant.id)) {
+                    deadPlants.remove(plant.id);
+                  } else {
+                    deadPlants.add(plant.id!);
+                  }
+                });
+              },
+              child: Container(
+                decoration: new BoxDecoration(
+                  color: deadPlants.contains(plant.id)
+                      ? FemColors.mainDecorations
+                      : Colors.white,
+                  shape: BoxShape.circle,
+                ),
+                width: 48,
+                height: 48,
+                child: Icon(
+                  deadPlants.contains(plant.id)
+                      ? MdiIcons.leafOff
+                      : MdiIcons.leaf,
+                  color: deadPlants.contains(plant.id)
+                      ? Colors.white
+                      : FemColors.mainDecorations,
+                ),
+              ),
+            )),
+      );
+    }).toList();
 
     var fmap = SmashMapWidget();
     fmap.setInitParameters(
@@ -39,17 +84,8 @@ class PlantDeathsBathActionState extends State<PlantDeathsBathAction> {
           JTS.Coordinate(wsen[0], wsen[1]), JTS.Coordinate(wsen[2], wsen[3])),
     );
     fmap.addPostLayer(backgroundMap);
-    fmap.addPostLayer(PolygonLayer(
-      key: ValueKey("FEM_FIELDS_LAYER"),
-      polygons: polygons,
-    ));
-    fmap.addPostLayer(PolygonLayer(
-      key: ValueKey("FEM_SUBFIELDS_LAYER"),
-      polygons: subfield_polygons,
-    ));
-    fmap.addPostLayer(
-        PolylineLayer(key: ValueKey("FEM_ROWS_LAYER"), polylines: polylines));
     fmap.addPostLayer(GpsPositionLayer());
+    fmap.addPostLayer(MarkerLayer(markers: markers));
 
     return Padding(
       padding: const EdgeInsets.all(8.0),
@@ -73,10 +109,46 @@ class PlantDeathsBathActionState extends State<PlantDeathsBathAction> {
                   ),
                 ),
               ),
-              Expanded(
-                flex: 1,
-                child: Text("Form here"),
-              ),
+              deadPlants.isEmpty
+                  ? Expanded(
+                      flex: 1,
+                      child: Center(
+                        child: SmashUI.titleText(
+                          "Click on the leaf icon to mark a plant as dead.",
+                        ),
+                      ),
+                    )
+                  : Expanded(
+                      flex: 1,
+                      child: ListView(
+                        children: deadPlants
+                            .asMap()
+                            .map((index, plantId) => MapEntry(
+                                  index,
+                                  Column(
+                                    children: [
+                                      ListTile(
+                                        title: Text(plants
+                                            .firstWhere((p) => p.id == plantId)
+                                            .name!),
+                                        trailing: IconButton(
+                                          onPressed: () {
+                                            setState(() {
+                                              deadPlants.remove(plantId);
+                                            });
+                                          },
+                                          icon: Icon(Icons.close),
+                                        ),
+                                      ),
+                                      if (index != deadPlants.length - 1)
+                                        Divider(),
+                                    ],
+                                  ),
+                                ))
+                            .values
+                            .toList(),
+                      ),
+                    ),
             ],
           ),
         ),
@@ -102,7 +174,11 @@ class PlantDeathsBathActionState extends State<PlantDeathsBathAction> {
                   color: FemColors.mainBackground,
                 ),
               ),
-              const Text("Report plant deaths"),
+              Expanded(child: const Text("Report plant deaths")),
+              Visibility(
+                  visible: deadPlants.isNotEmpty,
+                  child: IconButton(
+                      onPressed: () {}, icon: Icon(MdiIcons.leafOff)))
             ],
           ),
         ),

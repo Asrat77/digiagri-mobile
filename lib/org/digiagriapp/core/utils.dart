@@ -4,12 +4,16 @@ import 'dart:collection';
 import 'dart:io';
 
 import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/about.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/batch/PlantDeathsBatchAction.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/batch/PlantMeasureBatchAction.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/batch/PlantObservationBatchAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/settings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/plugin_api.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
+import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
 
 const APP_NAME = "DigiAgriApp";
@@ -167,56 +171,77 @@ class FemUI {
 
   static List<Widget> getDrawerTilesList(BuildContext context) {
     double iconSize = SmashUI.MEDIUM_ICON_SIZE;
+    FemSelectionState selectionState =
+        Provider.of<FemSelectionState>(context, listen: false);
 
     Color c = FemColors.mainDecorations;
     return [
-      ListTile(
-        leading: Icon(
-          MdiIcons.binoculars,
-          color: c,
-          size: iconSize,
-        ),
-        title: SmashUI.normalText(
-          "Add observation",
-          bold: true,
-          color: c,
-        ),
-        onTap: () async {
-          Navigator.of(context).pop();
-          await Navigator.push(context,
-              MaterialPageRoute(builder: (context) => const SettingsWidget()));
-        },
-      ),
-      ListTile(
-        leading: Icon(
-          MdiIcons.rulerSquareCompass,
-          color: c,
-          size: iconSize,
-        ),
-        title: SmashUI.normalText(
-          "Add measurement",
-          bold: true,
-          color: c,
-        ),
-        onTap: () async {},
-      ),
-      ListTile(
-        leading: Icon(
-          Icons.playlist_remove,
-          color: c,
-          size: iconSize,
-        ),
-        title: SmashUI.normalText(
-          "Report plant deaths",
-          bold: true,
-          color: c,
-        ),
-        onTap: () async {
-          Navigator.of(context).pop();
-          await Navigator.push(context,
-              MaterialPageRoute(builder: (context) => PlantDeathsBathAction()));
-        },
-      ),
+      Visibility(
+          visible: selectionState.field != null,
+          child: Column(children: [
+            ListTile(
+              leading: Icon(
+                MdiIcons.binoculars,
+                color: c,
+                size: iconSize,
+              ),
+              title: SmashUI.normalText(
+                "Add observation",
+                bold: true,
+                color: c,
+              ),
+              onTap: () async {
+                Navigator.of(context).pop();
+                await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (context) =>
+                            const PlantObservationBatchAction()));
+              },
+            ),
+            ListTile(
+              leading: Icon(
+                MdiIcons.rulerSquareCompass,
+                color: c,
+                size: iconSize,
+              ),
+              title: SmashUI.normalText(
+                "Add measurement",
+                bold: true,
+                color: c,
+              ),
+              onTap: () async {
+                Navigator.of(context).pop();
+                await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (context) => const PlantMeasureBatchAction()));
+              },
+            ),
+            ListTile(
+              leading: Icon(
+                Icons.playlist_remove,
+                color: c,
+                size: iconSize,
+              ),
+              title: SmashUI.normalText(
+                "Report plant deaths",
+                bold: true,
+                color: c,
+              ),
+              onTap: () async {
+                Navigator.of(context).pop();
+                await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (context) => PlantDeathsBatchAction()));
+              },
+            ),
+            Container(
+              height: 1,
+              color: FemColors.grayBackground,
+            ),
+          ])),
       ListTile(
         leading: Icon(
           Icons.settings,
