@@ -76,6 +76,8 @@ final _farmRemoteSensors = _baseUrl + '/remote-sensors/{}';
 final _onlyFarmRemoteSensorsUrl = _farmsUrl + '/remote-sensors/';
 final _formsUrl = _baseUrl + '/forms/';
 final _machineryUrl = _farmsUrl + '/machinerys/{}';
+// this url need the GET parameter 'plants' with a list of plants ID like '?plants=1,2,3,4'
+final _plantDead = _farmsUrl + '/plant-dead/delete/';
 final apiVersion = "v1";
 
 /// The main API object for the project.
