@@ -9,6 +9,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class PlantMeasureBatchAction extends StatefulWidget {
   const PlantMeasureBatchAction({Key? key}) : super(key: key);
@@ -111,7 +112,8 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
                       flex: 1,
                       child: Center(
                         child: SmashUI.titleText(
-                          "Click on the leaf icon to selected plants.",
+                          AppLocalizations.of(context)!
+                              .clickOnTheLeafIconToSelectPlants,
                         ),
                       ),
                     )

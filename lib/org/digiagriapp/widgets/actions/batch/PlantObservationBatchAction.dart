@@ -1,10 +1,10 @@
 import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
-import 'package:DigiAgriApp/org/digiagriapp/core/FemForms.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/gps_position_plugin.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:dart_jts/dart_jts.dart' as JTS;
 import 'package:flutter/material.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:flutter_map/plugin_api.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
@@ -114,7 +114,8 @@ class PlantObservationBatchActionState
                       flex: 1,
                       child: Center(
                         child: SmashUI.titleText(
-                          "Click on the leaf icon to selected plants.",
+                          AppLocalizations.of(context)!
+                              .clickOnTheLeafIconToSelectPlants,
                         ),
                       ),
                     )

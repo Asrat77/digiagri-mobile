@@ -1,5 +1,4 @@
 import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
-import 'package:DigiAgriApp/org/digiagriapp/core/FemForms.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/gps_position_plugin.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
@@ -10,6 +9,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class PlantDeathsBatchAction extends StatefulWidget {
   const PlantDeathsBatchAction({Key? key}) : super(key: key);
@@ -114,7 +114,8 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction> {
                       flex: 1,
                       child: Center(
                         child: SmashUI.titleText(
-                          "Click on the leaf icon to mark a plant as dead.",
+                          AppLocalizations.of(context)!
+                              .clickOnTheLeafIconToReportDeadPlants,
                         ),
                       ),
                     )
@@ -163,6 +164,8 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction> {
     FemSelectionState selectionState =
         Provider.of<FemSelectionState>(context, listen: false);
 
+    var femApi = projectState.getFemApi();
+
     return Scaffold(
         appBar: AppBar(
           title: Row(
@@ -178,7 +181,11 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction> {
               Visibility(
                   visible: deadPlants.isNotEmpty,
                   child: IconButton(
-                      onPressed: () {}, icon: Icon(MdiIcons.leafOff)))
+                      onPressed: () {
+                        femApi!
+                            .deletePlants(selectionState.farm.id, deadPlants);
+                      },
+                      icon: Icon(MdiIcons.leafOff)))
             ],
           ),
         ),

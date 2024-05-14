@@ -40,5 +40,7 @@
   "unableToRetrieveSubfieldOfId": "Unable to retrieve subfield of id",
   "unableToRetrieveEvidenceOfId": "Unable to retrieve evidence of id",
   "unableToRetrieveObservationOfId": "Unable to retrieve observation of id",
-  "unableToRetrieveMeasureOfId": "Unable to retrieve measure of id"
+  "unableToRetrieveMeasureOfId": "Unable to retrieve measure of id",
+  "clickOnTheLeafIconToReportDeadPlants": "Click on the leaf icon to report dead plants",
+  "clickOnTheLeafIconToSelectPlants": "Click on the leaf icon to select plants"
 }

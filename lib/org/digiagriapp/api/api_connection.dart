@@ -602,6 +602,13 @@ class FemApi extends ApiUtils {
     await doPost(url, dataMap, error: error);
   }
 
+  Future<void> deletePlants(int farmId, List<int> plantIds) async {
+    var url = _plantDead.format([apiVersion, farmId.toString()]);
+
+    doGet(url,
+        parameters: {"plants": plantIds.map((id) => id.toString()).join(",")});
+  }
+
   Future<void> putPlant(farmId, fieldId, plantId, dataMap,
       {Map<String, dynamic>? error}) async {
     var url = _fieldPlantsUrl.format([
