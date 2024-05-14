@@ -168,8 +168,8 @@ class WelcomeWidgetState extends State<WelcomeWidget> {
       // show ongoing progress
       widgetToLoad = Scaffold(
         appBar: AppBar(
-          title: const Text(
-            "Welcome",
+          title: Text(
+            AppLocalizations.of(context)!.welcome,
             textAlign: TextAlign.center,
           ),
         ),
@@ -177,23 +177,23 @@ class WelcomeWidgetState extends State<WelcomeWidget> {
           children: <Widget>[
             ProgressTile(
                 MdiIcons.crosshairsGps,
-                "Checking location permission...",
-                "Location permission handled.",
+                AppLocalizations.of(context)!.checkingLocationPermission,
+                AppLocalizations.of(context)!.locationPermissionHandled,
                 orderNotifier,
                 0,
                 _handleLocationPermission),
             ProgressTile(
               MdiIcons.cog,
-              "Loading preferences...",
-              "Preferences loaded.",
+              AppLocalizations.of(context)!.loadingPreferences,
+              AppLocalizations.of(context)!.preferencesLoaded,
               orderNotifier,
               1,
               _handlePreferences,
             ),
             ProgressTile(
               MdiIcons.crosshairsGps,
-              "Enable gps...",
-              "GPS handled.",
+              AppLocalizations.of(context)!.enablingGps,
+              AppLocalizations.of(context)!.gpsEnabled,
               orderNotifier,
               2,
               _enableGps,
@@ -219,7 +219,8 @@ class WelcomeWidgetState extends State<WelcomeWidget> {
       }
       return null;
     } on Exception catch (e) {
-      var msg = "Error during permission handling.";
+      var msg =
+          AppLocalizations.of(context)!.errorWhileGettingLocationPermission;
       return msg;
     }
   }
@@ -229,7 +230,7 @@ class WelcomeWidgetState extends State<WelcomeWidget> {
       await GpPreferences().initialize();
       return null;
     } on Exception catch (e, s) {
-      var msg = "Error while reading preferences.";
+      var msg = AppLocalizations.of(context)!.errorWhileReadingPreferences;
       return msg;
     }
   }
@@ -239,7 +240,7 @@ class WelcomeWidgetState extends State<WelcomeWidget> {
       FemGpsState gpsState = Provider.of<FemGpsState>(context, listen: false);
       gpsState.init();
     } on Exception catch (e, s) {
-      var msg = "Error while activating GPS.";
+      var msg = AppLocalizations.of(context)!.errorWhileEnablingGps;
       return msg;
     }
     return null;
@@ -274,13 +275,15 @@ class _FemHomePageState extends State<FemHomePage> {
             children: [
               Center(
                 child: SmashUI.errorWidget(
-                    "Please login to the server in the settings page to use the app."),
+                  AppLocalizations.of(context)!
+                      .pleaseLoginToTheServerInTheSettingsPageToUseTheApp,
+                ),
               ),
               Center(
                   child: TextButton(
                 style: TextButton.styleFrom(backgroundColor: Colors.red),
-                child: const Text(
-                  "Go to login settings page",
+                child: Text(
+                  AppLocalizations.of(context)!.goToLogInSettingsPage,
                   style: TextStyle(
                       color: Colors.white, fontWeight: FontWeight.bold),
                 ),
@@ -327,7 +330,8 @@ class _FemHomePageState extends State<FemHomePage> {
           return SmashUI.errorWidget(projectSnap.error.toString());
         } else if (projectSnap.connectionState == ConnectionState.none ||
             projectSnap.data == null) {
-          return SmashCircularProgress(label: "Loading data...");
+          return SmashCircularProgress(
+              label: AppLocalizations.of(context)!.loadingData);
         }
 
         List<Widget> rows = projectSnap.data! as List<Widget>;
@@ -374,17 +378,20 @@ class _FemHomePageState extends State<FemHomePage> {
 
       List<Widget> infos = [];
       if (farm.address != null) {
-        String text = "Address: ${farm.address}";
+        String text =
+            "${AppLocalizations.of(context)!.address}: ${farm.address}";
         if (farm.municipality != null) {
           text = text + ", ${farm.municipality}";
         }
         infos.add(SmashUI.normalText(text));
       }
       if (farm.website != null) {
-        infos.add(SmashUI.normalText("Website: ${farm.website}"));
+        infos.add(SmashUI.normalText(
+            "${AppLocalizations.of(context)!.website}: ${farm.website}"));
       }
       if (farm.email != null) {
-        infos.add(SmashUI.normalText("Email: ${farm.email}"));
+        infos.add(SmashUI.normalText(
+            "${AppLocalizations.of(context)!.email}: ${farm.email}"));
       }
       var row = Padding(
         padding: const EdgeInsets.symmetric(vertical: 5.0),
