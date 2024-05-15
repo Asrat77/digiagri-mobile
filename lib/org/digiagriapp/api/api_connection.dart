@@ -77,7 +77,7 @@ final _onlyFarmRemoteSensorsUrl = _farmsUrl + '/remote-sensors/';
 final _formsUrl = _baseUrl + '/forms/';
 final _machineryUrl = _farmsUrl + '/machinerys/{}';
 // this url need the GET parameter 'plants' with a list of plants ID like '?plants=1,2,3,4'
-final _plantDead = _farmsUrl + '/plant-dead/delete/';
+final _plantDead = _baseUrl + '/plant-dead/delete/';
 final apiVersion = "v1";
 
 /// The main API object for the project.
@@ -605,7 +605,7 @@ class FemApi extends ApiUtils {
   Future<void> deletePlants(int farmId, List<int> plantIds) async {
     var url = _plantDead.format([apiVersion, farmId.toString()]);
 
-    doGet(url,
+    return doDelete(url,
         parameters: {"plants": plantIds.map((id) => id.toString()).join(",")});
   }
 
@@ -1544,6 +1544,57 @@ class ApiUtils {
       headers.putIfAbsent("Authorization", () => "TOKEN $token");
 
       http.Response response = await http.get(
+        uri,
+        headers: headers,
+      );
+      if (response.statusCode != 200) {
+        if (error != null) {
+          dynamic resp;
+          try {
+            resp = jsonDecode(response.body);
+          } catch (e) {
+            var msg = e.toString();
+            if (msg.contains("doctype html")) {
+              msg = "please contact your server administrator.";
+            }
+            resp = {"detail": msg};
+          }
+          error.putIfAbsent(
+              "error",
+              () =>
+                  "An error occurred while getting data from the server: ${resp["detail"]}");
+        }
+        return null;
+      }
+      return jsonDecode(response.body);
+    } catch (e) {
+      if (error != null) {
+        error.putIfAbsent(
+            "error", () => "An error occurred while getting data from: $uri");
+        // error.putIfAbsent("exception", () => e);
+      }
+      return null;
+    }
+  }
+
+  Future<dynamic> doDelete(url,
+      {Map<String, dynamic>? parameters, Map<String, dynamic>? error}) async {
+    String? baseUrl = getBaseUrl();
+    String token = await getToken();
+
+    Uri uri;
+    if (httpURL) {
+      uri = urlHttp(baseUrl, url, parameters);
+    } else {
+      uri = urlHttps(baseUrl, url, parameters);
+    }
+
+    try {
+      var headers = <String, String>{};
+      headers.putIfAbsent('Accept', () => 'application/json');
+      headers.putIfAbsent("Authorization", () => "TOKEN $token");
+
+      http.Response response = await http.delete(
         uri,
         headers: headers,
       );

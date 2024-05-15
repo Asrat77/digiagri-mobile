@@ -183,7 +183,12 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction> {
                   child: IconButton(
                       onPressed: () {
                         femApi!
-                            .deletePlants(selectionState.farm.id, deadPlants);
+                            .deletePlants(selectionState.farm.id, deadPlants)
+                            .then((value) => {
+                                  setState(() {
+                                    deadPlants.clear();
+                                  })
+                                });
                       },
                       icon: Icon(MdiIcons.leafOff)))
             ],
