@@ -232,13 +232,15 @@ class FieldInfoViewAction extends AbstractToolbarAction {
       ],
     ];
     for (MapEntry entry in field.lastsMap.entries) {
-      String label = "";
-      if (entry.key.endsWith("_material")) {
-        label = "Active material";
-      } else {
-        label = entry.key.replaceAll("_", " ");
-      }
+      String label = entry.key.replaceAll("_", " ");
       infoList.add([label.toCapitalized(), entry.value, MdiIcons.information]);
+    }
+    if (field.activeMaterials != null && field.activeMaterials!.isNotEmpty) {
+      infoList.add([
+        "Active materials",
+        field.activeMaterials!.join("\n"),
+        MdiIcons.sprout
+      ]);
     }
     for (MapEntry entry in field.statsMap.entries) {
       if (entry.value != null && entry.value > 0) {
