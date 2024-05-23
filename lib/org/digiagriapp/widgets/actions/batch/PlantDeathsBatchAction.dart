@@ -10,6 +10,7 @@ import 'package:material_design_icons_flutter/material_design_icons_flutter.dart
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 class PlantDeathsBatchAction extends StatefulWidget {
   const PlantDeathsBatchAction({Key? key}) : super(key: key);
@@ -64,14 +65,21 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction> {
                 ),
                 width: 48,
                 height: 48,
-                child: Icon(
-                  deadPlants.contains(plant.id)
-                      ? MdiIcons.leafOff
-                      : MdiIcons.leaf,
-                  color: deadPlants.contains(plant.id)
-                      ? Colors.white
-                      : FemColors.mainDecorations,
-                ),
+                child: plant.icon != null
+                    ? SvgPicture.asset(
+                        'assets/plant_icons/${plant.icon}',
+                        colorFilter: ColorFilter.mode(
+                            deadPlants.contains(plant.id)
+                                ? FemColors.mainBackground
+                                : FemColors.mainDecorations,
+                            BlendMode.srcIn),
+                      )
+                    : Icon(
+                        MdiIcons.leaf,
+                        color: deadPlants.contains(plant.id)
+                            ? FemColors.mainBackground
+                            : FemColors.mainDecorations,
+                      ),
               ),
             )),
       );

@@ -89,6 +89,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   intl: any
+  flutter_svg: ^2.0.9
 
 # Uncomment this for publishing on F-Droid
 #fdependency_overrides:
@@ -117,6 +118,7 @@ flutter:
     - assets/logo.png
     - assets/fem_logo.png
     - assets/vrt_logo.png
+    - assets/plant_icons/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/assets-and-images/#resolution-aware

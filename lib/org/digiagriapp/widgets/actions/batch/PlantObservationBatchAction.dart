@@ -10,6 +10,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 class PlantObservationBatchAction extends StatefulWidget {
   const PlantObservationBatchAction({Key? key}) : super(key: key);
@@ -66,12 +67,21 @@ class PlantObservationBatchActionState
                 ),
                 width: 48,
                 height: 48,
-                child: Icon(
-                  MdiIcons.leaf,
-                  color: selectedPlants.contains(plant.id)
-                      ? Colors.white
-                      : FemColors.mainDecorations,
-                ),
+                child: plant.icon != null
+                    ? SvgPicture.asset(
+                        'assets/plant_icons/${plant.icon}',
+                        colorFilter: ColorFilter.mode(
+                            selectedPlants.contains(plant.id)
+                                ? FemColors.mainBackground
+                                : FemColors.mainDecorations,
+                            BlendMode.srcIn),
+                      )
+                    : Icon(
+                        MdiIcons.leaf,
+                        color: selectedPlants.contains(plant.id)
+                            ? FemColors.mainBackground
+                            : FemColors.mainDecorations,
+                      ),
               ),
             )),
       );
