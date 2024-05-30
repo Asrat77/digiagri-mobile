@@ -21,23 +21,44 @@ class PlantMeasureBatchAction extends StatefulWidget {
 
 class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
   List<int> selectedPlants = [];
+  late Future<List<Field>> fields;
+  late Future<List<FieldPlant>> plants;
 
-  Future<Widget> _getFieldData(BuildContext context,
-      FemProjectState projectState, Farm farm, Field infield) async {
+  @override
+  void initState() {
+    super.initState();
+    FemProjectState projectState =
+        Provider.of<FemProjectState>(context, listen: false);
+    FemSelectionState selectionState =
+        Provider.of<FemSelectionState>(context, listen: false);
+
+    var femApi = projectState.getFemApi();
+
+    fields = femApi!
+        .getFields(selectionState.farm.id, fieldId: selectionState.field?.id);
+    plants = femApi.getPlants(
+      selectionState.farm.id,
+      selectionState.field?.id,
+      subfieldId: selectionState.subfield?.id,
+    );
+  }
+
+  Future<Widget> _getFieldData(
+      BuildContext context,
+      FemProjectState projectState,
+      Farm farm,
+      Field infield,
+      List<Field> fields,
+      List<FieldPlant> plants) async {
     var femApi = projectState.getFemApi();
     if (femApi == null) {
       return SmashUI.errorWidget("Unable to connect to the server.");
     }
-    List<Field> fields = await femApi.getFields(farm.id, fieldId: infield.id);
-    Field field = fields[0];
+
+    Field field = fields.firstWhere((f) => f.id == infield.id);
     var geom = field.geom!;
     List<double> wsen = geom.bbox;
     var backgroundMap = await FemMaps.getMapFromPreferences();
-
-    List<FieldPlant> plants = await femApi.getPlants(
-      farm.id,
-      field.id,
-    );
 
     final markers = plants.map((plant) {
       return Marker(
@@ -191,21 +212,31 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
             ],
           ),
         ),
-        body: FutureBuilder(
-          builder: (context, projectSnap) {
-            if (projectSnap.hasError) {
-              return SmashUI.errorWidget(projectSnap.error.toString());
-            } else if (projectSnap.connectionState == ConnectionState.none ||
-                projectSnap.data == null) {
+        body: FutureBuilder<List>(
+          future: Future.wait([fields, plants]),
+          builder: (context, snapshot) {
+            if (!snapshot.hasData) {
               return SmashCircularProgress(label: "Loading data...");
             }
 
-            Widget widget = projectSnap.data! as Widget;
+            return FutureBuilder(
+              builder: (context, projectSnap) {
+                if (projectSnap.hasError) {
+                  return SmashUI.errorWidget(projectSnap.error.toString());
+                } else if (projectSnap.connectionState ==
+                        ConnectionState.none ||
+                    projectSnap.data == null) {
+                  return SmashCircularProgress(label: "Loading data...");
+                }
 
-            return widget;
+                Widget widget = projectSnap.data! as Widget;
+
+                return widget;
+              },
+              future: _getFieldData(context, projectState, selectionState.farm,
+                  selectionState.field!, snapshot.data![0], snapshot.data![1]),
+            );
           },
-          future: _getFieldData(context, projectState, selectionState.farm,
-              selectionState.field!),
         ));
   }
 }
