@@ -1,7 +1,9 @@
 import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/DataFunctions.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/gps_position_plugin.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/GenericFormView.dart';
 import 'package:dart_jts/dart_jts.dart' as JTS;
 import 'package:flutter/material.dart';
 import 'package:flutter_map/plugin_api.dart';
@@ -213,7 +215,27 @@ class PlantObservationBatchActionState
               Visibility(
                   visible: selectedPlants.isNotEmpty,
                   child: IconButton(
-                      onPressed: () {}, icon: Icon(MdiIcons.pageNext)))
+                      onPressed: () async {
+                        Future.wait([
+                          DataFunctions.getSubfieldsFunction(context),
+                          DataFunctions.getRowsFunction(context),
+                          DataFunctions.getPlantsFunction(context)
+                        ]).then((value) => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => GenericFormView(
+                                "Operation",
+                                -1,
+                                canEdit: true,
+                                initialData: Map<String, dynamic>.from({
+                                  "plant": selectedPlants,
+                                  "field": selectionState.field!.id,
+                                  "subfield": selectionState.subfield?.id,
+                                }),
+                              ),
+                            )));
+                      },
+                      icon: Icon(MdiIcons.pageNext)))
             ],
           ),
         ),

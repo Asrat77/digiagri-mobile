@@ -20,12 +20,15 @@ class GenericFormView extends StatefulWidget {
   final bool canEdit;
   final bool editMode;
   final bool doScaffold;
+  final initialData;
+
   GenericFormView(this.dataTypeName, this.id,
       {Key? key,
       this.title = "",
       this.canEdit = true,
       this.editMode = false,
-      this.doScaffold = true})
+      this.doScaffold = true,
+      this.initialData})
       : super(key: key);
 
   @override
@@ -47,6 +50,8 @@ class _GenericFormViewState extends State<GenericFormView> {
 
   @override
   Widget build(BuildContext context) {
+    print(widget.initialData);
+
     var mainWidget = FutureBuilder(
       future: getData(),
       // initialData: InitialData,
@@ -147,6 +152,8 @@ class _GenericFormViewState extends State<GenericFormView> {
             DataFunctions.DATA_CREATOR_FUNCTION[widget.dataTypeName];
         _data = creatorFunction!();
         _editMode = true;
+
+        if (widget.initialData != null) _data.addAll(widget.initialData);
       } else {
         var dataObj = await dataFunction(context, widget.id);
         if (dataObj is Widget) {
