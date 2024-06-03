@@ -377,6 +377,7 @@ class FieldRow extends SerializableObj<FieldRow> {
 class FieldPlant extends SerializableObj<FieldPlant> {
   int? id;
   String? name;
+  String? labelname;
   int? parentFieldName;
   int? parentSubFieldName;
   int? parentRowName;
@@ -391,7 +392,12 @@ class FieldPlant extends SerializableObj<FieldPlant> {
   String? icon;
 
   String getLabel() {
-    return name ?? "no name";
+    if (name != null) {
+      return name ?? "no name";
+    } else if (labelname != null) {
+      return labelname ?? "no name";
+    }
+    return "no name";
   }
 
   @override
@@ -400,6 +406,7 @@ class FieldPlant extends SerializableObj<FieldPlant> {
     if (id != null) {
       this.id = id;
       name = map["name"] ?? "No Name";
+      labelname = map["full_name"] ?? "No Name";
       parentFieldName = map["field"];
       parentSubFieldName = map["subfield"];
       parentRowName = map["row"] ?? null;
@@ -441,6 +448,7 @@ class FieldPlant extends SerializableObj<FieldPlant> {
     return {
       "id": id,
       "name": name,
+      "full_name": labelname,
       "field": parentFieldName,
       "subfield": parentSubFieldName,
       "row": parentRowName,
@@ -520,8 +528,8 @@ class MaterialData extends SerializableObj<MaterialData> {
   @override
   MaterialData populateFromMap(map) {
     id = map["id"];
-    start = map["start"];
-    end = map["end"];
+    start = map["start_date"];
+    end = map["end_date"];
     field = map["field"] ?? [];
     subfield = map["subfield"] ?? [];
     row = map["row"] ?? [];
@@ -549,8 +557,8 @@ class MaterialData extends SerializableObj<MaterialData> {
   Map<String, dynamic> toMap() {
     return {
       "id": id,
-      "start": start,
-      "end": end,
+      "start_date": start,
+      "end_date": end,
       "field": field,
       "subfield": subfield,
       "row": row,
