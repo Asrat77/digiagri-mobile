@@ -160,7 +160,7 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction> {
                                       ListTile(
                                         title: Text(plants
                                             .firstWhere((p) => p.id == plantId)
-                                            .name!),
+                                            .getLabel()),
                                         trailing: IconButton(
                                           onPressed: () {
                                             setState(() {
