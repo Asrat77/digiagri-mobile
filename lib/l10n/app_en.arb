@@ -43,5 +43,6 @@
   "unableToRetrieveMeasureOfId": "Unable to retrieve measure of id",
   "clickOnTheLeafIconToReportDeadPlants": "Click on the leaf icon to report dead plants",
   "clickOnTheLeafIconToSelectPlants": "Click on the leaf icon to select plants",
-  "reportPlantDeaths": "Report plant deaths"
+  "reportPlantDeaths": "Report plant deaths",
+  "plantsSuccessfullyDeleted": "Plants successfully deleted"
 }

@@ -602,7 +602,7 @@ class FemApi extends ApiUtils {
     await doPost(url, dataMap, error: error);
   }
 
-  Future<void> deletePlants(int farmId, List<int> plantIds) async {
+  Future<dynamic> deletePlants(int farmId, List<int> plantIds) async {
     var url = _plantDead.format([apiVersion, farmId.toString()]);
 
     return doDelete(url,
@@ -1615,9 +1615,8 @@ class ApiUtils {
               () =>
                   "An error occurred while getting data from the server: ${resp["detail"]}");
         }
-        return null;
       }
-      return jsonDecode(response.body);
+      return response;
     } catch (e) {
       if (error != null) {
         error.putIfAbsent(

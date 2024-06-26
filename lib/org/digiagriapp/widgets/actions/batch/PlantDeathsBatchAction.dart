@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/gps_position_plugin.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
@@ -229,11 +231,19 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction> {
                       onPressed: () {
                         femApi!
                             .deletePlants(selectionState.farm.id, deadPlants)
-                            .then((value) => {
-                                  setState(() {
-                                    deadPlants.clear();
-                                  })
-                                });
+                            .then((response) {
+                          setState(() {
+                            deadPlants.clear();
+                          });
+
+                          SmashDialogs.showToast(
+                              context,
+                              response.statusCode == 200
+                                  ? AppLocalizations.of(context)!
+                                      .plantsSuccessfullyDeleted
+                                  : jsonDecode(response.body)["errors"]
+                                      .join("\n"));
+                        });
                       },
                       icon: Icon(MdiIcons.leafOff)))
             ],
