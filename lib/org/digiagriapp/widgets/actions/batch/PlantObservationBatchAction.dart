@@ -224,7 +224,7 @@ class PlantObservationBatchActionState
                             context,
                             MaterialPageRoute(
                               builder: (context) => GenericFormView(
-                                "Operation",
+                                "Observation",
                                 -1,
                                 canEdit: true,
                                 initialData: Map<String, dynamic>.from({
