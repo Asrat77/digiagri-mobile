@@ -66,8 +66,8 @@ class PlantObservationBatchActionState
 
     final markers = plants.map((plant) {
       return Marker(
-        width: 40.0,
-        height: 40.0,
+        width: 30.0,
+        height: 30.0,
         point: LatLng(plant.geom!.coordinates[1], plant.geom!.coordinates[0]),
         builder: (ctx) => MouseRegion(
             cursor: SystemMouseCursors.click,
@@ -90,8 +90,8 @@ class PlantObservationBatchActionState
                           : Colors.white,
                       shape: BoxShape.circle,
                     ),
-                    width: 48,
-                    height: 48,
+                    width: 38,
+                    height: 38,
                     child: plant.icon != null
                         ? SvgPicture.asset(
                             'assets/plant_icons/${plant.icon}',
@@ -236,7 +236,7 @@ class PlantObservationBatchActionState
                             context,
                             MaterialPageRoute(
                               builder: (context) => GenericFormView(
-                                "Operation",
+                                "Observation",
                                 -1,
                                 canEdit: true,
                                 initialData: Map<String, dynamic>.from({

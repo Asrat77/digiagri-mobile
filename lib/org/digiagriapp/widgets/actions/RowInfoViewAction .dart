@@ -6,6 +6,7 @@ import 'package:DigiAgriApp/org/digiagriapp/core/gps_position_plugin.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/toolbaractions.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/fields/PlantPage.dart';
 import 'package:dart_jts/dart_jts.dart' as JTS;
 import 'package:flutter/material.dart';
 import 'package:flutter_map/plugin_api.dart';
@@ -13,6 +14,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 class RowInfoViewAction extends AbstractToolbarAction {
   @override
@@ -120,6 +122,8 @@ class RowInfoViewAction extends AbstractToolbarAction {
         final LatLng location =
             LatLng(plantgeom!.coordinates[1], plantgeom.coordinates[0]);
         final marker = Marker(
+            width: 30.0,
+            height: 30.0,
             point: location,
             builder: (ctx) {
               return ConstrainedBox(
@@ -128,18 +132,27 @@ class RowInfoViewAction extends AbstractToolbarAction {
                       cursor: SystemMouseCursors.click,
                       child: GestureDetector(
                           onTap: () async {
-                            Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => GenericFormView(
-                                      FemFormNames.PLANTS, plant.id!),
-                                ));
+                            selectionState.onPlantSelection(plant);
+                            var view = await PlantPage();
+                            Navigator.push(context,
+                                MaterialPageRoute(builder: (context) => view));
                           },
-                          child: const Icon(
-                            Icons.circle,
-                            size: 10,
-                            color: Color.fromRGBO(255, 0, 0, 0.8),
-                          ))));
+                          child: Container(
+                              decoration: new BoxDecoration(
+                                color: Colors.white,
+                                shape: BoxShape.circle,
+                              ),
+                              width: 38,
+                              height: 38,
+                              child: plant.icon != null
+                                  ? SvgPicture.asset(
+                                      'assets/plant_icons/${plant.icon}',
+                                      colorFilter: ColorFilter.mode(
+                                          FemColors.mainDecorations,
+                                          BlendMode.srcIn),
+                                    )
+                                  : Icon(MdiIcons.leaf,
+                                      color: FemColors.mainDecorations)))));
             });
         points.add(marker);
       }
