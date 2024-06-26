@@ -52,7 +52,8 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction> {
       List<FieldPlant> plants) async {
     var femApi = projectState.getFemApi();
     if (femApi == null) {
-      return SmashUI.errorWidget("Unable to connect to the server.");
+      return SmashUI.errorWidget(
+          AppLocalizations.of(context)!.unableToConnectToTheServer);
     }
 
     Field field = fields.firstWhere((f) => f.id == infield.id);
@@ -77,30 +78,45 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction> {
                   }
                 });
               },
-              child: Container(
-                decoration: new BoxDecoration(
-                  color: deadPlants.contains(plant.id)
-                      ? FemColors.mainDecorations
-                      : Colors.white,
-                  shape: BoxShape.circle,
-                ),
-                width: 48,
-                height: 48,
-                child: plant.icon != null
-                    ? SvgPicture.asset(
-                        'assets/plant_icons/${plant.icon}',
-                        colorFilter: ColorFilter.mode(
-                            deadPlants.contains(plant.id)
+              child: Column(
+                children: [
+                  Container(
+                    decoration: new BoxDecoration(
+                      color: deadPlants.contains(plant.id)
+                          ? FemColors.mainDecorations
+                          : Colors.white,
+                      shape: BoxShape.circle,
+                    ),
+                    width: 48,
+                    height: 48,
+                    child: plant.icon != null
+                        ? SvgPicture.asset(
+                            'assets/plant_icons/${plant.icon}',
+                            colorFilter: ColorFilter.mode(
+                                deadPlants.contains(plant.id)
+                                    ? FemColors.mainBackground
+                                    : FemColors.mainDecorations,
+                                BlendMode.srcIn),
+                          )
+                        : Icon(
+                            MdiIcons.leaf,
+                            color: deadPlants.contains(plant.id)
                                 ? FemColors.mainBackground
                                 : FemColors.mainDecorations,
-                            BlendMode.srcIn),
-                      )
-                    : Icon(
-                        MdiIcons.leaf,
-                        color: deadPlants.contains(plant.id)
-                            ? FemColors.mainBackground
-                            : FemColors.mainDecorations,
-                      ),
+                          ),
+                  ),
+                  Text(
+                    plant.getLabel(),
+                    style: TextStyle(
+                      color: deadPlants.contains(plant.id)
+                          ? FemColors.mainBackground
+                          : FemColors.mainDecorations,
+                      backgroundColor: deadPlants.contains(plant.id)
+                          ? FemColors.mainDecorations
+                          : Colors.white,
+                    ),
+                  )
+                ],
               ),
             )),
       );
@@ -158,9 +174,8 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction> {
                                   Column(
                                     children: [
                                       ListTile(
-                                        title: Text(plants
-                                            .firstWhere((p) => p.id == plantId)
-                                            .getLabel()),
+                                        title: Text(
+                                            "${plants.firstWhere((p) => p.id == plantId).getLabel()} (${plants.firstWhere((p) => p.id == plantId).id!})"),
                                         trailing: IconButton(
                                           onPressed: () {
                                             setState(() {
@@ -206,7 +221,8 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction> {
                   color: FemColors.mainBackground,
                 ),
               ),
-              Expanded(child: const Text("Report plant deaths")),
+              Expanded(
+                  child: Text(AppLocalizations.of(context)!.reportPlantDeaths)),
               Visibility(
                   visible: deadPlants.isNotEmpty,
                   child: IconButton(
@@ -227,7 +243,8 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction> {
           future: Future.wait([fields, plants]),
           builder: (context, snapshot) {
             if (!snapshot.hasData) {
-              return SmashCircularProgress(label: "Loading data...");
+              return SmashCircularProgress(
+                  label: AppLocalizations.of(context)!.loadingData);
             }
 
             return FutureBuilder(
@@ -237,7 +254,8 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction> {
                 } else if (projectSnap.connectionState ==
                         ConnectionState.none ||
                     projectSnap.data == null) {
-                  return SmashCircularProgress(label: "Loading data...");
+                  return SmashCircularProgress(
+                      label: AppLocalizations.of(context)!.loadingData);
                 }
 
                 Widget widget = projectSnap.data! as Widget;

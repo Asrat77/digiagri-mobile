@@ -77,30 +77,45 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
                   }
                 });
               },
-              child: Container(
-                decoration: new BoxDecoration(
-                  color: selectedPlants.contains(plant.id)
-                      ? FemColors.mainDecorations
-                      : Colors.white,
-                  shape: BoxShape.circle,
-                ),
-                width: 48,
-                height: 48,
-                child: plant.icon != null
-                    ? SvgPicture.asset(
-                        'assets/plant_icons/${plant.icon}',
-                        colorFilter: ColorFilter.mode(
-                            selectedPlants.contains(plant.id)
+              child: Column(
+                children: [
+                  Container(
+                    decoration: new BoxDecoration(
+                      color: selectedPlants.contains(plant.id)
+                          ? FemColors.mainDecorations
+                          : Colors.white,
+                      shape: BoxShape.circle,
+                    ),
+                    width: 48,
+                    height: 48,
+                    child: plant.icon != null
+                        ? SvgPicture.asset(
+                            'assets/plant_icons/${plant.icon}',
+                            colorFilter: ColorFilter.mode(
+                                selectedPlants.contains(plant.id)
+                                    ? FemColors.mainBackground
+                                    : FemColors.mainDecorations,
+                                BlendMode.srcIn),
+                          )
+                        : Icon(
+                            MdiIcons.leaf,
+                            color: selectedPlants.contains(plant.id)
                                 ? FemColors.mainBackground
                                 : FemColors.mainDecorations,
-                            BlendMode.srcIn),
-                      )
-                    : Icon(
-                        MdiIcons.leaf,
-                        color: selectedPlants.contains(plant.id)
-                            ? FemColors.mainBackground
-                            : FemColors.mainDecorations,
-                      ),
+                          ),
+                  ),
+                  Text(
+                    plant.getLabel(),
+                    style: TextStyle(
+                      color: selectedPlants.contains(plant.id)
+                          ? FemColors.mainBackground
+                          : FemColors.mainDecorations,
+                      backgroundColor: selectedPlants.contains(plant.id)
+                          ? FemColors.mainDecorations
+                          : Colors.white,
+                    ),
+                  )
+                ],
               ),
             )),
       );
@@ -158,9 +173,8 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
                                   Column(
                                     children: [
                                       ListTile(
-                                        title: Text(plants
-                                            .firstWhere((p) => p.id == plantId)
-                                            .name!),
+                                        title: Text(
+                                            "${plants.firstWhere((p) => p.id == plantId).getLabel()} (${plants.firstWhere((p) => p.id == plantId).id!})"),
                                         trailing: IconButton(
                                           onPressed: () {
                                             setState(() {
