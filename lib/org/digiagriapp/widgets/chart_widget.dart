@@ -174,96 +174,91 @@ class _ChartWidgetState extends State<ChartWidget> {
                     ),
                   )
                 ],
-                lineTouchData: LineTouchData(
-                    getTouchedSpotIndicator:
-                        (LineChartBarData barData, List<int> spotIndexes) {
-                      return spotIndexes.map((spotIndex) {
-                        final spot = barData.spots[spotIndex];
-                        if (spot.x == 0 || spot.x == 6) {
-                          return null;
-                        }
-                        return TouchedSpotIndicatorData(
-                          FlLine(
-                              color: FemColors.mainSelection, strokeWidth: 4),
-                          FlDotData(
-                            getDotPainter: (spot, percent, barData, index) {
-                              if (index % 2 == 0) {
-                                return FlDotCirclePainter(
-                                    radius: 8,
-                                    color: Colors.white,
-                                    strokeWidth: 5,
-                                    strokeColor: FemColors.mainSelection);
-                              } else {
-                                return FlDotSquarePainter(
-                                  size: 16,
-                                  color: Colors.white,
-                                  strokeWidth: 5,
-                                  strokeColor: FemColors.mainSelection,
-                                );
-                              }
-                            },
-                          ),
-                        );
-                      }).toList();
-                    },
-                    touchTooltipData: LineTouchTooltipData(
-                        tooltipBgColor: FemColors.mainBackground,
-                        getTooltipItems: (List<LineBarSpot> touchedBarSpots) {
-                          return touchedBarSpots.map((barSpot) {
-                            final flSpot = barSpot;
-                            // if (flSpot.x == 0 || flSpot.x == 6) {
-                            //   return null;
-                            // }
-
-                            TextAlign textAlign = TextAlign.center;
-
-                            var date = daysMap[flSpot.x].toString();
-                            var time = timesMap[flSpot.x].toString();
-
-                            return LineTooltipItem(
-                              '$date $time\n',
-                              TextStyle(
-                                color: FemColors.mainSelection,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 18,
-                              ),
-                              children: [
-                                TextSpan(
-                                  text: flSpot.y.toString(),
-                                  style: TextStyle(
-                                    color: FemColors.mainSelection,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 26,
-                                  ),
-                                ),
-                              ],
-                              textAlign: textAlign,
+                lineTouchData: LineTouchData(getTouchedSpotIndicator:
+                    (LineChartBarData barData, List<int> spotIndexes) {
+                  return spotIndexes.map((spotIndex) {
+                    final spot = barData.spots[spotIndex];
+                    if (spot.x == 0 || spot.x == 6) {
+                      return null;
+                    }
+                    return TouchedSpotIndicatorData(
+                      FlLine(color: FemColors.mainSelection, strokeWidth: 4),
+                      FlDotData(
+                        getDotPainter: (spot, percent, barData, index) {
+                          if (index % 2 == 0) {
+                            return FlDotCirclePainter(
+                                radius: 8,
+                                color: Colors.white,
+                                strokeWidth: 5,
+                                strokeColor: FemColors.mainSelection);
+                          } else {
+                            return FlDotSquarePainter(
+                              size: 16,
+                              color: Colors.white,
+                              strokeWidth: 5,
+                              strokeColor: FemColors.mainSelection,
                             );
-                          }).toList();
-                        }),
-                    touchCallback:
-                        (FlTouchEvent event, LineTouchResponse? lineTouch) {
-                      if (!event.isInterestedForInteractions ||
-                          lineTouch == null ||
-                          lineTouch.lineBarSpots == null) {
-                        setState(() {
-                          touchedValue = -1;
-                        });
-                        return;
-                      }
-                      final value = lineTouch.lineBarSpots![0].x;
+                          }
+                        },
+                      ),
+                    );
+                  }).toList();
+                }, touchTooltipData: LineTouchTooltipData(
+                    getTooltipItems: (List<LineBarSpot> touchedBarSpots) {
+                  return touchedBarSpots.map((barSpot) {
+                    final flSpot = barSpot;
+                    // if (flSpot.x == 0 || flSpot.x == 6) {
+                    //   return null;
+                    // }
 
-                      if (value == 0 || value == 6) {
-                        setState(() {
-                          touchedValue = -1;
-                        });
-                        return;
-                      }
+                    TextAlign textAlign = TextAlign.center;
 
-                      setState(() {
-                        touchedValue = value;
-                      });
-                    }),
+                    var date = daysMap[flSpot.x].toString();
+                    var time = timesMap[flSpot.x].toString();
+
+                    return LineTooltipItem(
+                      '$date $time\n',
+                      TextStyle(
+                        color: FemColors.mainSelection,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 18,
+                      ),
+                      children: [
+                        TextSpan(
+                          text: flSpot.y.toString(),
+                          style: TextStyle(
+                            color: FemColors.mainSelection,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 26,
+                          ),
+                        ),
+                      ],
+                      textAlign: textAlign,
+                    );
+                  }).toList();
+                }), touchCallback:
+                    (FlTouchEvent event, LineTouchResponse? lineTouch) {
+                  if (!event.isInterestedForInteractions ||
+                      lineTouch == null ||
+                      lineTouch.lineBarSpots == null) {
+                    setState(() {
+                      touchedValue = -1;
+                    });
+                    return;
+                  }
+                  final value = lineTouch.lineBarSpots![0].x;
+
+                  if (value == 0 || value == 6) {
+                    setState(() {
+                      touchedValue = -1;
+                    });
+                    return;
+                  }
+
+                  setState(() {
+                    touchedValue = value;
+                  });
+                }),
               ),
             ),
           ),
