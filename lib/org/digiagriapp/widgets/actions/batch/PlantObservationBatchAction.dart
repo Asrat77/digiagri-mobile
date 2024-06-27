@@ -244,8 +244,8 @@ class PlantObservationBatchActionState
                                 canEdit: true,
                                 initialData: Map<String, dynamic>.from({
                                   "plant": selectedPlants,
-                                  "field": selectionState.field!.id,
-                                  "subfield": selectionState.subfield?.id,
+                                  "field": [selectionState.field!.id],
+                                  "subfield": [selectionState.subfield?.id],
                                 }),
                               ),
                             )));
