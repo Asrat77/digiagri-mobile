@@ -108,6 +108,9 @@ class PlantObservationBatchActionState
                                 : FemColors.mainDecorations,
                           ),
                   ),
+                  Container(
+                    height: 8,
+                  ),
                   Text(
                     plant.getLabel(),
                     style: TextStyle(

@@ -86,8 +86,8 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
                           : Colors.white,
                       shape: BoxShape.circle,
                     ),
-                    width: 48,
-                    height: 48,
+                    width: 38,
+                    height: 38,
                     child: plant.icon != null
                         ? SvgPicture.asset(
                             'assets/plant_icons/${plant.icon}',
@@ -103,6 +103,9 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
                                 ? FemColors.mainBackground
                                 : FemColors.mainDecorations,
                           ),
+                  ),
+                  Container(
+                    height: 8,
                   ),
                   Text(
                     plant.getLabel(),

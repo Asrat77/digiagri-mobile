@@ -65,8 +65,8 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction> {
 
     final markers = plants.map((plant) {
       return Marker(
-        width: 30.0,
-        height: 30.0,
+        width: 38.0,
+        height: 66.0,
         point: LatLng(plant.geom!.coordinates[1], plant.geom!.coordinates[0]),
         builder: (ctx) => MouseRegion(
             cursor: SystemMouseCursors.click,
@@ -106,6 +106,9 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction> {
                                 ? FemColors.mainBackground
                                 : FemColors.mainDecorations,
                           ),
+                  ),
+                  Container(
+                    height: 8,
                   ),
                   Text(
                     plant.getLabel(),
