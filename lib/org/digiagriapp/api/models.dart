@@ -240,7 +240,7 @@ class SubField extends SerializableObj<SubField> {
     var id = map["id"];
     if (id != null) {
       this.id = id;
-      name = map["name"] ?? "No Name";
+      name = map["name"] ?? "";
       parentField = map["field"];
       area = map["area"];
       management = map["management"] ?? null;
@@ -323,7 +323,7 @@ class FieldRow extends SerializableObj<FieldRow> {
     var id = map["id"];
     if (id != null) {
       this.id = id;
-      name = map["name"] ?? "No Name";
+      name = map["name"] ?? "";
       parentField = map["field"];
       parentSubField = map["subfield"];
       length = map["length"] ?? null;
@@ -393,11 +393,11 @@ class FieldPlant extends SerializableObj<FieldPlant> {
 
   String getLabel() {
     if (name != null) {
-      return name ?? "no name";
+      return name ?? "";
     } else if (labelname != null) {
-      return labelname ?? "no name";
+      return labelname ?? "";
     }
-    return "no name";
+    return "";
   }
 
   @override
@@ -405,8 +405,8 @@ class FieldPlant extends SerializableObj<FieldPlant> {
     var id = map["id"];
     if (id != null) {
       this.id = id;
-      name = map["name"] ?? "No Name";
-      labelname = map["full_name"] ?? "No Name";
+      name = map["name"] ?? "";
+      labelname = map["full_name"] ?? "";
       parentFieldName = map["field"];
       parentSubFieldName = map["subfield"];
       parentRowName = map["row"] ?? null;
@@ -734,7 +734,7 @@ class RemoteSensor extends SerializableObj<RemoteSensor> {
   @override
   RemoteSensor populateFromMap(map) {
     id = map["id"];
-    name = map["name"] ?? "no name";
+    name = map["name"] ?? "";
     description = map["description"] ?? "no description";
     uid = map["uid"] ?? "no uid";
     url = map["url"] ?? "no url";
