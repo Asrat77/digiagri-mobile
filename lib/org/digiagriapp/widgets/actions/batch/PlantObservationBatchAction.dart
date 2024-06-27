@@ -66,8 +66,8 @@ class PlantObservationBatchActionState
 
     final markers = plants.map((plant) {
       return Marker(
-        width: 30.0,
-        height: 30.0,
+        width: 100.0,
+        height: 40.0,
         point: LatLng(plant.geom!.coordinates[1], plant.geom!.coordinates[0]),
         builder: (ctx) => MouseRegion(
             cursor: SystemMouseCursors.click,
@@ -81,7 +81,7 @@ class PlantObservationBatchActionState
                   }
                 });
               },
-              child: Column(
+              child: Row(
                 children: [
                   Container(
                     decoration: new BoxDecoration(
@@ -109,7 +109,7 @@ class PlantObservationBatchActionState
                           ),
                   ),
                   Container(
-                    height: 8,
+                    width: 5,
                   ),
                   Text(
                     plant.getLabel(),

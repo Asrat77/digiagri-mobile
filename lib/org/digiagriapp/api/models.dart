@@ -392,9 +392,9 @@ class FieldPlant extends SerializableObj<FieldPlant> {
   String? icon;
 
   String getLabel() {
-    if (name != null) {
+    if (name != null && name != "") {
       return name ?? "";
-    } else if (labelname != null) {
+    } else if (labelname != null && labelname != "") {
       return labelname ?? "";
     }
     return "";

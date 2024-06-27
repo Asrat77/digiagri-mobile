@@ -65,8 +65,8 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction> {
 
     final markers = plants.map((plant) {
       return Marker(
-        width: 38.0,
-        height: 66.0,
+        width: 100.0,
+        height: 40.0,
         point: LatLng(plant.geom!.coordinates[1], plant.geom!.coordinates[0]),
         builder: (ctx) => MouseRegion(
             cursor: SystemMouseCursors.click,
@@ -80,7 +80,7 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction> {
                   }
                 });
               },
-              child: Column(
+              child: Row(
                 children: [
                   Container(
                     decoration: new BoxDecoration(
@@ -108,7 +108,7 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction> {
                           ),
                   ),
                   Container(
-                    height: 8,
+                    width: 5,
                   ),
                   Text(
                     plant.getLabel(),
