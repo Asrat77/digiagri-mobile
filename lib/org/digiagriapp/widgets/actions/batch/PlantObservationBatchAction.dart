@@ -66,8 +66,8 @@ class PlantObservationBatchActionState
 
     final markers = plants.map((plant) {
       return Marker(
-        width: 30.0,
-        height: 30.0,
+        width: 38.0,
+        height: 66.0,
         point: LatLng(plant.geom!.coordinates[1], plant.geom!.coordinates[0]),
         builder: (ctx) => MouseRegion(
             cursor: SystemMouseCursors.click,
@@ -226,7 +226,8 @@ class PlantObservationBatchActionState
                 ),
               ),
               Expanded(
-                  child: const Text("Add an observation to multiple plants")),
+                  child: Text(
+                      AppLocalizations.of(context)!.addMultipleObservations)),
               Visibility(
                   visible: selectedPlants.isNotEmpty,
                   child: IconButton(

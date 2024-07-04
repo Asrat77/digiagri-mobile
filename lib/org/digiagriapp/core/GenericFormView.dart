@@ -1,12 +1,7 @@
-import 'package:dart_jts/dart_jts.dart' as JTS;
 import 'package:DigiAgriApp/org/digiagriapp/core/FemForms.dart';
-import 'package:DigiAgriApp/org/digiagriapp/core/gps_position_plugin.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_map/plugin_api.dart';
-import 'package:geojson_vi/geojson_vi.dart';
-import 'package:latlong2/latlong.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
@@ -20,6 +15,7 @@ class GenericFormView extends StatefulWidget {
   final bool canEdit;
   final bool editMode;
   final bool doScaffold;
+  final List<int> sequentialPlantList;
   final initialData;
 
   GenericFormView(this.dataTypeName, this.id,
@@ -28,6 +24,7 @@ class GenericFormView extends StatefulWidget {
       this.canEdit = true,
       this.editMode = false,
       this.doScaffold = true,
+      this.sequentialPlantList = const [],
       this.initialData})
       : super(key: key);
 
@@ -40,6 +37,7 @@ class _GenericFormViewState extends State<GenericFormView> {
   bool _editMode;
   String _dataTypeName;
   Key _refreshKey = UniqueKey();
+  int sequentialPlantIndex = 0;
 
   late FemFormHelper formHelper;
   var _data;
@@ -119,6 +117,9 @@ class _GenericFormViewState extends State<GenericFormView> {
       );
       // fabLoc = FloatingActionButtonLocation.endFloat;
     }
+
+    print(_data);
+
     if (widget.doScaffold) {
       return Scaffold(
         key: _refreshKey,
@@ -128,6 +129,35 @@ class _GenericFormViewState extends State<GenericFormView> {
             child: SmashUI.titleText(title,
                 bold: true, color: FemColors.mainBackground),
           ),
+          actions: widget.sequentialPlantList.isNotEmpty
+              ? [
+                  IconButton(
+                      onPressed: sequentialPlantIndex == 0
+                          ? null
+                          : () {
+                              setState(() {
+                                sequentialPlantIndex = sequentialPlantIndex - 1;
+                              });
+                              _data["plant"] = [
+                                widget.sequentialPlantList[sequentialPlantIndex]
+                              ];
+                            },
+                      icon: Icon(Icons.arrow_back)),
+                  IconButton(
+                      onPressed: sequentialPlantIndex ==
+                              widget.sequentialPlantList.length - 1
+                          ? null
+                          : () {
+                              setState(() {
+                                sequentialPlantIndex = sequentialPlantIndex + 1;
+                              });
+                              _data["plant"] = [
+                                widget.sequentialPlantList[sequentialPlantIndex]
+                              ];
+                            },
+                      icon: Icon(Icons.arrow_forward))
+                ]
+              : null,
         ),
         body: mainWidget,
         floatingActionButtonLocation: fabLoc,

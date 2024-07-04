@@ -1,16 +1,19 @@
 import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/DataFunctions.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/FemForms.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/GenericFormView.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/gps_position_plugin.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:dart_jts/dart_jts.dart' as JTS;
 import 'package:flutter/material.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:flutter_map/plugin_api.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 class PlantMeasureBatchAction extends StatefulWidget {
   const PlantMeasureBatchAction({Key? key}) : super(key: key);
@@ -62,8 +65,8 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
 
     final markers = plants.map((plant) {
       return Marker(
-        width: 40.0,
-        height: 40.0,
+        width: 38.0,
+        height: 66.0,
         point: LatLng(plant.geom!.coordinates[1], plant.geom!.coordinates[0]),
         builder: (ctx) => MouseRegion(
             cursor: SystemMouseCursors.click,
@@ -221,11 +224,36 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
                   color: FemColors.mainBackground,
                 ),
               ),
-              Expanded(child: const Text("Add an measure to multiple plants")),
+              Expanded(
+                  child: Text(
+                      AppLocalizations.of(context)!.addMultipleMeasurements)),
               Visibility(
                   visible: selectedPlants.isNotEmpty,
                   child: IconButton(
-                      onPressed: () {}, icon: Icon(MdiIcons.pageNext)))
+                      onPressed: () async {
+                        Future.wait([
+                          DataFunctions.getSubfieldsFunction(context),
+                          DataFunctions.getRowsFunction(context),
+                          DataFunctions.getPlantsFunction(context)
+                        ]).then((value) => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => GenericFormView(
+                                FemFormNames.MEASURE,
+                                -1,
+                                canEdit: true,
+                                initialData: Map<String, dynamic>.from({
+                                  "plant": [selectedPlants[0]],
+                                  "field": [selectionState.field!.id],
+                                  "subfield": selectionState.subfield != null
+                                      ? [selectionState.subfield!.id]
+                                      : null,
+                                }),
+                                sequentialPlantList: selectedPlants,
+                              ),
+                            )));
+                      },
+                      icon: Icon(MdiIcons.pageNext)))
             ],
           ),
         ),

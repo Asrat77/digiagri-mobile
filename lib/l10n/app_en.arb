@@ -44,5 +44,7 @@
   "clickOnTheLeafIconToReportDeadPlants": "Click on the leaf icon to report dead plants",
   "clickOnTheLeafIconToSelectPlants": "Click on the leaf icon to select plants",
   "reportPlantDeaths": "Report plant deaths",
-  "plantsSuccessfullyDeleted": "Plants successfully deleted"
+  "plantsSuccessfullyDeleted": "Plants successfully deleted",
+  "addMultipleMeasurements": "Add multiple measurements",
+  "addMultipleObservations": "Add multiple observations"
 }
