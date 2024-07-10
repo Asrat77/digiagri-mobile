@@ -39,8 +39,9 @@ class SettingsWidgetState extends State<SettingsWidget> {
           ServerSettingsState.iconData,
           color: FemColors.mainDecorations,
         ),
-        title: SmashUI.normalText("Server Settings"),
-        subtitle: const Text("Server configuration and login"),
+        title: SmashUI.normalText(AppLocalizations.of(context)!.serverSettings),
+        subtitle:
+            Text(AppLocalizations.of(context)!.serverConfigurationAndLogIn),
         trailing: const Icon(Icons.arrow_right),
         onTap: () {
           _selectedSetting = const ServerSettings();
@@ -52,8 +53,9 @@ class SettingsWidgetState extends State<SettingsWidget> {
           VisualizationSettingsState.iconData,
           color: FemColors.mainDecorations,
         ),
-        title: SmashUI.normalText("Visualization Settings"),
-        subtitle: const Text("App visualization settings"),
+        title: SmashUI.normalText(
+            AppLocalizations.of(context)!.visualizationSettings),
+        subtitle: Text(AppLocalizations.of(context)!.appVisualizationSettings),
         trailing: const Icon(Icons.arrow_right),
         onTap: () {
           _selectedSetting = const VisualizationSettings();
@@ -62,7 +64,7 @@ class SettingsWidgetState extends State<SettingsWidget> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Settings"),
+        title: Text(AppLocalizations.of(context)!.settings),
       ),
       body: ListView(children: <Widget>[
         deviceSettingTile,
@@ -145,7 +147,7 @@ class ServerSettingsState extends State<ServerSettings> with AfterLayoutMixin {
                 color: FemColors.mainBackground,
               ),
             ),
-            const Text("DigiAgriApp Server Login"),
+            Text(AppLocalizations.of(context)!.digiAgriAppServerLogin),
           ],
         ),
       ),
@@ -165,7 +167,9 @@ class ServerSettingsState extends State<ServerSettings> with AfterLayoutMixin {
                         children: <Widget>[
                           Padding(
                             padding: SmashUI.defaultPadding(),
-                            child: SmashUI.normalText("Server URL", bold: true),
+                            child: SmashUI.normalText(
+                                AppLocalizations.of(context)!.serverUrl,
+                                bold: true),
                           ),
                           Padding(
                               padding: EdgeInsets.only(
@@ -188,7 +192,8 @@ class ServerSettingsState extends State<ServerSettings> with AfterLayoutMixin {
                                       text.startsWith("https://")) {
                                     return null;
                                   } else {
-                                    return "Server url needs to start with http or https.";
+                                    return AppLocalizations.of(context)!
+                                        .serverUrlError;
                                   }
                                 },
                               )),
@@ -205,7 +210,8 @@ class ServerSettingsState extends State<ServerSettings> with AfterLayoutMixin {
                         children: <Widget>[
                           Padding(
                             padding: SmashUI.defaultPadding(),
-                            child: SmashUI.normalText("Server Username",
+                            child: SmashUI.normalText(
+                                AppLocalizations.of(context)!.serverUsername,
                                 bold: true),
                           ),
                           Padding(
@@ -228,7 +234,8 @@ class ServerSettingsState extends State<ServerSettings> with AfterLayoutMixin {
                                   if (text.toString().trim().isNotEmpty) {
                                     return null;
                                   } else {
-                                    return "Please enter a valid server username.";
+                                    return AppLocalizations.of(context)!
+                                        .enterValidUsername;
                                   }
                                 },
                               )),
@@ -245,7 +252,8 @@ class ServerSettingsState extends State<ServerSettings> with AfterLayoutMixin {
                         children: <Widget>[
                           Padding(
                             padding: SmashUI.defaultPadding(),
-                            child: SmashUI.normalText("Server Password",
+                            child: SmashUI.normalText(
+                                AppLocalizations.of(context)!.serverPassword,
                                 bold: true),
                           ),
                           Padding(
@@ -268,7 +276,8 @@ class ServerSettingsState extends State<ServerSettings> with AfterLayoutMixin {
                                   if (text.toString().trim().isNotEmpty) {
                                     return null;
                                   } else {
-                                    return "Please enter a valid server password.";
+                                    return AppLocalizations.of(context)!
+                                        .enterValidPassword;
                                   }
                                 },
                                 isPassword: true,
@@ -313,7 +322,8 @@ class ServerSettingsState extends State<ServerSettings> with AfterLayoutMixin {
                         },
                         child: Padding(
                           padding: const EdgeInsets.all(15.0),
-                          child: SmashUI.titleText("Login"),
+                          child: SmashUI.titleText(
+                              AppLocalizations.of(context)!.logIn),
                         ),
                       ),
                     ),
@@ -326,11 +336,12 @@ class ServerSettingsState extends State<ServerSettings> with AfterLayoutMixin {
                               bold: true, color: FemColors.mainDanger)
                           : projectState.getToken() == null
                               ? SmashUI.titleText(
-                                  "You are not connected, please login.",
+                                  AppLocalizations.of(context)!
+                                      .notConnectedLogIn,
                                   bold: true,
                                   color: FemColors.mainDanger)
                               : SmashUI.titleText(
-                                  "Last valid connection at ${TimeUtilities.ISO8601_TS_FORMATTER.format(DateTime.now())}"),
+                                  "${AppLocalizations.of(context)!.lastValidConnectionAt} ${TimeUtilities.ISO8601_TS_FORMATTER.format(DateTime.now())}"),
                     ),
                   ),
                 ],
@@ -792,7 +803,7 @@ class VisualizationSettingsState extends State<VisualizationSettings>
                   Padding(
                       padding: const EdgeInsets.only(left: 20.0),
                       child: SmashUI.normalText(
-                          'Choose the number of days for data visualization',
+                          AppLocalizations.of(context)!.chooseVisualizationDays,
                           bold: true)),
                   Padding(
                       padding: const EdgeInsets.only(left: 20.0),
@@ -801,9 +812,10 @@ class VisualizationSettingsState extends State<VisualizationSettings>
                         child: TextFormField(
                           enabled: true,
                           controller: _controller,
-                          decoration: const InputDecoration(
+                          decoration: InputDecoration(
                             border: UnderlineInputBorder(),
-                            labelText: 'Enter days number',
+                            labelText:
+                                AppLocalizations.of(context)!.enterDaysNumber,
                           ),
                           keyboardType: TextInputType.number,
                           // initialValue: _chartDays.toString(),
@@ -889,16 +901,17 @@ class VisualizationSettingsState extends State<VisualizationSettings>
                 Padding(
                     padding: const EdgeInsets.only(left: 20.0),
                     child: SmashUI.normalText(
-                        'Choose the number of days for data visualization',
+                        AppLocalizations.of(context)!.chooseVisualizationDays,
                         bold: true)),
                 Padding(
                     padding: const EdgeInsets.only(left: 20.0),
                     child: TextFormField(
                       enabled: true,
                       controller: _controller,
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         border: UnderlineInputBorder(),
-                        labelText: 'Enter days number',
+                        labelText:
+                            AppLocalizations.of(context)!.enterDaysNumber,
                       ),
                       keyboardType: TextInputType.number,
                       initialValue: _chartDays.toString(),
@@ -928,7 +941,7 @@ class VisualizationSettingsState extends State<VisualizationSettings>
                   color: FemColors.mainBackground,
                 ),
               ),
-              const Text("Visualization settings"),
+              Text(AppLocalizations.of(context)!.visualizationSettings),
             ],
           ),
         ),
@@ -942,10 +955,11 @@ class VisualizationSettingsState extends State<VisualizationSettings>
               child: Column(
                 children: <Widget>[
                   CheckboxListTile(
-                    title: SmashUI.normalText("Show plants in the field map",
+                    title: SmashUI.normalText(
+                        AppLocalizations.of(context)!.showPlantsInTheFieldMap,
                         bold: true),
                     subtitle: SmashUI.normalText(
-                        "Checked show all the plants in the field map, this could require more time if the plants are several thousands; unchecked show only the rows."),
+                        AppLocalizations.of(context)!.showPlantsSubtitle),
                     value: _allPlants,
                     onChanged: (newValue) async {
                       await GpPreferences()
@@ -969,10 +983,12 @@ class VisualizationSettingsState extends State<VisualizationSettings>
               child: Column(
                 children: <Widget>[
                   CheckboxListTile(
-                    title: SmashUI.normalText("Show plants in the subfield map",
+                    title: SmashUI.normalText(
+                        AppLocalizations.of(context)!
+                            .showPlantsInTheSubfieldMap,
                         bold: true),
-                    subtitle: SmashUI.normalText(
-                        "Checked show all the plants in the subfield map, this could require more time if the plants are several thousands; unchecked show only the rows."),
+                    subtitle: SmashUI.normalText(AppLocalizations.of(context)!
+                        .showPlantsSubfieldSubtitle),
                     value: _subfieldPlants,
                     onChanged: (newValue) async {
                       await GpPreferences()
@@ -996,9 +1012,11 @@ class VisualizationSettingsState extends State<VisualizationSettings>
               child: Column(
                 children: <Widget>[
                   CheckboxListTile(
-                    title: SmashUI.normalText("Show all chart", bold: true),
+                    title: SmashUI.normalText(
+                        AppLocalizations.of(context)!.showAllCharts,
+                        bold: true),
                     subtitle: SmashUI.normalText(
-                        "Checked show all possible charts, unchecked show only one chart per time selectable by dropdown"),
+                        AppLocalizations.of(context)!.showAllChartsSubtitle),
                     value: _allCharts,
                     onChanged: (newValue) async {
                       await GpPreferences()
@@ -1022,7 +1040,9 @@ class VisualizationSettingsState extends State<VisualizationSettings>
               child: Column(
                 children: <Widget>[
                   CheckboxListTile(
-                    title: SmashUI.normalText("Expand all collapsable panels",
+                    title: SmashUI.normalText(
+                        AppLocalizations.of(context)!
+                            .expandAllCollapsiblePanels,
                         bold: true),
                     value: _expandCollapsed,
                     onChanged: (newValue) async {
@@ -1058,7 +1078,8 @@ class VisualizationSettingsState extends State<VisualizationSettings>
                                     ConnectionState.none ||
                                 projectSnap.data == null) {
                               return SmashCircularProgress(
-                                  label: "Loading data...");
+                                  label: AppLocalizations.of(context)!
+                                      .loadingData);
                             }
                             List<Widget> rows =
                                 projectSnap.data! as List<Widget>;
@@ -1085,7 +1106,8 @@ class VisualizationSettingsState extends State<VisualizationSettings>
             children: [
               Padding(
                   padding: const EdgeInsets.only(left: 20.0),
-                  child: SmashUI.normalText('Choose the type of band data',
+                  child: SmashUI.normalText(
+                      AppLocalizations.of(context)!.chooseTypeOfBandData,
                       bold: true)),
               Padding(
                   padding: const EdgeInsets.only(left: 20.0),
@@ -1124,7 +1146,7 @@ class VisualizationSettingsState extends State<VisualizationSettings>
               Padding(
                   padding: const EdgeInsets.only(left: 20.0),
                   child: SmashUI.normalText(
-                      'Choose the type of sensor for your camera',
+                      AppLocalizations.of(context)!.chooseTypeOfSensor,
                       bold: true)),
               Padding(
                   padding: const EdgeInsets.only(left: 20.0),
@@ -1165,7 +1187,8 @@ class VisualizationSettingsState extends State<VisualizationSettings>
             if (_selectedRemoteBandData != null)
               Padding(
                   padding: const EdgeInsets.only(left: 20.0),
-                  child: SmashUI.normalText('Choose the type of band data',
+                  child: SmashUI.normalText(
+                      AppLocalizations.of(context)!.chooseTypeOfBandData,
                       bold: true)),
             if (_selectedRemoteBandData != null)
               Padding(
@@ -1200,7 +1223,7 @@ class VisualizationSettingsState extends State<VisualizationSettings>
               Padding(
                   padding: const EdgeInsets.only(left: 20.0),
                   child: SmashUI.normalText(
-                      'Choose the type of sensor for your camera',
+                      AppLocalizations.of(context)!.chooseTypeOfSensor,
                       bold: true)),
             if (_selectedRemoteSensor != null)
               Padding(

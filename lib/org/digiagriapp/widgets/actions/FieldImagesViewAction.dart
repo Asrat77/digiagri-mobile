@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
 import 'package:swipe_image_gallery/swipe_image_gallery.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class FieldImagesViewAction extends AbstractToolbarAction {
   @override
@@ -132,7 +133,9 @@ class FieldImagesViewAction extends AbstractToolbarAction {
                     tag: 'firstimage',
                     child: firstImage,
                   )
-                : Center(child: SmashUI.titleText("No data available.")),
+                : Center(
+                    child: SmashUI.titleText(
+                        AppLocalizations.of(context)!.noDataAvailable)),
           ),
         ),
         Align(

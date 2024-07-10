@@ -5,6 +5,7 @@ import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:smashlibs/smashlibs.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 /// A widget that loads data into a single chart.
 ///
@@ -336,8 +337,9 @@ class _SelectChartWidgetState extends State<SelectChartWidget> {
         children: [
           Padding(
               padding: const EdgeInsets.only(left: 20.0),
-              child:
-                  SmashUI.normalText('Choose the chart to show', bold: true)),
+              child: SmashUI.normalText(
+                  AppLocalizations.of(context)!.chooseTheChartToShow,
+                  bold: true)),
           Padding(
               padding: const EdgeInsets.only(left: 20.0),
               child: DropdownButton<ChartWidget>(

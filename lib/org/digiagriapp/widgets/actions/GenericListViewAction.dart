@@ -14,6 +14,7 @@ import 'package:flutter/material.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class GenericListViewAction extends AbstractToolbarAction {
   String _type;
@@ -104,7 +105,9 @@ class GenericListViewAction extends AbstractToolbarAction {
         ),
       );
     } else {
-      return Center(child: SmashUI.titleText("No data available."));
+      return Center(
+          child:
+              SmashUI.titleText(AppLocalizations.of(context)!.noDataAvailable));
     }
   }
 }
@@ -266,8 +269,8 @@ class _GenericListRowState extends State<GenericListRow> {
                 ));
             // if (mounted) setState(() {});
           } else {
-            SmashDialogs.showWarningDialog(
-                context, "Unable to load view for ${widget.thisLabel}");
+            SmashDialogs.showWarningDialog(context,
+                "${AppLocalizations.of(context)!.unableToLoadViewFor} ${widget.thisLabel}");
           }
         },
         icon: Icon(MdiIcons.play));
@@ -314,7 +317,8 @@ class _GenericListRowState extends State<GenericListRow> {
         Provider.of<FemProjectState>(context, listen: false);
     var femApi = projectState.getFemApi();
     if (femApi == null) {
-      return SmashUI.errorWidget("Unable to connect to the server.");
+      return SmashUI.errorWidget(
+          AppLocalizations.of(context)!.unableToConnectToTheServer);
     }
     FemSelectionState selectionState =
         Provider.of<FemSelectionState>(context, listen: false);

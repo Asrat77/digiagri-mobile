@@ -175,7 +175,8 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
           future: Future.wait([fields, plants]),
           builder: (context, snapshot) {
             if (!snapshot.hasData) {
-              return SmashCircularProgress(label: "Loading data...");
+              return SmashCircularProgress(
+                  label: AppLocalizations.of(context)!.loadingData);
             }
 
             return FutureBuilder(
@@ -185,7 +186,8 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
                 } else if (projectSnap.connectionState ==
                         ConnectionState.none ||
                     projectSnap.data == null) {
-                  return SmashCircularProgress(label: "Loading data...");
+                  return SmashCircularProgress(
+                      label: AppLocalizations.of(context)!.loadingData);
                 }
 
                 Widget widget = projectSnap.data! as Widget;

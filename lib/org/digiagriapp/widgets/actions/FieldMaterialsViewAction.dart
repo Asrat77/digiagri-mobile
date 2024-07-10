@@ -5,6 +5,7 @@ import 'package:DigiAgriApp/org/digiagriapp/widgets/materials/MaterialWidgetStat
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class FieldMaterialsViewAction extends AbstractToolbarAction {
   @override
@@ -67,7 +68,9 @@ class FieldMaterialsViewAction extends AbstractToolbarAction {
         ),
       );
     } else {
-      return Center(child: SmashUI.titleText("No data available."));
+      return Center(
+          child:
+              SmashUI.titleText(AppLocalizations.of(context)!.noDataAvailable));
     }
   }
 }

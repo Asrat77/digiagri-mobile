@@ -16,6 +16,7 @@ import 'package:flutter_map/plugin_api.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 const APP_NAME = "DigiAgriApp";
 
@@ -208,7 +209,7 @@ class FemUI {
                 size: iconSize,
               ),
               title: SmashUI.normalText(
-                "Add observation",
+                AppLocalizations.of(context)!.addObservation,
                 bold: true,
                 color: c,
               ),
@@ -228,7 +229,7 @@ class FemUI {
                 size: iconSize,
               ),
               title: SmashUI.normalText(
-                "Add measurement",
+                AppLocalizations.of(context)!.addMeasurement,
                 bold: true,
                 color: c,
               ),
@@ -247,7 +248,7 @@ class FemUI {
                 size: iconSize,
               ),
               title: SmashUI.normalText(
-                "Report plant deaths",
+                AppLocalizations.of(context)!.reportPlantDeaths,
                 bold: true,
                 color: c,
               ),
@@ -271,7 +272,7 @@ class FemUI {
           size: iconSize,
         ),
         title: SmashUI.normalText(
-          "Settings",
+          AppLocalizations.of(context)!.settings,
           bold: true,
           color: c,
         ),
@@ -288,7 +289,7 @@ class FemUI {
           size: iconSize,
         ),
         title: SmashUI.normalText(
-          "About",
+          AppLocalizations.of(context)!.about,
           bold: true,
           color: c,
         ),
@@ -438,8 +439,8 @@ class ProgressTileState extends State<ProgressTile> {
               style: textStyle,
             )
           : TextButton(
-              child: const Text(
-                "An error occurred",
+              child: Text(
+                AppLocalizations.of(context)!.anErrorOccurred,
                 style:
                     TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
               ),
@@ -486,7 +487,7 @@ Future<void> showWarningDialogPage(BuildContext context, String prompt,
                       context, MaterialPageRoute(builder: (context) => page));
                 }
               },
-              child: const Text('Ok'),
+              child: Text(AppLocalizations.of(context)!.ok),
             )
           ],
         );
