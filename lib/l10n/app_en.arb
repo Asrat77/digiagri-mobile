@@ -46,5 +46,15 @@
   "reportPlantDeaths": "Report plant deaths",
   "plantsSuccessfullyDeleted": "Plants successfully deleted",
   "addMultipleMeasurements": "Add multiple measurements",
-  "addMultipleObservations": "Add multiple observations"
+  "addMultipleObservations": "Add multiple observations",
+  "chooseYourBackgroundMaps": "Choose your background maps",
+  "addCustomMap": "Add custom map",
+  "name": "Name",
+  "url": "URL",
+  "subdomains": "Subdomains",
+  "subdomainsHelper": "Enter the subdomains separated by commas",
+  "layers": "Layers",
+  "layersHelper": "Enter the layers separated by commas",
+  "format": "Format",
+  "version": "Version"
 }

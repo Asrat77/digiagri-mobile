@@ -1,6 +1,7 @@
 // ignore_for_file: constant_identifier_names
 
 import 'dart:collection';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
@@ -43,11 +44,32 @@ class FemMaps {
   static Future<TileLayer> getMapFromPreferences() async {
     String? name = await GpPreferences().getString(
         FemMaps.KEY_BACKGROUND_MAP, FemDefaultConfig.mapsBackgroundName);
-    if (name == null) {
-      return DEFAULT_BACKGROUND_MAP!;
+
+    if ((jsonDecode(await GpPreferences().getString("customMaps") ?? "")
+            as List)
+        .any((element) => element["name"] == name)) {
+      var map = (jsonDecode(await GpPreferences().getString("customMaps") ?? "")
+              as List)
+          .firstWhere((element) => element["name"] == name);
+
+      return map["isTms"]
+          ? TileLayer(
+              tms: true,
+              urlTemplate: map["url"],
+              subdomains: map["subdomains"].split(","),
+            )
+          : TileLayer(
+              wmsOptions: WMSTileLayerOptions(
+                baseUrl: map["url"],
+                layers: map["layers"].split(","),
+                format: map["format"],
+                version: map["version"],
+                crs: map["epsg"] == "3857" ? Epsg3857() : Epsg4326(),
+              ),
+              subdomains: map["subdomains"].split(","),
+            );
     }
-    var map = BACKGROUND_MAPS[name] ?? DEFAULT_BACKGROUND_MAP;
-    return map!;
+    return BACKGROUND_MAPS[name] ?? DEFAULT_BACKGROUND_MAP!;
   }
 }
 

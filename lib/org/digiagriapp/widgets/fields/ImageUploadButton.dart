@@ -104,7 +104,6 @@ class _ImageUploadButtonState extends State<ImageUploadButton> {
                   .postFieldImage(dataMap, widget.farmId, widget.field.id);
               _isUploading = false;
             } catch (e) {
-              print(e);
               if (!mounted) return;
               await SmashDialogs.showErrorDialog(
                   context, "Could not upload picture to server.");
@@ -167,9 +166,7 @@ class _ImageUploadButtonState extends State<ImageUploadButton> {
 
       try {
         await femApi!.postSensor(data, widget.farmId, error: error);
-      } catch (e) {
-        print(error['error']);
-      }
+      } catch (e) {}
       remoteSensorList = await femApi!.getRemoteSensors();
       if (remoteSensorList.isNotEmpty) {
         var rmList = remoteSensorList.map((rm) => rm.toMap()).toList();

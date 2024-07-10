@@ -96,7 +96,7 @@ class FemApi extends ApiUtils {
   static const APP_SUBFIELD_PLANTS = "subfield_plants";
   static const APP_ALL_CHARTS = "app_charts";
   static const APP_EXPAND_COLLAPSABLE = "app_collapsable";
-  static const DEFAULT_BACKGROUND_MAP_NAME = "background_map";
+  static const DEFAULT_BACKGROUND_MAP_NAME = "OpenStreetMap";
   static const CHART_DAYS_NUMBER = "chart_days";
 
   /// Get the list of available forms from the server.
@@ -1362,16 +1362,13 @@ class FemApi extends ApiUtils {
       {sensorId, Map<String, dynamic>? error}) async {
     String url;
     url = _remoteBands.format([apiVersion, '']);
-    print(url);
     if (!url.endsWith("/")) {
       url = url + "/";
     }
     if (sensorId != null) {
       url = url + sensorId.toString() + '/';
     }
-    print(url);
     dynamic bandsList = await doGet(url, error: error);
-    print(bandsList);
     if (error != null && error.isNotEmpty) {
       return <RemoteBandData>[];
     }
@@ -1388,16 +1385,13 @@ class FemApi extends ApiUtils {
       {sensorId, Map<String, dynamic>? error}) async {
     String url;
     url = _farmRemoteSensors.format([apiVersion, '']);
-    print(url);
     if (!url.endsWith("/")) {
       url = url + "/";
     }
     if (sensorId != null) {
       url = url + sensorId.toString() + '/';
     }
-    print(url);
     dynamic bandsList = await doGet(url, error: error);
-    print(bandsList);
     if (error != null && error.isNotEmpty) {
       return <RemoteSensor>[];
     }
@@ -1420,13 +1414,11 @@ class FemApi extends ApiUtils {
     machineryId ??= "";
     url = _machineryUrl
         .format([apiVersion, farmId.toString(), machineryId.toString()]);
-    print(url);
     if (!url.endsWith("/")) {
       url = url + "/";
     }
 
     dynamic bandsList = await doGet(url, error: error);
-    print(bandsList);
     if (error != null && error.isNotEmpty) {
       return <Machinery>[];
     }

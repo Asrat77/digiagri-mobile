@@ -121,8 +121,6 @@ class FemProjectState extends ChangeNotifier {
         return errors["error"];
         // return "Unable to download forms definitions. Please contact your administrator.";
       } else {
-        print("Forms: ${forms.map((e) => e.name).join(";")}");
-
         await FemForm.saveForms(forms);
       }
 

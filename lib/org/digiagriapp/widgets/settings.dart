@@ -6,18 +6,19 @@
 
 import 'dart:convert';
 
-import 'package:after_layout/after_layout.dart';
 import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
 import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
+import 'package:after_layout/after_layout.dart';
 import 'package:dart_hydrologis_utils/dart_hydrologis_utils.dart'
     hide TextStyle;
 import 'package:flutter/material.dart' hide Form;
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
-import 'package:smashlibs/com/hydrologis/flutterlibs/utils/logging.dart';
 import 'package:smashlibs/smashlibs.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// The settings page containing a list of settings groups that
 /// can lead to the group settings pages.
@@ -371,6 +372,14 @@ class VisualizationSettingsState extends State<VisualizationSettings>
   var femApi;
   int? chartDays;
   TextEditingController _controller = TextEditingController();
+  String mapName = "";
+  String mapUrl = "";
+  String mapLayers = "";
+  String mapSubdomains = "";
+  String mapEpsg = "3857";
+  String mapFormat = "";
+  String mapVersion = "";
+  bool isTms = false;
 
   @override
   void afterFirstLayout(BuildContext context) {
@@ -435,6 +444,7 @@ class VisualizationSettingsState extends State<VisualizationSettings>
       await GpPreferences()
           .setBoolean(FemApi.APP_EXPAND_COLLAPSABLE, expandCollapse);
     }
+
     setState(() {
       _allPlants = allPlants;
       _subfieldPlants = subfieldPlants;
@@ -471,35 +481,294 @@ class VisualizationSettingsState extends State<VisualizationSettings>
                 children: [
                   Padding(
                       padding: const EdgeInsets.only(left: 20.0),
-                      child: SmashUI.normalText('Choose your background maps',
+                      child: SmashUI.normalText(
+                          AppLocalizations.of(context)!
+                              .chooseYourBackgroundMaps,
                           bold: true)),
                   Padding(
                       padding: const EdgeInsets.only(left: 20.0),
-                      child: DropdownButton<String>(
-                        value: _mapsBackgroundName,
-                        icon: const Icon(Icons.arrow_downward),
-                        elevation: 16,
-                        style: const TextStyle(color: Colors.lightGreen),
-                        underline: Container(
-                          height: 2,
-                          color: Colors.lightGreen,
-                        ),
-                        onChanged: (String? value) async {
-                          // This is called when the user selects an item.
-                          await GpPreferences()
-                              .setString(FemMaps.KEY_BACKGROUND_MAP, value!);
-                          setState(() {
-                            _mapsBackgroundName = value;
-                          });
-                        },
-                        items: FemMaps.BACKGROUND_MAPS.keys
-                            .map<DropdownMenuItem<String>>((String value) {
-                          return DropdownMenuItem<String>(
-                            value: value,
-                            child: Text(value),
-                          );
-                        }).toList(),
-                      ))
+                      child: FutureBuilder<SharedPreferences>(
+                          future: SharedPreferences.getInstance(),
+                          builder: (context, snapshot) {
+                            var localMaps = jsonDecode(snapshot.data != null
+                                ? snapshot.data!.getString("customMaps") ?? "[]"
+                                : "[]");
+
+                            if (!localMaps.any(
+                                (map) => map["name"] == _mapsBackgroundName)) {
+                              _mapsBackgroundName =
+                                  FemMaps.BACKGROUND_MAPS.keys.toList()[0];
+                            }
+
+                            return StatefulBuilder(
+                                builder: (context, setState) {
+                              return DropdownButton<String>(
+                                  value: _mapsBackgroundName,
+                                  icon: const Icon(Icons.arrow_downward),
+                                  elevation: 16,
+                                  style:
+                                      const TextStyle(color: Colors.lightGreen),
+                                  underline: Container(
+                                    height: 2,
+                                    color: Colors.lightGreen,
+                                  ),
+                                  selectedItemBuilder: (context) {
+                                    return FemMaps.BACKGROUND_MAPS.keys
+                                            .map<DropdownMenuItem<String>>(
+                                                (String value) {
+                                          return DropdownMenuItem<String>(
+                                            value: value,
+                                            child: Text(value),
+                                          );
+                                        }).toList() +
+                                        (localMaps.isNotEmpty
+                                            ? localMaps
+                                                .map<DropdownMenuItem<String>>(
+                                                    (value) {
+                                                return DropdownMenuItem<String>(
+                                                  value: value["name"],
+                                                  child:
+                                                      Text(value["name"] ?? ""),
+                                                );
+                                              }).toList()
+                                            : <DropdownMenuItem<String>>[]) +
+                                        [
+                                          DropdownMenuItem<String>(
+                                              value: "custom",
+                                              child: Text(
+                                                  AppLocalizations.of(context)!
+                                                      .addCustomMap))
+                                        ];
+                                  },
+                                  onChanged: (String? value) async {
+                                    if (value == "custom") {
+                                      SmashDialogs.showWidgetListDialog(context,
+                                          onOk: () async {
+                                        var newLocalMaps = localMaps;
+
+                                        newLocalMaps.removeWhere(
+                                            (map) => map['name'] == mapName);
+
+                                        localMaps.add({
+                                          "name": mapName,
+                                          "url": mapUrl,
+                                          "layers": mapLayers,
+                                          "subdomains": mapSubdomains,
+                                          "epsg": mapEpsg,
+                                          "format": mapFormat,
+                                          "version": mapVersion,
+                                          "isTms": isTms
+                                        });
+
+                                        snapshot.data!.setString("customMaps",
+                                            jsonEncode(newLocalMaps));
+
+                                        setState(() {
+                                          _mapsBackgroundName = value;
+                                        });
+                                      },
+                                          AppLocalizations.of(context)!
+                                              .addCustomMap,
+                                          [
+                                            StatefulBuilder(
+                                                builder: (context, setState) {
+                                              return Row(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment
+                                                        .spaceEvenly,
+                                                children: [
+                                                  Text("WMS"),
+                                                  Switch(
+                                                      value: isTms,
+                                                      onChanged: (
+                                                        isOn,
+                                                      ) {
+                                                        setState(() {
+                                                          isTms = isOn;
+                                                        });
+                                                      }),
+                                                  Text("TMS"),
+                                                ],
+                                              );
+                                            }),
+                                            TextFormField(
+                                              decoration: InputDecoration(
+                                                border: UnderlineInputBorder(),
+                                                labelText: AppLocalizations.of(
+                                                        context)!
+                                                    .name,
+                                              ),
+                                              onChanged: (value) {
+                                                setState(() {
+                                                  mapName = value;
+                                                });
+                                              },
+                                            ),
+                                            TextFormField(
+                                              decoration: InputDecoration(
+                                                border: UnderlineInputBorder(),
+                                                labelText: AppLocalizations.of(
+                                                        context)!
+                                                    .url,
+                                              ),
+                                              onChanged: (value) {
+                                                setState(() {
+                                                  mapUrl = value;
+                                                });
+                                              },
+                                            ),
+                                            if (!isTms)
+                                              TextFormField(
+                                                decoration: InputDecoration(
+                                                  border:
+                                                      UnderlineInputBorder(),
+                                                  labelText:
+                                                      AppLocalizations.of(
+                                                              context)!
+                                                          .layers,
+                                                  helper: Text(
+                                                      AppLocalizations.of(
+                                                              context)!
+                                                          .layersHelper),
+                                                ),
+                                                onChanged: (value) {
+                                                  setState(() {
+                                                    mapLayers = value;
+                                                  });
+                                                },
+                                              ),
+                                            if (!isTms)
+                                              TextFormField(
+                                                decoration: InputDecoration(
+                                                  border:
+                                                      UnderlineInputBorder(),
+                                                  labelText:
+                                                      AppLocalizations.of(
+                                                              context)!
+                                                          .subdomains,
+                                                  helper: Text(
+                                                      AppLocalizations.of(
+                                                              context)!
+                                                          .subdomainsHelper),
+                                                ),
+                                                onChanged: (value) {
+                                                  setState(() {
+                                                    mapSubdomains = value;
+                                                  });
+                                                },
+                                              ),
+                                            if (!isTms)
+                                              TextFormField(
+                                                decoration: InputDecoration(
+                                                  border:
+                                                      UnderlineInputBorder(),
+                                                  labelText:
+                                                      AppLocalizations.of(
+                                                              context)!
+                                                          .format,
+                                                ),
+                                                onChanged: (value) {
+                                                  setState(() {
+                                                    mapFormat = value;
+                                                  });
+                                                },
+                                              ),
+                                            if (!isTms)
+                                              TextFormField(
+                                                decoration: InputDecoration(
+                                                  border:
+                                                      UnderlineInputBorder(),
+                                                  labelText:
+                                                      AppLocalizations.of(
+                                                              context)!
+                                                          .version,
+                                                ),
+                                                onChanged: (value) {
+                                                  setState(() {
+                                                    mapVersion = value;
+                                                  });
+                                                },
+                                              ),
+                                            DropdownButton<String>(
+                                                isExpanded: true,
+                                                value: mapEpsg,
+                                                items: [
+                                                  DropdownMenuItem<String>(
+                                                      value: "3857",
+                                                      child: Text("EPSG:3857")),
+                                                  DropdownMenuItem<String>(
+                                                      value: "4326",
+                                                      child: Text("EPSG:4326")),
+                                                ],
+                                                onChanged: (value) {
+                                                  setState(() {
+                                                    mapEpsg = value ?? "";
+                                                  });
+                                                }),
+                                          ]);
+                                    } else {
+                                      // This is called when the user selects an item.
+                                      await GpPreferences().setString(
+                                          FemMaps.KEY_BACKGROUND_MAP, value!);
+                                      setState(() {
+                                        _mapsBackgroundName = value;
+                                      });
+                                    }
+                                  },
+                                  items: FemMaps.BACKGROUND_MAPS.keys
+                                          .map<DropdownMenuItem<String>>(
+                                              (String value) {
+                                        return DropdownMenuItem<String>(
+                                          value: value,
+                                          child: Text(value),
+                                        );
+                                      }).toList() +
+                                      (localMaps.isNotEmpty
+                                          ? localMaps
+                                              .map<DropdownMenuItem<String>>(
+                                                  (value) {
+                                              return DropdownMenuItem<String>(
+                                                value: value["name"],
+                                                child: Row(
+                                                  children: [
+                                                    Expanded(
+                                                        child: Text(
+                                                            value["name"] ??
+                                                                "")),
+                                                    IconButton(
+                                                        onPressed: () {
+                                                          setState(() {
+                                                            _mapsBackgroundName =
+                                                                FemMaps
+                                                                    .BACKGROUND_MAPS
+                                                                    .keys
+                                                                    .toList()[0];
+                                                          });
+                                                          localMaps
+                                                              .remove(value);
+                                                          snapshot.data!
+                                                              .setString(
+                                                                  "customMaps",
+                                                                  jsonEncode(
+                                                                      localMaps));
+                                                          setState(() {});
+                                                        },
+                                                        icon:
+                                                            Icon(Icons.delete))
+                                                  ],
+                                                ),
+                                              );
+                                            }).toList()
+                                          : <DropdownMenuItem<String>>[]) +
+                                      [
+                                        DropdownMenuItem<String>(
+                                            value: "custom",
+                                            child: Text(
+                                                AppLocalizations.of(context)!
+                                                    .addCustomMap))
+                                      ]);
+                            });
+                          }))
                 ],
               )
             ],
@@ -566,7 +835,8 @@ class VisualizationSettingsState extends State<VisualizationSettings>
               children: <Widget>[
                 Padding(
                     padding: const EdgeInsets.only(left: 20.0),
-                    child: SmashUI.normalText('Choose your background maps',
+                    child: SmashUI.normalText(
+                        AppLocalizations.of(context)!.chooseYourBackgroundMaps,
                         bold: true)),
                 Padding(
                     padding: const EdgeInsets.only(left: 20.0),
@@ -588,12 +858,21 @@ class VisualizationSettingsState extends State<VisualizationSettings>
                         });
                       },
                       items: FemMaps.BACKGROUND_MAPS.keys
-                          .map<DropdownMenuItem<String>>((String value) {
-                        return DropdownMenuItem<String>(
-                          value: value,
-                          child: Text(value),
-                        );
-                      }).toList(),
+                              .map<DropdownMenuItem<String>>((String value) {
+                            return DropdownMenuItem<String>(
+                              value: value,
+                              child: Text(value),
+                            );
+                          }).toList() +
+                          [
+                            DropdownMenuItem<String>(
+                              value: "custom",
+                              child: Row(children: [
+                                Icon(Icons.add),
+                                Text(AppLocalizations.of(context)!.addCustomMap)
+                              ]),
+                            )
+                          ],
                     ))
               ],
             )),

@@ -89,7 +89,6 @@ class FieldImagesViewAction extends AbstractToolbarAction {
               if (firstImage != null)
                 SwipeImageGallery(
                   context: context,
-                  // onSwipe: (index) => print(index),
                   itemBuilder: (context, index) {
                     var image = imagesList[index];
                     var fieldImageUrl =
@@ -166,7 +165,6 @@ class FieldImagesViewAction extends AbstractToolbarAction {
   //     onPressed: () {
   //       SwipeImageGallery(
   //         context: context,
-  //         // onSwipe: (index) => print(index),
   //         itemBuilder: (context, index) {
   //           var image = imagesList[index];
   //           var fieldImageUrl =

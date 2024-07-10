@@ -48,8 +48,6 @@ class _GenericFormViewState extends State<GenericFormView> {
 
   @override
   Widget build(BuildContext context) {
-    print(widget.initialData);
-
     var mainWidget = FutureBuilder(
       future: getData(),
       // initialData: InitialData,
@@ -92,8 +90,6 @@ class _GenericFormViewState extends State<GenericFormView> {
             // save the data
             _data = formHelper.getFormChangedData();
             _refreshKey = UniqueKey();
-            // print("EXITING DATA");
-            // print(_data);
 
             var uploadFunction =
                 DataFunctions.DATA_UPLOAD_FUNCTION[widget.dataTypeName];
@@ -117,8 +113,6 @@ class _GenericFormViewState extends State<GenericFormView> {
       );
       // fabLoc = FloatingActionButtonLocation.endFloat;
     }
-
-    print(_data);
 
     if (widget.doScaffold) {
       return Scaffold(
@@ -190,8 +184,6 @@ class _GenericFormViewState extends State<GenericFormView> {
           return dataObj;
         }
         _data = dataObj.toMap();
-        // print("ENTERING DATA");
-        // print(_data);
       }
     }
 
