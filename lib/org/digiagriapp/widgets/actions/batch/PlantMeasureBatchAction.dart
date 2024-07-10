@@ -23,7 +23,6 @@ class PlantMeasureBatchAction extends StatefulWidget {
 }
 
 class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
-  List<int> selectedPlants = [];
   late Future<List<Field>> fields;
   late Future<List<FieldPlant>> plants;
 
@@ -58,6 +57,9 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
       return SmashUI.errorWidget("Unable to connect to the server.");
     }
 
+    FemSelectionState selectionState =
+        Provider.of<FemSelectionState>(context, listen: false);
+
     Field field = fields.firstWhere((f) => f.id == infield.id);
     var geom = field.geom!;
     List<double> wsen = geom.bbox;
@@ -72,21 +74,32 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
             cursor: SystemMouseCursors.click,
             child: GestureDetector(
               onTap: () {
-                setState(() {
-                  if (selectedPlants.contains(plant.id)) {
-                    selectedPlants.remove(plant.id);
-                  } else {
-                    selectedPlants.add(plant.id!);
-                  }
-                });
+                Future.wait([
+                  DataFunctions.getSubfieldsFunction(context),
+                  DataFunctions.getRowsFunction(context),
+                  DataFunctions.getPlantsFunction(context)
+                ]).then((value) => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => GenericFormView(
+                        FemFormNames.MEASURE,
+                        -1,
+                        canEdit: true,
+                        initialData: Map<String, dynamic>.from({
+                          "plant": [plant.id!],
+                          "field": [selectionState.field!.id],
+                          "subfield": selectionState.subfield != null
+                              ? [selectionState.subfield!.id]
+                              : null,
+                        }),
+                      ),
+                    )));
               },
               child: Column(
                 children: [
                   Container(
                     decoration: new BoxDecoration(
-                      color: selectedPlants.contains(plant.id)
-                          ? FemColors.mainDecorations
-                          : Colors.white,
+                      color: Colors.white,
                       shape: BoxShape.circle,
                     ),
                     width: 38,
@@ -95,16 +108,11 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
                         ? SvgPicture.asset(
                             'assets/plant_icons/${plant.icon}',
                             colorFilter: ColorFilter.mode(
-                                selectedPlants.contains(plant.id)
-                                    ? FemColors.mainBackground
-                                    : FemColors.mainDecorations,
-                                BlendMode.srcIn),
+                                FemColors.mainDecorations, BlendMode.srcIn),
                           )
                         : Icon(
                             MdiIcons.leaf,
-                            color: selectedPlants.contains(plant.id)
-                                ? FemColors.mainBackground
-                                : FemColors.mainDecorations,
+                            color: FemColors.mainDecorations,
                           ),
                   ),
                   Container(
@@ -113,12 +121,8 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
                   Text(
                     plant.getLabel(),
                     style: TextStyle(
-                      color: selectedPlants.contains(plant.id)
-                          ? FemColors.mainBackground
-                          : FemColors.mainDecorations,
-                      backgroundColor: selectedPlants.contains(plant.id)
-                          ? FemColors.mainDecorations
-                          : Colors.white,
+                      color: FemColors.mainDecorations,
+                      backgroundColor: Colors.white,
                     ),
                   )
                 ],
@@ -139,70 +143,7 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
 
     return Padding(
       padding: const EdgeInsets.all(8.0),
-      child: Stack(children: [
-        Center(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Expanded(
-                flex: 1,
-                child: Padding(
-                  padding: const EdgeInsets.only(right: 5.0),
-                  child: Container(
-                    decoration: BoxDecoration(
-                        borderRadius:
-                            const BorderRadius.all(Radius.circular(5)),
-                        border: Border.all(
-                            color: FemColors.mainDecorations, width: 2)),
-                    child: fmap,
-                  ),
-                ),
-              ),
-              selectedPlants.isEmpty
-                  ? Expanded(
-                      flex: 1,
-                      child: Center(
-                        child: SmashUI.titleText(
-                          AppLocalizations.of(context)!
-                              .clickOnTheLeafIconToSelectPlants,
-                        ),
-                      ),
-                    )
-                  : Expanded(
-                      flex: 1,
-                      child: ListView(
-                        children: selectedPlants
-                            .asMap()
-                            .map((index, plantId) => MapEntry(
-                                  index,
-                                  Column(
-                                    children: [
-                                      ListTile(
-                                        title: Text(
-                                            "${plants.firstWhere((p) => p.id == plantId).getLabel()} (${plants.firstWhere((p) => p.id == plantId).id!})"),
-                                        trailing: IconButton(
-                                          onPressed: () {
-                                            setState(() {
-                                              selectedPlants.remove(plantId);
-                                            });
-                                          },
-                                          icon: Icon(Icons.close),
-                                        ),
-                                      ),
-                                      if (index != selectedPlants.length - 1)
-                                        Divider(),
-                                    ],
-                                  ),
-                                ))
-                            .values
-                            .toList(),
-                      ),
-                    ),
-            ],
-          ),
-        ),
-      ]),
+      child: Stack(children: [Center(child: fmap)]),
     );
   }
 
@@ -227,33 +168,6 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
               Expanded(
                   child: Text(
                       AppLocalizations.of(context)!.addMultipleMeasurements)),
-              Visibility(
-                  visible: selectedPlants.isNotEmpty,
-                  child: IconButton(
-                      onPressed: () async {
-                        Future.wait([
-                          DataFunctions.getSubfieldsFunction(context),
-                          DataFunctions.getRowsFunction(context),
-                          DataFunctions.getPlantsFunction(context)
-                        ]).then((value) => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => GenericFormView(
-                                FemFormNames.MEASURE,
-                                -1,
-                                canEdit: true,
-                                initialData: Map<String, dynamic>.from({
-                                  "plant": [selectedPlants[0]],
-                                  "field": [selectionState.field!.id],
-                                  "subfield": selectionState.subfield != null
-                                      ? [selectionState.subfield!.id]
-                                      : null,
-                                }),
-                                sequentialPlantList: selectedPlants,
-                              ),
-                            )));
-                      },
-                      icon: Icon(MdiIcons.pageNext)))
             ],
           ),
         ),
