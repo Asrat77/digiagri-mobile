@@ -10,6 +10,7 @@ import 'package:flutter_map/plugin_api.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class MapViewAction extends AbstractToolbarAction {
   @override
@@ -193,6 +194,12 @@ class MapViewAction extends AbstractToolbarAction {
     //     GpsPositionPluginOption(),
     //   ],
     // );
-    return fmap;
+    return Column(
+      children: [
+        Container(
+            child: Text(AppLocalizations.of(context)!.clickOnAFieldToOpenIt)),
+        Expanded(child: fmap),
+      ],
+    );
   }
 }

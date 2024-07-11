@@ -96,5 +96,6 @@
   "noDataAvailable": "No data available",
   "statistics": "Statistics",
   "unableToLoadViewFor": "Unable to load view for",
-  "language": "Language"
+  "language": "Language",
+  "clickOnAFieldToOpenIt": "Click on a field to view its details"
 }
