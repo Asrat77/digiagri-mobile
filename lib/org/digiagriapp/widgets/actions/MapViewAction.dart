@@ -48,6 +48,40 @@ class MapViewAction extends AbstractToolbarAction {
     );
   }
 
+  bool polygonContains(LatLng point, List<LatLng> points) {
+    int intersectCount = 0;
+    for (int j = 0; j < points.length - 1; j++) {
+      LatLng vertex1 = points[j];
+      LatLng vertex2 = points[j + 1];
+
+      // Check if the point is within the y bounds of the edge
+      if ((vertex1.latitude > point.latitude) !=
+              (vertex2.latitude > point.latitude) &&
+          point.longitude <
+              (vertex2.longitude - vertex1.longitude) *
+                      (point.latitude - vertex1.latitude) /
+                      (vertex2.latitude - vertex1.latitude) +
+                  vertex1.longitude) {
+        intersectCount++;
+      }
+    }
+
+    // Check the last edge connecting the last and the first point
+    LatLng vertex1 = points.last;
+    LatLng vertex2 = points.first;
+    if ((vertex1.latitude > point.latitude) !=
+            (vertex2.latitude > point.latitude) &&
+        point.longitude <
+            (vertex2.longitude - vertex1.longitude) *
+                    (point.latitude - vertex1.latitude) /
+                    (vertex2.latitude - vertex1.latitude) +
+                vertex1.longitude) {
+      intersectCount++;
+    }
+
+    return intersectCount % 2 == 1;
+  }
+
   Future<Widget> getMaps(
       BuildContext context, FemProjectState projectState, int farmId) async {
     var femApi = projectState.getFemApi();
@@ -97,6 +131,41 @@ class MapViewAction extends AbstractToolbarAction {
       polygons: polygons,
     ));
     fmap.addPostLayer(GpsPositionLayer());
+
+    Map<String, List<List<List<double>>>> fieldPolygonsMap = {};
+
+    for (Field field in fieldsList) {
+      var geom = field.geom!;
+      List<double> wsen = geom.bbox;
+      env.expandToInclude(wsen[0], wsen[1]);
+      env.expandToInclude(wsen[2], wsen[3]);
+      List<List<List<List<double>>>> coordinates = geom.coordinates;
+      List<List<List<double>>> polygonsList = coordinates[0];
+      fieldPolygonsMap[field.id.toString()] = polygonsList;
+    }
+
+    fmap.setTapHandlers(handleTap: (latLng, doublePoint) async {
+      var tappedFieldIds = fieldPolygonsMap.entries.where(
+        (element) {
+          if (element.value.any((element) => polygonContains(
+              latLng, element.map((e) => LatLng(e[1], e[0])).toList()))) {
+            return true;
+          }
+          return false;
+        },
+      );
+
+      var tappedFields = fieldsList.where(
+        (element) => tappedFieldIds.any((e) => e.key == element.id.toString()),
+      );
+
+      FemSelectionState selectionState =
+          Provider.of<FemSelectionState>(context, listen: false);
+      selectionState.onFieldSelection(tappedFields.first);
+      await Navigator.push(
+          context, MaterialPageRoute(builder: (context) => FieldPage()));
+      selectionState.onFieldSelectionSilently(null);
+    });
 
     // var mapController = MapController();
     // var fmap = FlutterMap(
