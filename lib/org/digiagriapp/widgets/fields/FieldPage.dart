@@ -34,51 +34,22 @@ class _FieldPageState extends State<FieldPage> {
   List<IrrigationData>? irriList;
   List<MaterialData>? materialList;
   List<bool> expansionPanelItemIsOpenList = [];
-  late List<String> selectedPlants;
-  late List<AbstractToolbarAction> actionsList;
+
+  var actionsList = <AbstractToolbarAction>[
+    FieldInfoViewAction(),
+    FieldImagesViewAction(),
+    FieldChartsViewAction(),
+    GenericListViewAction(FemFormNames.MATERIAL),
+    GenericListViewAction(FemFormNames.IRRIGATION),
+    GenericListViewAction(FemFormNames.OPERATION),
+    GenericListViewAction(FemFormNames.TREATMENT),
+    GenericListViewAction(FemFormNames.SUBFIELD),
+    GenericListViewAction(FemFormNames.ROWS),
+    GenericListViewAction(FemFormNames.PLANTS),
+  ];
 
   Widget? mainWidget;
   AbstractToolbarAction? currentAction;
-
-  @override
-  void initState() {
-    super.initState();
-
-    selectedPlants = [];
-
-    actionsList = [
-      FieldInfoViewAction(),
-      FieldImagesViewAction(),
-      FieldChartsViewAction(),
-      GenericListViewAction(FemFormNames.MATERIAL, false),
-      GenericListViewAction(FemFormNames.IRRIGATION, false),
-      GenericListViewAction(
-        FemFormNames.OPERATION,
-        false,
-      ),
-      GenericListViewAction(
-        FemFormNames.TREATMENT,
-        false,
-      ),
-      GenericListViewAction(
-        FemFormNames.OBSERVATION,
-        false,
-      ),
-      GenericListViewAction(
-        FemFormNames.MEASURE,
-        false,
-      ),
-      GenericListViewAction(
-        FemFormNames.SUBFIELD,
-        false,
-      ),
-      GenericListViewAction(
-        FemFormNames.ROWS,
-        false,
-      ),
-      GenericListViewAction(FemFormNames.PLANTS, true),
-    ];
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -100,23 +71,6 @@ class _FieldPageState extends State<FieldPage> {
         currentAction = actionsList[0];
       }
     }
-
-    setState(() {
-      actionsList = [
-        FieldInfoViewAction(),
-        FieldImagesViewAction(),
-        FieldChartsViewAction(),
-        GenericListViewAction(FemFormNames.MATERIAL, false),
-        GenericListViewAction(FemFormNames.IRRIGATION, false),
-        GenericListViewAction(FemFormNames.OPERATION, false),
-        GenericListViewAction(FemFormNames.TREATMENT, false),
-        GenericListViewAction(FemFormNames.OBSERVATION, false),
-        GenericListViewAction(FemFormNames.MEASURE, false),
-        GenericListViewAction(FemFormNames.SUBFIELD, false),
-        GenericListViewAction(FemFormNames.ROWS, false),
-        GenericListViewAction(FemFormNames.PLANTS, true),
-      ];
-    });
 
     var lowBarHeight = 60.0;
     var inset = 15.0;
@@ -146,22 +100,6 @@ class _FieldPageState extends State<FieldPage> {
         actions: [
           Row(
             children: [
-              if (context
-                      .watch<SelectedRowsNotifier>()
-                      .selectedRows
-                      .isNotEmpty &&
-                  currentAction!.getName() == "Plant")
-                IconButton(
-                    onPressed: () {
-                      Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) =>
-                                GenericFormView("Operation", -1, canEdit: true),
-                          ));
-                    },
-                    tooltip: AppLocalizations.of(context)!.setOperations,
-                    icon: Icon(MdiIcons.cog)),
               if (currentAction != null && currentAction!.canAddNew())
                 IconButton(
                     onPressed: () {

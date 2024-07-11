@@ -18,10 +18,8 @@ import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class GenericListViewAction extends AbstractToolbarAction {
   String _type;
-  late bool multiSelect;
   GenericListViewAction(
     this._type,
-    this.multiSelect,
   );
 
   @override
@@ -91,8 +89,7 @@ class GenericListViewAction extends AbstractToolbarAction {
       for (var dataItem in dataList) {
         var map = dataItem.toMap();
 
-        var rowId =
-            GenericListRow(map['id']!, dataItem.getLabel(), _type, multiSelect);
+        var rowId = GenericListRow(map['id']!, dataItem.getLabel(), _type);
         rowsWidgets.add(rowId);
       }
 
@@ -116,9 +113,7 @@ class GenericListRow extends StatefulWidget {
   final int thisId;
   final String thisLabel;
   final String ffn;
-  final bool multiSelect;
-  GenericListRow(this.thisId, this.thisLabel, this.ffn, this.multiSelect,
-      {Key? key})
+  GenericListRow(this.thisId, this.thisLabel, this.ffn, {Key? key})
       : super(key: key);
 
   @override
@@ -235,27 +230,6 @@ class _GenericListRowState extends State<GenericListRow> {
       );
     }
 
-    var checkBox = IconButton(
-        iconSize: imagesWidth / 2.0,
-        color: FemColors.mainDecorations,
-        onPressed: () async {
-          context.read<SelectedRowsNotifier>().setSelectedRows(context
-                  .read<SelectedRowsNotifier>()
-                  .selectedRows
-                  .contains(thisId)
-              ? context
-                  .read<SelectedRowsNotifier>()
-                  .selectedRows
-                  .where(
-                    (element) => element != thisId,
-                  )
-                  .toList()
-              : [...context.read<SelectedRowsNotifier>().selectedRows, thisId]);
-        },
-        icon: Icon(
-            context.watch<SelectedRowsNotifier>().selectedRows.contains(thisId)
-                ? MdiIcons.checkboxMarkedOutline
-                : MdiIcons.checkboxBlankOutline));
     var selectionButton = IconButton(
         iconSize: imagesWidth / 2.0,
         color: FemColors.mainDecorations,
@@ -287,7 +261,6 @@ class _GenericListRowState extends State<GenericListRow> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: <Widget>[
-            if (widget.multiSelect) checkBox,
             exp_widget,
             selectionButton
             // if (_isLargeScreen)

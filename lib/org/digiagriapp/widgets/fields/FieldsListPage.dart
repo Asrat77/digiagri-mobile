@@ -23,10 +23,11 @@ class _FieldsListPageState extends State<FieldsListPage> {
   var actionsList = <AbstractToolbarAction>[
     FieldsListAction(),
     MapViewAction(),
-    GenericListViewAction(FemFormNames.MACHINERYS, false),
+    GenericListViewAction(
+      FemFormNames.MACHINERYS,
+    ),
     GenericListViewAction(
       FemFormNames.EVIDENCES,
-      false,
     ),
     //SamplingViewAction(),
   ];

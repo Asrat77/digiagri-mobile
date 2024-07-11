@@ -34,23 +34,18 @@ class _PlantPageState extends State<PlantPage> {
     PlantInfoViewAction(),
     GenericListViewAction(
       FemFormNames.MATERIAL,
-      false,
     ),
     GenericListViewAction(
       FemFormNames.OPERATION,
-      false,
     ),
     GenericListViewAction(
       FemFormNames.TREATMENT,
-      false,
     ),
     GenericListViewAction(
       FemFormNames.OBSERVATION,
-      false,
     ),
     GenericListViewAction(
       FemFormNames.MEASURE,
-      false,
     ),
   ];
 

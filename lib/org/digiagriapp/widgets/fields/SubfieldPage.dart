@@ -32,35 +32,27 @@ class _SubfieldPageState extends State<SubfieldPage> {
     SubFieldInfoViewAction(),
     GenericListViewAction(
       FemFormNames.MATERIAL,
-      false,
     ),
     GenericListViewAction(
       FemFormNames.IRRIGATION,
-      false,
     ),
     GenericListViewAction(
       FemFormNames.OPERATION,
-      false,
     ),
     GenericListViewAction(
       FemFormNames.TREATMENT,
-      false,
     ),
     GenericListViewAction(
       FemFormNames.OBSERVATION,
-      false,
     ),
     GenericListViewAction(
       FemFormNames.MEASURE,
-      false,
     ),
     GenericListViewAction(
       FemFormNames.ROWS,
-      false,
     ),
     GenericListViewAction(
       FemFormNames.PLANTS,
-      false,
     ),
   ];
 

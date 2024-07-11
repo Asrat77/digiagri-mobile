@@ -32,28 +32,22 @@ class _RowPageState extends State<RowPage> {
     RowInfoViewAction(),
     GenericListViewAction(
       FemFormNames.MATERIAL,
-      false,
     ),
     GenericListViewAction(
       FemFormNames.IRRIGATION,
-      false,
     ),
     GenericListViewAction(
       FemFormNames.OPERATION,
-      false,
     ),
-    GenericListViewAction(FemFormNames.TREATMENT, false),
+    GenericListViewAction(FemFormNames.TREATMENT),
     GenericListViewAction(
       FemFormNames.OBSERVATION,
-      false,
     ),
     GenericListViewAction(
       FemFormNames.MEASURE,
-      false,
     ),
     GenericListViewAction(
       FemFormNames.PLANTS,
-      false,
     ),
   ];
 

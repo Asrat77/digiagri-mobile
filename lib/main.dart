@@ -25,30 +25,11 @@ class LocaleNotifier extends ChangeNotifier {
   }
 }
 
-class SelectedRowsNotifier with ChangeNotifier, DiagnosticableTreeMixin {
-  List<int> _selectedRows = [];
-
-  List<int> get selectedRows => _selectedRows;
-
-  void setSelectedRows(List<int> newSelectedRows) {
-    _selectedRows = newSelectedRows;
-    notifyListeners();
-  }
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    selectedRows.forEach((element) {
-      properties.add(IntProperty('selectedRows', element));
-    });
-  }
-}
-
 void main() {
   runApp(MultiProvider(providers: [
     ChangeNotifierProvider(
-        create: (context) => LocaleNotifier(),
-        child: ChangeNotifierProvider(create: (_) => SelectedRowsNotifier())),
+      create: (context) => LocaleNotifier(),
+    ),
   ], child: getMainWidget()));
 }
 
