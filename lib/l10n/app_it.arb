@@ -95,5 +95,6 @@
   "chooseTypeOfSensor": "Scegli il tipo di sensore per la tua fotocamera",
   "noDataAvailable": "Nessun dato disponibile",
   "statistics": "Statistiche",
-  "unableToLoadViewFor": "Impossibile caricare la vista per"
+  "unableToLoadViewFor": "Impossibile caricare la vista per",
+  "language": "Lingua"
 }

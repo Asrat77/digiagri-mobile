@@ -14,6 +14,17 @@ import 'package:material_design_icons_flutter/material_design_icons_flutter.dart
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
 
+class LocaleNotifier extends ChangeNotifier {
+  Locale _locale = Locale('en');
+
+  Locale get locale => _locale;
+
+  void setLocale(Locale locale) {
+    _locale = locale;
+    notifyListeners();
+  }
+}
+
 class SelectedRowsNotifier with ChangeNotifier, DiagnosticableTreeMixin {
   List<int> _selectedRows = [];
 
@@ -35,7 +46,9 @@ class SelectedRowsNotifier with ChangeNotifier, DiagnosticableTreeMixin {
 
 void main() {
   runApp(MultiProvider(providers: [
-    ChangeNotifierProvider(create: (_) => SelectedRowsNotifier()),
+    ChangeNotifierProvider(
+        create: (context) => LocaleNotifier(),
+        child: ChangeNotifierProvider(create: (_) => SelectedRowsNotifier())),
   ], child: getMainWidget()));
 }
 
@@ -62,67 +75,70 @@ class FemFieldsApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      title: APP_NAME,
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: FemColors.mainDecorations,
-          background: FemColors.mainBackground,
-          primary: FemColors.mainDecorations,
-          // secondary: FemColors.mainSelection,
-          brightness: Brightness.light,
-        ),
-        appBarTheme: AppBarTheme(
-          backgroundColor: FemColors.mainDecorations,
-          foregroundColor: FemColors.mainBackground,
-          titleTextStyle: TextStyle(
-            color: FemColors.mainBackground,
-            fontWeight: FontWeight.bold,
-            fontSize: SmashUI.BIG_SIZE,
+    return Consumer<LocaleNotifier>(builder: (context, localeNotifier, child) {
+      return MaterialApp(
+        locale: localeNotifier.locale,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        title: APP_NAME,
+        theme: ThemeData(
+          useMaterial3: true,
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: FemColors.mainDecorations,
+            background: FemColors.mainBackground,
+            primary: FemColors.mainDecorations,
+            // secondary: FemColors.mainSelection,
+            brightness: Brightness.light,
           ),
-        ),
-        bottomAppBarTheme: BottomAppBarTheme(
-          color: FemColors.mainDecorations,
-        ),
-        tabBarTheme: TabBarTheme(
-            labelColor: FemColors.mainBackground,
-            unselectedLabelColor: Colors.grey.shade400),
-        cardTheme: CardTheme(
-          surfaceTintColor: FemColors.mainBackground,
-          color: FemColors.mainBackground,
-        ),
-        drawerTheme: DrawerThemeData(
-          backgroundColor: FemColors.mainBackground,
-          surfaceTintColor: FemColors.mainBackground,
-        ),
-        dialogTheme: DialogTheme(
-          backgroundColor: FemColors.mainBackground,
-          shape: BeveledRectangleBorder(
-            borderRadius: BorderRadius.circular(10.0),
-            side: BorderSide(
-              color: FemColors.mainDecorations,
-              width: 2.0,
+          appBarTheme: AppBarTheme(
+            backgroundColor: FemColors.mainDecorations,
+            foregroundColor: FemColors.mainBackground,
+            titleTextStyle: TextStyle(
+              color: FemColors.mainBackground,
+              fontWeight: FontWeight.bold,
+              fontSize: SmashUI.BIG_SIZE,
             ),
           ),
-          surfaceTintColor: FemColors.mainBackground,
-          titleTextStyle: TextStyle(
+          bottomAppBarTheme: BottomAppBarTheme(
             color: FemColors.mainDecorations,
-            fontWeight: FontWeight.bold,
-            fontSize: SmashUI.BIG_SIZE,
           ),
+          tabBarTheme: TabBarTheme(
+              labelColor: FemColors.mainBackground,
+              unselectedLabelColor: Colors.grey.shade400),
+          cardTheme: CardTheme(
+            surfaceTintColor: FemColors.mainBackground,
+            color: FemColors.mainBackground,
+          ),
+          drawerTheme: DrawerThemeData(
+            backgroundColor: FemColors.mainBackground,
+            surfaceTintColor: FemColors.mainBackground,
+          ),
+          dialogTheme: DialogTheme(
+            backgroundColor: FemColors.mainBackground,
+            shape: BeveledRectangleBorder(
+              borderRadius: BorderRadius.circular(10.0),
+              side: BorderSide(
+                color: FemColors.mainDecorations,
+                width: 2.0,
+              ),
+            ),
+            surfaceTintColor: FemColors.mainBackground,
+            titleTextStyle: TextStyle(
+              color: FemColors.mainDecorations,
+              fontWeight: FontWeight.bold,
+              fontSize: SmashUI.BIG_SIZE,
+            ),
+          ),
+          visualDensity: VisualDensity.adaptivePlatformDensity,
         ),
-        visualDensity: VisualDensity.adaptivePlatformDensity,
-      ),
-      debugShowMaterialGrid: false,
-      debugShowCheckedModeBanner: false,
-      showPerformanceOverlay: false,
-      home: WelcomeWidget(
-        key: UniqueKey(),
-      ),
-    );
+        debugShowMaterialGrid: false,
+        debugShowCheckedModeBanner: false,
+        showPerformanceOverlay: false,
+        home: WelcomeWidget(
+          key: UniqueKey(),
+        ),
+      );
+    });
   }
 }
 
