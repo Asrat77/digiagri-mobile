@@ -159,12 +159,14 @@ class MapViewAction extends AbstractToolbarAction {
         (element) => tappedFieldIds.any((e) => e.key == element.id.toString()),
       );
 
-      FemSelectionState selectionState =
-          Provider.of<FemSelectionState>(context, listen: false);
-      selectionState.onFieldSelection(tappedFields.first);
-      await Navigator.push(
-          context, MaterialPageRoute(builder: (context) => FieldPage()));
-      selectionState.onFieldSelectionSilently(null);
+      if (tappedFields.isNotEmpty) {
+        FemSelectionState selectionState =
+            Provider.of<FemSelectionState>(context, listen: false);
+        selectionState.onFieldSelection(tappedFields.first);
+        await Navigator.push(
+            context, MaterialPageRoute(builder: (context) => FieldPage()));
+        selectionState.onFieldSelectionSilently(null);
+      }
     });
 
     // var mapController = MapController();
