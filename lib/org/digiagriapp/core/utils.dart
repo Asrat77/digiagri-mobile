@@ -46,9 +46,15 @@ class FemMaps {
     String? name = await GpPreferences().getString(
         FemMaps.KEY_BACKGROUND_MAP, FemDefaultConfig.mapsBackgroundName);
 
-    if ((jsonDecode(await GpPreferences().getString("customMaps") ?? "")
-            as List)
-        .any((element) => element["name"] == name)) {
+    var customMaps;
+    try {
+      customMaps =
+          jsonDecode(await GpPreferences().getString("customMaps") ?? "");
+    } catch (e) {
+      customMaps = [];
+    }
+
+    if (customMaps.any((element) => element["name"] == name)) {
       var map = (jsonDecode(await GpPreferences().getString("customMaps") ?? "")
               as List)
           .firstWhere((element) => element["name"] == name);
