@@ -147,8 +147,8 @@ class SubFieldInfoViewAction extends AbstractToolbarAction {
         final LatLng location =
             LatLng(plantgeom!.coordinates[1], plantgeom.coordinates[0]);
         final marker = Marker(
-            width: 30.0,
-            height: 30.0,
+            width: 100.0,
+            height: 40.0,
             point: location,
             builder: (ctx) {
               return ConstrainedBox(
@@ -162,22 +162,33 @@ class SubFieldInfoViewAction extends AbstractToolbarAction {
                             Navigator.push(context,
                                 MaterialPageRoute(builder: (context) => view));
                           },
-                          child: Container(
-                              decoration: new BoxDecoration(
-                                color: Colors.white,
-                                shape: BoxShape.circle,
-                              ),
-                              width: 38,
-                              height: 38,
-                              child: plant.icon != null
-                                  ? SvgPicture.asset(
-                                      'assets/plant_icons/${plant.icon}',
-                                      colorFilter: ColorFilter.mode(
-                                          FemColors.mainDecorations,
-                                          BlendMode.srcIn),
-                                    )
-                                  : Icon(MdiIcons.leaf,
-                                      color: FemColors.mainDecorations)))));
+                          child: Row(children: [
+                            Container(
+                                decoration: new BoxDecoration(
+                                  color: Colors.white,
+                                  shape: BoxShape.circle,
+                                ),
+                                width: 38,
+                                height: 38,
+                                child: plant.icon != null
+                                    ? SvgPicture.asset(
+                                        'assets/plant_icons/${plant.icon}',
+                                        colorFilter: ColorFilter.mode(
+                                            FemColors.mainDecorations,
+                                            BlendMode.srcIn),
+                                      )
+                                    : Icon(MdiIcons.leaf,
+                                        color: FemColors.mainDecorations)),
+                            Container(
+                              width: 5,
+                            ),
+                            Text(
+                              plant.getLabel(),
+                              style: TextStyle(
+                                  color: FemColors.mainDecorations,
+                                  backgroundColor: FemColors.mainBackground),
+                            )
+                          ]))));
             });
         points.add(marker);
       }
