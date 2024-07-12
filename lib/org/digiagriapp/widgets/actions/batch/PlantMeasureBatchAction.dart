@@ -25,6 +25,7 @@ class PlantMeasureBatchAction extends StatefulWidget {
 class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
   late Future<List<Field>> fields;
   late Future<List<FieldPlant>> plants;
+  int? selectedPlant = null;
 
   @override
   void initState() {
@@ -67,68 +68,65 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
 
     final markers = plants.map((plant) {
       return Marker(
-        width: 100.0,
-        height: 40.0,
-        point: LatLng(plant.geom!.coordinates[1], plant.geom!.coordinates[0]),
-        builder: (ctx) => MouseRegion(
-            cursor: SystemMouseCursors.click,
-            child: GestureDetector(
-              onTap: () {
-                Future.wait([
-                  DataFunctions.getSubfieldsFunction(context),
-                  DataFunctions.getRowsFunction(context),
-                  DataFunctions.getPlantsFunction(context)
-                ]).then((value) => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => GenericFormView(
-                        FemFormNames.MEASURE,
-                        -1,
-                        canEdit: true,
-                        initialData: Map<String, dynamic>.from({
-                          "plant": [plant.id!],
-                          "field": [selectionState.field!.id],
-                          "subfield": selectionState.subfield != null
-                              ? [selectionState.subfield!.id]
-                              : null,
-                        }),
+          width: 100.0,
+          height: 40.0,
+          point: LatLng(plant.geom!.coordinates[1], plant.geom!.coordinates[0]),
+          builder: (ctx) => MouseRegion(
+              cursor: SystemMouseCursors.click,
+              child: GestureDetector(
+                onTap: () {
+                  setState(() {
+                    if (selectedPlant == plant.id) {
+                      selectedPlant = null;
+                    } else {
+                      selectedPlant = plant.id;
+                    }
+                  });
+                },
+                child: Row(
+                  children: [
+                    Container(
+                      decoration: new BoxDecoration(
+                        color: selectedPlant == plant.id
+                            ? FemColors.mainDecorations
+                            : Colors.white,
+                        shape: BoxShape.circle,
                       ),
-                    )));
-              },
-              child: Row(
-                children: [
-                  Container(
-                    decoration: new BoxDecoration(
-                      color: Colors.white,
-                      shape: BoxShape.circle,
+                      width: 38,
+                      height: 38,
+                      child: plant.icon != null
+                          ? SvgPicture.asset(
+                              'assets/plant_icons/${plant.icon}',
+                              colorFilter: ColorFilter.mode(
+                                  selectedPlant == plant.id
+                                      ? FemColors.mainBackground
+                                      : FemColors.mainDecorations,
+                                  BlendMode.srcIn),
+                            )
+                          : Icon(
+                              MdiIcons.leaf,
+                              color: selectedPlant == plant.id
+                                  ? FemColors.mainBackground
+                                  : FemColors.mainDecorations,
+                            ),
                     ),
-                    width: 38,
-                    height: 38,
-                    child: plant.icon != null
-                        ? SvgPicture.asset(
-                            'assets/plant_icons/${plant.icon}',
-                            colorFilter: ColorFilter.mode(
-                                FemColors.mainDecorations, BlendMode.srcIn),
-                          )
-                        : Icon(
-                            MdiIcons.leaf,
-                            color: FemColors.mainDecorations,
-                          ),
-                  ),
-                  Container(
-                    height: 5,
-                  ),
-                  Text(
-                    plant.getLabel(),
-                    style: TextStyle(
-                      color: FemColors.mainDecorations,
-                      backgroundColor: Colors.white,
+                    Container(
+                      height: 5,
                     ),
-                  )
-                ],
-              ),
-            )),
-      );
+                    Text(
+                      plant.getLabel(),
+                      style: TextStyle(
+                        color: selectedPlant == plant.id
+                            ? FemColors.mainBackground
+                            : FemColors.mainDecorations,
+                        backgroundColor: selectedPlant == plant.id
+                            ? FemColors.mainDecorations
+                            : Colors.white,
+                      ),
+                    )
+                  ],
+                ),
+              )));
     }).toList();
 
     var fmap = SmashMapWidget();
@@ -143,7 +141,70 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
 
     return Padding(
       padding: const EdgeInsets.all(8.0),
-      child: Stack(children: [Center(child: fmap)]),
+      child: Stack(children: [
+        Center(
+            child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+              Expanded(
+                flex: 1,
+                child: Padding(
+                  padding: const EdgeInsets.only(right: 5.0),
+                  child: Container(
+                    decoration: BoxDecoration(
+                        borderRadius:
+                            const BorderRadius.all(Radius.circular(5)),
+                        border: Border.all(
+                            color: FemColors.mainDecorations, width: 2)),
+                    child: fmap,
+                  ),
+                ),
+              ),
+              Expanded(
+                flex: 1,
+                child: selectedPlant != null
+                    ? FutureBuilder(
+                        future: Future.wait([
+                          DataFunctions.getSubfieldsFunction(context),
+                          DataFunctions.getRowsFunction(context),
+                          DataFunctions.getPlantsFunction(context)
+                        ]),
+                        builder: (context, snapshot) {
+                          if (snapshot.hasError) {
+                            return SmashUI.errorWidget(
+                                snapshot.error.toString());
+                          } else if (snapshot.connectionState ==
+                                  ConnectionState.none ||
+                              snapshot.data == null) {
+                            return SmashCircularProgress(
+                                label:
+                                    AppLocalizations.of(context)!.loadingData);
+                          }
+
+                          return GenericFormView(
+                            FemFormNames.MEASURE,
+                            -1,
+                            canEdit: true,
+                            hideBackButton: true,
+                            initialData: Map<String, dynamic>.from({
+                              "plant": [selectedPlant],
+                              "field": [selectionState.field!.id],
+                              "subfield": selectionState.subfield != null
+                                  ? [selectionState.subfield!.id]
+                                  : null,
+                            }),
+                          );
+                        })
+                    : Center(
+                        child: SmashUI.titleText(
+                          AppLocalizations.of(context)!
+                              .clickOnTheLeafIconToSelectPlants,
+                        ),
+                      ),
+              ),
+            ]))
+      ]),
     );
   }
 

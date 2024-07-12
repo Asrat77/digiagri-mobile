@@ -17,6 +17,7 @@ class GenericFormView extends StatefulWidget {
   final bool doScaffold;
   final List<int> sequentialPlantList;
   final initialData;
+  final bool? hideBackButton;
 
   GenericFormView(this.dataTypeName, this.id,
       {Key? key,
@@ -25,7 +26,8 @@ class GenericFormView extends StatefulWidget {
       this.editMode = false,
       this.doScaffold = true,
       this.sequentialPlantList = const [],
-      this.initialData})
+      this.initialData,
+      this.hideBackButton})
       : super(key: key);
 
   @override
@@ -118,6 +120,7 @@ class _GenericFormViewState extends State<GenericFormView> {
       return Scaffold(
         key: _refreshKey,
         appBar: AppBar(
+          automaticallyImplyLeading: widget.hideBackButton == null,
           title: Padding(
             padding: const EdgeInsets.only(top: 5.0, bottom: 5.0),
             child: SmashUI.titleText(title,
