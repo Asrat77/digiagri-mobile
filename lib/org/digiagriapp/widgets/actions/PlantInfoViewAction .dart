@@ -13,6 +13,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 class PlantInfoViewAction extends AbstractToolbarAction {
   @override
@@ -79,11 +80,13 @@ class PlantInfoViewAction extends AbstractToolbarAction {
       return SmashUI.errorWidget("Unable to get plant data.");
     }
     // get all plants for the field
-
-    var plantgeom = plants[0].geom;
+    var myplant = plants[0];
+    var plantgeom = myplant.geom;
     final LatLng location =
         LatLng(plantgeom!.coordinates[1], plantgeom.coordinates[0]);
     final marker = Marker(
+        width: 100.0,
+        height: 40.0,
         point: location,
         builder: (ctx) {
           return ConstrainedBox(
@@ -99,11 +102,33 @@ class PlantInfoViewAction extends AbstractToolbarAction {
                                   FemFormNames.PLANTS, plant!.id!),
                             ));
                       },
-                      child: const Icon(
-                        Icons.circle,
-                        size: 10,
-                        color: Color.fromRGBO(255, 0, 0, 0.8),
-                      ))));
+                      child: Row(children: [
+                        Container(
+                            decoration: new BoxDecoration(
+                              color: Colors.white,
+                              shape: BoxShape.circle,
+                            ),
+                            width: 38,
+                            height: 38,
+                            child: myplant.icon != null
+                                ? SvgPicture.asset(
+                                    'assets/plant_icons/${myplant.icon}',
+                                    colorFilter: ColorFilter.mode(
+                                        FemColors.mainDecorations,
+                                        BlendMode.srcIn),
+                                  )
+                                : Icon(MdiIcons.leaf,
+                                    color: FemColors.mainDecorations)),
+                        Container(
+                          width: 5,
+                        ),
+                        Text(
+                          myplant.getLabel(),
+                          style: TextStyle(
+                              color: FemColors.mainDecorations,
+                              backgroundColor: FemColors.mainBackground),
+                        )
+                      ]))));
         });
     List<Marker> points = [marker];
 

@@ -98,7 +98,7 @@ class RowInfoViewAction extends AbstractToolbarAction {
     var backgroundMap = await FemMaps.getMapFromPreferences();
 
     bool? allPlants =
-        await GpPreferences().getBoolean(FemApi.APP_ALL_PLANTS, false);
+        await GpPreferences().getBoolean(FemApi.APP_SUBFIELD_PLANTS, false);
 
     var fmap = SmashMapWidget();
     fmap.setInitParameters(
@@ -122,8 +122,8 @@ class RowInfoViewAction extends AbstractToolbarAction {
         final LatLng location =
             LatLng(plantgeom!.coordinates[1], plantgeom.coordinates[0]);
         final marker = Marker(
-            width: 30.0,
-            height: 30.0,
+            width: 100.0,
+            height: 40.0,
             point: location,
             builder: (ctx) {
               return ConstrainedBox(
@@ -137,22 +137,33 @@ class RowInfoViewAction extends AbstractToolbarAction {
                             Navigator.push(context,
                                 MaterialPageRoute(builder: (context) => view));
                           },
-                          child: Container(
-                              decoration: new BoxDecoration(
-                                color: Colors.white,
-                                shape: BoxShape.circle,
-                              ),
-                              width: 38,
-                              height: 38,
-                              child: plant.icon != null
-                                  ? SvgPicture.asset(
-                                      'assets/plant_icons/${plant.icon}',
-                                      colorFilter: ColorFilter.mode(
-                                          FemColors.mainDecorations,
-                                          BlendMode.srcIn),
-                                    )
-                                  : Icon(MdiIcons.leaf,
-                                      color: FemColors.mainDecorations)))));
+                          child: Row(children: [
+                            Container(
+                                decoration: new BoxDecoration(
+                                  color: Colors.white,
+                                  shape: BoxShape.circle,
+                                ),
+                                width: 38,
+                                height: 38,
+                                child: plant.icon != null
+                                    ? SvgPicture.asset(
+                                        'assets/plant_icons/${plant.icon}',
+                                        colorFilter: ColorFilter.mode(
+                                            FemColors.mainDecorations,
+                                            BlendMode.srcIn),
+                                      )
+                                    : Icon(MdiIcons.leaf,
+                                        color: FemColors.mainDecorations)),
+                            Container(
+                              width: 5,
+                            ),
+                            Text(
+                              plant.getLabel(),
+                              style: TextStyle(
+                                  color: FemColors.mainDecorations,
+                                  backgroundColor: FemColors.mainBackground),
+                            )
+                          ]))));
             });
         points.add(marker);
       }
