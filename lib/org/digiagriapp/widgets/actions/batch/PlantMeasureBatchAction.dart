@@ -183,6 +183,7 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
                           }
 
                           return GenericFormView(
+                            key: Key(selectedPlant.toString()),
                             FemFormNames.MEASURE,
                             -1,
                             canEdit: true,
