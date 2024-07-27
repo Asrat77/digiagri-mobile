@@ -476,7 +476,7 @@ class DataFunctions {
     checkNull(dataMap, "year_type");
     convertToIntList(dataMap, "typee");
     convertToIntList(dataMap, "user");
-    convertToIntList(dataMap, "theories");
+    convertToIntList(dataMap, "thesis");
     convertToIntList(dataMap, "farm");
 
     Map<String, dynamic> errorMap = {};

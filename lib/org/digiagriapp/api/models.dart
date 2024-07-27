@@ -1002,7 +1002,7 @@ class Experiment extends SerializableObj<Experiment> {
   List<dynamic>? user;
   String? year_type;
   List<dynamic>? typee;
-  List<dynamic>? theories;
+  List<dynamic>? thesis;
 
   String getLabel() {
     String output = "${name} ${start_date}";
@@ -1020,7 +1020,7 @@ class Experiment extends SerializableObj<Experiment> {
     end_date = map["end_date"];
     user = map["user"] ?? [];
     year_type = map["year_type"];
-    theories = map["theories"] ?? [];
+    thesis = map["thesis"] ?? [];
     typee = map["typee"] ?? [];
     farmId = map["farm"];
 
@@ -1036,7 +1036,7 @@ class Experiment extends SerializableObj<Experiment> {
       "user": user,
       "typee": typee,
       "year_type": year_type,
-      "theories": theories,
+      "thesis": thesis,
       "farm": farmId,
     };
   }
