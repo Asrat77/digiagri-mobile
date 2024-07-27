@@ -45,8 +45,8 @@
   "clickOnTheLeafIconToSelectPlants": "Clicca sull'icona del foglio per selezionare piante",
   "reportPlantDeaths": "Segnala piante morte",
   "plantsSuccessfullyDeleted": "Piante eliminate con successo",
-  "addMultipleMeasurements": "Aggiungi misurazioni multiple",
-  "addMultipleObservations": "Aggiungi osservazioni multiple",
+  "addMultipleMeasurements": "Aggiungi misurazioni a più piante",
+  "addMultipleObservations": "Aggiungi osservazioni a più piante",
   "chooseYourBackgroundMaps": "Scegli le tue mappe di sfondo",
   "addCustomMap": "Aggiungi mappa personalizzata",
   "name": "Nome",
@@ -97,5 +97,8 @@
   "statistics": "Statistiche",
   "unableToLoadViewFor": "Impossibile caricare la vista per",
   "language": "Lingua",
-  "clickOnAFieldToOpenIt": "Clicca su un campo per vederne i dettagli"
+  "clickOnAFieldToOpenIt": "Clicca su un campo per vederne i dettagli",
+  "clickOnASubfieldToOpenIt": "Clicca su un appezzamento per vederne i dettagli",
+  "assignLabelPlant": "Assegna etichetta a pianta",
+  "addMultipleLabels": "Aggiungi etichette a più piante"
 }

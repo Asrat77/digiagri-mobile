@@ -97,5 +97,8 @@
   "statistics": "Statistics",
   "unableToLoadViewFor": "Unable to load view for",
   "language": "Language",
-  "clickOnAFieldToOpenIt": "Click on a field to view its details"
+  "clickOnAFieldToOpenIt": "Click on a field to view its details",
+  "clickOnASubfieldToOpenIt": "Click on a subfield to view its details",
+  "assignLabelPlant": "Assign label to plant",
+  "addMultipleLabels": "Add multiple labels"
 }

@@ -7,6 +7,7 @@ import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/toolbaractions.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/fields/PlantPage.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/fields/SubfieldPage.dart';
 import 'package:dart_jts/dart_jts.dart' as JTS;
 import 'package:flutter/material.dart';
 import 'package:flutter_map/plugin_api.dart';
@@ -15,6 +16,7 @@ import 'package:material_design_icons_flutter/material_design_icons_flutter.dart
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class FieldInfoViewAction extends AbstractToolbarAction {
   @override
@@ -92,11 +94,13 @@ class FieldInfoViewAction extends AbstractToolbarAction {
     List<SubField> subfields =
         await femApi.getSubfield(farm.id, field.id, error: errorMap);
     List<Polygon> subfield_polygons = [];
+    Map<String, List<List<List<double>>>> subfieldPolygonsMap = {};
     for (SubField subfield in subfields) {
       var subgeom = subfield.geom;
       if (subgeom != null) {
         List<List<List<double>>> coordinates = subgeom.coordinates;
         List<List<double>> polygonsList = coordinates[0];
+        subfieldPolygonsMap[subfield.id.toString()] = coordinates;
         var pointsList =
             polygonsList.map((coords) => LatLng(coords[1], coords[0])).toList();
         final poly = Polygon(
@@ -176,39 +180,39 @@ class FieldInfoViewAction extends AbstractToolbarAction {
                   child: MouseRegion(
                       cursor: SystemMouseCursors.click,
                       child: GestureDetector(
-                          onTap: () async {
-                            selectionState.onPlantSelection(plant);
-                            var view = await PlantPage();
-                            Navigator.push(context,
-                                MaterialPageRoute(builder: (context) => view));
-                          },
+                          // onTap: () async {
+                          //   selectionState.onPlantSelection(plant);
+                          //   var view = await PlantPage();
+                          //   Navigator.push(context,
+                          //       MaterialPageRoute(builder: (context) => view));
+                          // },
                           child: Row(children: [
-                            Container(
-                                decoration: new BoxDecoration(
-                                  color: Colors.white,
-                                  shape: BoxShape.circle,
-                                ),
-                                width: 38,
-                                height: 38,
-                                child: plant.icon != null
-                                    ? SvgPicture.asset(
-                                        'assets/plant_icons/${plant.icon}',
-                                        colorFilter: ColorFilter.mode(
-                                            FemColors.mainDecorations,
-                                            BlendMode.srcIn),
-                                      )
-                                    : Icon(MdiIcons.leaf,
-                                        color: FemColors.mainDecorations)),
-                            Container(
-                              width: 5,
+                        Container(
+                            decoration: new BoxDecoration(
+                              color: Colors.white,
+                              shape: BoxShape.circle,
                             ),
-                            Text(
-                              plant.getLabel(),
-                              style: TextStyle(
-                                  color: FemColors.mainDecorations,
-                                  backgroundColor: FemColors.mainBackground),
-                            )
-                          ]))));
+                            width: 38,
+                            height: 38,
+                            child: plant.icon != null
+                                ? SvgPicture.asset(
+                                    'assets/plant_icons/${plant.icon}',
+                                    colorFilter: ColorFilter.mode(
+                                        FemColors.mainDecorations,
+                                        BlendMode.srcIn),
+                                  )
+                                : Icon(MdiIcons.leaf,
+                                    color: FemColors.mainDecorations)),
+                        Container(
+                          width: 5,
+                        ),
+                        Text(
+                          plant.getLabel(),
+                          style: TextStyle(
+                              color: FemColors.mainDecorations,
+                              backgroundColor: FemColors.mainBackground),
+                        )
+                      ]))));
             });
         points.add(marker);
       }
@@ -216,11 +220,38 @@ class FieldInfoViewAction extends AbstractToolbarAction {
           MarkerLayer(key: ValueKey("FEM_PLANTS_LAYER"), markers: points));
     }
 
-    var map = Container(
-      decoration: BoxDecoration(
-          borderRadius: const BorderRadius.all(Radius.circular(5)),
-          border: Border.all(color: FemColors.mainDecorations, width: 2)),
-      child: fmap,
+    fmap.setTapHandlers(handleTap: (latLng, doublePoint) async {
+      var tappedFieldIds = subfieldPolygonsMap.entries.where(
+        (element) {
+          if (element.value.any((element) => polygonContains(
+              latLng, element.map((e) => LatLng(e[1], e[0])).toList()))) {
+            return true;
+          }
+          return false;
+        },
+      );
+
+      var tappedFields = subfields.where(
+        (element) => tappedFieldIds.any((e) => e.key == element.id.toString()),
+      );
+
+      if (tappedFields.isNotEmpty) {
+        FemSelectionState selectionState =
+            Provider.of<FemSelectionState>(context, listen: false);
+        selectionState.onSubFieldSelection(tappedFields.first);
+        await Navigator.push(
+            context, MaterialPageRoute(builder: (context) => SubfieldPage()));
+        selectionState.onSubFieldSelectionSilently(null);
+      }
+    });
+
+    var map = Column(
+      children: [
+        Container(
+            child:
+                Text(AppLocalizations.of(context)!.clickOnASubfieldToOpenIt)),
+        Expanded(child: fmap),
+      ],
     );
 
     String fieldview = field.name;
