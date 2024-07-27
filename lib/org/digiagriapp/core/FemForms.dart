@@ -26,7 +26,7 @@ class FemFormNames {
   static final OPERATION = "Operation";
   static final TREATMENT = "Treatment";
   static final IRRIGATION = "Irrigation";
-  static final EVIDENCES = "Evidence";
+  static final EXPERIMENT = "Experiment";
   static final OBSERVATION = "Observation";
   static final MEASURE = "Measure";
 }
@@ -49,7 +49,7 @@ Map FEM_ICONS = {
   FemFormNames.SUBFIELD: MdiIcons.landPlots,
   FemFormNames.OPERATION: MdiIcons.cog,
   FemFormNames.TREATMENT: MdiIcons.spray,
-  FemFormNames.EVIDENCES: MdiIcons.microscope,
+  FemFormNames.EXPERIMENT: MdiIcons.microscope,
   FemFormNames.OBSERVATION: MdiIcons.binoculars,
   FemFormNames.MEASURE: MdiIcons.rulerSquareCompass,
 };
@@ -72,7 +72,7 @@ Map FEM_TABNAMES = {
   FemFormNames.SUBFIELD: "Subfields",
   FemFormNames.OPERATION: "Operations",
   FemFormNames.TREATMENT: "Treatments",
-  FemFormNames.EVIDENCES: "Evidences",
+  FemFormNames.EXPERIMENT: "Experiments",
   FemFormNames.OBSERVATION: "Observations",
   FemFormNames.MEASURE: "Measures",
 };

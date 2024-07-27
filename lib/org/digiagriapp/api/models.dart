@@ -992,7 +992,7 @@ class Treatment extends SerializableObj<Treatment> {
   int get hashCode => id.hashCode;
 }
 
-class Evidence extends SerializableObj<Evidence> {
+class Experiment extends SerializableObj<Experiment> {
   int? id;
   String? name;
   String? description;
@@ -1013,7 +1013,7 @@ class Evidence extends SerializableObj<Evidence> {
   }
 
   @override
-  Evidence populateFromMap(map) {
+  Experiment populateFromMap(map) {
     id = map["id"];
     name = map["name"];
     start_date = map["start_date"];
@@ -1042,7 +1042,7 @@ class Evidence extends SerializableObj<Evidence> {
   }
 
   @override
-  bool operator ==(other) => other is Evidence && other.id == id;
+  bool operator ==(other) => other is Experiment && other.id == id;
 
   @override
   int get hashCode => id.hashCode;
