@@ -47,40 +47,6 @@ class MapViewAction extends AbstractToolbarAction {
     );
   }
 
-  bool polygonContains(LatLng point, List<LatLng> points) {
-    int intersectCount = 0;
-    for (int j = 0; j < points.length - 1; j++) {
-      LatLng vertex1 = points[j];
-      LatLng vertex2 = points[j + 1];
-
-      // Check if the point is within the y bounds of the edge
-      if ((vertex1.latitude > point.latitude) !=
-              (vertex2.latitude > point.latitude) &&
-          point.longitude <
-              (vertex2.longitude - vertex1.longitude) *
-                      (point.latitude - vertex1.latitude) /
-                      (vertex2.latitude - vertex1.latitude) +
-                  vertex1.longitude) {
-        intersectCount++;
-      }
-    }
-
-    // Check the last edge connecting the last and the first point
-    LatLng vertex1 = points.last;
-    LatLng vertex2 = points.first;
-    if ((vertex1.latitude > point.latitude) !=
-            (vertex2.latitude > point.latitude) &&
-        point.longitude <
-            (vertex2.longitude - vertex1.longitude) *
-                    (point.latitude - vertex1.latitude) /
-                    (vertex2.latitude - vertex1.latitude) +
-                vertex1.longitude) {
-      intersectCount++;
-    }
-
-    return intersectCount % 2 == 1;
-  }
-
   Future<Widget> getMaps(
       BuildContext context, FemProjectState projectState, int farmId) async {
     var femApi = projectState.getFemApi();
