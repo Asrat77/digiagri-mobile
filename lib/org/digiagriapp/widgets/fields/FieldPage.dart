@@ -62,8 +62,8 @@ class _FieldPageState extends State<FieldPage> {
 
     if (projectState.getToken() == null) {
       mainWidget = Center(
-        child: SmashUI.errorWidget(
-            "Please login to the server in the settings page to use the app."),
+        child: SmashUI.errorWidget(AppLocalizations.of(context)!
+            .pleaseLoginToTheServerInTheSettingsPageToUseTheApp),
       );
     } else {
       if (mainWidget == null) {

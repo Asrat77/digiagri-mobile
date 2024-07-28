@@ -15,6 +15,7 @@ import 'package:material_design_icons_flutter/material_design_icons_flutter.dart
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class SubFieldInfoViewAction extends AbstractToolbarAction {
   @override
@@ -39,7 +40,8 @@ class SubFieldInfoViewAction extends AbstractToolbarAction {
           return SmashUI.errorWidget(projectSnap.error.toString());
         } else if (projectSnap.connectionState == ConnectionState.none ||
             projectSnap.data == null) {
-          return SmashCircularProgress(label: "Loading data...");
+          return SmashCircularProgress(
+              label: AppLocalizations.of(context)!.loadingData);
         }
 
         Widget widget = projectSnap.data! as Widget;
@@ -58,7 +60,8 @@ class SubFieldInfoViewAction extends AbstractToolbarAction {
 
     var femApi = projectState.getFemApi();
     if (femApi == null) {
-      return SmashUI.errorWidget("Unable to connect to the server.");
+      return SmashUI.errorWidget(
+          AppLocalizations.of(context)!.unableToConnectToTheServer);
     }
 
     // widgets.add(Padding(
@@ -209,24 +212,43 @@ class SubFieldInfoViewAction extends AbstractToolbarAction {
       fieldview += " (${farm.name})";
     }
     var infoList = [
-      ["Parent Field", fieldview, MdiIcons.formatTitle],
-      ["Subfield name", subfield.name, MdiIcons.identifier],
-      if (subfield.managementName != null)
-        ["Management", subfield.managementName, MdiIcons.compost],
-      ["Area (m²)", subfield.area, MdiIcons.vectorSquare],
       [
-        "Position",
+        AppLocalizations.of(context)!.fieldName,
+        fieldview,
+        MdiIcons.formatTitle
+      ],
+      [
+        AppLocalizations.of(context)!.subfieldName,
+        subfield.name,
+        MdiIcons.identifier
+      ],
+      if (subfield.managementName != null)
+        [
+          AppLocalizations.of(context)!.management,
+          subfield.managementName,
+          MdiIcons.compost
+        ],
+      [
+        AppLocalizations.of(context)!.area,
+        subfield.area,
+        MdiIcons.vectorSquare
+      ],
+      [
+        AppLocalizations.of(context)!.position,
         "Lon: ${subfield.centroid!.coordinates[0].toStringAsFixed(7)}  Lat: ${subfield.centroid!.coordinates[1].toStringAsFixed(7)}",
         MdiIcons.crosshairsGps
       ],
     ];
+    if (subfield.activeMaterials != null &&
+        subfield.activeMaterials!.isNotEmpty) {
+      infoList.add([
+        AppLocalizations.of(context)!.activeMaterials,
+        subfield.activeMaterials!.join("\n"),
+        MdiIcons.sprout
+      ]);
+    }
     for (MapEntry entry in subfield.lastsMap.entries) {
-      String label = "";
-      if (entry.key.endsWith("_material")) {
-        label = "Active material";
-      } else {
-        label = entry.key.replaceAll("_", " ");
-      }
+      String label = entry.key.replaceAll("_", " ");
       infoList.add([label.toCapitalized(), entry.value, MdiIcons.information]);
     }
 
@@ -238,7 +260,11 @@ class SubFieldInfoViewAction extends AbstractToolbarAction {
       }
     }
     if (subfield.note != null)
-      infoList.add(["Note", subfield.note, MdiIcons.information]);
+      infoList.add([
+        AppLocalizations.of(context)!.note,
+        subfield.note,
+        MdiIcons.information
+      ]);
     var infoTiles = infoList
         .map((e) => ListTile(
               leading: Icon(e[2] as IconData,

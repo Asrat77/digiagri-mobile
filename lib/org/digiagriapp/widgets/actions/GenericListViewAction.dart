@@ -41,7 +41,8 @@ class GenericListViewAction extends AbstractToolbarAction {
             return SmashUI.errorWidget(projectSnap.error.toString());
           } else if (projectSnap.connectionState == ConnectionState.none ||
               projectSnap.data == null) {
-            return SmashCircularProgress(label: "Loading data...");
+            return SmashCircularProgress(
+                label: AppLocalizations.of(context)!.loadingData);
           }
 
           Widget widget = projectSnap.data! as Widget;
@@ -62,7 +63,8 @@ class GenericListViewAction extends AbstractToolbarAction {
   ) async {
     var dataFunction = DataFunctions.DATA_RETRIEVER_FUNCTION[_type];
     if (dataFunction == null) {
-      return SmashUI.errorWidget("No datafunction available for type: $_type.");
+      return SmashUI.errorWidget(
+          AppLocalizations.of(context)!.noDatafunctionAvailableForType + _type);
     }
 
     var dataObj = await dataFunction(context);

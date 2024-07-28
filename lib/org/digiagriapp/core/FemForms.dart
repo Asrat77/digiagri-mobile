@@ -8,6 +8,8 @@ import 'package:flutter/material.dart' hide Form;
 import 'package:geolocator/geolocator.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:smashlibs/smashlibs.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+
 
 /// The holder of form names, i.e. those that are sure
 /// to be found in the form API of the server to be
@@ -69,7 +71,7 @@ Map FEM_TABNAMES = {
   FemFormNames.MACHINERYS: "Machines",
   "Info": "Info",
   "Charts": "Charts",
-  FemFormNames.ROWS: "Rows",
+  FemFormNames.ROWS: AppLocalizations.of(context)!.rows,
   FemFormNames.MATERIAL: "Materials",
   FemFormNames.IRRIGATION: "Irrigations",
   FemFormNames.PLANTS: "Plants",

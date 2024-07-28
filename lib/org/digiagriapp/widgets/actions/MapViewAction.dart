@@ -36,7 +36,7 @@ class MapViewAction extends AbstractToolbarAction {
           return SmashUI.errorWidget(projectSnap.error.toString());
         } else if (projectSnap.connectionState == ConnectionState.none ||
             projectSnap.data == null) {
-          return SmashCircularProgress(label: "Loading data...");
+          return SmashCircularProgress(label: AppLocalizations.of(context)!.loadingData);
         }
 
         Widget map = projectSnap.data! as Widget;

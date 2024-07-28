@@ -15,6 +15,7 @@ import 'package:material_design_icons_flutter/material_design_icons_flutter.dart
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class RowInfoViewAction extends AbstractToolbarAction {
   @override
@@ -39,7 +40,8 @@ class RowInfoViewAction extends AbstractToolbarAction {
           return SmashUI.errorWidget(projectSnap.error.toString());
         } else if (projectSnap.connectionState == ConnectionState.none ||
             projectSnap.data == null) {
-          return SmashCircularProgress(label: "Loading data...");
+          return SmashCircularProgress(
+              label: AppLocalizations.of(context)!.loadingData);
         }
 
         Widget widget = projectSnap.data! as Widget;
@@ -58,7 +60,8 @@ class RowInfoViewAction extends AbstractToolbarAction {
 
     var femApi = projectState.getFemApi();
     if (femApi == null) {
-      return SmashUI.errorWidget("Unable to connect to the server.");
+      return SmashUI.errorWidget(
+          AppLocalizations.of(context)!.unableToConnectToTheServer);
     }
 
     // widgets.add(Padding(
@@ -73,7 +76,8 @@ class RowInfoViewAction extends AbstractToolbarAction {
     List<FieldRow> rows = await femApi.getRows(farm.id, field.id,
         subfieldId: subfield?.id, rowId: selectionState.row!.id);
     if (rows.length != 1 || rows[0].geom == null) {
-      return SmashUI.errorWidget("Unable to load row data.");
+      return SmashUI.errorWidget(
+          AppLocalizations.of(context)!.unabletoLoadData);
     }
     var row = rows[0];
 
@@ -184,19 +188,29 @@ class RowInfoViewAction extends AbstractToolbarAction {
       fieldview += " (${farm.name})";
     }
     var infoList = [
-      ["Parent Field", fieldview, MdiIcons.formatTitle],
+      [
+        AppLocalizations.of(context)!.fieldName,
+        fieldview,
+        MdiIcons.formatTitle
+      ],
       if (subfield != null)
-        ["Parent Subfield", subfield.name, MdiIcons.identifier],
-      ["Row name", row.name, MdiIcons.identifier],
-      ["Length (m)", row.length, MdiIcons.vectorLine],
+        [
+          AppLocalizations.of(context)!.subfieldName,
+          subfield.name,
+          MdiIcons.identifier
+        ],
+      [AppLocalizations.of(context)!.rowName, row.name, MdiIcons.identifier],
+      [AppLocalizations.of(context)!.length, row.length, MdiIcons.vectorLine],
     ];
+    if (row.activeMaterials != null && row.activeMaterials!.isNotEmpty) {
+      infoList.add([
+        AppLocalizations.of(context)!.activeMaterials,
+        row.activeMaterials!.join("\n"),
+        MdiIcons.sprout
+      ]);
+    }
     for (MapEntry entry in row.lastsMap.entries) {
-      String label = "";
-      if (entry.key.endsWith("_material")) {
-        label = "Active material";
-      } else {
-        label = entry.key.replaceAll("_", " ");
-      }
+      String label = entry.key.replaceAll("_", " ");
       infoList.add([label.toCapitalized(), entry.value, MdiIcons.information]);
     }
     for (MapEntry entry in row.statsMap.entries) {
@@ -207,7 +221,8 @@ class RowInfoViewAction extends AbstractToolbarAction {
       }
     }
     if (row.note != null)
-      infoList.add(["Note", row.note, MdiIcons.information]);
+      infoList.add(
+          [AppLocalizations.of(context)!.note, row.note, MdiIcons.information]);
     var infoTiles = infoList
         .map((e) => ListTile(
               leading: Icon(e[2] as IconData,
@@ -289,7 +304,7 @@ class RowInfoViewAction extends AbstractToolbarAction {
       child: Padding(
         padding: const EdgeInsets.all(8.0),
         child: FloatingActionButton(
-          tooltip: "Edit row.",
+          tooltip: AppLocalizations.of(context)!.editRow,
           onPressed: () async {
             await Navigator.push(
                 context,

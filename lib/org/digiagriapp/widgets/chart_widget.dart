@@ -76,7 +76,10 @@ class _ChartWidgetState extends State<ChartWidget> {
     if (daysMap.length == 1) {
       subtitle = "${daysMap.values.first}";
     } else {
-      subtitle = "from ${daysMap.values.first} to ${daysMap.values.last}";
+      subtitle = AppLocalizations.of(context)!.from +
+          daysMap.values.first +
+          AppLocalizations.of(context)!.to +
+          daysMap.values.last;
     }
 
     super.initState();

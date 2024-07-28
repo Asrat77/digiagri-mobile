@@ -41,7 +41,8 @@ class FieldInfoViewAction extends AbstractToolbarAction {
           return SmashUI.errorWidget(projectSnap.error.toString());
         } else if (projectSnap.connectionState == ConnectionState.none ||
             projectSnap.data == null) {
-          return SmashCircularProgress(label: "Loading data...");
+          return SmashCircularProgress(
+              label: AppLocalizations.of(context)!.loadingData);
         }
 
         Widget widget = projectSnap.data! as Widget;
@@ -63,7 +64,8 @@ class FieldInfoViewAction extends AbstractToolbarAction {
 
     var femApi = projectState.getFemApi();
     if (femApi == null) {
-      return SmashUI.errorWidget("Unable to connect to the server.");
+      return SmashUI.errorWidget(
+          AppLocalizations.of(context)!.unableToConnectToTheServer);
     }
 
     // widgets.add(Padding(
@@ -261,13 +263,22 @@ class FieldInfoViewAction extends AbstractToolbarAction {
       fieldview += " (${farm.name})";
     }
     var infoList = [
-      ["Field Name", fieldview, MdiIcons.formatTitle],
-      if (field.soilName != null) ["Soil", field.soilName, MdiIcons.terrain],
-      if (field.managementName != null)
-        ["Management", field.managementName, MdiIcons.compost],
-      ["Area (m²)", field.area, MdiIcons.vectorSquare],
       [
-        "Position",
+        AppLocalizations.of(context)!.fieldName,
+        fieldview,
+        MdiIcons.formatTitle
+      ],
+      if (field.soilName != null)
+        [AppLocalizations.of(context)!.soil, field.soilName, MdiIcons.terrain],
+      if (field.managementName != null)
+        [
+          AppLocalizations.of(context)!.management,
+          field.managementName,
+          MdiIcons.compost
+        ],
+      [AppLocalizations.of(context)!.area, field.area, MdiIcons.vectorSquare],
+      [
+        AppLocalizations.of(context)!.position,
         "Lon: ${field.centroid!.coordinates[0].toStringAsFixed(7)}  Lat: ${field.centroid!.coordinates[1].toStringAsFixed(7)}",
         MdiIcons.crosshairsGps
       ],
@@ -278,7 +289,7 @@ class FieldInfoViewAction extends AbstractToolbarAction {
     }
     if (field.activeMaterials != null && field.activeMaterials!.isNotEmpty) {
       infoList.add([
-        "Active materials",
+        AppLocalizations.of(context)!.activeMaterials,
         field.activeMaterials!.join("\n"),
         MdiIcons.sprout
       ]);
@@ -291,7 +302,11 @@ class FieldInfoViewAction extends AbstractToolbarAction {
       }
     }
     if (field.note != null)
-      infoList.add(["Note", field.note, MdiIcons.information]);
+      infoList.add([
+        AppLocalizations.of(context)!.note,
+        field.note,
+        MdiIcons.information
+      ]);
     // if (field.material.isNotEmpty) {
     //   if (field.material is String) {
     //     material = ListTile(
@@ -469,7 +484,7 @@ class FieldInfoViewAction extends AbstractToolbarAction {
       child: Padding(
         padding: const EdgeInsets.all(8.0),
         child: FloatingActionButton(
-          tooltip: "Edit field.",
+          tooltip: AppLocalizations.of(context)!.editField,
           onPressed: () async {
             await Navigator.push(
                 context,

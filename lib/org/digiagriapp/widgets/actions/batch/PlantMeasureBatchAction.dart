@@ -55,7 +55,8 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
       List<FieldPlant> plants) async {
     var femApi = projectState.getFemApi();
     if (femApi == null) {
-      return SmashUI.errorWidget("Unable to connect to the server.");
+      return SmashUI.errorWidget(
+          AppLocalizations.of(context)!.unableToConnectToTheServer);
     }
 
     FemSelectionState selectionState =
