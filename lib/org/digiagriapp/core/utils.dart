@@ -10,6 +10,7 @@ import 'package:DigiAgriApp/org/digiagriapp/widgets/about.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/batch/PlantDeathsBatchAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/batch/PlantMeasureBatchAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/batch/PlantObservationBatchAction.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/batch/PlantLabelBatchAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/settings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/plugin_api.dart';
@@ -265,6 +266,25 @@ class FemUI {
                     context,
                     MaterialPageRoute(
                         builder: (context) => PlantDeathsBatchAction()));
+              },
+            ),
+            ListTile(
+              leading: Icon(
+                MdiIcons.numeric,
+                color: c,
+                size: iconSize,
+              ),
+              title: SmashUI.normalText(
+                AppLocalizations.of(context)!.assignLabelPlant,
+                bold: true,
+                color: c,
+              ),
+              onTap: () async {
+                Navigator.of(context).pop();
+                await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (context) => PlantLabelBatchAction()));
               },
             ),
             Container(

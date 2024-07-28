@@ -27,6 +27,8 @@ class FemFormNames {
   static final TREATMENT = "Treatment";
   static final IRRIGATION = "Irrigation";
   static final EXPERIMENT = "Experiment";
+  static final THESIS = "Thesis";
+  static final THESISPLANT = "ThesisPlant";
   static final OBSERVATION = "Observation";
   static final MEASURE = "Measure";
 }
@@ -50,6 +52,8 @@ Map FEM_ICONS = {
   FemFormNames.OPERATION: MdiIcons.cog,
   FemFormNames.TREATMENT: MdiIcons.spray,
   FemFormNames.EXPERIMENT: MdiIcons.microscope,
+  FemFormNames.THESIS: MdiIcons.group,
+  FemFormNames.THESISPLANT: MdiIcons.numeric,
   FemFormNames.OBSERVATION: MdiIcons.binoculars,
   FemFormNames.MEASURE: MdiIcons.rulerSquareCompass,
 };
@@ -74,6 +78,8 @@ Map FEM_TABNAMES = {
   FemFormNames.TREATMENT: "Treatments",
   FemFormNames.EXPERIMENT: "Experiments",
   FemFormNames.OBSERVATION: "Observations",
+  FemFormNames.THESIS: "Thesis",
+  FemFormNames.THESISPLANT: "Thesis plant",
   FemFormNames.MEASURE: "Measures",
 };
 
