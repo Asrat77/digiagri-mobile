@@ -21,9 +21,10 @@ class DataFunctions {
     FemFormNames.OPERATION: getOperationsFunction,
     FemFormNames.TREATMENT: getTreatmentsFunction,
     FemFormNames.IRRIGATION: getIrrigationFunction,
-    FemFormNames.EVIDENCES: getEvidencesFunction,
+    FemFormNames.EXPERIMENT: getExperimentFunction,
     FemFormNames.OBSERVATION: getObservationsFunction,
     FemFormNames.MEASURE: getMeasuresFunction,
+    FemFormNames.THESISPLANT: getThesisPlantFunction,
   };
   static final DATA_CREATOR_FUNCTION = {
     FemFormNames.PLANTS: createPlantFunction,
@@ -35,9 +36,10 @@ class DataFunctions {
     FemFormNames.OPERATION: createOperationFunction,
     FemFormNames.TREATMENT: createTreatmentFunction,
     FemFormNames.IRRIGATION: createIrrigationtFunction,
-    FemFormNames.EVIDENCES: createEvidenceFunction,
+    FemFormNames.EXPERIMENT: createExperimentFunction,
     FemFormNames.OBSERVATION: createObservationFunction,
     FemFormNames.MEASURE: createMeasureFunction,
+    FemFormNames.THESISPLANT: createThesisPlantFunction,
   };
   static final DATA_UPLOAD_FUNCTION = {
     FemFormNames.PLANTS: uploadPlantFunction,
@@ -49,9 +51,10 @@ class DataFunctions {
     FemFormNames.OPERATION: uploadOperationFunction,
     FemFormNames.TREATMENT: uploadTreatmentFunction,
     FemFormNames.IRRIGATION: uploadIrrigationFunction,
-    FemFormNames.EVIDENCES: uploadEvidenceFunction,
+    FemFormNames.EXPERIMENT: uploadExperimentFunction,
     FemFormNames.OBSERVATION: uploadObservationFunction,
     FemFormNames.MEASURE: uploadMeasureFunction,
+    FemFormNames.THESISPLANT: uploadThesisPlantFunction,
   };
 
   static void setUrlSubstitutions(FemSelectionState selectionState) {
@@ -461,8 +464,8 @@ class DataFunctions {
     return null;
   }
 
-  static Future<String?> uploadEvidenceFunction(BuildContext context,
-      int evidenceId, Map<String, dynamic> dataMap) async {
+  static Future<String?> uploadExperimentFunction(BuildContext context,
+      int experimentId, Map<String, dynamic> dataMap) async {
     FemProjectState projectState =
         Provider.of<FemProjectState>(context, listen: false);
     FemSelectionState selectionState =
@@ -476,18 +479,55 @@ class DataFunctions {
     checkNull(dataMap, "year_type");
     convertToIntList(dataMap, "typee");
     convertToIntList(dataMap, "user");
-    convertToIntList(dataMap, "theories");
+    convertToIntList(dataMap, "thesis");
     convertToIntList(dataMap, "farm");
 
     Map<String, dynamic> errorMap = {};
-    if (evidenceId == -1) {
+    if (experimentId == -1) {
       // a new field is uploaded, remove the id, it will be server generated
       dataMap.remove('id');
 
-      await femApi.postEvidence(selectionState.farm.id, dataMap,
+      await femApi.postExperiment(selectionState.farm.id, dataMap,
           error: errorMap);
     } else {
-      await femApi.putEvidence(selectionState.farm.id, evidenceId, dataMap,
+      await femApi.putExperiment(selectionState.farm.id, experimentId, dataMap,
+          error: errorMap);
+    }
+    if (errorMap.isNotEmpty) {
+      return errorMap['error'] ?? "Field upload error";
+    }
+
+    return null;
+  }
+
+  static Future<String?> uploadThesisPlantFunction(BuildContext context,
+      int experimentId, Map<String, dynamic> dataMap) async {
+    FemProjectState projectState =
+        Provider.of<FemProjectState>(context, listen: false);
+    FemSelectionState selectionState =
+        Provider.of<FemSelectionState>(context, listen: false);
+
+    var femApi = projectState.getFemApi();
+    if (femApi == null) {
+      return AppLocalizations.of(context)!.unableToConnectToTheServer;
+    }
+
+    checkNull(dataMap, "block");
+    checkNull(dataMap, "start_date");
+    checkNull(dataMap, "end_date");
+    convertToIntList(dataMap, "plant");
+    convertToIntList(dataMap, "experiment");
+    convertToIntList(dataMap, "thesis");
+
+    Map<String, dynamic> errorMap = {};
+    if (experimentId == -1) {
+      // a new field is uploaded, remove the id, it will be server generated
+      dataMap.remove('id');
+
+      await femApi.postExperiment(selectionState.farm.id, dataMap,
+          error: errorMap);
+    } else {
+      await femApi.putExperiment(selectionState.farm.id, experimentId, dataMap,
           error: errorMap);
     }
     if (errorMap.isNotEmpty) {
@@ -627,9 +667,14 @@ class DataFunctions {
     return irri.toMap();
   }
 
-  static dynamic createEvidenceFunction() {
-    Evidence evi = Evidence();
+  static dynamic createExperimentFunction() {
+    Experiment evi = Experiment();
     return evi.toMap();
+  }
+
+  static dynamic createThesisPlantFunction() {
+    ThesisPlant tp = ThesisPlant();
+    return tp.toMap();
   }
 
   static dynamic createObservationFunction() {
@@ -926,8 +971,8 @@ class DataFunctions {
     }
   }
 
-  static Future<dynamic> getEvidencesFunction(BuildContext context,
-      [int? evidenceId]) async {
+  static Future<dynamic> getExperimentFunction(BuildContext context,
+      [int? experimentId]) async {
     FemProjectState projectState =
         Provider.of<FemProjectState>(context, listen: false);
     FemSelectionState selectionState =
@@ -939,18 +984,23 @@ class DataFunctions {
           AppLocalizations.of(context)!.unableToConnectToTheServer);
     }
 
-    List<Evidence> fields = await femApi.getEvidences(selectionState.farm.id,
-        evidenceId: evidenceId);
-    if (evidenceId != null && fields.length != 1) {
+    List<Experiment> experiments = await femApi.getExperiments(
+        selectionState.farm.id,
+        fieldId: selectionState.field?.id,
+        subfieldId: selectionState.subfield?.id,
+        rowId: selectionState.row?.id,
+        plantId: selectionState.plant?.id,
+        experimentId: experimentId);
+    if (experimentId != null && experiments.length != 1) {
       return SmashUI.errorWidget(
-          "${AppLocalizations.of(context)!.unableToRetrieveEvidenceOfId} ${evidenceId}");
+          "${AppLocalizations.of(context)!.unableToRetrieveEvidenceOfId} ${experimentId}");
     }
 
     setUrlSubstitutions(selectionState);
-    if (evidenceId != null) {
-      return fields[0];
+    if (experimentId != null) {
+      return experiments[0];
     } else {
-      return fields;
+      return experiments;
     }
   }
 
@@ -975,9 +1025,7 @@ class DataFunctions {
         observationId: observationId);
     if (observationId != null && observation.length != 1) {
       return SmashUI.errorWidget(
-          "${
-              AppLocalizations.of(context)!.unableToRetrieveObservationOfId
-          } ${observationId}");
+          "${AppLocalizations.of(context)!.unableToRetrieveObservationOfId} ${observationId}");
     }
 
     setUrlSubstitutions(selectionState);
@@ -998,8 +1046,7 @@ class DataFunctions {
     var femApi = projectState.getFemApi();
     if (femApi == null) {
       return SmashUI.errorWidget(
-          AppLocalizations.of(context)!.unableToConnectToTheServer
-      );
+          AppLocalizations.of(context)!.unableToConnectToTheServer);
     }
 
     List<Measure> measures = await femApi.getMeasure(
@@ -1010,9 +1057,7 @@ class DataFunctions {
         measureId: measureId);
     if (measureId != null && measures.length != 1) {
       return SmashUI.errorWidget(
-          "${
-              AppLocalizations.of(context)!.unableToRetrieveMeasureOfId
-          } ${measureId}");
+          "${AppLocalizations.of(context)!.unableToRetrieveMeasureOfId} ${measureId}");
     }
 
     setUrlSubstitutions(selectionState);
@@ -1020,6 +1065,39 @@ class DataFunctions {
       return measures[0];
     } else {
       return measures;
+    }
+  }
+
+  static Future<dynamic> getThesisPlantFunction(BuildContext context,
+      [int? thesisPlantId]) async {
+    FemProjectState projectState =
+        Provider.of<FemProjectState>(context, listen: false);
+    FemSelectionState selectionState =
+        Provider.of<FemSelectionState>(context, listen: false);
+
+    var femApi = projectState.getFemApi();
+    if (femApi == null) {
+      return SmashUI.errorWidget(
+          AppLocalizations.of(context)!.unableToConnectToTheServer);
+    }
+
+    List<ThesisPlant> thesisplant = await femApi.getThesisPlants(
+        selectionState.farm.id,
+        fieldId: selectionState.field?.id,
+        subfieldId: selectionState.subfield?.id,
+        rowId: selectionState.row?.id,
+        plantId: selectionState.plant?.id,
+        thesisplantId: thesisPlantId);
+    if (thesisPlantId != null && thesisplant.length != 1) {
+      return SmashUI.errorWidget(
+          "${AppLocalizations.of(context)!.unableToRetrieveObservationOfId} ${thesisPlantId}");
+    }
+
+    setUrlSubstitutions(selectionState);
+    if (thesisPlantId != null) {
+      return thesisplant[0];
+    } else {
+      return thesisplant;
     }
   }
 }

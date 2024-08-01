@@ -2,16 +2,14 @@ import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/FemForms.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
-import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/FieldChartsViewAction.dart';
-import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/FieldInfoViewAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/GenericListViewAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/PlantInfoViewAction%20.dart';
-import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/SubFieldInfoViewAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/toolbaractions.dart';
 import 'package:flutter/material.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 /// Page that shows the field data.
 ///
@@ -63,8 +61,8 @@ class _PlantPageState extends State<PlantPage> {
 
     if (projectState.getToken() == null) {
       mainWidget = Center(
-        child: SmashUI.errorWidget(
-            "Please login to the server in the settings page to use the app."),
+        child: SmashUI.errorWidget(AppLocalizations.of(context)!
+            .pleaseLoginToTheServerInTheSettingsPageToUseTheApp),
       );
     } else {
       if (mainWidget == null) {
@@ -104,7 +102,7 @@ class _PlantPageState extends State<PlantPage> {
                 onPressed: () {
                   currentAction!.addNewAction(context);
                 },
-                tooltip: 'Add new',
+                tooltip: AppLocalizations.of(context)!.addNew,
                 icon: Icon(MdiIcons.plus))
         ],
         leadingWidth: 100,

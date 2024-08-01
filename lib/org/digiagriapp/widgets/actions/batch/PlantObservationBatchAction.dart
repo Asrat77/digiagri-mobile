@@ -56,7 +56,8 @@ class PlantObservationBatchActionState
       List<FieldPlant> plants) async {
     var femApi = projectState.getFemApi();
     if (femApi == null) {
-      return SmashUI.errorWidget("Unable to connect to the server.");
+      return SmashUI.errorWidget(
+          AppLocalizations.of(context)!.unableToConnectToTheServer);
     }
 
     Field field = fields.firstWhere((f) => f.id == infield.id);
@@ -259,7 +260,8 @@ class PlantObservationBatchActionState
           future: Future.wait([fields, plants]),
           builder: (context, snapshot) {
             if (!snapshot.hasData) {
-              return SmashCircularProgress(label: "Loading data...");
+              return SmashCircularProgress(
+                  label: AppLocalizations.of(context)!.loadingData);
             }
 
             return FutureBuilder(
@@ -269,7 +271,8 @@ class PlantObservationBatchActionState
                 } else if (projectSnap.connectionState ==
                         ConnectionState.none ||
                     projectSnap.data == null) {
-                  return SmashCircularProgress(label: "Loading data...");
+                  return SmashCircularProgress(
+                      label: AppLocalizations.of(context)!.loadingData);
                 }
 
                 Widget widget = projectSnap.data! as Widget;

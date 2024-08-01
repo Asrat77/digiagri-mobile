@@ -992,7 +992,7 @@ class Treatment extends SerializableObj<Treatment> {
   int get hashCode => id.hashCode;
 }
 
-class Evidence extends SerializableObj<Evidence> {
+class Experiment extends SerializableObj<Experiment> {
   int? id;
   String? name;
   String? description;
@@ -1002,7 +1002,7 @@ class Evidence extends SerializableObj<Evidence> {
   List<dynamic>? user;
   String? year_type;
   List<dynamic>? typee;
-  List<dynamic>? theories;
+  List<dynamic>? thesis;
 
   String getLabel() {
     String output = "${name} ${start_date}";
@@ -1013,14 +1013,14 @@ class Evidence extends SerializableObj<Evidence> {
   }
 
   @override
-  Evidence populateFromMap(map) {
+  Experiment populateFromMap(map) {
     id = map["id"];
     name = map["name"];
     start_date = map["start_date"];
     end_date = map["end_date"];
     user = map["user"] ?? [];
     year_type = map["year_type"];
-    theories = map["theories"] ?? [];
+    thesis = map["thesis"] ?? [];
     typee = map["typee"] ?? [];
     farmId = map["farm"];
 
@@ -1036,13 +1036,117 @@ class Evidence extends SerializableObj<Evidence> {
       "user": user,
       "typee": typee,
       "year_type": year_type,
-      "theories": theories,
+      "thesis": thesis,
       "farm": farmId,
     };
   }
 
   @override
-  bool operator ==(other) => other is Evidence && other.id == id;
+  bool operator ==(other) => other is Experiment && other.id == id;
+
+  @override
+  int get hashCode => id.hashCode;
+}
+
+class Thesis extends SerializableObj<Thesis> {
+  int? id;
+  String? name;
+  String? description;
+  String? code;
+  List<dynamic>? farmId;
+  List<dynamic>? farm_name;
+
+  String getLabel() {
+    return name ?? "";
+  }
+
+  @override
+  Thesis populateFromMap(map) {
+    id = map["id"];
+    name = map["name"];
+    description = map["description"];
+    code = map["code"];
+    farmId = map["farm"];
+    farm_name = map["farm_name"];
+
+    return this;
+  }
+
+  @override
+  Map<String, dynamic> toMap() {
+    return {
+      "id": id,
+      "name": name,
+      "description": description,
+      "code": code,
+      "farm": farmId,
+      "farm_name": farm_name
+    };
+  }
+
+  @override
+  bool operator ==(other) => other is Thesis && other.id == id;
+
+  @override
+  int get hashCode => id.hashCode;
+}
+
+class ThesisPlant extends SerializableObj<ThesisPlant> {
+  int? id;
+  String? label;
+  String? start_date;
+  String? end_date;
+  int? plant;
+  String? plant_name;
+  int? thesis;
+  String? thesis_name;
+  int? experiment;
+  String? experiment_name;
+  int? block;
+  String? block_name;
+
+  String getLabel() {
+    return thesis_name! + " " + plant_name!;
+  }
+
+  @override
+  ThesisPlant populateFromMap(map) {
+    id = map["id"];
+    label = map["label"];
+    start_date = map["start_date"];
+    end_date = map["end_date"];
+    plant = map["plant"];
+    plant_name = map["plant_name"];
+    thesis = map["thesis"];
+    thesis_name = map["thesis_name"];
+    experiment = map["experiment"];
+    experiment_name = map["experiment_name"];
+    block = map["block"];
+    block_name = map["block_name"];
+
+    return this;
+  }
+
+  @override
+  Map<String, dynamic> toMap() {
+    return {
+      "id": id,
+      "label": label,
+      "start_date": start_date,
+      "end_date": end_date,
+      "plant": plant,
+      "plant_name": plant_name,
+      "thesis": thesis,
+      "thesis_name": thesis_name,
+      "experiment": experiment,
+      "experiment_name": experiment_name,
+      "block": block,
+      "block_name": block_name
+    };
+  }
+
+  @override
+  bool operator ==(other) => other is ThesisPlant && other.id == id;
 
   @override
   int get hashCode => id.hashCode;

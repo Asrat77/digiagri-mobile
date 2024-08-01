@@ -34,7 +34,8 @@ class FieldChartsViewAction extends AbstractToolbarAction {
           return SmashUI.errorWidget(projectSnap.error.toString());
         } else if (projectSnap.connectionState == ConnectionState.none ||
             projectSnap.data == null) {
-          return SmashCircularProgress(label: "Loading data...");
+          return SmashCircularProgress(
+              label: AppLocalizations.of(context)!.loadingData);
         }
 
         Widget widget = projectSnap.data! as Widget;
@@ -54,7 +55,8 @@ class FieldChartsViewAction extends AbstractToolbarAction {
 
     var femApi = projectState.getFemApi();
     if (femApi == null) {
-      return SmashUI.errorWidget("Unable to connect to the server.");
+      return SmashUI.errorWidget(
+          AppLocalizations.of(context)!.unableToConnectToTheServer);
     }
 
     int? chartDays = GpPreferences().getIntSync(FemApi.CHART_DAYS_NUMBER, 7);
@@ -144,7 +146,9 @@ class FieldChartsViewAction extends AbstractToolbarAction {
         ),
       );
     } else {
-      return Center(child: SmashUI.titleText(AppLocalizations.of(context)!.noDataAvailable));
+      return Center(
+          child:
+              SmashUI.titleText(AppLocalizations.of(context)!.noDataAvailable));
     }
   }
 }

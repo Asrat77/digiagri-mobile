@@ -33,7 +33,7 @@ class FieldImagesViewAction extends AbstractToolbarAction {
           return SmashUI.errorWidget(projectSnap.error.toString());
         } else if (projectSnap.connectionState == ConnectionState.none ||
             projectSnap.data == null) {
-          return SmashCircularProgress(label: "Loading data...");
+          return SmashCircularProgress(label: AppLocalizations.of(context)!.loadingData);
         }
 
         Widget widget = projectSnap.data! as Widget;
@@ -51,7 +51,7 @@ class FieldImagesViewAction extends AbstractToolbarAction {
       FemProjectState projectState, int farmId, Field field) async {
     var femApi = projectState.getFemApi();
     if (femApi == null) {
-      return SmashUI.errorWidget("Unable to connect to the server.");
+      return SmashUI.errorWidget(AppLocalizations.of(context)!.unableToConnectToTheServer);
     }
 
     Map<String, dynamic> errorMap = {};

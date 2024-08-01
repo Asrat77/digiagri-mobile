@@ -10,6 +10,7 @@ import 'package:DigiAgriApp/org/digiagriapp/widgets/about.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/batch/PlantDeathsBatchAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/batch/PlantMeasureBatchAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/batch/PlantObservationBatchAction.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/batch/PlantLabelBatchAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/settings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/plugin_api.dart';
@@ -17,6 +18,7 @@ import 'package:material_design_icons_flutter/material_design_icons_flutter.dart
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:latlong2/latlong.dart';
 
 const APP_NAME = "DigiAgriApp";
 
@@ -264,6 +266,25 @@ class FemUI {
                     context,
                     MaterialPageRoute(
                         builder: (context) => PlantDeathsBatchAction()));
+              },
+            ),
+            ListTile(
+              leading: Icon(
+                MdiIcons.numeric,
+                color: c,
+                size: iconSize,
+              ),
+              title: SmashUI.normalText(
+                AppLocalizations.of(context)!.assignLabelPlant,
+                bold: true,
+                color: c,
+              ),
+              onTap: () async {
+                Navigator.of(context).pop();
+                await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (context) => PlantLabelBatchAction()));
               },
             ),
             Container(
@@ -568,4 +589,39 @@ extension StringCasingExtension on String {
       .split(' ')
       .map((str) => str.toCapitalized())
       .join(' ');
+}
+
+//function to check if a point is in a polygon
+bool polygonContains(LatLng point, List<LatLng> points) {
+  int intersectCount = 0;
+  for (int j = 0; j < points.length - 1; j++) {
+    LatLng vertex1 = points[j];
+    LatLng vertex2 = points[j + 1];
+
+    // Check if the point is within the y bounds of the edge
+    if ((vertex1.latitude > point.latitude) !=
+            (vertex2.latitude > point.latitude) &&
+        point.longitude <
+            (vertex2.longitude - vertex1.longitude) *
+                    (point.latitude - vertex1.latitude) /
+                    (vertex2.latitude - vertex1.latitude) +
+                vertex1.longitude) {
+      intersectCount++;
+    }
+  }
+
+  // Check the last edge connecting the last and the first point
+  LatLng vertex1 = points.last;
+  LatLng vertex2 = points.first;
+  if ((vertex1.latitude > point.latitude) !=
+          (vertex2.latitude > point.latitude) &&
+      point.longitude <
+          (vertex2.longitude - vertex1.longitude) *
+                  (point.latitude - vertex1.latitude) /
+                  (vertex2.latitude - vertex1.latitude) +
+              vertex1.longitude) {
+    intersectCount++;
+  }
+
+  return intersectCount % 2 == 1;
 }

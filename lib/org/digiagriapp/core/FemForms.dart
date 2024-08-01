@@ -8,6 +8,7 @@ import 'package:flutter/material.dart' hide Form;
 import 'package:geolocator/geolocator.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:smashlibs/smashlibs.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 /// The holder of form names, i.e. those that are sure
 /// to be found in the form API of the server to be
@@ -26,7 +27,9 @@ class FemFormNames {
   static final OPERATION = "Operation";
   static final TREATMENT = "Treatment";
   static final IRRIGATION = "Irrigation";
-  static final EVIDENCES = "Evidence";
+  static final EXPERIMENT = "Experiment";
+  static final THESIS = "Thesis";
+  static final THESISPLANT = "ThesisPlant";
   static final OBSERVATION = "Observation";
   static final MEASURE = "Measure";
 }
@@ -49,7 +52,9 @@ Map FEM_ICONS = {
   FemFormNames.SUBFIELD: MdiIcons.landPlots,
   FemFormNames.OPERATION: MdiIcons.cog,
   FemFormNames.TREATMENT: MdiIcons.spray,
-  FemFormNames.EVIDENCES: MdiIcons.microscope,
+  FemFormNames.EXPERIMENT: MdiIcons.microscope,
+  FemFormNames.THESIS: MdiIcons.group,
+  FemFormNames.THESISPLANT: MdiIcons.numeric,
   FemFormNames.OBSERVATION: MdiIcons.binoculars,
   FemFormNames.MEASURE: MdiIcons.rulerSquareCompass,
 };
@@ -72,8 +77,10 @@ Map FEM_TABNAMES = {
   FemFormNames.SUBFIELD: "Subfields",
   FemFormNames.OPERATION: "Operations",
   FemFormNames.TREATMENT: "Treatments",
-  FemFormNames.EVIDENCES: "Evidences",
+  FemFormNames.EXPERIMENT: "Experiments",
   FemFormNames.OBSERVATION: "Observations",
+  FemFormNames.THESIS: "Thesis",
+  FemFormNames.THESISPLANT: "Thesis plant",
   FemFormNames.MEASURE: "Measures",
 };
 
