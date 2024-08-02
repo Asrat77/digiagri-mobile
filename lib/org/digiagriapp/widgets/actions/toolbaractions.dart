@@ -13,11 +13,11 @@ abstract class AbstractToolbarAction {
   bool canAddNew();
 
   /// Get the action representing wiget.
-  Widget getActionTitleWidget() {
+  Widget getActionTitleWidget(BuildContext context) {
     var name = getName();
     var icon = FEM_ICONS[name];
 
-    var uiName = FEM_TABNAMES[name];
+    var uiName = getFemTabNames(context)[name];
     if (icon != null) {
       return Tooltip(
         message: uiName,

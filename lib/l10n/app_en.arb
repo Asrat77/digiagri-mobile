@@ -134,5 +134,22 @@
   "from": "from",
   "to": "to",
   "row": "Row",
-  "rows": "Rows"
+  "sampling": "Sampling",
+  "images": "Images",
+  "machineries": "Machines",
+  "charts": "Charts",
+  "rows": "Rows",
+  "materials": "Materials",
+  "irrigations": "Irrigations",
+  "plants": "Plants",
+  "subfields": "Subfields",
+  "operations": "Operations",
+  "treatments": "Treatments",
+  "experiments": "Experiments",
+  "observations": "Observations",
+  "thesis": "Thesis",
+  "thesisPlant": "Thesis Plant",
+  "measures": "Measures",
+  "fieldsList": "Fields list",
+  "machines": "Machines"
 }

@@ -84,7 +84,7 @@ class _RowPageState extends State<RowPage> {
     for (var action in actionsList) {
       bottomBarActionWidgets.add(TextButton(
         //style:s SmashUI.defaultFlatButtonStyle(color: FemColors.mainBackground),
-        child: action.getActionTitleWidget(),
+        child: action.getActionTitleWidget(context),
         onPressed: () async {
           mainWidget = action.getViewWidget(context);
           currentAction = action;

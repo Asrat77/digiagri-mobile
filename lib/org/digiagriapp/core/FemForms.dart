@@ -62,27 +62,29 @@ Map FEM_ICONS = {
 /// a map keeping reference between form name and tab name
 ///
 /// TODO update them as they are created
-Map FEM_TABNAMES = {
-  FemFormNames.FIELDS: "Fields list",
-  "Map View": "Map View",
-  "Sampling": "Sampling",
-  "Images": "Images",
-  FemFormNames.MACHINERYS: "Machines",
-  "Info": "Info",
-  "Charts": "Charts",
-  FemFormNames.ROWS: "Rows",
-  FemFormNames.MATERIAL: "Materials",
-  FemFormNames.IRRIGATION: "Irrigations",
-  FemFormNames.PLANTS: "Plants",
-  FemFormNames.SUBFIELD: "Subfields",
-  FemFormNames.OPERATION: "Operations",
-  FemFormNames.TREATMENT: "Treatments",
-  FemFormNames.EXPERIMENT: "Experiments",
-  FemFormNames.OBSERVATION: "Observations",
-  FemFormNames.THESIS: "Thesis",
-  FemFormNames.THESISPLANT: "Thesis plant",
-  FemFormNames.MEASURE: "Measures",
-};
+Map getFemTabNames(BuildContext context) {
+  return {
+    FemFormNames.FIELDS: AppLocalizations.of(context)!.fieldsList,
+    "Map View": AppLocalizations.of(context)!.mapView,
+    "Sampling": AppLocalizations.of(context)!.sampling,
+    "Images": AppLocalizations.of(context)!.images,
+    FemFormNames.MACHINERYS: AppLocalizations.of(context)!.machines,
+    "Info": AppLocalizations.of(context)!.info,
+    "Charts": AppLocalizations.of(context)!.charts,
+    FemFormNames.ROWS: AppLocalizations.of(context)!.rows,
+    FemFormNames.MATERIAL: AppLocalizations.of(context)!.materials,
+    FemFormNames.IRRIGATION: AppLocalizations.of(context)!.irrigations,
+    FemFormNames.PLANTS: AppLocalizations.of(context)!.plants,
+    FemFormNames.SUBFIELD: AppLocalizations.of(context)!.subfields,
+    FemFormNames.OPERATION: AppLocalizations.of(context)!.operations,
+    FemFormNames.TREATMENT: AppLocalizations.of(context)!.treatments,
+    FemFormNames.EXPERIMENT: AppLocalizations.of(context)!.experiments,
+    FemFormNames.OBSERVATION: AppLocalizations.of(context)!.observations,
+    FemFormNames.THESIS: AppLocalizations.of(context)!.thesis,
+    FemFormNames.THESISPLANT: AppLocalizations.of(context)!.thesisPlant,
+    FemFormNames.MEASURE: AppLocalizations.of(context)!.measures,
+  };
+}
 
 class FemForm {
   String _name;

@@ -79,7 +79,7 @@ class _PlantPageState extends State<PlantPage> {
     for (var action in actionsList) {
       bottomBarActionWidgets.add(TextButton(
         //style:SmashUI.defaultFlatButtonStyle(color: FemColors.mainBackground),
-        child: action.getActionTitleWidget(),
+        child: action.getActionTitleWidget(context),
         onPressed: () async {
           mainWidget = action.getViewWidget(context);
           currentAction = action;
