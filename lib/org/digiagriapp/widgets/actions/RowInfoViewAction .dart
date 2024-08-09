@@ -59,6 +59,7 @@ class RowInfoViewAction extends AbstractToolbarAction {
     var _isLandscape = ScreenUtilities.isLandscape(context);
 
     var femApi = projectState.getFemApi();
+    int n_material = 1;
     if (femApi == null) {
       return SmashUI.errorWidget(
           AppLocalizations.of(context)!.unableToConnectToTheServer);
@@ -203,6 +204,7 @@ class RowInfoViewAction extends AbstractToolbarAction {
       [AppLocalizations.of(context)!.length, row.length, MdiIcons.vectorLine],
     ];
     if (row.activeMaterials != null && row.activeMaterials!.isNotEmpty) {
+      n_material = field.activeMaterials!.length;
       infoList.add([
         AppLocalizations.of(context)!.activeMaterials,
         row.activeMaterials!.join("\n"),
@@ -224,12 +226,20 @@ class RowInfoViewAction extends AbstractToolbarAction {
       infoList.add(
           [AppLocalizations.of(context)!.note, row.note, MdiIcons.information]);
     var infoTiles = infoList
-        .map((e) => ListTile(
-              leading: Icon(e[2] as IconData,
-                  size: 50, color: FemColors.mainDecorations),
-              title: FemUI.getListTileTitle(e[0] as String),
-              subtitle: FemUI.getListTileText(e[1].toString()),
-            ))
+        .map((e) => e[0] == "Active materials"
+            ? ListTile(
+                leading: Icon(e[2] as IconData,
+                    size: 50, color: FemColors.mainDecorations),
+                title: FemUI.getListTileTitle(e[0] as String),
+                subtitle:
+                    FemUI.getListTileText(e[1].toString(), nlines: n_material),
+              )
+            : ListTile(
+                leading: Icon(e[2] as IconData,
+                    size: 50, color: FemColors.mainDecorations),
+                title: FemUI.getListTileTitle(e[0] as String),
+                subtitle: FemUI.getListTileText(e[1].toString()),
+              ))
         .toList();
 
     var infoCard = Container(
