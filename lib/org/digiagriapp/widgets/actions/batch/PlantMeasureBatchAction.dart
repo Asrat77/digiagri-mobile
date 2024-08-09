@@ -26,6 +26,7 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
   late Future<List<Field>> fields;
   late Future<List<FieldPlant>> plants;
   int? selectedPlant = null;
+  int? selectedRow = null;
 
   @override
   void initState() {
@@ -79,8 +80,10 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
                   setState(() {
                     if (selectedPlant == plant.id) {
                       selectedPlant = null;
+                      selectedRow = null;
                     } else {
                       selectedPlant = plant.id;
+                      selectedRow = plant.parentRowName;
                     }
                   });
                 },
@@ -191,6 +194,7 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
                             hideBackButton: true,
                             initialData: Map<String, dynamic>.from({
                               "plant": [selectedPlant],
+                              "row": [selectedRow],
                               "field": [selectionState.field!.id],
                               "subfield": selectionState.subfield != null
                                   ? [selectionState.subfield!.id]
