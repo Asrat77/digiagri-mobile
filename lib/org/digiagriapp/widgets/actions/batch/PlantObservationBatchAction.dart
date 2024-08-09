@@ -191,7 +191,7 @@ class PlantObservationBatchActionState
                                     children: [
                                       ListTile(
                                         title: Text(
-                                            "${plants.firstWhere((p) => p.id == plantId).getLabel()} (${plants.firstWhere((p) => p.id == plantId).id!})"),
+                                            "${plants.firstWhere((p) => p.id == plantId).getLabel()} (${plants.firstWhere((p) => p.id == plantId).id!})\n ${plants.firstWhere((p) => p.id == plantId).activeMaterials!}"),
                                         trailing: IconButton(
                                           onPressed: () {
                                             setState(() {
