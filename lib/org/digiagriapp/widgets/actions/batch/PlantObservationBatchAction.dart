@@ -13,6 +13,7 @@ import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:win32/win32.dart';
 
 class PlantObservationBatchAction extends StatefulWidget {
   const PlantObservationBatchAction({Key? key}) : super(key: key);
@@ -25,6 +26,7 @@ class PlantObservationBatchAction extends StatefulWidget {
 class PlantObservationBatchActionState
     extends State<PlantObservationBatchAction> {
   List<int> selectedPlants = [];
+  List<int> selectedRows = [];
   late Future<List<Field>> fields;
   late Future<List<FieldPlant>> plants;
 
@@ -79,6 +81,13 @@ class PlantObservationBatchActionState
                     selectedPlants.remove(plant.id);
                   } else {
                     selectedPlants.add(plant.id!);
+                  }
+                  if (plant.parentRowName != null) {
+                    if (selectedRows.contains(plant.parentRowName)) {
+                      selectedRows.remove(plant.parentRowName);
+                    } else {
+                      selectedRows.add(plant.parentRowName!);
+                    }
                   }
                 });
               },
@@ -182,7 +191,7 @@ class PlantObservationBatchActionState
                                     children: [
                                       ListTile(
                                         title: Text(
-                                            "${plants.firstWhere((p) => p.id == plantId).getLabel()} (${plants.firstWhere((p) => p.id == plantId).id!})"),
+                                            "${plants.firstWhere((p) => p.id == plantId).getLabel()} (${plants.firstWhere((p) => p.id == plantId).id!})\n ${plants.firstWhere((p) => p.id == plantId).activeMaterials!}"),
                                         trailing: IconButton(
                                           onPressed: () {
                                             setState(() {
@@ -246,6 +255,7 @@ class PlantObservationBatchActionState
                                 canEdit: true,
                                 initialData: Map<String, dynamic>.from({
                                   "plant": selectedPlants,
+                                  "row": selectedRows,
                                   "field": [selectionState.field!.id],
                                   "subfield": [selectionState.subfield?.id],
                                 }),
