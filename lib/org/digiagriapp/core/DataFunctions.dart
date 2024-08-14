@@ -501,7 +501,7 @@ class DataFunctions {
   }
 
   static Future<String?> uploadThesisPlantFunction(BuildContext context,
-      int experimentId, Map<String, dynamic> dataMap) async {
+      int thesisPlantId, Map<String, dynamic> dataMap) async {
     FemProjectState projectState =
         Provider.of<FemProjectState>(context, listen: false);
     FemSelectionState selectionState =
@@ -520,14 +520,15 @@ class DataFunctions {
     convertToIntList(dataMap, "thesis");
 
     Map<String, dynamic> errorMap = {};
-    if (experimentId == -1) {
+    if (thesisPlantId == -1) {
       // a new field is uploaded, remove the id, it will be server generated
       dataMap.remove('id');
 
-      await femApi.postExperiment(selectionState.farm.id, dataMap,
+      await femApi.postTheoryPlant(selectionState.farm.id, dataMap,
           error: errorMap);
     } else {
-      await femApi.putExperiment(selectionState.farm.id, experimentId, dataMap,
+      await femApi.putTheoryPlant(
+          selectionState.farm.id, thesisPlantId, dataMap,
           error: errorMap);
     }
     if (errorMap.isNotEmpty) {
