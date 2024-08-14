@@ -198,6 +198,35 @@ class SubFieldInfoViewAction extends AbstractToolbarAction {
       }
       fmap.addPostLayer(
           MarkerLayer(key: ValueKey("FEM_PLANTS_LAYER"), markers: points));
+      errorMap = {};
+      List<FieldPole> poles = await femApi.getPoles(farm.id,
+          fieldId: field.id, subfieldId: subfield.id, error: errorMap);
+      List<Marker> pole_points = [];
+      for (FieldPole pole in poles) {
+        var polegeom = pole.geom;
+        final LatLng location =
+            LatLng(polegeom!.coordinates[1], polegeom.coordinates[0]);
+        final marker = Marker(
+            width: 100.0,
+            height: 40.0,
+            point: location,
+            builder: (ctx) {
+              return ConstrainedBox(
+                constraints: BoxConstraints.tight(const Size(1, 1)),
+                child: Container(
+                    // decoration: new BoxDecoration(
+                    //   color: Colors.white,
+                    //   shape: BoxShape.circle,
+                    // ),
+                    width: 50,
+                    height: 50,
+                    child: Icon(MdiIcons.minusThick, color: Colors.grey)),
+              );
+            });
+        pole_points.add(marker);
+      }
+      fmap.addPostLayer(
+          MarkerLayer(key: ValueKey("FEM_POLES_LAYER"), markers: pole_points));
     }
 
     var map = Container(
@@ -223,6 +252,7 @@ class SubFieldInfoViewAction extends AbstractToolbarAction {
         subfield.name,
         MdiIcons.identifier
       ],
+      ["ID", subfield.id, MdiIcons.formatTitle],
       if (subfield.managementName != null)
         [
           AppLocalizations.of(context)!.management,

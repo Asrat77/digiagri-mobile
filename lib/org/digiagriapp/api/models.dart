@@ -1293,3 +1293,65 @@ class Measure extends SerializableObj<Measure> {
   @override
   int get hashCode => id.hashCode;
 }
+
+class FieldPole extends SerializableObj<FieldPole> {
+  int? id;
+  String? type;
+  String? type_name;
+  int? parentRowName;
+  int? parentSubFieldName;
+  int? parentFieldName;
+  int? parentFarmName;
+  GeoJSONPoint? geom;
+  String? note;
+
+  @override
+  FieldPole populateFromMap(map) {
+    var id = map["id"];
+    if (id != null) {
+      this.id = id;
+      parentFarmName = map["farm"];
+      parentFieldName = map["field"] ?? null;
+      parentSubFieldName = map["subfield"] ?? null;
+      parentRowName = map["row"] ?? null;
+      type = map["typee"] ?? null;
+      type_name = map["typee_name"] ?? null;
+      note = map["note"] ?? null;
+      var geomMap = map["geom"];
+      if (geomMap != null) {
+        geom = GeoJSONPoint.fromMap(geomMap);
+      }
+    } else {
+      throw ArgumentError("A Pole needs a unique id.");
+    }
+    return this;
+  }
+
+  String getLabel() {
+    String output = "Pole";
+    if (type_name != null) {
+      output = output + " ${type_name}";
+    }
+    return output;
+  }
+
+  @override
+  Map<String, dynamic> toMap() {
+    return {
+      "id": id,
+      "typee": type,
+      "field": parentFieldName,
+      "subfield": parentSubFieldName,
+      "row": parentRowName,
+      "farm": parentFarmName,
+      "note": note,
+      "geom": geom?.toJSON(),
+    };
+  }
+
+  @override
+  bool operator ==(other) => other is FieldPole && other.id == id;
+
+  @override
+  int get hashCode => id.hashCode;
+}

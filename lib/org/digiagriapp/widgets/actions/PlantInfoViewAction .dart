@@ -192,9 +192,10 @@ class PlantInfoViewAction extends AbstractToolbarAction {
             plant.labelname,
             MdiIcons.identifier
           ],
+      ["ID", plant!.id, MdiIcons.formatTitle],
     ];
-    if (plant?.activeMaterials != null) {
-      if (plant!.activeMaterials!.isNotEmpty) {
+    if (plant.activeMaterials != null) {
+      if (plant.activeMaterials!.isNotEmpty) {
         n_material = field.activeMaterials!.length;
         infoList.add([
           AppLocalizations.of(context)!.activeMaterials,
