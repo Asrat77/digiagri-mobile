@@ -18,8 +18,8 @@ class FieldChartsViewAction extends AbstractToolbarAction {
   }
 
   @override
-  String getName() {
-    return "Charts";
+  String getName(BuildContext context) {
+    return AppLocalizations.of(context)!.charts;
   }
 
   @override

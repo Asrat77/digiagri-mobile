@@ -9,8 +9,10 @@ import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class FieldIrrigationsViewAction extends AbstractToolbarAction {
   @override
-  String getName() {
-    return "Irrigations";
+  String getName(
+    BuildContext context,
+  ) {
+    return AppLocalizations.of(context)!.irrigations;
   }
 
   @override

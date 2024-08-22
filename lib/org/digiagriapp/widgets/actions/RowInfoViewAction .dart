@@ -19,8 +19,10 @@ import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class RowInfoViewAction extends AbstractToolbarAction {
   @override
-  String getName() {
-    return "Info";
+  String getName(
+    BuildContext context,
+  ) {
+    return AppLocalizations.of(context)!.row;
   }
 
   @override

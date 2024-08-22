@@ -1,14 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
-import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
-import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:flutter/material.dart' hide Form;
-import 'package:geolocator/geolocator.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:smashlibs/smashlibs.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 /// The holder of form names, i.e. those that are sure
 /// to be found in the form API of the server to be

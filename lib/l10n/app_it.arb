@@ -151,5 +151,7 @@
   "thesisPlant": "Etichetta per pianta",
   "measures": "Misure",
   "fieldsList": "Lista campi",
-  "machines": "Macchinari"
+  "machines": "Macchinari",
+  "map": "Mappa",
+  "plant": "Pianta"
 }

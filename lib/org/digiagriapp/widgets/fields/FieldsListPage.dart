@@ -98,7 +98,7 @@ class _FieldsListPageState extends State<FieldsListPage> {
         ),
         title: Padding(
           padding: const EdgeInsets.only(top: 5.0, bottom: 5.0),
-          child: SmashUI.titleText(currentAction!.getName(),
+          child: SmashUI.titleText(currentAction!.getName(context),
               bold: true, color: FemColors.mainBackground),
         ),
         actions: [

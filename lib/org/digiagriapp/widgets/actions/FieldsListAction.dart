@@ -15,7 +15,9 @@ import 'package:smashlibs/smashlibs.dart';
 
 class FieldsListAction extends AbstractToolbarAction {
   @override
-  String getName() {
+  String getName(
+    BuildContext context,
+  ) {
     return FemFormNames.FIELDS;
   }
 

@@ -14,8 +14,10 @@ import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class MapViewAction extends AbstractToolbarAction {
   @override
-  String getName() {
-    return "Map View";
+  String getName(
+    BuildContext context,
+  ) {
+    return AppLocalizations.of(context)!.map;
   }
 
   @override
@@ -36,7 +38,8 @@ class MapViewAction extends AbstractToolbarAction {
           return SmashUI.errorWidget(projectSnap.error.toString());
         } else if (projectSnap.connectionState == ConnectionState.none ||
             projectSnap.data == null) {
-          return SmashCircularProgress(label: AppLocalizations.of(context)!.loadingData);
+          return SmashCircularProgress(
+              label: AppLocalizations.of(context)!.loadingData);
         }
 
         Widget map = projectSnap.data! as Widget;
