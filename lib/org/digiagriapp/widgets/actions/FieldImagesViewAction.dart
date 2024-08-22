@@ -12,8 +12,10 @@ import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class FieldImagesViewAction extends AbstractToolbarAction {
   @override
-  String getName() {
-    return "Images";
+  String getName(
+    BuildContext context,
+  ) {
+    return AppLocalizations.of(context)!.images;
   }
 
   @override
@@ -33,7 +35,8 @@ class FieldImagesViewAction extends AbstractToolbarAction {
           return SmashUI.errorWidget(projectSnap.error.toString());
         } else if (projectSnap.connectionState == ConnectionState.none ||
             projectSnap.data == null) {
-          return SmashCircularProgress(label: AppLocalizations.of(context)!.loadingData);
+          return SmashCircularProgress(
+              label: AppLocalizations.of(context)!.loadingData);
         }
 
         Widget widget = projectSnap.data! as Widget;
@@ -51,7 +54,8 @@ class FieldImagesViewAction extends AbstractToolbarAction {
       FemProjectState projectState, int farmId, Field field) async {
     var femApi = projectState.getFemApi();
     if (femApi == null) {
-      return SmashUI.errorWidget(AppLocalizations.of(context)!.unableToConnectToTheServer);
+      return SmashUI.errorWidget(
+          AppLocalizations.of(context)!.unableToConnectToTheServer);
     }
 
     Map<String, dynamic> errorMap = {};

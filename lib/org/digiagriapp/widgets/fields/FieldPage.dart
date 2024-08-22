@@ -94,8 +94,12 @@ class _FieldPageState extends State<FieldPage> {
       appBar: AppBar(
         title: Padding(
           padding: const EdgeInsets.only(top: 5.0, bottom: 5.0),
-          child: SmashUI.titleText("${currentAction!.getName()}",
-              bold: true, color: FemColors.mainBackground),
+          child: SmashUI.titleText(
+              "${currentAction!.getName(
+                context,
+              )}",
+              bold: true,
+              color: FemColors.mainBackground),
         ),
         actions: [
           Row(

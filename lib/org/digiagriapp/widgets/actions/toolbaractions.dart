@@ -7,14 +7,14 @@ import 'package:provider/provider.dart';
 
 abstract class AbstractToolbarAction {
   /// Get the name of the action
-  String getName();
+  String getName(BuildContext context);
 
   /// signals if the current action needs an add button on top.
   bool canAddNew();
 
   /// Get the action representing wiget.
   Widget getActionTitleWidget(BuildContext context) {
-    var name = getName();
+    var name = getName(context);
     var icon = FEM_ICONS[name];
 
     var uiName = getFemTabNames(context)[name];
@@ -40,7 +40,8 @@ abstract class AbstractToolbarAction {
     await Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (context) => GenericFormView(getName(), -1, canEdit: true),
+          builder: (context) =>
+              GenericFormView(getName(context), -1, canEdit: true),
         ));
     GenericReloader provider =
         Provider.of<GenericReloader>(context, listen: false);

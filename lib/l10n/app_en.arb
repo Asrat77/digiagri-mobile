@@ -151,5 +151,7 @@
   "thesisPlant": "Thesis Plant",
   "measures": "Measures",
   "fieldsList": "Fields list",
-  "machines": "Machines"
+  "machines": "Machines",
+  "map": "Map",
+  "plant": "Plant"
 }

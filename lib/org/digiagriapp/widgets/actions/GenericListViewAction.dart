@@ -23,7 +23,9 @@ class GenericListViewAction extends AbstractToolbarAction {
   );
 
   @override
-  String getName() {
+  String getName(
+    BuildContext context,
+  ) {
     return _type;
   }
 

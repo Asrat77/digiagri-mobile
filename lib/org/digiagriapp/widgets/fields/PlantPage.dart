@@ -88,12 +88,12 @@ class _PlantPageState extends State<PlantPage> {
       ));
       bottomBarActionWidgets.add(SizedBox(width: inset, child: Container()));
     }
-    final scrollController = ScrollController();
+
     return Scaffold(
       appBar: AppBar(
         title: Padding(
           padding: const EdgeInsets.only(top: 5.0, bottom: 5.0),
-          child: SmashUI.titleText("${currentAction!.getName()}",
+          child: SmashUI.titleText("${currentAction!.getName(context)}",
               bold: true, color: FemColors.mainBackground),
         ),
         actions: [
