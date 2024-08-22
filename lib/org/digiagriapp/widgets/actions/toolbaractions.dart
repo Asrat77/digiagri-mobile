@@ -8,16 +8,17 @@ import 'package:provider/provider.dart';
 abstract class AbstractToolbarAction {
   /// Get the name of the action
   String getName(BuildContext context);
+  String getFemTabName();
 
   /// signals if the current action needs an add button on top.
   bool canAddNew();
 
   /// Get the action representing wiget.
   Widget getActionTitleWidget(BuildContext context) {
-    var name = getName(context);
-    var icon = FEM_ICONS[name];
+    var femTabName = getFemTabName();
+    var icon = FEM_ICONS[femTabName];
 
-    var uiName = getFemTabNames(context)[name];
+    var uiName = getFemTabNames(context)[femTabName];
     if (icon != null) {
       return Tooltip(
         message: uiName,

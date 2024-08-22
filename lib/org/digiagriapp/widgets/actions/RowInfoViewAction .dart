@@ -25,6 +25,10 @@ class RowInfoViewAction extends AbstractToolbarAction {
     return AppLocalizations.of(context)!.row;
   }
 
+  String getFemTabName() {
+    return "Row";
+  }
+
   @override
   bool canAddNew() {
     return false;
@@ -121,7 +125,7 @@ class RowInfoViewAction extends AbstractToolbarAction {
     errorMap = {};
     if (allPlants!) {
       List<FieldPlant> plants = await femApi.getPlants(farm.id, field.id,
-          subfieldId: subfield?.id, rowId: row?.id, error: errorMap);
+          subfieldId: subfield?.id, rowId: row.id, error: errorMap);
       // get all plants for the field
       List<Marker> points = [];
       for (FieldPlant plant in plants) {
@@ -235,7 +239,7 @@ class RowInfoViewAction extends AbstractToolbarAction {
           MdiIcons.identifier
         ],
       [AppLocalizations.of(context)!.rowName, row.name, MdiIcons.identifier],
-      ["ID", row!.id, MdiIcons.formatTitle],
+      ["ID", row.id, MdiIcons.formatTitle],
       [AppLocalizations.of(context)!.length, row.length, MdiIcons.vectorLine],
     ];
     if (row.activeMaterials != null && row.activeMaterials!.isNotEmpty) {

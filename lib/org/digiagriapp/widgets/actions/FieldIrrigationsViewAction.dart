@@ -15,6 +15,10 @@ class FieldIrrigationsViewAction extends AbstractToolbarAction {
     return AppLocalizations.of(context)!.irrigations;
   }
 
+  String getFemTabName() {
+    return "Irrigations";
+  }
+
   @override
   bool canAddNew() {
     return true;
@@ -61,7 +65,7 @@ class FieldIrrigationsViewAction extends AbstractToolbarAction {
 
     if (irriList.isNotEmpty) {
       List<Widget> irriWidgets = [];
-      for (IrrigationData irri in irriList!) {
+      for (IrrigationData irri in irriList) {
         var irriwid = IrrigationWidget(farmId, field, irri);
         irriWidgets.add(irriwid);
       }

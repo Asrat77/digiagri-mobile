@@ -20,6 +20,10 @@ class MapViewAction extends AbstractToolbarAction {
     return AppLocalizations.of(context)!.map;
   }
 
+  String getFemTabName() {
+    return "Map View";
+  }
+
   @override
   bool canAddNew() {
     return false;
