@@ -177,16 +177,29 @@ class FemUI {
     );
   }
 
-  static Text getListTileText(title) {
-    return Text(
-      title,
-      textAlign: TextAlign.start,
-      overflow: TextOverflow.ellipsis,
-      style: TextStyle(
-          color: FemColors.titleColor,
-          fontWeight: FontWeight.normal,
-          fontSize: 24),
-    );
+  static Text getListTileText(title, {nlines = null}) {
+    if (nlines != null) {
+      return Text(
+        title,
+        textAlign: TextAlign.start,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+            color: FemColors.titleColor,
+            fontWeight: FontWeight.normal,
+            fontSize: 24),
+        maxLines: nlines,
+      );
+    } else {
+      return Text(
+        title,
+        textAlign: TextAlign.start,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+            color: FemColors.titleColor,
+            fontWeight: FontWeight.normal,
+            fontSize: 24),
+      );
+    }
   }
 
   static Text getChartTooltipText(str) {

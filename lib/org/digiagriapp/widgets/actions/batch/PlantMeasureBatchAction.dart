@@ -25,7 +25,9 @@ class PlantMeasureBatchAction extends StatefulWidget {
 class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
   late Future<List<Field>> fields;
   late Future<List<FieldPlant>> plants;
+  late Future<List<FieldPole>> poles;
   int? selectedPlant = null;
+  int? selectedRow = null;
 
   @override
   void initState() {
@@ -44,6 +46,11 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
       selectionState.field?.id,
       subfieldId: selectionState.subfield?.id,
     );
+    poles = femApi.getPoles(
+      selectionState.farm.id,
+      fieldId: selectionState.field?.id,
+      subfieldId: selectionState.subfield?.id,
+    );
   }
 
   Future<Widget> _getFieldData(
@@ -52,7 +59,8 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
       Farm farm,
       Field infield,
       List<Field> fields,
-      List<FieldPlant> plants) async {
+      List<FieldPlant> plants,
+      List<FieldPole> poles) async {
     var femApi = projectState.getFemApi();
     if (femApi == null) {
       return SmashUI.errorWidget(
@@ -79,8 +87,10 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
                   setState(() {
                     if (selectedPlant == plant.id) {
                       selectedPlant = null;
+                      selectedRow = null;
                     } else {
                       selectedPlant = plant.id;
+                      selectedRow = plant.parentRowName;
                     }
                   });
                 },
@@ -130,6 +140,25 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
               )));
     }).toList();
 
+    final pole_markers = poles.map((pole) {
+      return Marker(
+          width: 100.0,
+          height: 40.0,
+          point: LatLng(pole.geom!.coordinates[1], pole.geom!.coordinates[0]),
+          builder: (ctx) {
+            return ConstrainedBox(
+                constraints: BoxConstraints.tight(const Size(1, 1)),
+                child: Container(
+                    // decoration: new BoxDecoration(
+                    //   color: Colors.white,
+                    //   shape: BoxShape.circle,
+                    // ),
+                    width: 50,
+                    height: 50,
+                    child: Icon(MdiIcons.minusThick, color: Colors.grey)));
+          });
+    }).toList();
+
     var fmap = SmashMapWidget();
     fmap.setInitParameters(
       maxZoom: 25,
@@ -138,16 +167,19 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
     );
     fmap.addPostLayer(backgroundMap);
     fmap.addPostLayer(GpsPositionLayer());
-    fmap.addPostLayer(MarkerLayer(markers: markers));
+    fmap.addPostLayer(
+        MarkerLayer(key: ValueKey("FEM_PLANTS_LAYER"), markers: markers));
+    fmap.addPostLayer(
+        MarkerLayer(key: ValueKey("FEM_POLE_LAYER"), markers: pole_markers));
 
     return Padding(
       padding: const EdgeInsets.all(8.0),
       child: Stack(children: [
         Center(
-            child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
               Expanded(
                 flex: 1,
                 child: Padding(
@@ -191,6 +223,7 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
                             hideBackButton: true,
                             initialData: Map<String, dynamic>.from({
                               "plant": [selectedPlant],
+                              "row": [selectedRow],
                               "field": [selectionState.field!.id],
                               "subfield": selectionState.subfield != null
                                   ? [selectionState.subfield!.id]
@@ -235,7 +268,7 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
           ),
         ),
         body: FutureBuilder<List>(
-          future: Future.wait([fields, plants]),
+          future: Future.wait([fields, plants, poles]),
           builder: (context, snapshot) {
             if (!snapshot.hasData) {
               return SmashCircularProgress(
@@ -257,8 +290,14 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
 
                 return widget;
               },
-              future: _getFieldData(context, projectState, selectionState.farm,
-                  selectionState.field!, snapshot.data![0], snapshot.data![1]),
+              future: _getFieldData(
+                  context,
+                  projectState,
+                  selectionState.farm,
+                  selectionState.field!,
+                  snapshot.data![0],
+                  snapshot.data![1],
+                  snapshot.data![2]),
             );
           },
         ));

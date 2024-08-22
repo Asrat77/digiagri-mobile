@@ -62,6 +62,7 @@ class FieldInfoViewAction extends AbstractToolbarAction {
     var infield = selectionState.field!;
 
     var femApi = projectState.getFemApi();
+    int n_material = 1;
     if (femApi == null) {
       return SmashUI.errorWidget(
           AppLocalizations.of(context)!.unableToConnectToTheServer);
@@ -219,6 +220,35 @@ class FieldInfoViewAction extends AbstractToolbarAction {
       }
       fmap.addPostLayer(
           MarkerLayer(key: ValueKey("FEM_PLANTS_LAYER"), markers: points));
+
+      errorMap = {};
+      List<FieldPole> poles =
+          await femApi.getPoles(farm.id, fieldId: field.id, error: errorMap);
+      List<Marker> pole_points = [];
+      for (FieldPole pole in poles) {
+        var polegeom = pole.geom;
+        final LatLng location =
+            LatLng(polegeom!.coordinates[1], polegeom.coordinates[0]);
+        final marker = Marker(
+            width: 100.0,
+            height: 40.0,
+            point: location,
+            builder: (ctx) {
+              return ConstrainedBox(
+                  constraints: BoxConstraints.tight(const Size(1, 1)),
+                  child: Container(
+                      // decoration: new BoxDecoration(
+                      //   color: Colors.white,
+                      //   shape: BoxShape.circle,
+                      // ),
+                      width: 50,
+                      height: 50,
+                      child: Icon(MdiIcons.minusThick, color: Colors.grey)));
+            });
+        pole_points.add(marker);
+      }
+      fmap.addPostLayer(
+          MarkerLayer(key: ValueKey("FEM_POLES_LAYER"), markers: pole_points));
     }
 
     fmap.setTapHandlers(handleTap: (latLng, doublePoint) async {
@@ -267,6 +297,7 @@ class FieldInfoViewAction extends AbstractToolbarAction {
         fieldview,
         MdiIcons.formatTitle
       ],
+      ["ID", field.id, MdiIcons.formatTitle],
       if (field.soilName != null)
         [AppLocalizations.of(context)!.soil, field.soilName, MdiIcons.terrain],
       if (field.managementName != null)
@@ -287,6 +318,7 @@ class FieldInfoViewAction extends AbstractToolbarAction {
       infoList.add([label.toCapitalized(), entry.value, MdiIcons.information]);
     }
     if (field.activeMaterials != null && field.activeMaterials!.isNotEmpty) {
+      n_material = field.activeMaterials!.length;
       infoList.add([
         AppLocalizations.of(context)!.activeMaterials,
         field.activeMaterials!.join("\n"),
@@ -399,12 +431,20 @@ class FieldInfoViewAction extends AbstractToolbarAction {
     // }
 
     var infoTiles = infoList
-        .map((e) => ListTile(
-              leading: Icon(e[2] as IconData,
-                  size: 50, color: FemColors.mainDecorations),
-              title: FemUI.getListTileTitle(e[0] as String),
-              subtitle: FemUI.getListTileText(e[1].toString()),
-            ))
+        .map((e) => e[0] == "Active materials"
+            ? ListTile(
+                leading: Icon(e[2] as IconData,
+                    size: 50, color: FemColors.mainDecorations),
+                title: FemUI.getListTileTitle(e[0] as String),
+                subtitle:
+                    FemUI.getListTileText(e[1].toString(), nlines: n_material),
+              )
+            : ListTile(
+                leading: Icon(e[2] as IconData,
+                    size: 50, color: FemColors.mainDecorations),
+                title: FemUI.getListTileTitle(e[0] as String),
+                subtitle: FemUI.getListTileText(e[1].toString()),
+              ))
         .toList();
     // if (material != null) {
     //   infoTiles.add(material);

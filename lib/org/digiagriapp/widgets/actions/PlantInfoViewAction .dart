@@ -70,6 +70,7 @@ class PlantInfoViewAction extends AbstractToolbarAction {
     var subfield = selectionState.subfield;
     var row = selectionState.row;
     var plant = selectionState.plant;
+    int n_material = 1;
 
     Map<String, dynamic> errorMap = {};
 
@@ -193,9 +194,11 @@ class PlantInfoViewAction extends AbstractToolbarAction {
             plant.labelname,
             MdiIcons.identifier
           ],
+      ["ID", plant!.id, MdiIcons.formatTitle],
     ];
-    if (plant?.activeMaterials != null) {
-      if (plant!.activeMaterials!.isNotEmpty) {
+    if (plant.activeMaterials != null) {
+      if (plant.activeMaterials!.isNotEmpty) {
+        n_material = field.activeMaterials!.length;
         infoList.add([
           AppLocalizations.of(context)!.activeMaterials,
           plant.activeMaterials!.join("\n"),
@@ -221,12 +224,20 @@ class PlantInfoViewAction extends AbstractToolbarAction {
         MdiIcons.information
       ]);
     var infoTiles = infoList
-        .map((e) => ListTile(
-              leading: Icon(e[2] as IconData,
-                  size: 50, color: FemColors.mainDecorations),
-              title: FemUI.getListTileTitle(e[0] as String),
-              subtitle: FemUI.getListTileText(e[1].toString()),
-            ))
+        .map((e) => e[0] == "Active materials"
+            ? ListTile(
+                leading: Icon(e[2] as IconData,
+                    size: 50, color: FemColors.mainDecorations),
+                title: FemUI.getListTileTitle(e[0] as String),
+                subtitle:
+                    FemUI.getListTileText(e[1].toString(), nlines: n_material),
+              )
+            : ListTile(
+                leading: Icon(e[2] as IconData,
+                    size: 50, color: FemColors.mainDecorations),
+                title: FemUI.getListTileTitle(e[0] as String),
+                subtitle: FemUI.getListTileText(e[1].toString()),
+              ))
         .toList();
 
     var infoCard = Container(

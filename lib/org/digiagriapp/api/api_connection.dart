@@ -12,6 +12,7 @@ final _baseUrl = 'api/{}';
 final _farmsUrl = _baseUrl + '/farms/{}';
 final _experimentsUrl = _farmsUrl + '/experiments/{}';
 final _thesisPlantUrl = _farmsUrl + '/thesisplant/{}';
+final _poleUrl = _farmsUrl + '/poles/{}';
 final _fieldsUrl = _farmsUrl + '/fields/{}';
 final _fieldDataUrl = _fieldsUrl + '/data';
 final _fieldChartUrl = _fieldsUrl + '/chart/{}';
@@ -28,6 +29,7 @@ final _fieldObservationUrl = _fieldsUrl + '/observations/{}';
 final _fieldMeasureUrl = _fieldsUrl + '/measures/{}';
 final _fieldExperimentsUrl = _fieldsUrl + '/experiments/{}';
 final _fieldThesisPlantUrl = _fieldsUrl + '/thesisplants/{}';
+final _fieldPoleUrl = _fieldsUrl + '/poles/{}';
 final _subfieldsUrl = _fieldsUrl + '/subfields/{}';
 final _subfieldIrrigationsUrl = _subfieldsUrl + '/irrigations/{}';
 final _subfieldRowsUrl = _subfieldsUrl + '/rows/{}';
@@ -40,6 +42,7 @@ final _subfieldObservationUrl = _subfieldsUrl + '/observations/{}';
 final _subfieldMeasureUrl = _subfieldsUrl + '/measures/{}';
 final _subfieldExperimentsUrl = _subfieldsUrl + '/experiments/{}';
 final _subfieldThesisPlantUrl = _subfieldsUrl + '/thesisplants/{}';
+final _subfieldPoleUrl = _subfieldsUrl + '/poles/{}';
 final _rowMaterialsUrl = _fieldRowsUrl + '/materials/{}';
 final _rowSubfieldMaterialsUrl = _subfieldRowsUrl + '/materials/{}';
 final _rowIrrigationsUrl = _fieldRowsUrl + '/irrigations/{}';
@@ -57,6 +60,8 @@ final _rowExperimentsUrl = _fieldRowsUrl + '/experiments/{}';
 final _rowThesisPlantUrl = _fieldRowsUrl + '/thesisplants/{}';
 final _rowSubfieldExperimentsUrl = _subfieldRowsUrl + '/experiments/{}';
 final _rowSubfieldThesisPlantUrl = _subfieldRowsUrl + '/thesisplants/{}';
+final _rowPoleUrl = _fieldRowsUrl + '/poles/{}';
+final _rowSubfieldPoleUrl = _subfieldsUrl + '/poles/{}';
 final _plantFieldMaterialsUrl = _fieldPlantsUrl + '/materials/{}';
 final _plantFieldRowMaterialUrl = _fieldRowPlantsUrl + '/materials/{}';
 final _plantSubfieldRowMaterialUrl = _subfieldRowsPlantsUrl + '/materials/{}';
@@ -1711,6 +1716,73 @@ class FemApi extends ApiUtils {
       url = url + "/";
     }
     await doPut(url, dataMap, error: error);
+  }
+
+  /// Get the list of poles associated to fields, subfields, rows from the server.
+  ///
+  /// If [error] contains something after the call, then something went wrong, and the
+  /// key "error" can be used to get a message for the user.
+  Future<List<FieldPole>> getPoles(farmId,
+      {fieldId, subfieldId, rowId, poleId, Map<String, dynamic>? error}) async {
+    String url;
+    if (rowId != null) {
+      if (subfieldId != null) {
+        url = _rowSubfieldPoleUrl.format([
+          apiVersion,
+          farmId.toString(),
+          fieldId.toString(),
+          subfieldId.toString(),
+          rowId.toString(),
+          '',
+        ]);
+      } else {
+        url = _rowPoleUrl.format([
+          apiVersion,
+          farmId.toString(),
+          fieldId.toString(),
+          rowId.toString(),
+          '',
+        ]);
+      }
+    } else if (subfieldId != null) {
+      url = _subfieldPoleUrl.format([
+        apiVersion,
+        farmId.toString(),
+        fieldId.toString(),
+        subfieldId.toString(),
+        '',
+      ]);
+    } else if (fieldId != null) {
+      url = _fieldPoleUrl.format([
+        apiVersion,
+        farmId.toString(),
+        fieldId.toString(),
+        '',
+      ]);
+    } else {
+      url = _poleUrl.format([
+        apiVersion,
+        farmId.toString(),
+        '',
+      ]);
+    }
+
+    if (!url.endsWith("/")) {
+      url = url + "/";
+    }
+
+    if (poleId != null) {
+      url = url + poleId.toString() + "/";
+    }
+    dynamic poleList = await doGet(url, error: error);
+    if (poleList == null || (error != null && error.isNotEmpty)) {
+      return <FieldPole>[];
+    }
+    if (poleList is List) {
+      return poleList.map((e) => FieldPole()..populateFromMap(e)).toList();
+    } else {
+      return [FieldPole()..populateFromMap(poleList)];
+    }
   }
 }
 
