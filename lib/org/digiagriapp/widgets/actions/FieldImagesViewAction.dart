@@ -18,6 +18,10 @@ class FieldImagesViewAction extends AbstractToolbarAction {
     return AppLocalizations.of(context)!.images;
   }
 
+  String getFemTabName() {
+    return "Images";
+  }
+
   @override
   bool canAddNew() {
     return false;

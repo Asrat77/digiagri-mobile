@@ -1,4 +1,3 @@
-import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
 import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/FemForms.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/GenericFormView.dart';
@@ -6,15 +5,14 @@ import 'package:DigiAgriApp/org/digiagriapp/core/gps_position_plugin.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/toolbaractions.dart';
-import 'package:dart_jts/dart_jts.dart' as JTS;
 import 'package:flutter/material.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:flutter_map/plugin_api.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class PlantInfoViewAction extends AbstractToolbarAction {
   @override
@@ -22,6 +20,10 @@ class PlantInfoViewAction extends AbstractToolbarAction {
     BuildContext context,
   ) {
     return AppLocalizations.of(context)!.plant;
+  }
+
+  String getFemTabName() {
+    return "Plant";
   }
 
   @override
@@ -206,7 +208,7 @@ class PlantInfoViewAction extends AbstractToolbarAction {
         ]);
       }
     }
-    for (MapEntry entry in plant!.lastsMap.entries) {
+    for (MapEntry entry in plant.lastsMap.entries) {
       String label = entry.key.replaceAll("_", " ");
       infoList.add([label.toCapitalized(), entry.value, MdiIcons.information]);
     }
@@ -276,7 +278,7 @@ class PlantInfoViewAction extends AbstractToolbarAction {
               ],
             ),
           ),
-          getEditButton(context, plant!)
+          getEditButton(context, plant)
         ]),
       );
     } else {
@@ -301,7 +303,7 @@ class PlantInfoViewAction extends AbstractToolbarAction {
             ],
           ),
         ),
-        getEditButton(context, plant!),
+        getEditButton(context, plant),
       ]);
     }
   }

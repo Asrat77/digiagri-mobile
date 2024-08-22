@@ -21,6 +21,10 @@ class FieldsListAction extends AbstractToolbarAction {
     return FemFormNames.FIELDS;
   }
 
+  String getFemTabName() {
+    return FemFormNames.FIELDS;
+  }
+
   @override
   bool canAddNew() {
     return true;

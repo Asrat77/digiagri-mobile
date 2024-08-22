@@ -15,6 +15,10 @@ class FieldMaterialsViewAction extends AbstractToolbarAction {
     return AppLocalizations.of(context)!.materials;
   }
 
+  String getFemTabName() {
+    return "Materials";
+  }
+
   @override
   bool canAddNew() {
     return false;

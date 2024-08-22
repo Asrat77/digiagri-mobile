@@ -1,20 +1,18 @@
-import 'package:DigiAgriApp/main.dart';
-import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
 import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/DataFunctions.dart';
-import 'package:DigiAgriApp/org/digiagriapp/core/GenericFormView.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/FemForms.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/GenericFormView.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/toolbaractions.dart';
-import 'package:DigiAgriApp/org/digiagriapp/widgets/fields/RowPage.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/fields/PlantPage.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/fields/RowPage.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/fields/SubfieldPage.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class GenericListViewAction extends AbstractToolbarAction {
   String _type;
@@ -26,6 +24,10 @@ class GenericListViewAction extends AbstractToolbarAction {
   String getName(
     BuildContext context,
   ) {
+    return _type;
+  }
+
+  String getFemTabName() {
     return _type;
   }
 
@@ -126,7 +128,6 @@ class GenericListRow extends StatefulWidget {
 
 class _GenericListRowState extends State<GenericListRow> {
   List<Widget> statsWidgets = [];
-  late bool _isLargeScreen;
   late double _screenWidth;
   late int thisId;
   late String thisLabel;
@@ -144,7 +145,6 @@ class _GenericListRowState extends State<GenericListRow> {
   @override
   Widget build(BuildContext context) {
     _screenWidth = ScreenUtilities.getWidth(context);
-    _isLargeScreen = ScreenUtilities.isLargeScreen(context);
     FemSelectionState selectionState =
         Provider.of<FemSelectionState>(context, listen: false);
     var imagesWidth = _screenWidth / FemUI.IMAGES_WIDTH_PERC;

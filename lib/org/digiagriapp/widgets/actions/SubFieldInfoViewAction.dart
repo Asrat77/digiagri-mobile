@@ -25,6 +25,10 @@ class SubFieldInfoViewAction extends AbstractToolbarAction {
     return AppLocalizations.of(context)!.info;
   }
 
+  String getFemTabName() {
+    return "Info";
+  }
+
   @override
   bool canAddNew() {
     return false;

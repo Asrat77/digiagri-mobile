@@ -22,6 +22,10 @@ class FieldChartsViewAction extends AbstractToolbarAction {
     return AppLocalizations.of(context)!.charts;
   }
 
+  String getFemTabName() {
+    return "Charts";
+  }
+
   @override
   Widget getViewWidget(BuildContext context) {
     FemProjectState projectState =

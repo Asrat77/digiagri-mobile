@@ -11,6 +11,10 @@ class SamplingViewAction extends AbstractToolbarAction {
     return AppLocalizations.of(context)!.sampling;
   }
 
+  String getFemTabName() {
+    return "Sampling";
+  }
+
   @override
   bool canAddNew() {
     return false;
