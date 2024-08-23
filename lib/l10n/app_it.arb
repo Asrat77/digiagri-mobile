@@ -153,5 +153,6 @@
   "fieldsList": "Lista campi",
   "machines": "Macchinari",
   "map": "Mappa",
-  "plant": "Pianta"
+  "plant": "Pianta",
+  "noMaterial": "Nessun materiale"
 }

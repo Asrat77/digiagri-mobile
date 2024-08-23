@@ -63,7 +63,7 @@ class FieldMaterialsViewAction extends AbstractToolbarAction {
 
     if (materialList.isNotEmpty) {
       List<Widget> materialWidgets = [];
-      for (var material in materialList!) {
+      for (var material in materialList) {
         var materialCont = MaterialWidget(farmId, field, material);
         materialWidgets.add(materialCont);
       }
