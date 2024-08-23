@@ -40,8 +40,6 @@ class _FieldsListPageState extends State<FieldsListPage> {
   Widget build(BuildContext context) {
     FemProjectState projectState =
         Provider.of<FemProjectState>(context, listen: false);
-    FemSelectionState selectionState =
-        Provider.of<FemSelectionState>(context, listen: false);
 
     if (projectState.getToken() == null) {
       visibleWidget = Center(

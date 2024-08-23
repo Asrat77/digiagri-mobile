@@ -127,7 +127,7 @@ class FemUI {
     );
   }
 
-  static Widget getBottomBarText(title) {
+  static Widget getBottomBarText(String title) {
     return Text(
       title,
       textAlign: TextAlign.center,
