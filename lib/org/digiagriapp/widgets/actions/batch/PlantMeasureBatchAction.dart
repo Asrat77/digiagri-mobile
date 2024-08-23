@@ -176,10 +176,10 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
       padding: const EdgeInsets.all(8.0),
       child: Stack(children: [
         Center(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
+            child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
               Expanded(
                 flex: 1,
                 child: Padding(

@@ -24,17 +24,18 @@ class PlantDeathsBatchAction extends StatefulWidget {
 
 class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction> {
   List<int> deadPlants = [];
+  int? selectedMaterial;
   late Future<List<Field>> fields;
   late Future<List<FieldPlant>> plants;
   late Future<List<FieldPole>> poles;
+  late FemSelectionState selectionState;
 
   @override
   void initState() {
     super.initState();
     FemProjectState projectState =
         Provider.of<FemProjectState>(context, listen: false);
-    FemSelectionState selectionState =
-        Provider.of<FemSelectionState>(context, listen: false);
+    selectionState = Provider.of<FemSelectionState>(context, listen: false);
 
     var femApi = projectState.getFemApi();
 
@@ -209,8 +210,62 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction> {
                                   Column(
                                     children: [
                                       ListTile(
-                                        title: Text(
-                                            "${plants.firstWhere((p) => p.id == plantId).getLabel()} (${plants.firstWhere((p) => p.id == plantId).id!}) \n ${plants.firstWhere((p) => p.id == plantId).activeMaterials!}"),
+                                        title: Row(
+                                          children: [
+                                            Expanded(
+                                              flex: 3,
+                                              child: Text(
+                                                  "${plants.firstWhere((p) => p.id == plantId).getLabel()} (${plants.firstWhere((p) => p.id == plantId).id!}) \n ${plants.firstWhere((p) => p.id == plantId).activeMaterials}"),
+                                            ),
+                                            Expanded(
+                                              flex: 1,
+                                              child: FutureBuilder<
+                                                      List<MaterialData>>(
+                                                  future: femApi.getMaterials(
+                                                    selectionState.farm.id,
+                                                    selectionState.field?.id,
+                                                    subfieldId: selectionState
+                                                        .subfield?.id,
+                                                  ),
+                                                  builder: (context, snapshot) {
+                                                    if (!snapshot.hasData) {
+                                                      return SmashCircularProgress();
+                                                    }
+
+                                                    return DropdownButton<int>(
+                                                        isExpanded: true,
+                                                        value: selectedMaterial,
+                                                        items: [
+                                                              DropdownMenuItem<
+                                                                      int>(
+                                                                  value: null,
+                                                                  child: Text(AppLocalizations.of(
+                                                                          context)!
+                                                                      .noMaterial))
+                                                            ] +
+                                                            snapshot.data!.map<
+                                                                    DropdownMenuItem<
+                                                                        int>>(
+                                                                (material) {
+                                                              return DropdownMenuItem<
+                                                                      int>(
+                                                                  value:
+                                                                      material
+                                                                          .id,
+                                                                  child: Text(
+                                                                      material.variety_name ??
+                                                                          ""));
+                                                            }).toList(),
+                                                        onChanged: (value) {
+                                                          setState(() {
+                                                            selectedMaterial =
+                                                                value;
+                                                          });
+                                                        });
+                                                  }),
+                                            ),
+                                          ],
+                                        ),
                                         trailing: IconButton(
                                           onPressed: () {
                                             setState(() {
