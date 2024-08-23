@@ -186,6 +186,7 @@ class _GenericFormViewState extends State<GenericFormView> {
         if (dataObj is Widget) {
           return dataObj;
         }
+
         _data = dataObj.toMap();
       }
     }
