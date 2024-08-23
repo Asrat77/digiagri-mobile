@@ -29,7 +29,7 @@ abstract class AbstractToolbarAction {
         ),
       );
     } else {
-      return FemUI.getBottomBarText(uiName);
+      return FemUI.getBottomBarText(uiName ?? "");
     }
   }
 
