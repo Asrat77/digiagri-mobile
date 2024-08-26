@@ -155,6 +155,12 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction> {
           });
     }).toList();
 
+    final materials = femApi.getMaterials(
+      selectionState.farm.id,
+      selectionState.field?.id,
+      subfieldId: selectionState.subfield?.id,
+    );
+
     var fmap = SmashMapWidget();
     fmap.setInitParameters(
       maxZoom: 25,
@@ -213,20 +219,15 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction> {
                                         title: Row(
                                           children: [
                                             Expanded(
-                                              flex: 3,
+                                              flex: 2,
                                               child: Text(
                                                   "${plants.firstWhere((p) => p.id == plantId).getLabel()} (${plants.firstWhere((p) => p.id == plantId).id!}) \n ${plants.firstWhere((p) => p.id == plantId).activeMaterials}"),
                                             ),
                                             Expanded(
-                                              flex: 1,
+                                              flex: 2,
                                               child: FutureBuilder<
                                                       List<MaterialData>>(
-                                                  future: femApi.getMaterials(
-                                                    selectionState.farm.id,
-                                                    selectionState.field?.id,
-                                                    subfieldId: selectionState
-                                                        .subfield?.id,
-                                                  ),
+                                                  future: materials,
                                                   builder: (context, snapshot) {
                                                     if (!snapshot.hasData) {
                                                       return SmashCircularProgress();
@@ -253,8 +254,8 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction> {
                                                                       material
                                                                           .id,
                                                                   child: Text(
-                                                                      material.variety_name ??
-                                                                          ""));
+                                                                      material
+                                                                          .getLabel()));
                                                             }).toList(),
                                                         onChanged: (value) {
                                                           setState(() {

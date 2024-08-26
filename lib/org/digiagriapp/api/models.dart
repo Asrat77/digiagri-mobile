@@ -520,9 +520,10 @@ class MaterialData extends SerializableObj<MaterialData> {
   int? creation_type;
   int? nursery;
   int? supplier;
+  String? full_name;
 
   String getLabel() {
-    return "${variety_name} ${start}";
+    return "${full_name}";
   }
 
   @override
@@ -550,6 +551,7 @@ class MaterialData extends SerializableObj<MaterialData> {
     creation_type = map["creation_type"];
     nursery = map["nursery"];
     supplier = map["supplier"];
+    full_name = map["natural_name"];
     return this;
   }
 
@@ -578,7 +580,8 @@ class MaterialData extends SerializableObj<MaterialData> {
       "active": active,
       "nursery": nursery,
       "creation_type": creation_type,
-      "supplier": supplier
+      "supplier": supplier,
+      "natural_name": full_name
     };
   }
 }
