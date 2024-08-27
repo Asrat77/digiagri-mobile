@@ -11,8 +11,9 @@ final _tokenUrl = "api/token-auth/";
 final _baseUrl = 'api/{}';
 final _farmsUrl = _baseUrl + '/farms/{}';
 final _experimentsUrl = _farmsUrl + '/experiments/{}';
-final _thesisPlantUrl = _farmsUrl + '/thesisplant/{}';
+final _thesisPlantUrl = _farmsUrl + '/thesisplants/{}';
 final _poleUrl = _farmsUrl + '/poles/{}';
+final _userUrl = _farmsUrl + '/users/{}';
 final _fieldsUrl = _farmsUrl + '/fields/{}';
 final _fieldDataUrl = _fieldsUrl + '/data';
 final _fieldChartUrl = _fieldsUrl + '/chart/{}';
@@ -122,6 +123,7 @@ class FemApi extends ApiUtils {
   static const APP_EXPAND_COLLAPSABLE = "app_collapsable";
   static const DEFAULT_BACKGROUND_MAP_NAME = "OpenStreetMap";
   static const CHART_DAYS_NUMBER = "chart_days";
+  static const USER_LANG = "en";
 
   /// Get the list of available forms from the server.
   ///
@@ -164,6 +166,28 @@ class FemApi extends ApiUtils {
       return farmsList.map((e) => Farm()..populateFromMap(e)).toList();
     }
     return <Farm>[];
+  }
+
+  /// Get the list of users for a farm from the server.
+  ///
+  /// If [error] contains something after the call, then something went wrong, and the
+  /// key "error" can be used to get a message for the user.
+  Future<List<User>> getUsers(farmId,
+      {userId, Map<String, dynamic>? error}) async {
+    userId ??= "";
+    var url =
+        _farmsUrl.format([apiVersion, farmId.toString(), userId.toString()]);
+    if (!url.endsWith("/")) {
+      url = url + "/";
+    }
+    dynamic farmsList = await doGet(url, error: error);
+    if (error != null && error.isNotEmpty) {
+      return <User>[];
+    }
+    if (farmsList is List) {
+      return farmsList.map((e) => User()..populateFromMap(e)).toList();
+    }
+    return <User>[];
   }
 
   /// Get the list of fields from the server.

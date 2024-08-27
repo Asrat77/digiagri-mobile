@@ -520,9 +520,10 @@ class MaterialData extends SerializableObj<MaterialData> {
   int? creation_type;
   int? nursery;
   int? supplier;
+  String? full_name;
 
   String getLabel() {
-    return "${variety_name} ${start}";
+    return "${full_name}";
   }
 
   @override
@@ -550,6 +551,7 @@ class MaterialData extends SerializableObj<MaterialData> {
     creation_type = map["creation_type"];
     nursery = map["nursery"];
     supplier = map["supplier"];
+    full_name = map["natural_name"];
     return this;
   }
 
@@ -578,7 +580,8 @@ class MaterialData extends SerializableObj<MaterialData> {
       "active": active,
       "nursery": nursery,
       "creation_type": creation_type,
-      "supplier": supplier
+      "supplier": supplier,
+      "natural_name": full_name
     };
   }
 }
@@ -1351,6 +1354,52 @@ class FieldPole extends SerializableObj<FieldPole> {
 
   @override
   bool operator ==(other) => other is FieldPole && other.id == id;
+
+  @override
+  int get hashCode => id.hashCode;
+}
+
+class User extends SerializableObj<User> {
+  int? id;
+  String? username;
+  String? first_name;
+  String? last_name;
+
+  @override
+  User populateFromMap(map) {
+    var id = map["id"];
+    var username = map["username"];
+    var first_name = map["first_name"] ?? null;
+    var last_name = map["last_name"] ?? null;
+
+    return this;
+  }
+
+  @override
+  Map<String, dynamic> toMap() {
+    return {
+      "id": id,
+      "username": username,
+      "first_name": first_name,
+      "last_name": last_name
+    };
+  }
+
+  String getLabel() {
+    String output = "";
+    if (first_name != null) {
+      output += first_name!;
+      if (last_name != null) {
+        output += " " + last_name!;
+      }
+    } else {
+      output = username!;
+    }
+    return output;
+  }
+
+  @override
+  bool operator ==(other) => other is User && other.id == id;
 
   @override
   int get hashCode => id.hashCode;

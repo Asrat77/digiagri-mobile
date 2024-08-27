@@ -103,6 +103,7 @@ class FieldInfoViewAction extends AbstractToolbarAction {
     Map<String, List<List<List<double>>>> subfieldPolygonsMap = {};
     for (SubField subfield in subfields) {
       var subgeom = subfield.geom;
+      var label = subfield.name;
       if (subgeom != null) {
         List<List<List<double>>> coordinates = subgeom.coordinates;
         List<List<double>> polygonsList = coordinates[0];
@@ -110,11 +111,14 @@ class FieldInfoViewAction extends AbstractToolbarAction {
         var pointsList =
             polygonsList.map((coords) => LatLng(coords[1], coords[0])).toList();
         final poly = Polygon(
-          points: pointsList,
-          color: FemColors.mainDangerDark,
-          borderColor: FemColors.mainDangerDark,
-          borderStrokeWidth: 2,
-        );
+            points: pointsList,
+            color: FemColors.mainDangerDark,
+            borderColor: FemColors.mainDangerDark,
+            borderStrokeWidth: 2,
+            label: label,
+            labelStyle: TextStyle(
+                backgroundColor: Color.fromARGB(255, 230, 230, 230),
+                fontWeight: FontWeight.bold));
         subfield_polygons.add(poly);
       }
     }
@@ -158,12 +162,12 @@ class FieldInfoViewAction extends AbstractToolbarAction {
       key: ValueKey("FEM_FIELDS_LAYER"),
       polygons: polygons,
     ));
+    fmap.addPostLayer(
+        PolylineLayer(key: ValueKey("FEM_ROWS_LAYER"), polylines: polylines));
     fmap.addPostLayer(PolygonLayer(
       key: ValueKey("FEM_SUBFIELDS_LAYER"),
       polygons: subfield_polygons,
     ));
-    fmap.addPostLayer(
-        PolylineLayer(key: ValueKey("FEM_ROWS_LAYER"), polylines: polylines));
     fmap.addPostLayer(GpsPositionLayer());
 
     errorMap = {};

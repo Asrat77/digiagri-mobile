@@ -392,15 +392,17 @@ class VisualizationSettingsState extends State<VisualizationSettings>
   String mapFormat = "";
   String mapVersion = "";
   bool isTms = false;
+  Locale _selectedLanguage = Locale("en");
 
   @override
   void afterFirstLayout(BuildContext context) {
     chartDays = GpPreferences()
         .getIntSync(FemApi.CHART_DAYS_NUMBER, FemDefaultConfig.chartDays);
-    getData();
+    getData(context);
   }
 
-  Future<void> getData() async {
+  Future<void> getData(BuildContext context) async {
+    LocaleNotifier localeNotifier = Provider.of<LocaleNotifier>(context);
     bool? allPlants = await GpPreferences()
         .getBoolean(FemApi.APP_ALL_PLANTS, FemDefaultConfig.allPlants);
     bool? subfieldPlants = await GpPreferences().getBoolean(
@@ -450,12 +452,13 @@ class VisualizationSettingsState extends State<VisualizationSettings>
       await GpPreferences().setString(FemApi.FEMAPI_KEY_REMOTESENSOR_SELECTED,
           _selectedRemoteSensor!.toJsonString());
     }
-
     // set it in case it was null
     if (expandCollapse != null) {
       await GpPreferences()
           .setBoolean(FemApi.APP_EXPAND_COLLAPSABLE, expandCollapse);
     }
+    var stringLang = await GpPreferences().getString(FemApi.USER_LANG, "en");
+    Locale selLocale = Locale(stringLang!);
 
     setState(() {
       _allPlants = allPlants;
@@ -465,6 +468,8 @@ class VisualizationSettingsState extends State<VisualizationSettings>
       _mapsBackgroundName = mapsBackgroundName;
       _chartDays = chartDays;
       _controller.text = chartDays.toString();
+      _selectedLanguage = selLocale;
+      localeNotifier.setLocale(_selectedLanguage);
     });
   }
 
@@ -1029,6 +1034,11 @@ class VisualizationSettingsState extends State<VisualizationSettings>
                                     onChanged: (Locale? value) async {
                                       if (value != null) {
                                         localeNotifier.setLocale(value);
+                                        await GpPreferences().setString(
+                                            FemApi.USER_LANG, value.toString());
+                                        setState(() {
+                                          _selectedLanguage = value;
+                                        });
                                       }
                                     },
                                     items: AppLocalizations.supportedLocales

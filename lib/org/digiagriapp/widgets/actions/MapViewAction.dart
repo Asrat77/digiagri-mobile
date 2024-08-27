@@ -68,6 +68,7 @@ class MapViewAction extends AbstractToolbarAction {
     JTS.Envelope env = JTS.Envelope.empty();
     for (Field field in fieldsList) {
       var geom = field.geom!;
+      var label = field.name;
       List<double> wsen = geom.bbox;
       env.expandToInclude(wsen[0], wsen[1]);
       env.expandToInclude(wsen[2], wsen[3]);
@@ -78,11 +79,14 @@ class MapViewAction extends AbstractToolbarAction {
             .map((coords) => LatLng(coords[1], coords[0]))
             .toList();
         final poly = Polygon(
-          points: pointsList,
-          color: FemColors.mainDanger,
-          borderColor: FemColors.mainDanger,
-          borderStrokeWidth: 5,
-        );
+            points: pointsList,
+            color: FemColors.mainDanger,
+            borderColor: FemColors.mainDanger,
+            borderStrokeWidth: 5,
+            label: label,
+            labelStyle: TextStyle(
+                backgroundColor: Color.fromARGB(255, 230, 230, 230),
+                fontWeight: FontWeight.bold));
         polygons.add(poly);
       }
     }
