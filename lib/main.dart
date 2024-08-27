@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
 import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
@@ -15,13 +16,29 @@ import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
 
 class LocaleNotifier extends ChangeNotifier {
-  Locale _locale = Locale('en');
+  Locale _locale = Locale("en");
+
+  LocaleNotifier() {
+    _loadLocaleFromPreferences();
+  }
 
   Locale get locale => _locale;
 
-  void setLocale(Locale locale) {
+  void setLocale(Locale locale) async {
     _locale = locale;
     notifyListeners();
+    await _saveLocaleToPreferences(locale);
+  }
+
+  void _loadLocaleFromPreferences() async {
+    String localeCode =
+        await GpPreferences().getString(FemApi.USER_LANG) ?? 'en';
+    _locale = Locale(localeCode);
+    notifyListeners();
+  }
+
+  Future<void> _saveLocaleToPreferences(Locale locale) async {
+    await GpPreferences().setString('locale', locale.languageCode);
   }
 }
 

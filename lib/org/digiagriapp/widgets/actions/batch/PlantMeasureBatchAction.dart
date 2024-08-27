@@ -198,11 +198,12 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
               Expanded(
                 flex: 1,
                 child: selectedPlant != null
-                    ? FutureBuilder(
+                    ? FutureBuilder<List>(
                         future: Future.wait([
                           DataFunctions.getSubfieldsFunction(context),
                           DataFunctions.getRowsFunction(context),
-                          DataFunctions.getPlantsFunction(context)
+                          DataFunctions.getPlantsFunction(context),
+                          femApi.getUsers(farm.id),
                         ]),
                         builder: (context, snapshot) {
                           if (snapshot.hasError) {
@@ -215,6 +216,8 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
                                 label:
                                     AppLocalizations.of(context)!.loadingData);
                           }
+
+                          print(snapshot.data![3]);
 
                           return GenericFormView(
                             key: Key(selectedPlant.toString()),

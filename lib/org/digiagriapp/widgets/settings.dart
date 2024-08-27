@@ -393,6 +393,15 @@ class VisualizationSettingsState extends State<VisualizationSettings>
   String mapVersion = "";
   bool isTms = false;
   Locale _selectedLanguage = Locale("en");
+  late LocaleNotifier localeNotifier;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      localeNotifier = Provider.of<LocaleNotifier>(context, listen: false);
+    });
+  }
 
   @override
   void afterFirstLayout(BuildContext context) {
@@ -402,7 +411,6 @@ class VisualizationSettingsState extends State<VisualizationSettings>
   }
 
   Future<void> getData(BuildContext context) async {
-    LocaleNotifier localeNotifier = Provider.of<LocaleNotifier>(context);
     bool? allPlants = await GpPreferences()
         .getBoolean(FemApi.APP_ALL_PLANTS, FemDefaultConfig.allPlants);
     bool? subfieldPlants = await GpPreferences().getBoolean(
@@ -475,8 +483,6 @@ class VisualizationSettingsState extends State<VisualizationSettings>
 
   @override
   Widget build(BuildContext context) {
-    LocaleNotifier localeNotifier = Provider.of<LocaleNotifier>(context);
-
     FemProjectState projectState =
         Provider.of<FemProjectState>(context, listen: false);
 
