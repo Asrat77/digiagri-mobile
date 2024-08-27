@@ -14,6 +14,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
+import 'package:intl/intl.dart';
 
 class PlantMeasureBatchAction extends StatefulWidget {
   const PlantMeasureBatchAction({Key? key}) : super(key: key);
@@ -69,7 +70,7 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
 
     FemSelectionState selectionState =
         Provider.of<FemSelectionState>(context, listen: false);
-
+    var formatter = DateFormat('yyyy-MM-dd H:m');
     Field field = fields.firstWhere((f) => f.id == infield.id);
     var geom = field.geom!;
     List<double> wsen = geom.bbox;
@@ -222,6 +223,7 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
                             canEdit: true,
                             hideBackButton: true,
                             initialData: Map<String, dynamic>.from({
+                              "time": formatter.format(DateTime.now()),
                               "plant": [selectedPlant],
                               "row": [selectedRow],
                               "field": [selectionState.field!.id],

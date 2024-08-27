@@ -14,6 +14,7 @@ import 'package:smashlibs/smashlibs.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:win32/win32.dart';
+import 'package:intl/intl.dart';
 
 class PlantObservationBatchAction extends StatefulWidget {
   const PlantObservationBatchAction({Key? key}) : super(key: key);
@@ -40,7 +41,6 @@ class PlantObservationBatchActionState
         Provider.of<FemSelectionState>(context, listen: false);
 
     var femApi = projectState.getFemApi();
-
     fields = femApi!
         .getFields(selectionState.farm.id, fieldId: selectionState.field?.id);
     plants = femApi.getPlants(
@@ -68,7 +68,6 @@ class PlantObservationBatchActionState
       return SmashUI.errorWidget(
           AppLocalizations.of(context)!.unableToConnectToTheServer);
     }
-
     Field field = fields.firstWhere((f) => f.id == infield.id);
     var geom = field.geom!;
     List<double> wsen = geom.bbox;
@@ -176,7 +175,6 @@ class PlantObservationBatchActionState
         MarkerLayer(key: ValueKey("FEM_PLANTS_LAYER"), markers: markers));
     fmap.addPostLayer(
         MarkerLayer(key: ValueKey("FEM_POLE_LAYER"), markers: pole_markers));
-
     return Padding(
       padding: const EdgeInsets.all(8.0),
       child: Stack(children: [
@@ -252,7 +250,7 @@ class PlantObservationBatchActionState
         Provider.of<FemProjectState>(context, listen: false);
     FemSelectionState selectionState =
         Provider.of<FemSelectionState>(context, listen: false);
-
+    var formatter = DateFormat('yyyy-MM-dd H:m');
     return Scaffold(
         appBar: AppBar(
           title: Row(
@@ -283,6 +281,7 @@ class PlantObservationBatchActionState
                                 -1,
                                 canEdit: true,
                                 initialData: Map<String, dynamic>.from({
+                                  "time": formatter.format(DateTime.now()),
                                   "plant": selectedPlants,
                                   "row": selectedRows,
                                   "field": [selectionState.field!.id],
