@@ -122,6 +122,7 @@ class FemApi extends ApiUtils {
   static const APP_EXPAND_COLLAPSABLE = "app_collapsable";
   static const DEFAULT_BACKGROUND_MAP_NAME = "OpenStreetMap";
   static const CHART_DAYS_NUMBER = "chart_days";
+  static const USER_LANG = "en";
 
   /// Get the list of available forms from the server.
   ///
