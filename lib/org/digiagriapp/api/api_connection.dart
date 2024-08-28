@@ -6,16 +6,16 @@ import 'package:http/http.dart' as http;
 import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/FemForms.dart';
+import 'package:smashlibs/smashlibs.dart';
 
 final _tokenUrl = "api/token-auth/";
 final _baseUrl = 'api/{}';
 final _farmsUrl = _baseUrl + '/farms/{}';
+final _farmUsersUrl = _baseUrl + '/farms/{}/users';
 final _experimentsUrl = _farmsUrl + '/experiments/{}';
 final _thesisPlantUrl = _farmsUrl + '/thesisplants/{}';
 final _poleUrl = _farmsUrl + '/poles/{}';
-final _userUrl = _farmsUrl + '/users/{}';
 final _fieldsUrl = _farmsUrl + '/fields/{}';
-final _fieldDataUrl = _fieldsUrl + '/data';
 final _fieldChartUrl = _fieldsUrl + '/chart/{}';
 final _fieldRemoteChartUrl = _fieldsUrl + '/remotechart/';
 final _fieldRowsUrl = _fieldsUrl + '/rows/{}';
@@ -175,18 +175,20 @@ class FemApi extends ApiUtils {
   Future<List<User>> getUsers(farmId,
       {userId, Map<String, dynamic>? error}) async {
     userId ??= "";
-    var url =
-        _farmsUrl.format([apiVersion, farmId.toString(), userId.toString()]);
+    var url = _farmUsersUrl
+        .format([apiVersion, farmId.toString(), userId.toString()]);
     if (!url.endsWith("/")) {
       url = url + "/";
     }
-    dynamic farmsList = await doGet(url, error: error);
+    dynamic usersList = await doGet(url, error: error);
+
     if (error != null && error.isNotEmpty) {
       return <User>[];
     }
-    if (farmsList is List) {
-      return farmsList.map((e) => User()..populateFromMap(e)).toList();
+    if (usersList is List) {
+      return usersList.map((e) => User()..populateFromMap(e)).toList();
     }
+
     return <User>[];
   }
 
@@ -2091,6 +2093,7 @@ class TokenAuthentication {
       var tokenMap = jsonDecode(body);
       var token = tokenMap["token"];
       _configuration[FemApi.FEMAPI_KEY_TOKEN] = token;
+      await GpPreferences().setString('username', username);
       return token;
     } else {
       throw StateError(

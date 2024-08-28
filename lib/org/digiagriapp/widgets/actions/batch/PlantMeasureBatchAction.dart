@@ -204,6 +204,7 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
                           DataFunctions.getRowsFunction(context),
                           DataFunctions.getPlantsFunction(context),
                           femApi.getUsers(farm.id),
+                          GpPreferences().getString('username')
                         ]),
                         builder: (context, snapshot) {
                           if (snapshot.hasError) {
@@ -217,7 +218,11 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
                                     AppLocalizations.of(context)!.loadingData);
                           }
 
-                          print(snapshot.data![3]);
+                          if (!snapshot.hasData) {
+                            return SmashCircularProgress(
+                                label:
+                                    AppLocalizations.of(context)!.loadingData);
+                          }
 
                           return GenericFormView(
                             key: Key(selectedPlant.toString()),
@@ -233,6 +238,10 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
                               "subfield": selectionState.subfield != null
                                   ? [selectionState.subfield!.id]
                                   : null,
+                              "observer": snapshot.data![3]
+                                  .firstWhere((user) =>
+                                      user.username == snapshot.data![4])
+                                  .id
                             }),
                           );
                         })

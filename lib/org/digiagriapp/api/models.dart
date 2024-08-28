@@ -1367,10 +1367,10 @@ class User extends SerializableObj<User> {
 
   @override
   User populateFromMap(map) {
-    var id = map["id"];
-    var username = map["username"];
-    var first_name = map["first_name"] ?? null;
-    var last_name = map["last_name"] ?? null;
+    id = map["id"];
+    username = map["username"];
+    first_name = map["first_name"] ?? null;
+    last_name = map["last_name"] ?? null;
 
     return this;
   }
