@@ -123,33 +123,8 @@ class FieldInfoViewAction extends AbstractToolbarAction {
       }
     }
 
-    // get all rows for the field
-    List<FieldRow> rows =
-        await femApi.getRows(farm.id, field.id, error: errorMap);
-    List<Polyline> polylines = [];
-
-    for (FieldRow row in rows) {
-      var rowgeom = row.geom;
-      if (rowgeom != null) {
-        List<List<double>> rowcoords = rowgeom.coordinates;
-        var pointsList =
-            rowcoords.map((coords) => LatLng(coords[1], coords[0])).toList();
-        final line = Polyline(
-          points: pointsList,
-          color: FemColors.mainWarning,
-          strokeWidth: 2,
-          borderColor: FemColors.grayBackground,
-          borderStrokeWidth: 3,
-        );
-        polylines.add(line);
-      }
-    }
-
     // get images
     var backgroundMap = await FemMaps.getMapFromPreferences();
-
-    bool? allPlants =
-        await GpPreferences().getBoolean(FemApi.APP_ALL_PLANTS, false);
 
     var fmap = SmashMapWidget();
     fmap.setInitParameters(
@@ -162,17 +137,47 @@ class FieldInfoViewAction extends AbstractToolbarAction {
       key: ValueKey("FEM_FIELDS_LAYER"),
       polygons: polygons,
     ));
-    fmap.addPostLayer(
-        PolylineLayer(key: ValueKey("FEM_ROWS_LAYER"), polylines: polylines));
     fmap.addPostLayer(PolygonLayer(
       key: ValueKey("FEM_SUBFIELDS_LAYER"),
       polygons: subfield_polygons,
     ));
     fmap.addPostLayer(GpsPositionLayer());
 
-    errorMap = {};
+    // get all rows for the field
+    bool? allRows =
+        await GpPreferences().getBoolean(FemApi.APP_ALL_ROWS, false);
+
+    if (allRows!) {
+      Map<String, dynamic> errorMap = {};
+      List<FieldRow> rows =
+          await femApi.getRows(farm.id, field.id, error: errorMap);
+      List<Polyline> polylines = [];
+
+      for (FieldRow row in rows) {
+        var rowgeom = row.geom;
+        if (rowgeom != null) {
+          List<List<double>> rowcoords = rowgeom.coordinates;
+          var pointsList =
+              rowcoords.map((coords) => LatLng(coords[1], coords[0])).toList();
+          final line = Polyline(
+            points: pointsList,
+            color: FemColors.mainWarning,
+            strokeWidth: 2,
+            borderColor: FemColors.grayBackground,
+            borderStrokeWidth: 3,
+          );
+          polylines.add(line);
+        }
+      }
+      fmap.addPostLayer(
+          PolylineLayer(key: ValueKey("FEM_ROWS_LAYER"), polylines: polylines));
+    }
+
+    bool? allPlants =
+        await GpPreferences().getBoolean(FemApi.APP_ALL_PLANTS, false);
     if (allPlants!) {
       // get all plants for the field
+      Map<String, dynamic> errorMap = {};
       List<FieldPlant> plants =
           await femApi.getPlants(farm.id, field.id, error: errorMap);
       List<Marker> points = [];
