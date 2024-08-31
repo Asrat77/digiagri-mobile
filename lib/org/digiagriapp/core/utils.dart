@@ -69,7 +69,7 @@ class FemMaps {
             )
           : TileLayer(
               wmsOptions: WMSTileLayerOptions(
-                baseUrl: map["url"],
+                baseUrl: "${map["url"]}?",
                 layers: map["layers"].split(","),
                 format: map["format"],
                 version: map["version"],
