@@ -6,6 +6,7 @@ import 'package:DigiAgriApp/org/digiagriapp/core/gps_position_plugin.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/toolbaractions.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/fields/PlantPage.dart';
 import 'package:dart_jts/dart_jts.dart' as JTS;
 import 'package:flutter/material.dart';
 import 'package:flutter_map/plugin_api.dart';
@@ -13,10 +14,18 @@ import 'package:latlong2/latlong.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class SubFieldInfoViewAction extends AbstractToolbarAction {
   @override
-  String getName() {
+  String getName(
+    BuildContext context,
+  ) {
+    return AppLocalizations.of(context)!.info;
+  }
+
+  String getFemTabName() {
     return "Info";
   }
 
@@ -37,7 +46,8 @@ class SubFieldInfoViewAction extends AbstractToolbarAction {
           return SmashUI.errorWidget(projectSnap.error.toString());
         } else if (projectSnap.connectionState == ConnectionState.none ||
             projectSnap.data == null) {
-          return SmashCircularProgress(label: "Loading data...");
+          return SmashCircularProgress(
+              label: AppLocalizations.of(context)!.loadingData);
         }
 
         Widget widget = projectSnap.data! as Widget;
@@ -55,8 +65,10 @@ class SubFieldInfoViewAction extends AbstractToolbarAction {
     var _isLandscape = ScreenUtilities.isLandscape(context);
 
     var femApi = projectState.getFemApi();
+    int n_material = 1;
     if (femApi == null) {
-      return SmashUI.errorWidget("Unable to connect to the server.");
+      return SmashUI.errorWidget(
+          AppLocalizations.of(context)!.unableToConnectToTheServer);
     }
 
     // widgets.add(Padding(
@@ -117,7 +129,7 @@ class SubFieldInfoViewAction extends AbstractToolbarAction {
     var backgroundMap = await FemMaps.getMapFromPreferences();
 
     bool? allPlants =
-        await GpPreferences().getBoolean(FemApi.APP_ALL_PLANTS, false);
+        await GpPreferences().getBoolean(FemApi.APP_SUBFIELD_PLANTS, false);
 
     var fmap = SmashMapWidget();
     fmap.setInitParameters(
@@ -145,6 +157,8 @@ class SubFieldInfoViewAction extends AbstractToolbarAction {
         final LatLng location =
             LatLng(plantgeom!.coordinates[1], plantgeom.coordinates[0]);
         final marker = Marker(
+            width: 100.0,
+            height: 40.0,
             point: location,
             builder: (ctx) {
               return ConstrainedBox(
@@ -153,39 +167,72 @@ class SubFieldInfoViewAction extends AbstractToolbarAction {
                       cursor: SystemMouseCursors.click,
                       child: GestureDetector(
                           onTap: () async {
-                            Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => GenericFormView(
-                                      FemFormNames.PLANTS, plant.id!),
-                                ));
+                            selectionState.onPlantSelection(plant);
+                            var view = await PlantPage();
+                            Navigator.push(context,
+                                MaterialPageRoute(builder: (context) => view));
                           },
-                          child: const Icon(
-                            Icons.circle,
-                            size: 10,
-                            color: Color.fromRGBO(255, 0, 0, 0.8),
-                          ))));
-              // return IconButton(
-              //   onPressed: () async {
-              //     Navigator.push(
-              //         context,
-              //         MaterialPageRoute(
-              //             builder: (context) => PlantDataPage(farmId, field,
-              //                 plant: plant, row: null)));
-              //   },
-              //   icon: const Icon(Icons.circle),
-              //   color: FemColors.mainDanger,
-              //   iconSize: 10.0,
-              //   padding: EdgeInsets.zero,
-              //   constraints: const BoxConstraints(),
-              // );
-              // return MarkerIcon(Icons.circle, FemColors.mainDanger, 10.0, null,
-              //     null, FemColors.mainBackground.withAlpha(90));
+                          child: Row(children: [
+                            Container(
+                                decoration: new BoxDecoration(
+                                  color: Colors.white,
+                                  shape: BoxShape.circle,
+                                ),
+                                width: 38,
+                                height: 38,
+                                child: plant.icon != null
+                                    ? SvgPicture.asset(
+                                        'assets/plant_icons/${plant.icon}',
+                                        colorFilter: ColorFilter.mode(
+                                            FemColors.mainDecorations,
+                                            BlendMode.srcIn),
+                                      )
+                                    : Icon(MdiIcons.leaf,
+                                        color: FemColors.mainDecorations)),
+                            Container(
+                              width: 5,
+                            ),
+                            Text(
+                              plant.getLabel(),
+                              style: TextStyle(
+                                  color: FemColors.mainDecorations,
+                                  backgroundColor: FemColors.mainBackground),
+                            )
+                          ]))));
             });
         points.add(marker);
       }
       fmap.addPostLayer(
           MarkerLayer(key: ValueKey("FEM_PLANTS_LAYER"), markers: points));
+      errorMap = {};
+      List<FieldPole> poles = await femApi.getPoles(farm.id,
+          fieldId: field.id, subfieldId: subfield.id, error: errorMap);
+      List<Marker> pole_points = [];
+      for (FieldPole pole in poles) {
+        var polegeom = pole.geom;
+        final LatLng location =
+            LatLng(polegeom!.coordinates[1], polegeom.coordinates[0]);
+        final marker = Marker(
+            width: 100.0,
+            height: 40.0,
+            point: location,
+            builder: (ctx) {
+              return ConstrainedBox(
+                constraints: BoxConstraints.tight(const Size(1, 1)),
+                child: Container(
+                    // decoration: new BoxDecoration(
+                    //   color: Colors.white,
+                    //   shape: BoxShape.circle,
+                    // ),
+                    width: 50,
+                    height: 50,
+                    child: Icon(MdiIcons.minusThick, color: Colors.grey)),
+              );
+            });
+        pole_points.add(marker);
+      }
+      fmap.addPostLayer(
+          MarkerLayer(key: ValueKey("FEM_POLES_LAYER"), markers: pole_points));
     }
 
     var map = Container(
@@ -201,24 +248,45 @@ class SubFieldInfoViewAction extends AbstractToolbarAction {
       fieldview += " (${farm.name})";
     }
     var infoList = [
-      ["Parent Field", fieldview, MdiIcons.formatTitle],
-      ["Subfield name", subfield.name, MdiIcons.identifier],
-      if (subfield.managementName != null)
-        ["Management", subfield.managementName, MdiIcons.compost],
-      ["Area (m²)", subfield.area, MdiIcons.vectorSquare],
       [
-        "Position",
+        AppLocalizations.of(context)!.fieldName,
+        fieldview,
+        MdiIcons.formatTitle
+      ],
+      [
+        AppLocalizations.of(context)!.subfieldName,
+        subfield.name,
+        MdiIcons.identifier
+      ],
+      ["ID", subfield.id, MdiIcons.formatTitle],
+      if (subfield.managementName != null)
+        [
+          AppLocalizations.of(context)!.management,
+          subfield.managementName,
+          MdiIcons.compost
+        ],
+      [
+        AppLocalizations.of(context)!.area,
+        subfield.area,
+        MdiIcons.vectorSquare
+      ],
+      [
+        AppLocalizations.of(context)!.position,
         "Lon: ${subfield.centroid!.coordinates[0].toStringAsFixed(7)}  Lat: ${subfield.centroid!.coordinates[1].toStringAsFixed(7)}",
         MdiIcons.crosshairsGps
       ],
     ];
+    if (subfield.activeMaterials != null &&
+        subfield.activeMaterials!.isNotEmpty) {
+      n_material = field.activeMaterials!.length;
+      infoList.add([
+        AppLocalizations.of(context)!.activeMaterials,
+        subfield.activeMaterials!.join("\n"),
+        MdiIcons.sprout
+      ]);
+    }
     for (MapEntry entry in subfield.lastsMap.entries) {
-      String label = "";
-      if (entry.key.endsWith("_material")) {
-        label = "Active material";
-      } else {
-        label = entry.key.replaceAll("_", " ");
-      }
+      String label = entry.key.replaceAll("_", " ");
       infoList.add([label.toCapitalized(), entry.value, MdiIcons.information]);
     }
 
@@ -230,14 +298,26 @@ class SubFieldInfoViewAction extends AbstractToolbarAction {
       }
     }
     if (subfield.note != null)
-      infoList.add(["Note", subfield.note, MdiIcons.information]);
+      infoList.add([
+        AppLocalizations.of(context)!.note,
+        subfield.note,
+        MdiIcons.information
+      ]);
     var infoTiles = infoList
-        .map((e) => ListTile(
-              leading: Icon(e[2] as IconData,
-                  size: 50, color: FemColors.mainDecorations),
-              title: FemUI.getListTileTitle(e[0] as String),
-              subtitle: FemUI.getListTileText(e[1].toString()),
-            ))
+        .map((e) => e[0] == "Active materials"
+            ? ListTile(
+                leading: Icon(e[2] as IconData,
+                    size: 50, color: FemColors.mainDecorations),
+                title: FemUI.getListTileTitle(e[0] as String),
+                subtitle:
+                    FemUI.getListTileText(e[1].toString(), nlines: n_material),
+              )
+            : ListTile(
+                leading: Icon(e[2] as IconData,
+                    size: 50, color: FemColors.mainDecorations),
+                title: FemUI.getListTileTitle(e[0] as String),
+                subtitle: FemUI.getListTileText(e[1].toString()),
+              ))
         .toList();
 
     var infoCard = Container(

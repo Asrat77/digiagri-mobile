@@ -5,12 +5,12 @@ import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/FieldsListAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/GenericListViewAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/MapViewAction.dart';
-import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/SamplingViewAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/toolbaractions.dart';
 import 'package:flutter/material.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 /// Page that shows the fields list for a given [Farm].
 class FieldsListPage extends StatefulWidget {
@@ -24,8 +24,12 @@ class _FieldsListPageState extends State<FieldsListPage> {
   var actionsList = <AbstractToolbarAction>[
     FieldsListAction(),
     MapViewAction(),
-    GenericListViewAction(FemFormNames.MACHINERYS),
-    GenericListViewAction(FemFormNames.EVIDENCES),
+    GenericListViewAction(
+      FemFormNames.MACHINERYS,
+    ),
+    GenericListViewAction(
+      FemFormNames.EXPERIMENT,
+    ),
     //SamplingViewAction(),
   ];
 
@@ -36,13 +40,11 @@ class _FieldsListPageState extends State<FieldsListPage> {
   Widget build(BuildContext context) {
     FemProjectState projectState =
         Provider.of<FemProjectState>(context, listen: false);
-    FemSelectionState selectionState =
-        Provider.of<FemSelectionState>(context, listen: false);
 
     if (projectState.getToken() == null) {
       visibleWidget = Center(
-        child: SmashUI.errorWidget(
-            "Please login to the server in the settings page to use the app."),
+        child: SmashUI.errorWidget(AppLocalizations.of(context)!
+            .pleaseLoginToTheServerInTheSettingsPageToUseTheApp),
       );
     } else {
       if (visibleWidget == null) {
@@ -57,7 +59,7 @@ class _FieldsListPageState extends State<FieldsListPage> {
     for (var action in actionsList) {
       bottomBarActionWidgets.add(TextButton(
         //style: SmashUI.defaultFlatButtonStyle(color: FemColors.mainBackground),
-        child: action.getActionTitleWidget(),
+        child: action.getActionTitleWidget(context),
         onPressed: () async {
           visibleWidget = action.getViewWidget(context);
           currentAction = action;
@@ -94,7 +96,7 @@ class _FieldsListPageState extends State<FieldsListPage> {
         ),
         title: Padding(
           padding: const EdgeInsets.only(top: 5.0, bottom: 5.0),
-          child: SmashUI.titleText(currentAction!.getName(),
+          child: SmashUI.titleText(currentAction!.getName(context),
               bold: true, color: FemColors.mainBackground),
         ),
         actions: [
@@ -105,7 +107,7 @@ class _FieldsListPageState extends State<FieldsListPage> {
                     currentAction!.addNewAction(context);
                   }
                 },
-                tooltip: 'Add new',
+                tooltip: AppLocalizations.of(context)!.addNew,
                 icon: Icon(MdiIcons.plus))
         ],
       ),

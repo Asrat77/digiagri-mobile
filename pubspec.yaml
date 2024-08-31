@@ -4,11 +4,11 @@ version: 0.1.1+2
 
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
-publish_to: 'none' # Remove this line if you wish to publish to pub.dev
+publish_to: "none" # Remove this line if you wish to publish to pub.dev
 
 environment:
-  sdk: ">=2.12.0 <3.0.0"
-  flutter: ">=2.0.0 <3.0.0"
+  sdk: ">=2.17.0 <4.0.0"
+  flutter: ">=2.0.0"
 
 # Dependencies specify other packages that your package needs in order to work.
 # To automatically upgrade your package dependencies to the latest versions
@@ -19,7 +19,6 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-
 
   ##################################
   # OWN
@@ -35,12 +34,13 @@ dependencies:
   smashlibs:
     path: ./smashlibs/
 
-  dart_hydrologis_utils: ^0.8.1
+  dart_hydrologis_utils:
+    ^0.8.1
     # path: ../dart_hydrologis_utils/
 
-  dart_jts: ^0.2.3
+  dart_jts:
+    ^0.2.3
     # path: ../dart_jts/
-
 
   #######################################
   # OTHERS
@@ -51,7 +51,6 @@ dependencies:
   # flutter_map: ^1.1.0
 
   latlong2: ^0.8.1
-
 
   # MIT
   geolocator: ^9.0.0
@@ -67,7 +66,7 @@ dependencies:
   material_design_icons_flutter: ^7.0.7296
 
   # BSD
-  fl_chart: ^0.51.0
+  fl_chart: ^0.68.0
 
   # BSD
   url_launcher: ^6.0.6
@@ -87,6 +86,13 @@ dependencies:
 
   # BSD-3-Clause
   flutter_markdown: ^0.6.17
+  flutter_localizations:
+    sdk: flutter
+  intl: any
+  flutter_svg: ^2.0.9
+
+  file_picker: ^8.0.5
+  win32: ^5.5.1
 
 # Uncomment this for publishing on F-Droid
 #fdependency_overrides:
@@ -100,13 +106,11 @@ dev_dependencies:
   lints: ^1.0.0
   test: ^1.16.0
 
-
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
 
 # The following section is specific to Flutter packages.
 flutter:
-
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
   # the material Icons class.
@@ -117,6 +121,7 @@ flutter:
     - assets/logo.png
     - assets/fem_logo.png
     - assets/vrt_logo.png
+    - assets/plant_icons/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/assets-and-images/#resolution-aware
@@ -143,3 +148,4 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/custom-fonts/#from-packages
+  generate: true

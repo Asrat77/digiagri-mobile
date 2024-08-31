@@ -1,11 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
-import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
-import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:flutter/material.dart' hide Form;
-import 'package:geolocator/geolocator.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:smashlibs/smashlibs.dart';
 
@@ -26,7 +23,11 @@ class FemFormNames {
   static final OPERATION = "Operation";
   static final TREATMENT = "Treatment";
   static final IRRIGATION = "Irrigation";
-  static final EVIDENCES = "Evidence";
+  static final EXPERIMENT = "Experiment";
+  static final THESIS = "Thesis";
+  static final THESISPLANT = "ThesisPlant";
+  static final OBSERVATION = "Observation";
+  static final MEASURE = "Measure";
 }
 
 /// a map keeping reference between form name and icon
@@ -47,29 +48,39 @@ Map FEM_ICONS = {
   FemFormNames.SUBFIELD: MdiIcons.landPlots,
   FemFormNames.OPERATION: MdiIcons.cog,
   FemFormNames.TREATMENT: MdiIcons.spray,
-  FemFormNames.EVIDENCES: MdiIcons.microscope,
+  FemFormNames.EXPERIMENT: MdiIcons.microscope,
+  FemFormNames.THESIS: MdiIcons.group,
+  FemFormNames.THESISPLANT: MdiIcons.numeric,
+  FemFormNames.OBSERVATION: MdiIcons.binoculars,
+  FemFormNames.MEASURE: MdiIcons.rulerSquareCompass,
 };
 
 /// a map keeping reference between form name and tab name
 ///
 /// TODO update them as they are created
-Map FEM_TABNAMES = {
-  FemFormNames.FIELDS: "Fields list",
-  "Map View": "Map View",
-  "Sampling": "Sampling",
-  "Images": "Images",
-  FemFormNames.MACHINERYS: "Machines",
-  "Info": "Info",
-  "Charts": "Charts",
-  FemFormNames.ROWS: "Rows",
-  FemFormNames.MATERIAL: "Materials",
-  FemFormNames.IRRIGATION: "Irrigations",
-  FemFormNames.PLANTS: "Plants",
-  FemFormNames.SUBFIELD: "Subfields",
-  FemFormNames.OPERATION: "Operations",
-  FemFormNames.TREATMENT: "Treatments",
-  FemFormNames.EVIDENCES: "Evidences",
-};
+Map getFemTabNames(BuildContext context) {
+  return {
+    FemFormNames.FIELDS: AppLocalizations.of(context)!.fieldsList,
+    "Map View": AppLocalizations.of(context)!.mapView,
+    "Sampling": AppLocalizations.of(context)!.sampling,
+    "Images": AppLocalizations.of(context)!.images,
+    FemFormNames.MACHINERYS: AppLocalizations.of(context)!.machines,
+    "Info": AppLocalizations.of(context)!.info,
+    "Charts": AppLocalizations.of(context)!.charts,
+    FemFormNames.ROWS: AppLocalizations.of(context)!.rows,
+    FemFormNames.MATERIAL: AppLocalizations.of(context)!.materials,
+    FemFormNames.IRRIGATION: AppLocalizations.of(context)!.irrigations,
+    FemFormNames.PLANTS: AppLocalizations.of(context)!.plants,
+    FemFormNames.SUBFIELD: AppLocalizations.of(context)!.subfields,
+    FemFormNames.OPERATION: AppLocalizations.of(context)!.operations,
+    FemFormNames.TREATMENT: AppLocalizations.of(context)!.treatments,
+    FemFormNames.EXPERIMENT: AppLocalizations.of(context)!.experiments,
+    FemFormNames.OBSERVATION: AppLocalizations.of(context)!.observations,
+    FemFormNames.THESIS: AppLocalizations.of(context)!.thesis,
+    FemFormNames.THESISPLANT: AppLocalizations.of(context)!.thesisPlant,
+    FemFormNames.MEASURE: AppLocalizations.of(context)!.measures,
+  };
+}
 
 class FemForm {
   String _name;
@@ -111,6 +122,7 @@ class FemForm {
   static String? getFormByName(String name) {
     var namesList = GpPreferences().getStringListSync(FORM_NAMES_LIST, []);
     var fullPrefsName = PREF_PATTERN + name;
+
     if (namesList!.contains(fullPrefsName)) {
       var formJson = GpPreferences().getStringSync(fullPrefsName);
       return formJson;

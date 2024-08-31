@@ -7,17 +7,18 @@ import 'package:provider/provider.dart';
 
 abstract class AbstractToolbarAction {
   /// Get the name of the action
-  String getName();
+  String getName(BuildContext context);
+  String getFemTabName();
 
   /// signals if the current action needs an add button on top.
   bool canAddNew();
 
   /// Get the action representing wiget.
-  Widget getActionTitleWidget() {
-    var name = getName();
-    var icon = FEM_ICONS[name];
+  Widget getActionTitleWidget(BuildContext context) {
+    var femTabName = getFemTabName();
+    var icon = FEM_ICONS[femTabName];
 
-    var uiName = FEM_TABNAMES[name];
+    var uiName = getFemTabNames(context)[femTabName];
     if (icon != null) {
       return Tooltip(
         message: uiName,
@@ -28,7 +29,7 @@ abstract class AbstractToolbarAction {
         ),
       );
     } else {
-      return FemUI.getBottomBarText(uiName);
+      return FemUI.getBottomBarText(uiName ?? "");
     }
   }
 
@@ -40,7 +41,8 @@ abstract class AbstractToolbarAction {
     await Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (context) => GenericFormView(getName(), -1, canEdit: true),
+          builder: (context) =>
+              GenericFormView(getName(context), -1, canEdit: true),
         ));
     GenericReloader provider =
         Provider.of<GenericReloader>(context, listen: false);

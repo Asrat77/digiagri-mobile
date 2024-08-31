@@ -1,21 +1,53 @@
 import 'dart:convert';
 
+import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
 import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
-import 'package:DigiAgriApp/org/digiagriapp/widgets/about.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/fields/FieldsListPage.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/settings.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
-import 'package:smashlibs/generated/l10n.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+
+class LocaleNotifier extends ChangeNotifier {
+  Locale _locale = Locale("en");
+
+  LocaleNotifier() {
+    _loadLocaleFromPreferences();
+  }
+
+  Locale get locale => _locale;
+
+  void setLocale(Locale locale) async {
+    _locale = locale;
+    notifyListeners();
+    await _saveLocaleToPreferences(locale);
+  }
+
+  void _loadLocaleFromPreferences() async {
+    String localeCode =
+        await GpPreferences().getString(FemApi.USER_LANG) ?? 'en';
+    _locale = Locale(localeCode);
+    notifyListeners();
+  }
+
+  Future<void> _saveLocaleToPreferences(Locale locale) async {
+    await GpPreferences().setString('locale', locale.languageCode);
+  }
+}
 
 void main() {
-  runApp(getMainWidget());
+  runApp(MultiProvider(providers: [
+    ChangeNotifierProvider(
+      create: (context) => LocaleNotifier(),
+    ),
+  ], child: getMainWidget()));
 }
 
 MultiProvider getMainWidget() {
@@ -41,74 +73,70 @@ class FemFieldsApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      localizationsDelegates: [
-        SLL.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      supportedLocales: [
-        Locale('en'),
-      ],
-      title: APP_NAME,
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: FemColors.mainDecorations,
-          background: FemColors.mainBackground,
-          primary: FemColors.mainDecorations,
-          // secondary: FemColors.mainSelection,
-          brightness: Brightness.light,
-        ),
-        appBarTheme: AppBarTheme(
-          backgroundColor: FemColors.mainDecorations,
-          foregroundColor: FemColors.mainBackground,
-          titleTextStyle: TextStyle(
-            color: FemColors.mainBackground,
-            fontWeight: FontWeight.bold,
-            fontSize: SmashUI.BIG_SIZE,
+    return Consumer<LocaleNotifier>(builder: (context, localeNotifier, child) {
+      return MaterialApp(
+        locale: localeNotifier.locale,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        title: APP_NAME,
+        theme: ThemeData(
+          useMaterial3: true,
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: FemColors.mainDecorations,
+            background: FemColors.mainBackground,
+            primary: FemColors.mainDecorations,
+            // secondary: FemColors.mainSelection,
+            brightness: Brightness.light,
           ),
-        ),
-        bottomAppBarTheme: BottomAppBarTheme(
-          color: FemColors.mainDecorations,
-        ),
-        tabBarTheme: TabBarTheme(
-            labelColor: FemColors.mainBackground,
-            unselectedLabelColor: Colors.grey.shade400),
-        cardTheme: CardTheme(
-          surfaceTintColor: FemColors.mainBackground,
-          color: FemColors.mainBackground,
-        ),
-        drawerTheme: DrawerThemeData(
-          backgroundColor: FemColors.mainBackground,
-          surfaceTintColor: FemColors.mainBackground,
-        ),
-        dialogTheme: DialogTheme(
-          backgroundColor: FemColors.mainBackground,
-          shape: BeveledRectangleBorder(
-            borderRadius: BorderRadius.circular(10.0),
-            side: BorderSide(
-              color: FemColors.mainDecorations,
-              width: 2.0,
+          appBarTheme: AppBarTheme(
+            backgroundColor: FemColors.mainDecorations,
+            foregroundColor: FemColors.mainBackground,
+            titleTextStyle: TextStyle(
+              color: FemColors.mainBackground,
+              fontWeight: FontWeight.bold,
+              fontSize: SmashUI.BIG_SIZE,
             ),
           ),
-          surfaceTintColor: FemColors.mainBackground,
-          titleTextStyle: TextStyle(
+          bottomAppBarTheme: BottomAppBarTheme(
             color: FemColors.mainDecorations,
-            fontWeight: FontWeight.bold,
-            fontSize: SmashUI.BIG_SIZE,
           ),
+          tabBarTheme: TabBarTheme(
+              labelColor: FemColors.mainBackground,
+              unselectedLabelColor: Colors.grey.shade400),
+          cardTheme: CardTheme(
+            surfaceTintColor: FemColors.mainBackground,
+            color: FemColors.mainBackground,
+          ),
+          drawerTheme: DrawerThemeData(
+            backgroundColor: FemColors.mainBackground,
+            surfaceTintColor: FemColors.mainBackground,
+          ),
+          dialogTheme: DialogTheme(
+            backgroundColor: FemColors.mainBackground,
+            shape: BeveledRectangleBorder(
+              borderRadius: BorderRadius.circular(10.0),
+              side: BorderSide(
+                color: FemColors.mainDecorations,
+                width: 2.0,
+              ),
+            ),
+            surfaceTintColor: FemColors.mainBackground,
+            titleTextStyle: TextStyle(
+              color: FemColors.mainDecorations,
+              fontWeight: FontWeight.bold,
+              fontSize: SmashUI.BIG_SIZE,
+            ),
+          ),
+          visualDensity: VisualDensity.adaptivePlatformDensity,
         ),
-        visualDensity: VisualDensity.adaptivePlatformDensity,
-      ),
-      debugShowMaterialGrid: false,
-      debugShowCheckedModeBanner: false,
-      showPerformanceOverlay: false,
-      home: WelcomeWidget(
-        key: UniqueKey(),
-      ),
-    );
+        debugShowMaterialGrid: false,
+        debugShowCheckedModeBanner: false,
+        showPerformanceOverlay: false,
+        home: WelcomeWidget(
+          key: UniqueKey(),
+        ),
+      );
+    });
   }
 }
 
@@ -154,8 +182,8 @@ class WelcomeWidgetState extends State<WelcomeWidget> {
       // show ongoing progress
       widgetToLoad = Scaffold(
         appBar: AppBar(
-          title: const Text(
-            "Welcome",
+          title: Text(
+            AppLocalizations.of(context)!.welcome,
             textAlign: TextAlign.center,
           ),
         ),
@@ -163,23 +191,23 @@ class WelcomeWidgetState extends State<WelcomeWidget> {
           children: <Widget>[
             ProgressTile(
                 MdiIcons.crosshairsGps,
-                "Checking location permission...",
-                "Location permission handled.",
+                AppLocalizations.of(context)!.checkingLocationPermission,
+                AppLocalizations.of(context)!.locationPermissionHandled,
                 orderNotifier,
                 0,
                 _handleLocationPermission),
             ProgressTile(
               MdiIcons.cog,
-              "Loading preferences...",
-              "Preferences loaded.",
+              AppLocalizations.of(context)!.loadingPreferences,
+              AppLocalizations.of(context)!.preferencesLoaded,
               orderNotifier,
               1,
               _handlePreferences,
             ),
             ProgressTile(
               MdiIcons.crosshairsGps,
-              "Enable gps...",
-              "GPS handled.",
+              AppLocalizations.of(context)!.enablingGps,
+              AppLocalizations.of(context)!.gpsEnabled,
               orderNotifier,
               2,
               _enableGps,
@@ -205,7 +233,8 @@ class WelcomeWidgetState extends State<WelcomeWidget> {
       }
       return null;
     } on Exception catch (e) {
-      var msg = "Error during permission handling.";
+      var msg =
+          AppLocalizations.of(context)!.errorWhileGettingLocationPermission;
       return msg;
     }
   }
@@ -215,7 +244,7 @@ class WelcomeWidgetState extends State<WelcomeWidget> {
       await GpPreferences().initialize();
       return null;
     } on Exception catch (e, s) {
-      var msg = "Error while reading preferences.";
+      var msg = AppLocalizations.of(context)!.errorWhileReadingPreferences;
       return msg;
     }
   }
@@ -225,7 +254,7 @@ class WelcomeWidgetState extends State<WelcomeWidget> {
       FemGpsState gpsState = Provider.of<FemGpsState>(context, listen: false);
       gpsState.init();
     } on Exception catch (e, s) {
-      var msg = "Error while activating GPS.";
+      var msg = AppLocalizations.of(context)!.errorWhileEnablingGps;
       return msg;
     }
     return null;
@@ -260,13 +289,15 @@ class _FemHomePageState extends State<FemHomePage> {
             children: [
               Center(
                 child: SmashUI.errorWidget(
-                    "Please login to the server in the settings page to use the app."),
+                  AppLocalizations.of(context)!
+                      .pleaseLoginToTheServerInTheSettingsPageToUseTheApp,
+                ),
               ),
               Center(
                   child: TextButton(
                 style: TextButton.styleFrom(backgroundColor: Colors.red),
-                child: const Text(
-                  "Go to login settings page",
+                child: Text(
+                  AppLocalizations.of(context)!.goToLogInSettingsPage,
                   style: TextStyle(
                       color: Colors.white, fontWeight: FontWeight.bold),
                 ),
@@ -313,7 +344,8 @@ class _FemHomePageState extends State<FemHomePage> {
           return SmashUI.errorWidget(projectSnap.error.toString());
         } else if (projectSnap.connectionState == ConnectionState.none ||
             projectSnap.data == null) {
-          return SmashCircularProgress(label: "Loading data...");
+          return SmashCircularProgress(
+              label: AppLocalizations.of(context)!.loadingData);
         }
 
         List<Widget> rows = projectSnap.data! as List<Widget>;
@@ -360,17 +392,20 @@ class _FemHomePageState extends State<FemHomePage> {
 
       List<Widget> infos = [];
       if (farm.address != null) {
-        String text = "Address: ${farm.address}";
+        String text =
+            "${AppLocalizations.of(context)!.address}: ${farm.address}";
         if (farm.municipality != null) {
           text = text + ", ${farm.municipality}";
         }
         infos.add(SmashUI.normalText(text));
       }
       if (farm.website != null) {
-        infos.add(SmashUI.normalText("Website: ${farm.website}"));
+        infos.add(SmashUI.normalText(
+            "${AppLocalizations.of(context)!.website}: ${farm.website}"));
       }
       if (farm.email != null) {
-        infos.add(SmashUI.normalText("Email: ${farm.email}"));
+        infos.add(SmashUI.normalText(
+            "${AppLocalizations.of(context)!.email}: ${farm.email}"));
       }
       var row = Padding(
         padding: const EdgeInsets.symmetric(vertical: 5.0),

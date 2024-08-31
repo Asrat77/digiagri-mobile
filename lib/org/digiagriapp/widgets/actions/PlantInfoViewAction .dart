@@ -1,4 +1,3 @@
-import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
 import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/FemForms.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/GenericFormView.dart';
@@ -6,9 +5,10 @@ import 'package:DigiAgriApp/org/digiagriapp/core/gps_position_plugin.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/toolbaractions.dart';
-import 'package:dart_jts/dart_jts.dart' as JTS;
 import 'package:flutter/material.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:flutter_map/plugin_api.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
@@ -16,8 +16,14 @@ import 'package:smashlibs/smashlibs.dart';
 
 class PlantInfoViewAction extends AbstractToolbarAction {
   @override
-  String getName() {
-    return "Info";
+  String getName(
+    BuildContext context,
+  ) {
+    return AppLocalizations.of(context)!.plant;
+  }
+
+  String getFemTabName() {
+    return "Plant";
   }
 
   @override
@@ -37,7 +43,8 @@ class PlantInfoViewAction extends AbstractToolbarAction {
           return SmashUI.errorWidget(projectSnap.error.toString());
         } else if (projectSnap.connectionState == ConnectionState.none ||
             projectSnap.data == null) {
-          return SmashCircularProgress(label: "Loading data...");
+          return SmashCircularProgress(
+              label: AppLocalizations.of(context)!.loadingData);
         }
 
         Widget widget = projectSnap.data! as Widget;
@@ -56,7 +63,8 @@ class PlantInfoViewAction extends AbstractToolbarAction {
 
     var femApi = projectState.getFemApi();
     if (femApi == null) {
-      return SmashUI.errorWidget("Unable to connect to the server.");
+      return SmashUI.errorWidget(
+          AppLocalizations.of(context)!.unableToConnectToTheServer);
     }
 
     var farm = selectionState.farm;
@@ -64,6 +72,7 @@ class PlantInfoViewAction extends AbstractToolbarAction {
     var subfield = selectionState.subfield;
     var row = selectionState.row;
     var plant = selectionState.plant;
+    int n_material = 1;
 
     Map<String, dynamic> errorMap = {};
 
@@ -76,14 +85,17 @@ class PlantInfoViewAction extends AbstractToolbarAction {
         error: errorMap);
 
     if (plants.length != 1) {
-      return SmashUI.errorWidget("Unable to get plant data.");
+      return SmashUI.errorWidget(
+          AppLocalizations.of(context)!.unabletoLoadData);
     }
     // get all plants for the field
-
-    var plantgeom = plants[0].geom;
+    var myplant = plants[0];
+    var plantgeom = myplant.geom;
     final LatLng location =
         LatLng(plantgeom!.coordinates[1], plantgeom.coordinates[0]);
     final marker = Marker(
+        width: 100.0,
+        height: 40.0,
         point: location,
         builder: (ctx) {
           return ConstrainedBox(
@@ -99,11 +111,33 @@ class PlantInfoViewAction extends AbstractToolbarAction {
                                   FemFormNames.PLANTS, plant!.id!),
                             ));
                       },
-                      child: const Icon(
-                        Icons.circle,
-                        size: 10,
-                        color: Color.fromRGBO(255, 0, 0, 0.8),
-                      ))));
+                      child: Row(children: [
+                        Container(
+                            decoration: new BoxDecoration(
+                              color: Colors.white,
+                              shape: BoxShape.circle,
+                            ),
+                            width: 38,
+                            height: 38,
+                            child: myplant.icon != null
+                                ? SvgPicture.asset(
+                                    'assets/plant_icons/${myplant.icon}',
+                                    colorFilter: ColorFilter.mode(
+                                        FemColors.mainDecorations,
+                                        BlendMode.srcIn),
+                                  )
+                                : Icon(MdiIcons.leaf,
+                                    color: FemColors.mainDecorations)),
+                        Container(
+                          width: 5,
+                        ),
+                        Text(
+                          myplant.getLabel(),
+                          style: TextStyle(
+                              color: FemColors.mainDecorations,
+                              backgroundColor: FemColors.mainBackground),
+                        )
+                      ]))));
         });
     List<Marker> points = [marker];
 
@@ -130,20 +164,52 @@ class PlantInfoViewAction extends AbstractToolbarAction {
       child: fmap,
     );
     var infoList = [
-      ["Parent Farm", field.parentFarm, MdiIcons.formatTitle],
-      ["Parent Field", field.name, MdiIcons.formatTitle],
+      [
+        AppLocalizations.of(context)!.farmName,
+        field.parentFarm,
+        MdiIcons.formatTitle
+      ],
+      [
+        AppLocalizations.of(context)!.fieldName,
+        field.name,
+        MdiIcons.formatTitle
+      ],
       if (subfield != null)
-        ["Parent Subfield", subfield.name, MdiIcons.identifier],
-      if (row != null) ["Parent Row", row.name, MdiIcons.identifier],
-      ["Plant name", plant?.name, MdiIcons.identifier],
+        [
+          AppLocalizations.of(context)!.subfieldName,
+          subfield.name,
+          MdiIcons.identifier
+        ],
+      if (row != null)
+        [AppLocalizations.of(context)!.rowName, row.name, MdiIcons.identifier],
+      if (plant?.name != null)
+        if (plant!.name!.isNotEmpty)
+          [
+            AppLocalizations.of(context)!.plantName,
+            plant.name,
+            MdiIcons.identifier
+          ],
+      if (plant?.labelname != null)
+        if (plant!.labelname!.isNotEmpty)
+          [
+            AppLocalizations.of(context)!.plantLabel,
+            plant.labelname,
+            MdiIcons.identifier
+          ],
+      ["ID", plant!.id, MdiIcons.formatTitle],
     ];
-    for (MapEntry entry in plant!.lastsMap.entries) {
-      String label = "";
-      if (entry.key.endsWith("_material")) {
-        label = "Active material";
-      } else {
-        label = entry.key.replaceAll("_", " ");
+    if (plant.activeMaterials != null) {
+      if (plant.activeMaterials!.isNotEmpty) {
+        n_material = field.activeMaterials!.length;
+        infoList.add([
+          AppLocalizations.of(context)!.activeMaterials,
+          plant.activeMaterials!.join("\n"),
+          MdiIcons.sprout
+        ]);
       }
+    }
+    for (MapEntry entry in plant.lastsMap.entries) {
+      String label = entry.key.replaceAll("_", " ");
       infoList.add([label.toCapitalized(), entry.value, MdiIcons.information]);
     }
     for (MapEntry entry in plant.statsMap.entries) {
@@ -154,14 +220,26 @@ class PlantInfoViewAction extends AbstractToolbarAction {
       }
     }
     if (plant.note != null)
-      infoList.add(["Note", plant.note, MdiIcons.information]);
+      infoList.add([
+        AppLocalizations.of(context)!.note,
+        plant.note,
+        MdiIcons.information
+      ]);
     var infoTiles = infoList
-        .map((e) => ListTile(
-              leading: Icon(e[2] as IconData,
-                  size: 50, color: FemColors.mainDecorations),
-              title: FemUI.getListTileTitle(e[0] as String),
-              subtitle: FemUI.getListTileText(e[1].toString()),
-            ))
+        .map((e) => e[0] == "Active materials"
+            ? ListTile(
+                leading: Icon(e[2] as IconData,
+                    size: 50, color: FemColors.mainDecorations),
+                title: FemUI.getListTileTitle(e[0] as String),
+                subtitle:
+                    FemUI.getListTileText(e[1].toString(), nlines: n_material),
+              )
+            : ListTile(
+                leading: Icon(e[2] as IconData,
+                    size: 50, color: FemColors.mainDecorations),
+                title: FemUI.getListTileTitle(e[0] as String),
+                subtitle: FemUI.getListTileText(e[1].toString()),
+              ))
         .toList();
 
     var infoCard = Container(
@@ -200,7 +278,7 @@ class PlantInfoViewAction extends AbstractToolbarAction {
               ],
             ),
           ),
-          getEditButton(context, plant!)
+          getEditButton(context, plant)
         ]),
       );
     } else {
@@ -225,7 +303,7 @@ class PlantInfoViewAction extends AbstractToolbarAction {
             ],
           ),
         ),
-        getEditButton(context, plant!),
+        getEditButton(context, plant),
       ]);
     }
   }
@@ -236,7 +314,7 @@ class PlantInfoViewAction extends AbstractToolbarAction {
       child: Padding(
         padding: const EdgeInsets.all(8.0),
         child: FloatingActionButton(
-          tooltip: "Edit plant.",
+          tooltip: AppLocalizations.of(context)!.editPlant,
           onPressed: () async {
             await Navigator.push(
                 context,

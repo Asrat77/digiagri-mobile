@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 /// Page that shows the field data.
 ///
@@ -43,8 +44,8 @@ class _MaterialDataPageState extends State<MaterialDataPage> {
     Widget? mainWidget;
     if (projectState.getToken() == null) {
       mainWidget = Center(
-        child: SmashUI.errorWidget(
-            "Please login to the server in the settings page to use the app."),
+        child: SmashUI.errorWidget(AppLocalizations.of(context)!
+            .pleaseLoginToTheServerInTheSettingsPageToUseTheApp),
       );
     } else {
       mainWidget = FutureBuilder(
@@ -53,7 +54,9 @@ class _MaterialDataPageState extends State<MaterialDataPage> {
             return SmashUI.errorWidget(projectSnap.error.toString());
           } else if (projectSnap.connectionState == ConnectionState.none ||
               projectSnap.data == null) {
-            return SmashCircularProgress(label: "Loading data...");
+            return SmashCircularProgress(
+                label:
+                    AppLocalizations.of(context)!.unableToConnectToTheServer);
           }
 
           Widget widget = projectSnap.data! as Widget;
@@ -106,7 +109,8 @@ class _MaterialDataPageState extends State<MaterialDataPage> {
     List<Widget> widgets = [];
     var femApi = projectState.getFemApi();
     if (femApi == null) {
-      return SmashUI.errorWidget("Unable to connect to the server.");
+      return SmashUI.errorWidget(
+          AppLocalizations.of(context)!.unableToConnectToTheServer);
     }
 
     List<MaterialData> material = await femApi.getMaterials(farmId, field.id,

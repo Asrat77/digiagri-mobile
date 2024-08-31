@@ -1,25 +1,33 @@
-import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
 import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/DataFunctions.dart';
-import 'package:DigiAgriApp/org/digiagriapp/core/GenericFormView.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/FemForms.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/GenericFormView.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/toolbaractions.dart';
-import 'package:DigiAgriApp/org/digiagriapp/widgets/fields/RowPage.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/fields/PlantPage.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/fields/RowPage.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/fields/SubfieldPage.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
 
 class GenericListViewAction extends AbstractToolbarAction {
   String _type;
-  GenericListViewAction(this._type);
+  GenericListViewAction(
+    this._type,
+  );
 
   @override
-  String getName() {
+  String getName(
+    BuildContext context,
+  ) {
+    return _type;
+  }
+
+  String getFemTabName() {
     return _type;
   }
 
@@ -37,7 +45,8 @@ class GenericListViewAction extends AbstractToolbarAction {
             return SmashUI.errorWidget(projectSnap.error.toString());
           } else if (projectSnap.connectionState == ConnectionState.none ||
               projectSnap.data == null) {
-            return SmashCircularProgress(label: "Loading data...");
+            return SmashCircularProgress(
+                label: AppLocalizations.of(context)!.loadingData);
           }
 
           Widget widget = projectSnap.data! as Widget;
@@ -58,7 +67,8 @@ class GenericListViewAction extends AbstractToolbarAction {
   ) async {
     var dataFunction = DataFunctions.DATA_RETRIEVER_FUNCTION[_type];
     if (dataFunction == null) {
-      return SmashUI.errorWidget("No datafunction available for type: $_type.");
+      return SmashUI.errorWidget(
+          AppLocalizations.of(context)!.noDatafunctionAvailableForType + _type);
     }
 
     var dataObj = await dataFunction(context);
@@ -84,8 +94,9 @@ class GenericListViewAction extends AbstractToolbarAction {
       List<Widget> rowsWidgets = [];
       for (var dataItem in dataList) {
         var map = dataItem.toMap();
-        var rowwid = GenericListRow(map['id']!, dataItem.getLabel(), _type);
-        rowsWidgets.add(rowwid);
+
+        var rowId = GenericListRow(map['id']!, dataItem.getLabel(), _type);
+        rowsWidgets.add(rowId);
       }
 
       return SingleChildScrollView(
@@ -97,7 +108,9 @@ class GenericListViewAction extends AbstractToolbarAction {
         ),
       );
     } else {
-      return Center(child: SmashUI.titleText("No data available."));
+      return Center(
+          child:
+              SmashUI.titleText(AppLocalizations.of(context)!.noDataAvailable));
     }
   }
 }
@@ -106,7 +119,7 @@ class GenericListRow extends StatefulWidget {
   final int thisId;
   final String thisLabel;
   final String ffn;
-  const GenericListRow(this.thisId, this.thisLabel, this.ffn, {Key? key})
+  GenericListRow(this.thisId, this.thisLabel, this.ffn, {Key? key})
       : super(key: key);
 
   @override
@@ -115,7 +128,6 @@ class GenericListRow extends StatefulWidget {
 
 class _GenericListRowState extends State<GenericListRow> {
   List<Widget> statsWidgets = [];
-  late bool _isLargeScreen;
   late double _screenWidth;
   late int thisId;
   late String thisLabel;
@@ -133,7 +145,6 @@ class _GenericListRowState extends State<GenericListRow> {
   @override
   Widget build(BuildContext context) {
     _screenWidth = ScreenUtilities.getWidth(context);
-    _isLargeScreen = ScreenUtilities.isLargeScreen(context);
     FemSelectionState selectionState =
         Provider.of<FemSelectionState>(context, listen: false);
     var imagesWidth = _screenWidth / FemUI.IMAGES_WIDTH_PERC;
@@ -222,6 +233,7 @@ class _GenericListRowState extends State<GenericListRow> {
         ),
       );
     }
+
     var selectionButton = IconButton(
         iconSize: imagesWidth / 2.0,
         color: FemColors.mainDecorations,
@@ -235,11 +247,12 @@ class _GenericListRowState extends State<GenericListRow> {
                 ));
             // if (mounted) setState(() {});
           } else {
-            SmashDialogs.showWarningDialog(
-                context, "Unable to load view for ${widget.thisLabel}");
+            SmashDialogs.showWarningDialog(context,
+                "${AppLocalizations.of(context)!.unableToLoadViewFor} ${widget.thisLabel}");
           }
         },
         icon: Icon(MdiIcons.play));
+
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5.0),
       child: Container(
@@ -281,7 +294,8 @@ class _GenericListRowState extends State<GenericListRow> {
         Provider.of<FemProjectState>(context, listen: false);
     var femApi = projectState.getFemApi();
     if (femApi == null) {
-      return SmashUI.errorWidget("Unable to connect to the server.");
+      return SmashUI.errorWidget(
+          AppLocalizations.of(context)!.unableToConnectToTheServer);
     }
     FemSelectionState selectionState =
         Provider.of<FemSelectionState>(context, listen: false);

@@ -5,11 +5,18 @@ import 'package:DigiAgriApp/org/digiagriapp/widgets/materials/MaterialWidgetStat
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class FieldMaterialsViewAction extends AbstractToolbarAction {
   @override
-  String getName() {
-    return "Material";
+  String getName(
+    BuildContext context,
+  ) {
+    return AppLocalizations.of(context)!.materials;
+  }
+
+  String getFemTabName() {
+    return "Materials";
   }
 
   @override
@@ -29,7 +36,8 @@ class FieldMaterialsViewAction extends AbstractToolbarAction {
           return SmashUI.errorWidget(projectSnap.error.toString());
         } else if (projectSnap.connectionState == ConnectionState.none ||
             projectSnap.data == null) {
-          return SmashCircularProgress(label: "Loading data...");
+          return SmashCircularProgress(
+              label: AppLocalizations.of(context)!.loadingData);
         }
 
         Widget widget = projectSnap.data! as Widget;
@@ -47,14 +55,15 @@ class FieldMaterialsViewAction extends AbstractToolbarAction {
       FemProjectState projectState, int farmId, Field field) async {
     var femApi = projectState.getFemApi();
     if (femApi == null) {
-      return SmashUI.errorWidget("Unable to connect to the server.");
+      return SmashUI.errorWidget(
+          AppLocalizations.of(context)!.unableToConnectToTheServer);
     }
 
     var materialList = await femApi.getMaterials(farmId, field.id);
 
     if (materialList.isNotEmpty) {
       List<Widget> materialWidgets = [];
-      for (var material in materialList!) {
+      for (var material in materialList) {
         var materialCont = MaterialWidget(farmId, field, material);
         materialWidgets.add(materialCont);
       }
@@ -67,7 +76,9 @@ class FieldMaterialsViewAction extends AbstractToolbarAction {
         ),
       );
     } else {
-      return Center(child: SmashUI.titleText("No data available."));
+      return Center(
+          child:
+              SmashUI.titleText(AppLocalizations.of(context)!.noDataAvailable));
     }
   }
 }

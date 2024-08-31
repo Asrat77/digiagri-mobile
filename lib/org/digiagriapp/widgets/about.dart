@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:smashlibs/smashlibs.dart';
 import 'package:url_launcher/url_launcher_string.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 /// The application information page.
 class AboutPage extends StatelessWidget {
@@ -45,7 +46,7 @@ It is *very versatile* and usable from *small family vegetable gardens* to *larg
             //       "$_appName is a multiplatform app to manage all informations related to agriculture fields. It is very versatile and usable from small family vegetable gardens to large commercial plots. $_appName is based on robust and well established open source projects"),
             // ),
             ListTile(
-              title: const Text("Application version"),
+              title: Text(AppLocalizations.of(context)!.applicationVersion),
               subtitle: Markdown(
                   controller: controller,
                   selectable: true,
@@ -53,7 +54,7 @@ It is *very versatile* and usable from *small family vegetable gardens* to *larg
                   data: version),
             ),
             ListTile(
-              title: const Text("License"),
+              title: Text(AppLocalizations.of(context)!.license),
               subtitle: Markdown(
                   controller: controller,
                   selectable: true,
@@ -62,7 +63,7 @@ It is *very versatile* and usable from *small family vegetable gardens* to *larg
                       "**$_appName** is available under the **General Public License, version 3**."),
             ),
             ListTile(
-              title: const Text("Supporter"),
+              title: Text(AppLocalizations.of(context)!.supporter),
               subtitle: Markdown(
                   controller: controller,
                   selectable: true,
@@ -75,7 +76,7 @@ It is *very versatile* and usable from *small family vegetable gardens* to *larg
                       """),
             ),
             ListTile(
-              title: const Text("Source Code"),
+              title: Text(AppLocalizations.of(context)!.sourceCode),
               subtitle: const Markdown(
                   selectable: true,
                   shrinkWrap: true,

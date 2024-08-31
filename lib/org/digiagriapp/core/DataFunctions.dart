@@ -4,6 +4,7 @@ import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class DataFunctions {
   static final DATA_RETRIEVER_FUNCTION = {
@@ -20,7 +21,10 @@ class DataFunctions {
     FemFormNames.OPERATION: getOperationsFunction,
     FemFormNames.TREATMENT: getTreatmentsFunction,
     FemFormNames.IRRIGATION: getIrrigationFunction,
-    FemFormNames.EVIDENCES: getEvidencesFunction,
+    FemFormNames.EXPERIMENT: getExperimentFunction,
+    FemFormNames.OBSERVATION: getObservationsFunction,
+    FemFormNames.MEASURE: getMeasuresFunction,
+    FemFormNames.THESISPLANT: getThesisPlantFunction,
   };
   static final DATA_CREATOR_FUNCTION = {
     FemFormNames.PLANTS: createPlantFunction,
@@ -32,7 +36,10 @@ class DataFunctions {
     FemFormNames.OPERATION: createOperationFunction,
     FemFormNames.TREATMENT: createTreatmentFunction,
     FemFormNames.IRRIGATION: createIrrigationtFunction,
-    FemFormNames.EVIDENCES: createEvidenceFunction,
+    FemFormNames.EXPERIMENT: createExperimentFunction,
+    FemFormNames.OBSERVATION: createObservationFunction,
+    FemFormNames.MEASURE: createMeasureFunction,
+    FemFormNames.THESISPLANT: createThesisPlantFunction,
   };
   static final DATA_UPLOAD_FUNCTION = {
     FemFormNames.PLANTS: uploadPlantFunction,
@@ -44,7 +51,10 @@ class DataFunctions {
     FemFormNames.OPERATION: uploadOperationFunction,
     FemFormNames.TREATMENT: uploadTreatmentFunction,
     FemFormNames.IRRIGATION: uploadIrrigationFunction,
-    FemFormNames.EVIDENCES: uploadEvidenceFunction,
+    FemFormNames.EXPERIMENT: uploadExperimentFunction,
+    FemFormNames.OBSERVATION: uploadObservationFunction,
+    FemFormNames.MEASURE: uploadMeasureFunction,
+    FemFormNames.THESISPLANT: uploadThesisPlantFunction,
   };
 
   static void setUrlSubstitutions(FemSelectionState selectionState) {
@@ -106,7 +116,7 @@ class DataFunctions {
 
     var femApi = projectState.getFemApi();
     if (femApi == null) {
-      return "Unable to connect to the server.";
+      return AppLocalizations.of(context)!.unableToConnectToTheServer;
     }
 
     checkNull(dataMap, "row");
@@ -127,8 +137,10 @@ class DataFunctions {
           selectionState.farm.id, selectionState.field!.id, plantId, dataMap,
           error: errorMap);
     }
+
     if (errorMap.isNotEmpty) {
-      return errorMap['detail'] ?? "Plant upload error";
+      return errorMap['detail'] ??
+          AppLocalizations.of(context)!.plantUploadError;
     }
 
     return null;
@@ -143,7 +155,7 @@ class DataFunctions {
 
     var femApi = projectState.getFemApi();
     if (femApi == null) {
-      return "Unable to connect to the server.";
+      return AppLocalizations.of(context)!.unableToConnectToTheServer;
     }
     checkNull(dataMap, "subfield");
 
@@ -161,7 +173,7 @@ class DataFunctions {
           subfieldId: selectionState.subfield?.id, error: errorMap);
     }
     if (errorMap.isNotEmpty) {
-      return errorMap['error'] ?? "Row upload error";
+      return errorMap['error'] ?? AppLocalizations.of(context)!.rowUploadError;
     }
 
     return null;
@@ -176,7 +188,7 @@ class DataFunctions {
 
     var femApi = projectState.getFemApi();
     if (femApi == null) {
-      return "Unable to connect to the server.";
+      return AppLocalizations.of(context)!.unableToConnectToTheServer;
     }
 
     checkNull(dataMap, ["capacity", "uid", "year"]);
@@ -193,7 +205,8 @@ class DataFunctions {
           error: errorMap);
     }
     if (errorMap.isNotEmpty) {
-      return errorMap['error'] ?? "Machinery upload error";
+      return errorMap['error'] ??
+          AppLocalizations.of(context)!.machineryUploadError;
     }
 
     return null;
@@ -208,7 +221,7 @@ class DataFunctions {
 
     var femApi = projectState.getFemApi();
     if (femApi == null) {
-      return "Unable to connect to the server.";
+      return AppLocalizations.of(context)!.unableToConnectToTheServer;
     }
 
     checkNull(dataMap, ["date", "machinery", "typee"]);
@@ -232,7 +245,8 @@ class DataFunctions {
           error: errorMap);
     }
     if (errorMap.isNotEmpty) {
-      return errorMap['error'] ?? "Operation upload error";
+      return errorMap['error'] ??
+          AppLocalizations.of(context)!.operationUploadError;
     }
 
     return null;
@@ -247,7 +261,7 @@ class DataFunctions {
 
     var femApi = projectState.getFemApi();
     if (femApi == null) {
-      return "Unable to connect to the server.";
+      return AppLocalizations.of(context)!.unableToConnectToTheServer;
     }
 
     checkNull(dataMap, [
@@ -281,7 +295,8 @@ class DataFunctions {
           error: errorMap);
     }
     if (errorMap.isNotEmpty) {
-      return errorMap['error'] ?? "Treatment upload error";
+      return errorMap['error'] ??
+          AppLocalizations.of(context)!.treatmentUploadError;
     }
 
     return null;
@@ -296,7 +311,7 @@ class DataFunctions {
 
     var femApi = projectState.getFemApi();
     if (femApi == null) {
-      return "Unable to connect to the server.";
+      return AppLocalizations.of(context)!.unableToConnectToTheServer;
     }
 
     Map<String, dynamic> dataMapToSend = Map.from(dataMap);
@@ -323,7 +338,8 @@ class DataFunctions {
           error: errorMap);
     }
     if (errorMap.isNotEmpty) {
-      return errorMap['error'] ?? "Irrigation upload error";
+      return errorMap['error'] ??
+          AppLocalizations.of(context)!.irrigationUploadError;
     }
 
     return null;
@@ -338,7 +354,7 @@ class DataFunctions {
 
     var femApi = projectState.getFemApi();
     if (femApi == null) {
-      return "Unable to connect to the server.";
+      return AppLocalizations.of(context)!.unableToConnectToTheServer;
     }
 
     checkNull(dataMap, [
@@ -373,7 +389,8 @@ class DataFunctions {
           error: errorMap);
     }
     if (errorMap.isNotEmpty) {
-      return errorMap['error'] ?? "Material upload error";
+      return errorMap['error'] ??
+          AppLocalizations.of(context)!.materialUploadError;
     }
 
     return null;
@@ -388,7 +405,7 @@ class DataFunctions {
 
     var femApi = projectState.getFemApi();
     if (femApi == null) {
-      return "Unable to connect to the server.";
+      return AppLocalizations.of(context)!.unableToConnectToTheServer;
     }
 
     checkNull(dataMap, "soil");
@@ -405,7 +422,8 @@ class DataFunctions {
           error: errorMap);
     }
     if (errorMap.isNotEmpty) {
-      return errorMap['error'] ?? "Field upload error";
+      return errorMap['error'] ??
+          AppLocalizations.of(context)!.fieldUploadError;
     }
 
     return null;
@@ -420,7 +438,7 @@ class DataFunctions {
 
     var femApi = projectState.getFemApi();
     if (femApi == null) {
-      return "Unable to connect to the server.";
+      return AppLocalizations.of(context)!.unableToConnectToTheServer;
     }
 
     checkNull(dataMap, "management");
@@ -439,14 +457,15 @@ class DataFunctions {
           error: errorMap);
     }
     if (errorMap.isNotEmpty) {
-      return errorMap['error'] ?? "Subield upload error";
+      return errorMap['error'] ??
+          AppLocalizations.of(context)!.subfieldUploadError;
     }
 
     return null;
   }
 
-  static Future<String?> uploadEvidenceFunction(BuildContext context,
-      int evidenceId, Map<String, dynamic> dataMap) async {
+  static Future<String?> uploadExperimentFunction(BuildContext context,
+      int experimentId, Map<String, dynamic> dataMap) async {
     FemProjectState projectState =
         Provider.of<FemProjectState>(context, listen: false);
     FemSelectionState selectionState =
@@ -454,28 +473,151 @@ class DataFunctions {
 
     var femApi = projectState.getFemApi();
     if (femApi == null) {
-      return "Unable to connect to the server.";
+      return AppLocalizations.of(context)!.unableToConnectToTheServer;
     }
 
     checkNull(dataMap, "year_type");
     convertToIntList(dataMap, "typee");
     convertToIntList(dataMap, "user");
-    convertToIntList(dataMap, "theories");
+    convertToIntList(dataMap, "thesis");
     convertToIntList(dataMap, "farm");
 
     Map<String, dynamic> errorMap = {};
-    if (evidenceId == -1) {
+    if (experimentId == -1) {
       // a new field is uploaded, remove the id, it will be server generated
       dataMap.remove('id');
 
-      await femApi.postEvidence(selectionState.farm.id, dataMap,
+      await femApi.postExperiment(selectionState.farm.id, dataMap,
           error: errorMap);
     } else {
-      await femApi.putEvidence(selectionState.farm.id, evidenceId, dataMap,
+      await femApi.putExperiment(selectionState.farm.id, experimentId, dataMap,
           error: errorMap);
     }
     if (errorMap.isNotEmpty) {
       return errorMap['error'] ?? "Field upload error";
+    }
+
+    return null;
+  }
+
+  static Future<String?> uploadThesisPlantFunction(BuildContext context,
+      int thesisPlantId, Map<String, dynamic> dataMap) async {
+    FemProjectState projectState =
+        Provider.of<FemProjectState>(context, listen: false);
+    FemSelectionState selectionState =
+        Provider.of<FemSelectionState>(context, listen: false);
+
+    var femApi = projectState.getFemApi();
+    if (femApi == null) {
+      return AppLocalizations.of(context)!.unableToConnectToTheServer;
+    }
+
+    checkNull(dataMap, "block");
+    checkNull(dataMap, "start_date");
+    checkNull(dataMap, "end_date");
+    convertToIntList(dataMap, "plant");
+    convertToIntList(dataMap, "experiment");
+    convertToIntList(dataMap, "thesis");
+
+    Map<String, dynamic> errorMap = {};
+    if (thesisPlantId == -1) {
+      // a new field is uploaded, remove the id, it will be server generated
+      dataMap.remove('id');
+
+      await femApi.postTheoryPlant(selectionState.farm.id, dataMap,
+          error: errorMap);
+    } else {
+      await femApi.putTheoryPlant(
+          selectionState.farm.id, thesisPlantId, dataMap,
+          error: errorMap);
+    }
+    if (errorMap.isNotEmpty) {
+      return errorMap['error'] ?? "Field upload error";
+    }
+
+    return null;
+  }
+
+  static Future<String?> uploadObservationFunction(BuildContext context,
+      int observationId, Map<String, dynamic> dataMap) async {
+    FemProjectState projectState =
+        Provider.of<FemProjectState>(context, listen: false);
+    FemSelectionState selectionState =
+        Provider.of<FemSelectionState>(context, listen: false);
+
+    var femApi = projectState.getFemApi();
+    if (femApi == null) {
+      return AppLocalizations.of(context)!.unableToConnectToTheServer;
+    }
+
+    checkNull(dataMap, ["time", "note"]);
+
+    convertToIntList(dataMap, "observer");
+    convertToIntList(dataMap, "adversity");
+    convertToIntList(dataMap, "status");
+    convertToIntList(dataMap, "field");
+    convertToIntList(dataMap, "subfield");
+    convertToIntList(dataMap, "row");
+    convertToIntList(dataMap, "plant");
+
+    Map<String, dynamic> errorMap = {};
+    if (observationId == -1) {
+      // a new plant is uploaded, remove the id, it will be server generated
+      dataMap.remove('id');
+
+      await femApi.postObservation(
+          selectionState.farm.id, selectionState.field?.id, dataMap,
+          error: errorMap);
+    } else {
+      await femApi.putObservation(selectionState.farm.id,
+          selectionState.field?.id, observationId, dataMap,
+          error: errorMap);
+    }
+    if (errorMap.isNotEmpty) {
+      return errorMap['error'] ??
+          AppLocalizations.of(context)!.observationUploadError;
+    }
+
+    return null;
+  }
+
+  static Future<String?> uploadMeasureFunction(
+      BuildContext context, int measureId, Map<String, dynamic> dataMap) async {
+    FemProjectState projectState =
+        Provider.of<FemProjectState>(context, listen: false);
+    FemSelectionState selectionState =
+        Provider.of<FemSelectionState>(context, listen: false);
+
+    var femApi = projectState.getFemApi();
+    if (femApi == null) {
+      return AppLocalizations.of(context)!.unableToConnectToTheServer;
+    }
+
+    checkNull(dataMap, ["time", "note", "value", "integrity"]);
+
+    convertToIntList(dataMap, "observer");
+    convertToIntList(dataMap, "valuetype");
+    convertToIntList(dataMap, "field");
+    convertToIntList(dataMap, "subfield");
+    convertToIntList(dataMap, "row");
+    convertToIntList(dataMap, "plant");
+
+    Map<String, dynamic> errorMap = {};
+    if (measureId == -1) {
+      // a new plant is uploaded, remove the id, it will be server generated
+      dataMap.remove('id');
+
+      await femApi.postMeasure(
+          selectionState.farm.id, selectionState.field?.id, dataMap,
+          error: errorMap);
+    } else {
+      await femApi.putMeasure(
+          selectionState.farm.id, selectionState.field?.id, measureId, dataMap,
+          error: errorMap);
+    }
+    if (errorMap.isNotEmpty) {
+      return errorMap['error'] ??
+          AppLocalizations.of(context)!.measureUploadError;
     }
 
     return null;
@@ -526,9 +668,24 @@ class DataFunctions {
     return irri.toMap();
   }
 
-  static dynamic createEvidenceFunction() {
-    Evidence evi = Evidence();
+  static dynamic createExperimentFunction() {
+    Experiment evi = Experiment();
     return evi.toMap();
+  }
+
+  static dynamic createThesisPlantFunction() {
+    ThesisPlant tp = ThesisPlant();
+    return tp.toMap();
+  }
+
+  static dynamic createObservationFunction() {
+    Observation obs = Observation();
+    return obs.toMap();
+  }
+
+  static dynamic createMeasureFunction() {
+    Measure mea = Measure();
+    return mea.toMap();
   }
 
   /// Get rows. If a single is asked, a [SerializableObj] is returned,
@@ -542,7 +699,8 @@ class DataFunctions {
 
     var femApi = projectState.getFemApi();
     if (femApi == null) {
-      return SmashUI.errorWidget("Unable to connect to the server.");
+      return SmashUI.errorWidget(
+          AppLocalizations.of(context)!.unableToConnectToTheServer);
     }
 
     if (rowId == null) {
@@ -556,7 +714,8 @@ class DataFunctions {
       rowId: rowId,
     );
     if (rowId != null && rows.length != 1) {
-      return SmashUI.errorWidget("Unable to retrieve row of id ${rowId}");
+      return SmashUI.errorWidget(
+          "${AppLocalizations.of(context)!.unableToRetrieveRowOfId} ${rowId}");
     }
 
     setUrlSubstitutions(selectionState);
@@ -576,7 +735,8 @@ class DataFunctions {
 
     var femApi = projectState.getFemApi();
     if (femApi == null) {
-      return SmashUI.errorWidget("Unable to connect to the server.");
+      return SmashUI.errorWidget(
+          AppLocalizations.of(context)!.unableToConnectToTheServer);
     }
 
     List<FieldPlant> plants = await femApi.getPlants(
@@ -585,7 +745,8 @@ class DataFunctions {
         rowId: selectionState.row?.id,
         plantId: plantId);
     if (plantId != null && plants.length != 1) {
-      return SmashUI.errorWidget("Unable to retrieve plant of id ${plantId}");
+      return SmashUI.errorWidget(
+          "${AppLocalizations.of(context)!.unableToRetrievePlantOfId} ${plantId}");
     }
 
     setUrlSubstitutions(selectionState);
@@ -607,14 +768,15 @@ class DataFunctions {
 
     var femApi = projectState.getFemApi();
     if (femApi == null) {
-      return SmashUI.errorWidget("Unable to connect to the server.");
+      return SmashUI.errorWidget(
+          AppLocalizations.of(context)!.unableToConnectToTheServer);
     }
 
     List<Machinery> machinerys = await femApi
         .getMachinerys(selectionState.farm.id, machineryId: machineryId);
     if (machineryId != null && machinerys.length != 1) {
       return SmashUI.errorWidget(
-          "Unable to retrieve machinery of id ${machineryId}");
+          "${AppLocalizations.of(context)!.unableToRetrieveMachineryOfId} ${machineryId}");
     }
 
     setUrlSubstitutions(selectionState);
@@ -634,7 +796,8 @@ class DataFunctions {
 
     var femApi = projectState.getFemApi();
     if (femApi == null) {
-      return SmashUI.errorWidget("Unable to connect to the server.");
+      return SmashUI.errorWidget(
+          AppLocalizations.of(context)!.unableToConnectToTheServer);
     }
 
     List<Operation> operations = await femApi.getOperation(
@@ -645,7 +808,7 @@ class DataFunctions {
         operationId: operationId);
     if (operationId != null && operations.length != 1) {
       return SmashUI.errorWidget(
-          "Unable to retrieve operation of id ${operationId}");
+          "${AppLocalizations.of(context)!.unableToRetrieveOperationOfId} ${operationId}");
     }
 
     setUrlSubstitutions(selectionState);
@@ -665,7 +828,8 @@ class DataFunctions {
 
     var femApi = projectState.getFemApi();
     if (femApi == null) {
-      return SmashUI.errorWidget("Unable to connect to the server.");
+      return SmashUI.errorWidget(
+          AppLocalizations.of(context)!.unableToConnectToTheServer);
     }
 
     List<Treatment> treatments = await femApi.getTreatment(
@@ -676,7 +840,7 @@ class DataFunctions {
         treatmentId: treatmentId);
     if (treatmentId != null && treatments.length != 1) {
       return SmashUI.errorWidget(
-          "Unable to retrieve treatment of id ${treatmentId}");
+          "${AppLocalizations.of(context)!.unableToRetrieveTreatmentOfId} ${treatmentId}");
     }
 
     setUrlSubstitutions(selectionState);
@@ -696,7 +860,8 @@ class DataFunctions {
 
     var femApi = projectState.getFemApi();
     if (femApi == null) {
-      return SmashUI.errorWidget("Unable to connect to the server.");
+      return SmashUI.errorWidget(
+          AppLocalizations.of(context)!.unableToConnectToTheServer);
     }
 
     List<MaterialData> materials = await femApi.getMaterials(
@@ -707,7 +872,7 @@ class DataFunctions {
         materialId: materialId);
     if (materialId != null && materials.length != 1) {
       return SmashUI.errorWidget(
-          "Unable to retrieve material of id ${materialId}");
+          "${AppLocalizations.of(context)!.unableToRetrieveMaterialOfId} ${materialId}");
     }
 
     setUrlSubstitutions(selectionState);
@@ -727,7 +892,8 @@ class DataFunctions {
 
     var femApi = projectState.getFemApi();
     if (femApi == null) {
-      return SmashUI.errorWidget("Unable to connect to the server.");
+      return SmashUI.errorWidget(
+          AppLocalizations.of(context)!.unableToConnectToTheServer);
     }
 
     List<IrrigationData> irrigations = await femApi.getIrrigations(
@@ -737,7 +903,7 @@ class DataFunctions {
         irrigationId: irrigationId);
     if (irrigationId != null && irrigations.length != 1) {
       return SmashUI.errorWidget(
-          "Unable to retrieve irrigation of id ${irrigationId}");
+          "${AppLocalizations.of(context)!.unableToRetrieveIrrigationOfId} ${irrigationId}");
     }
 
     setUrlSubstitutions(selectionState);
@@ -757,13 +923,16 @@ class DataFunctions {
 
     var femApi = projectState.getFemApi();
     if (femApi == null) {
-      return SmashUI.errorWidget("Unable to connect to the server.");
+      return SmashUI.errorWidget(
+          AppLocalizations.of(context)!.unableToConnectToTheServer);
     }
 
     List<Field> fields =
         await femApi.getFields(selectionState.farm.id, fieldId: fieldId);
+
     if (fieldId != null && fields.length != 1) {
-      return SmashUI.errorWidget("Unable to retrieve field of id ${fieldId}");
+      return SmashUI.errorWidget(
+          "${AppLocalizations.of(context)!.unableToRetrieveFieldOfId} ${fieldId}");
     }
 
     setUrlSubstitutions(selectionState);
@@ -783,7 +952,8 @@ class DataFunctions {
 
     var femApi = projectState.getFemApi();
     if (femApi == null) {
-      return SmashUI.errorWidget("Unable to connect to the server.");
+      return SmashUI.errorWidget(
+          AppLocalizations.of(context)!.unableToConnectToTheServer);
     }
 
     List<SubField> subfields = await femApi.getSubfield(
@@ -791,7 +961,7 @@ class DataFunctions {
         subfieldId: subfieldId);
     if (subfieldId != null && subfields.length != 1) {
       return SmashUI.errorWidget(
-          "Unable to retrieve subfield of id ${subfieldId}");
+          "${AppLocalizations.of(context)!.unableToRetrieveSubfieldOfId} ${subfieldId}");
     }
 
     setUrlSubstitutions(selectionState);
@@ -802,8 +972,8 @@ class DataFunctions {
     }
   }
 
-  static Future<dynamic> getEvidencesFunction(BuildContext context,
-      [int? evidenceId]) async {
+  static Future<dynamic> getExperimentFunction(BuildContext context,
+      [int? experimentId]) async {
     FemProjectState projectState =
         Provider.of<FemProjectState>(context, listen: false);
     FemSelectionState selectionState =
@@ -811,21 +981,124 @@ class DataFunctions {
 
     var femApi = projectState.getFemApi();
     if (femApi == null) {
-      return SmashUI.errorWidget("Unable to connect to the server.");
+      return SmashUI.errorWidget(
+          AppLocalizations.of(context)!.unableToConnectToTheServer);
     }
 
-    List<Evidence> fields = await femApi.getEvidences(selectionState.farm.id,
-        evidenceId: evidenceId);
-    if (evidenceId != null && fields.length != 1) {
+    List<Experiment> experiments = await femApi.getExperiments(
+        selectionState.farm.id,
+        fieldId: selectionState.field?.id,
+        subfieldId: selectionState.subfield?.id,
+        rowId: selectionState.row?.id,
+        plantId: selectionState.plant?.id,
+        experimentId: experimentId);
+    if (experimentId != null && experiments.length != 1) {
       return SmashUI.errorWidget(
-          "Unable to retrieve field of id ${evidenceId}");
+          "${AppLocalizations.of(context)!.unableToRetrieveEvidenceOfId} ${experimentId}");
     }
 
     setUrlSubstitutions(selectionState);
-    if (evidenceId != null) {
-      return fields[0];
+    if (experimentId != null) {
+      return experiments[0];
     } else {
-      return fields;
+      return experiments;
+    }
+  }
+
+  static Future<dynamic> getObservationsFunction(BuildContext context,
+      [int? observationId]) async {
+    FemProjectState projectState =
+        Provider.of<FemProjectState>(context, listen: false);
+    FemSelectionState selectionState =
+        Provider.of<FemSelectionState>(context, listen: false);
+
+    var femApi = projectState.getFemApi();
+    if (femApi == null) {
+      return SmashUI.errorWidget(
+          AppLocalizations.of(context)!.unableToConnectToTheServer);
+    }
+
+    List<Observation> observation = await femApi.getObservation(
+        selectionState.farm.id, selectionState.field?.id,
+        subfieldId: selectionState.subfield?.id,
+        rowId: selectionState.row?.id,
+        plantId: selectionState.plant?.id,
+        observationId: observationId);
+    if (observationId != null && observation.length != 1) {
+      return SmashUI.errorWidget(
+          "${AppLocalizations.of(context)!.unableToRetrieveObservationOfId} ${observationId}");
+    }
+
+    setUrlSubstitutions(selectionState);
+    if (observationId != null) {
+      return observation[0];
+    } else {
+      return observation;
+    }
+  }
+
+  static Future<dynamic> getMeasuresFunction(BuildContext context,
+      [int? measureId]) async {
+    FemProjectState projectState =
+        Provider.of<FemProjectState>(context, listen: false);
+    FemSelectionState selectionState =
+        Provider.of<FemSelectionState>(context, listen: false);
+
+    var femApi = projectState.getFemApi();
+    if (femApi == null) {
+      return SmashUI.errorWidget(
+          AppLocalizations.of(context)!.unableToConnectToTheServer);
+    }
+
+    List<Measure> measures = await femApi.getMeasure(
+        selectionState.farm.id, selectionState.field?.id,
+        subfieldId: selectionState.subfield?.id,
+        rowId: selectionState.row?.id,
+        plantId: selectionState.plant?.id,
+        measureId: measureId);
+    if (measureId != null && measures.length != 1) {
+      return SmashUI.errorWidget(
+          "${AppLocalizations.of(context)!.unableToRetrieveMeasureOfId} ${measureId}");
+    }
+
+    setUrlSubstitutions(selectionState);
+    if (measureId != null) {
+      return measures[0];
+    } else {
+      return measures;
+    }
+  }
+
+  static Future<dynamic> getThesisPlantFunction(BuildContext context,
+      [int? thesisPlantId]) async {
+    FemProjectState projectState =
+        Provider.of<FemProjectState>(context, listen: false);
+    FemSelectionState selectionState =
+        Provider.of<FemSelectionState>(context, listen: false);
+
+    var femApi = projectState.getFemApi();
+    if (femApi == null) {
+      return SmashUI.errorWidget(
+          AppLocalizations.of(context)!.unableToConnectToTheServer);
+    }
+
+    List<ThesisPlant> thesisplant = await femApi.getThesisPlants(
+        selectionState.farm.id,
+        fieldId: selectionState.field?.id,
+        subfieldId: selectionState.subfield?.id,
+        rowId: selectionState.row?.id,
+        plantId: selectionState.plant?.id,
+        thesisplantId: thesisPlantId);
+    if (thesisPlantId != null && thesisplant.length != 1) {
+      return SmashUI.errorWidget(
+          "${AppLocalizations.of(context)!.unableToRetrieveObservationOfId} ${thesisPlantId}");
+    }
+
+    setUrlSubstitutions(selectionState);
+    if (thesisPlantId != null) {
+      return thesisplant[0];
+    } else {
+      return thesisplant;
     }
   }
 }

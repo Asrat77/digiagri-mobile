@@ -6,7 +6,7 @@ import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/toolbaractions.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/fields/FieldPage.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/GenericFormView.dart';
-
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
@@ -15,7 +15,13 @@ import 'package:smashlibs/smashlibs.dart';
 
 class FieldsListAction extends AbstractToolbarAction {
   @override
-  String getName() {
+  String getName(
+    BuildContext context,
+  ) {
+    return FemFormNames.FIELDS;
+  }
+
+  String getFemTabName() {
     return FemFormNames.FIELDS;
   }
 
@@ -36,7 +42,8 @@ class FieldsListAction extends AbstractToolbarAction {
           return SmashUI.errorWidget(projectSnap.error.toString());
         } else if (projectSnap.connectionState == ConnectionState.none ||
             projectSnap.data == null) {
-          return SmashCircularProgress(label: "Loading data...");
+          return SmashCircularProgress(
+              label: AppLocalizations.of(context)!.loadingData);
         }
 
         List<Widget> rows = projectSnap.data! as List<Widget>;
@@ -119,7 +126,8 @@ class FieldsListAction extends AbstractToolbarAction {
                   flex: 3,
                   child: ListTile(
                     contentPadding: const EdgeInsets.all(15),
-                    title: SmashUI.titleText("Statistics",
+                    title: SmashUI.titleText(
+                        AppLocalizations.of(context)!.statistics,
                         bold: true,
                         color: FemColors.mainDecorations,
                         textAlign: TextAlign.center),

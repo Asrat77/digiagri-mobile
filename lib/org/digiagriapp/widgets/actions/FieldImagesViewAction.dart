@@ -8,10 +8,17 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
 import 'package:swipe_image_gallery/swipe_image_gallery.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class FieldImagesViewAction extends AbstractToolbarAction {
   @override
-  String getName() {
+  String getName(
+    BuildContext context,
+  ) {
+    return AppLocalizations.of(context)!.images;
+  }
+
+  String getFemTabName() {
     return "Images";
   }
 
@@ -32,7 +39,8 @@ class FieldImagesViewAction extends AbstractToolbarAction {
           return SmashUI.errorWidget(projectSnap.error.toString());
         } else if (projectSnap.connectionState == ConnectionState.none ||
             projectSnap.data == null) {
-          return SmashCircularProgress(label: "Loading data...");
+          return SmashCircularProgress(
+              label: AppLocalizations.of(context)!.loadingData);
         }
 
         Widget widget = projectSnap.data! as Widget;
@@ -50,7 +58,8 @@ class FieldImagesViewAction extends AbstractToolbarAction {
       FemProjectState projectState, int farmId, Field field) async {
     var femApi = projectState.getFemApi();
     if (femApi == null) {
-      return SmashUI.errorWidget("Unable to connect to the server.");
+      return SmashUI.errorWidget(
+          AppLocalizations.of(context)!.unableToConnectToTheServer);
     }
 
     Map<String, dynamic> errorMap = {};
@@ -89,7 +98,6 @@ class FieldImagesViewAction extends AbstractToolbarAction {
               if (firstImage != null)
                 SwipeImageGallery(
                   context: context,
-                  // onSwipe: (index) => print(index),
                   itemBuilder: (context, index) {
                     var image = imagesList[index];
                     var fieldImageUrl =
@@ -133,7 +141,9 @@ class FieldImagesViewAction extends AbstractToolbarAction {
                     tag: 'firstimage',
                     child: firstImage,
                   )
-                : Center(child: SmashUI.titleText("No data available.")),
+                : Center(
+                    child: SmashUI.titleText(
+                        AppLocalizations.of(context)!.noDataAvailable)),
           ),
         ),
         Align(
@@ -166,7 +176,6 @@ class FieldImagesViewAction extends AbstractToolbarAction {
   //     onPressed: () {
   //       SwipeImageGallery(
   //         context: context,
-  //         // onSwipe: (index) => print(index),
   //         itemBuilder: (context, index) {
   //           var image = imagesList[index];
   //           var fieldImageUrl =

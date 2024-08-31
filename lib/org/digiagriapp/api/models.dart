@@ -138,6 +138,7 @@ class Field extends SerializableObj<Field> {
   String? note;
   Map lastsMap = {};
   Map statsMap = {};
+  List<String>? activeMaterials;
 
   String getLabel() {
     return name;
@@ -181,6 +182,10 @@ class Field extends SerializableObj<Field> {
           if (value != null) {
             lastsMap[key] = value;
           }
+        } else if (key.startsWith("active_") && !key.endsWith("_id")) {
+          if (value != null) {
+            activeMaterials = value.cast<String>();
+          }
         }
       }
     } else {
@@ -205,7 +210,8 @@ class Field extends SerializableObj<Field> {
       "geom": geom?.toJSON(),
       "centroid": centroid?.toJSON(),
       "stats": statsMap,
-      "lasts": lastsMap
+      "lasts": lastsMap,
+      "active_materials": activeMaterials
     };
   }
 }
@@ -223,6 +229,7 @@ class SubField extends SerializableObj<SubField> {
   String? note;
   Map statsMap = {};
   Map lastsMap = {};
+  List<String>? activeMaterials;
 
   String getLabel() {
     return name;
@@ -233,7 +240,7 @@ class SubField extends SerializableObj<SubField> {
     var id = map["id"];
     if (id != null) {
       this.id = id;
-      name = map["name"] ?? "No Name";
+      name = map["name"] ?? "";
       parentField = map["field"];
       area = map["area"];
       management = map["management"] ?? null;
@@ -263,6 +270,10 @@ class SubField extends SerializableObj<SubField> {
           if (value != null) {
             lastsMap[key] = value;
           }
+        } else if (key.startsWith("active_") && !key.endsWith("_id")) {
+          if (value != null) {
+            activeMaterials = value.cast<String>();
+          }
         }
       }
     } else {
@@ -284,7 +295,8 @@ class SubField extends SerializableObj<SubField> {
       "stats": statsMap,
       "lasts": lastsMap,
       "management": management,
-      "management_name": managementName
+      "management_name": managementName,
+      "active_materials": activeMaterials
     };
   }
 }
@@ -300,6 +312,7 @@ class FieldRow extends SerializableObj<FieldRow> {
   String? note;
   Map statsMap = {};
   Map lastsMap = {};
+  List<String>? activeMaterials;
 
   String getLabel() {
     return name;
@@ -310,7 +323,7 @@ class FieldRow extends SerializableObj<FieldRow> {
     var id = map["id"];
     if (id != null) {
       this.id = id;
-      name = map["name"] ?? "No Name";
+      name = map["name"] ?? "";
       parentField = map["field"];
       parentSubField = map["subfield"];
       length = map["length"] ?? null;
@@ -331,6 +344,10 @@ class FieldRow extends SerializableObj<FieldRow> {
           if (value != null) {
             lastsMap[key] = value;
           }
+        } else if (key.startsWith("active_") && !key.endsWith("_id")) {
+          if (value != null) {
+            activeMaterials = value.cast<String>();
+          }
         }
       }
     } else {
@@ -350,7 +367,8 @@ class FieldRow extends SerializableObj<FieldRow> {
       "note": note,
       "geom": geom?.toJSON(),
       "stats": statsMap,
-      "lasts": lastsMap
+      "lasts": lastsMap,
+      "active_materials": activeMaterials
     };
   }
 }
@@ -359,6 +377,7 @@ class FieldRow extends SerializableObj<FieldRow> {
 class FieldPlant extends SerializableObj<FieldPlant> {
   int? id;
   String? name;
+  String? labelname;
   int? parentFieldName;
   int? parentSubFieldName;
   int? parentRowName;
@@ -369,9 +388,16 @@ class FieldPlant extends SerializableObj<FieldPlant> {
   String? note;
   Map statsMap = {};
   Map lastsMap = {};
+  List<String>? activeMaterials;
+  String? icon;
 
   String getLabel() {
-    return name ?? "no name";
+    if (name != null && name != "") {
+      return name ?? "";
+    } else if (labelname != null && labelname != "") {
+      return labelname ?? "";
+    }
+    return "";
   }
 
   @override
@@ -379,7 +405,8 @@ class FieldPlant extends SerializableObj<FieldPlant> {
     var id = map["id"];
     if (id != null) {
       this.id = id;
-      name = map["name"] ?? "No Name";
+      name = map["name"] ?? "";
+      labelname = map["full_name"] ?? "";
       parentFieldName = map["field"];
       parentSubFieldName = map["subfield"];
       parentRowName = map["row"] ?? null;
@@ -387,6 +414,7 @@ class FieldPlant extends SerializableObj<FieldPlant> {
       position = map["position"] ?? null;
       tag = map["tag"] ?? null;
       note = map["note"] ?? null;
+      icon = map["icon"] ?? null;
       var geomMap = map["geom"];
       if (geomMap != null) {
         geom = GeoJSONPoint.fromMap(geomMap);
@@ -403,6 +431,10 @@ class FieldPlant extends SerializableObj<FieldPlant> {
           if (value != null) {
             lastsMap[key] = value;
           }
+        } else if (key.startsWith("active_") && !key.endsWith("_id")) {
+          if (value != null) {
+            activeMaterials = value.cast<String>();
+          }
         }
       }
     } else {
@@ -416,6 +448,7 @@ class FieldPlant extends SerializableObj<FieldPlant> {
     return {
       "id": id,
       "name": name,
+      "full_name": labelname,
       "field": parentFieldName,
       "subfield": parentSubFieldName,
       "row": parentRowName,
@@ -425,7 +458,8 @@ class FieldPlant extends SerializableObj<FieldPlant> {
       "note": note,
       "geom": geom?.toJSON(),
       "stats": statsMap,
-      "lasts": lastsMap
+      "lasts": lastsMap,
+      "active_materials": activeMaterials
     };
   }
 }
@@ -486,16 +520,17 @@ class MaterialData extends SerializableObj<MaterialData> {
   int? creation_type;
   int? nursery;
   int? supplier;
+  String? full_name;
 
   String getLabel() {
-    return "${variety_name} ${start}";
+    return "${full_name}";
   }
 
   @override
   MaterialData populateFromMap(map) {
     id = map["id"];
-    start = map["start"];
-    end = map["end"];
+    start = map["start_date"];
+    end = map["end_date"];
     field = map["field"] ?? [];
     subfield = map["subfield"] ?? [];
     row = map["row"] ?? [];
@@ -516,6 +551,7 @@ class MaterialData extends SerializableObj<MaterialData> {
     creation_type = map["creation_type"];
     nursery = map["nursery"];
     supplier = map["supplier"];
+    full_name = map["natural_name"];
     return this;
   }
 
@@ -523,8 +559,8 @@ class MaterialData extends SerializableObj<MaterialData> {
   Map<String, dynamic> toMap() {
     return {
       "id": id,
-      "start": start,
-      "end": end,
+      "start_date": start,
+      "end_date": end,
       "field": field,
       "subfield": subfield,
       "row": row,
@@ -544,7 +580,8 @@ class MaterialData extends SerializableObj<MaterialData> {
       "active": active,
       "nursery": nursery,
       "creation_type": creation_type,
-      "supplier": supplier
+      "supplier": supplier,
+      "natural_name": full_name
     };
   }
 }
@@ -700,7 +737,7 @@ class RemoteSensor extends SerializableObj<RemoteSensor> {
   @override
   RemoteSensor populateFromMap(map) {
     id = map["id"];
-    name = map["name"] ?? "no name";
+    name = map["name"] ?? "";
     description = map["description"] ?? "no description";
     uid = map["uid"] ?? "no uid";
     url = map["url"] ?? "no url";
@@ -958,7 +995,7 @@ class Treatment extends SerializableObj<Treatment> {
   int get hashCode => id.hashCode;
 }
 
-class Evidence extends SerializableObj<Evidence> {
+class Experiment extends SerializableObj<Experiment> {
   int? id;
   String? name;
   String? description;
@@ -968,7 +1005,7 @@ class Evidence extends SerializableObj<Evidence> {
   List<dynamic>? user;
   String? year_type;
   List<dynamic>? typee;
-  List<dynamic>? theories;
+  List<dynamic>? thesis;
 
   String getLabel() {
     String output = "${name} ${start_date}";
@@ -979,14 +1016,14 @@ class Evidence extends SerializableObj<Evidence> {
   }
 
   @override
-  Evidence populateFromMap(map) {
+  Experiment populateFromMap(map) {
     id = map["id"];
     name = map["name"];
     start_date = map["start_date"];
     end_date = map["end_date"];
     user = map["user"] ?? [];
     year_type = map["year_type"];
-    theories = map["theories"] ?? [];
+    thesis = map["thesis"] ?? [];
     typee = map["typee"] ?? [];
     farmId = map["farm"];
 
@@ -1002,13 +1039,367 @@ class Evidence extends SerializableObj<Evidence> {
       "user": user,
       "typee": typee,
       "year_type": year_type,
-      "theories": theories,
+      "thesis": thesis,
       "farm": farmId,
     };
   }
 
   @override
-  bool operator ==(other) => other is Evidence && other.id == id;
+  bool operator ==(other) => other is Experiment && other.id == id;
+
+  @override
+  int get hashCode => id.hashCode;
+}
+
+class Thesis extends SerializableObj<Thesis> {
+  int? id;
+  String? name;
+  String? description;
+  String? code;
+  List<dynamic>? farmId;
+  List<dynamic>? farm_name;
+
+  String getLabel() {
+    return name ?? "";
+  }
+
+  @override
+  Thesis populateFromMap(map) {
+    id = map["id"];
+    name = map["name"];
+    description = map["description"];
+    code = map["code"];
+    farmId = map["farm"];
+    farm_name = map["farm_name"];
+
+    return this;
+  }
+
+  @override
+  Map<String, dynamic> toMap() {
+    return {
+      "id": id,
+      "name": name,
+      "description": description,
+      "code": code,
+      "farm": farmId,
+      "farm_name": farm_name
+    };
+  }
+
+  @override
+  bool operator ==(other) => other is Thesis && other.id == id;
+
+  @override
+  int get hashCode => id.hashCode;
+}
+
+class ThesisPlant extends SerializableObj<ThesisPlant> {
+  int? id;
+  String? label;
+  String? start_date;
+  String? end_date;
+  int? plant;
+  String? plant_name;
+  int? thesis;
+  String? thesis_name;
+  int? experiment;
+  String? experiment_name;
+  int? block;
+  String? block_name;
+
+  String getLabel() {
+    return thesis_name! + " " + plant_name!;
+  }
+
+  @override
+  ThesisPlant populateFromMap(map) {
+    id = map["id"];
+    label = map["label"];
+    start_date = map["start_date"];
+    end_date = map["end_date"];
+    plant = map["plant"];
+    plant_name = map["plant_name"];
+    thesis = map["thesis"];
+    thesis_name = map["thesis_name"];
+    experiment = map["experiment"];
+    experiment_name = map["experiment_name"];
+    block = map["block"];
+    block_name = map["block_name"];
+
+    return this;
+  }
+
+  @override
+  Map<String, dynamic> toMap() {
+    return {
+      "id": id,
+      "label": label,
+      "start_date": start_date,
+      "end_date": end_date,
+      "plant": plant,
+      "plant_name": plant_name,
+      "thesis": thesis,
+      "thesis_name": thesis_name,
+      "experiment": experiment,
+      "experiment_name": experiment_name,
+      "block": block,
+      "block_name": block_name
+    };
+  }
+
+  @override
+  bool operator ==(other) => other is ThesisPlant && other.id == id;
+
+  @override
+  int get hashCode => id.hashCode;
+}
+
+class Observation extends SerializableObj<Observation> {
+  int? id;
+  String? time;
+  int? status;
+  String? status_name;
+  String? note;
+  int? observer;
+  String? observer_name;
+  int? adversity;
+  String? adversity_name;
+  List<dynamic>? field;
+  List<dynamic>? subfield;
+  List<dynamic>? row;
+  List<dynamic>? plant;
+
+  String getLabel() {
+    String output = "";
+    if (adversity_name != null) {
+      output = output + " ${adversity_name}";
+    }
+    if (time != null) {
+      output = output + ", ${time}";
+    }
+    return output;
+  }
+
+  @override
+  Observation populateFromMap(map) {
+    id = map["id"];
+    time = map["time"];
+    status = map["status"];
+    status_name = map["status_name"];
+    observer = map["observer"];
+    observer_name = map["observer_name"];
+    adversity = map["adversity"];
+    adversity_name = map["adversity_name"];
+    note = map["note"] ?? "";
+    field = map["field"] ?? [];
+    subfield = map["subfield"] ?? [];
+    row = map["row"] ?? [];
+    plant = map["plant"] ?? [];
+
+    return this;
+  }
+
+  @override
+  Map<String, dynamic> toMap() {
+    return {
+      "id": id,
+      "time": time,
+      "status": status,
+      "status_name": status_name,
+      "adversity": adversity,
+      "adversity_name": adversity_name,
+      "observer": observer,
+      "observer_name": observer_name,
+      "note": note,
+      "field": field,
+      "subfield": subfield,
+      "row": row,
+      "plant": plant
+    };
+  }
+
+  @override
+  bool operator ==(other) => other is Observation && other.id == id;
+
+  @override
+  int get hashCode => id.hashCode;
+}
+
+class Measure extends SerializableObj<Measure> {
+  int? id;
+  String? time;
+  double? value;
+  int? observer;
+  String? observer_name;
+  int? valuetype;
+  String? valuetype_name;
+  bool? integrity;
+  String? note;
+  List<dynamic>? field;
+  List<dynamic>? subfield;
+  List<dynamic>? row;
+  List<dynamic>? plant;
+
+  String getLabel() {
+    String output = value.toString();
+    if (valuetype_name != null) {
+      output = output + " ${valuetype_name}";
+    }
+    if (time != null) {
+      output = output + ", ${time}";
+    }
+    return output;
+  }
+
+  @override
+  Measure populateFromMap(map) {
+    id = map["id"];
+    time = map["time"];
+    valuetype = map["valuetype"];
+    valuetype_name = map["valuetype_name"];
+    observer = map["observer"];
+    observer_name = map["observer_name"];
+    integrity = map["integrity"];
+    value = map["value"];
+    note = map["note"] ?? "";
+    field = map["field"] ?? [];
+    subfield = map["subfield"] ?? [];
+    row = map["row"] ?? [];
+    plant = map["plant"] ?? [];
+
+    return this;
+  }
+
+  @override
+  Map<String, dynamic> toMap() {
+    return {
+      "id": id,
+      "time": time,
+      "valuetype": valuetype,
+      "valuetype_name": valuetype_name,
+      "integrity": integrity,
+      "value": value,
+      "observer": observer,
+      "observer_name": observer_name,
+      "note": note,
+      "field": field,
+      "subfield": subfield,
+      "row": row,
+      "plant": plant
+    };
+  }
+
+  @override
+  bool operator ==(other) => other is Measure && other.id == id;
+
+  @override
+  int get hashCode => id.hashCode;
+}
+
+class FieldPole extends SerializableObj<FieldPole> {
+  int? id;
+  String? type;
+  String? type_name;
+  int? parentRowName;
+  int? parentSubFieldName;
+  int? parentFieldName;
+  int? parentFarmName;
+  GeoJSONPoint? geom;
+  String? note;
+
+  @override
+  FieldPole populateFromMap(map) {
+    var id = map["id"];
+    if (id != null) {
+      this.id = id;
+      parentFarmName = map["farm"];
+      parentFieldName = map["field"] ?? null;
+      parentSubFieldName = map["subfield"] ?? null;
+      parentRowName = map["row"] ?? null;
+      type = map["typee"] ?? null;
+      type_name = map["typee_name"] ?? null;
+      note = map["note"] ?? null;
+      var geomMap = map["geom"];
+      if (geomMap != null) {
+        geom = GeoJSONPoint.fromMap(geomMap);
+      }
+    } else {
+      throw ArgumentError("A Pole needs a unique id.");
+    }
+    return this;
+  }
+
+  String getLabel() {
+    String output = "Pole";
+    if (type_name != null) {
+      output = output + " ${type_name}";
+    }
+    return output;
+  }
+
+  @override
+  Map<String, dynamic> toMap() {
+    return {
+      "id": id,
+      "typee": type,
+      "field": parentFieldName,
+      "subfield": parentSubFieldName,
+      "row": parentRowName,
+      "farm": parentFarmName,
+      "note": note,
+      "geom": geom?.toJSON(),
+    };
+  }
+
+  @override
+  bool operator ==(other) => other is FieldPole && other.id == id;
+
+  @override
+  int get hashCode => id.hashCode;
+}
+
+class User extends SerializableObj<User> {
+  int? id;
+  String? username;
+  String? first_name;
+  String? last_name;
+
+  @override
+  User populateFromMap(map) {
+    id = map["id"];
+    username = map["username"];
+    first_name = map["first_name"] ?? null;
+    last_name = map["last_name"] ?? null;
+
+    return this;
+  }
+
+  @override
+  Map<String, dynamic> toMap() {
+    return {
+      "id": id,
+      "username": username,
+      "first_name": first_name,
+      "last_name": last_name
+    };
+  }
+
+  String getLabel() {
+    String output = "";
+    if (first_name != null) {
+      output += first_name!;
+      if (last_name != null) {
+        output += " " + last_name!;
+      }
+    } else {
+      output = username!;
+    }
+    return output;
+  }
+
+  @override
+  bool operator ==(other) => other is User && other.id == id;
 
   @override
   int get hashCode => id.hashCode;

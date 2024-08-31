@@ -1,12 +1,7 @@
-import 'package:dart_jts/dart_jts.dart' as JTS;
 import 'package:DigiAgriApp/org/digiagriapp/core/FemForms.dart';
-import 'package:DigiAgriApp/org/digiagriapp/core/gps_position_plugin.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_map/plugin_api.dart';
-import 'package:geojson_vi/geojson_vi.dart';
-import 'package:latlong2/latlong.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
@@ -20,12 +15,19 @@ class GenericFormView extends StatefulWidget {
   final bool canEdit;
   final bool editMode;
   final bool doScaffold;
+  final List<int> sequentialPlantList;
+  final initialData;
+  final bool? hideBackButton;
+
   GenericFormView(this.dataTypeName, this.id,
       {Key? key,
       this.title = "",
       this.canEdit = true,
       this.editMode = false,
-      this.doScaffold = true})
+      this.doScaffold = true,
+      this.sequentialPlantList = const [],
+      this.initialData,
+      this.hideBackButton})
       : super(key: key);
 
   @override
@@ -37,6 +39,7 @@ class _GenericFormViewState extends State<GenericFormView> {
   bool _editMode;
   String _dataTypeName;
   Key _refreshKey = UniqueKey();
+  int sequentialPlantIndex = 0;
 
   late FemFormHelper formHelper;
   var _data;
@@ -89,8 +92,6 @@ class _GenericFormViewState extends State<GenericFormView> {
             // save the data
             _data = formHelper.getFormChangedData();
             _refreshKey = UniqueKey();
-            // print("EXITING DATA");
-            // print(_data);
 
             var uploadFunction =
                 DataFunctions.DATA_UPLOAD_FUNCTION[widget.dataTypeName];
@@ -114,15 +115,46 @@ class _GenericFormViewState extends State<GenericFormView> {
       );
       // fabLoc = FloatingActionButtonLocation.endFloat;
     }
+
     if (widget.doScaffold) {
       return Scaffold(
         key: _refreshKey,
         appBar: AppBar(
+          automaticallyImplyLeading: widget.hideBackButton == null,
           title: Padding(
             padding: const EdgeInsets.only(top: 5.0, bottom: 5.0),
             child: SmashUI.titleText(title,
                 bold: true, color: FemColors.mainBackground),
           ),
+          actions: widget.sequentialPlantList.isNotEmpty
+              ? [
+                  IconButton(
+                      onPressed: sequentialPlantIndex == 0
+                          ? null
+                          : () {
+                              setState(() {
+                                sequentialPlantIndex = sequentialPlantIndex - 1;
+                              });
+                              _data["plant"] = [
+                                widget.sequentialPlantList[sequentialPlantIndex]
+                              ];
+                            },
+                      icon: Icon(Icons.arrow_back)),
+                  IconButton(
+                      onPressed: sequentialPlantIndex ==
+                              widget.sequentialPlantList.length - 1
+                          ? null
+                          : () {
+                              setState(() {
+                                sequentialPlantIndex = sequentialPlantIndex + 1;
+                              });
+                              _data["plant"] = [
+                                widget.sequentialPlantList[sequentialPlantIndex]
+                              ];
+                            },
+                      icon: Icon(Icons.arrow_forward))
+                ]
+              : null,
         ),
         body: mainWidget,
         floatingActionButtonLocation: fabLoc,
@@ -147,14 +179,15 @@ class _GenericFormViewState extends State<GenericFormView> {
             DataFunctions.DATA_CREATOR_FUNCTION[widget.dataTypeName];
         _data = creatorFunction!();
         _editMode = true;
+
+        if (widget.initialData != null) _data.addAll(widget.initialData);
       } else {
         var dataObj = await dataFunction(context, widget.id);
         if (dataObj is Widget) {
           return dataObj;
         }
+
         _data = dataObj.toMap();
-        // print("ENTERING DATA");
-        // print(_data);
       }
     }
 

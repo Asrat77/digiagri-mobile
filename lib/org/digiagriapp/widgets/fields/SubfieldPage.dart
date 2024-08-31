@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 /// Page that shows the field data.
 ///
@@ -30,12 +31,30 @@ class _SubfieldPageState extends State<SubfieldPage> {
 
   var actionsList = <AbstractToolbarAction>[
     SubFieldInfoViewAction(),
-    GenericListViewAction(FemFormNames.MATERIAL),
-    GenericListViewAction(FemFormNames.IRRIGATION),
-    GenericListViewAction(FemFormNames.OPERATION),
-    GenericListViewAction(FemFormNames.TREATMENT),
-    GenericListViewAction(FemFormNames.ROWS),
-    GenericListViewAction(FemFormNames.PLANTS),
+    GenericListViewAction(
+      FemFormNames.MATERIAL,
+    ),
+    GenericListViewAction(
+      FemFormNames.IRRIGATION,
+    ),
+    GenericListViewAction(
+      FemFormNames.OPERATION,
+    ),
+    GenericListViewAction(
+      FemFormNames.TREATMENT,
+    ),
+    GenericListViewAction(
+      FemFormNames.OBSERVATION,
+    ),
+    GenericListViewAction(
+      FemFormNames.MEASURE,
+    ),
+    GenericListViewAction(
+      FemFormNames.ROWS,
+    ),
+    GenericListViewAction(
+      FemFormNames.PLANTS,
+    ),
   ];
 
   Widget? mainWidget;
@@ -52,8 +71,8 @@ class _SubfieldPageState extends State<SubfieldPage> {
 
     if (projectState.getToken() == null) {
       mainWidget = Center(
-        child: SmashUI.errorWidget(
-            "Please login to the server in the settings page to use the app."),
+        child: SmashUI.errorWidget(AppLocalizations.of(context)!
+            .pleaseLoginToTheServerInTheSettingsPageToUseTheApp),
       );
     } else {
       if (mainWidget == null) {
@@ -70,7 +89,7 @@ class _SubfieldPageState extends State<SubfieldPage> {
     for (var action in actionsList) {
       bottomBarActionWidgets.add(TextButton(
         //style: SmashUI.defaultFlatButtonStyle(color: FemColors.mainBackground),
-        child: action.getActionTitleWidget(),
+        child: action.getActionTitleWidget(context),
         onPressed: () async {
           mainWidget = action.getViewWidget(context);
           currentAction = action;
@@ -79,12 +98,12 @@ class _SubfieldPageState extends State<SubfieldPage> {
       ));
       bottomBarActionWidgets.add(SizedBox(width: inset, child: Container()));
     }
-    final scrollController = ScrollController();
+
     return Scaffold(
       appBar: AppBar(
         title: Padding(
           padding: const EdgeInsets.only(top: 5.0, bottom: 5.0),
-          child: SmashUI.titleText("${currentAction!.getName()}",
+          child: SmashUI.titleText("${currentAction!.getName(context)}",
               bold: true, color: FemColors.mainBackground),
         ),
         actions: [
@@ -93,7 +112,7 @@ class _SubfieldPageState extends State<SubfieldPage> {
                 onPressed: () {
                   currentAction!.addNewAction(context);
                 },
-                tooltip: 'Add new',
+                tooltip: AppLocalizations.of(context)!.addNew,
                 icon: Icon(MdiIcons.plus))
         ],
         leadingWidth: 100,

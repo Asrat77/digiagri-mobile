@@ -1,5 +1,4 @@
 import 'dart:convert';
-
 import 'package:dart_hydrologis_utils/dart_hydrologis_utils.dart'
     hide TextStyle;
 import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
@@ -12,6 +11,7 @@ import 'package:material_design_icons_flutter/material_design_icons_flutter.dart
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
 import 'package:geoimage/geoimage.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class ImageUploadButton extends StatefulWidget {
   final Field field;
@@ -34,22 +34,26 @@ class _ImageUploadButtonState extends State<ImageUploadButton> {
 
     if (!_isUploading) {
       return FloatingActionButton(
-        tooltip: "Add new image.",
+        tooltip: AppLocalizations.of(context)!.addNewImage,
         onPressed: () async {
           _isUploading = true;
           setState(() {});
           if (isDesktop()) {
             _isUploading = false;
-            await SmashDialogs.showWarningDialog(context,
-                "It is not yet possible to upload images from desktop");
+            await SmashDialogs.showWarningDialog(
+                context,
+                AppLocalizations.of(context)!
+                    .itIsNotYetPossibleToUploadImagesFromDesktop);
             return;
           }
           // check if the current sensor is available on the server
           RemoteSensor? selectedRemoteSensor = await getSensor(femApi);
           if (selectedRemoteSensor == null) {
             if (mounted) {
-              SmashDialogs.showErrorDialog(context,
-                  "A sensor for this device could not be created on the server.");
+              SmashDialogs.showErrorDialog(
+                  context,
+                  AppLocalizations.of(context)!
+                      .aSensorForThisDeviceCouldNotBeCreatedOnTheServer);
             }
             return;
           }
@@ -63,7 +67,8 @@ class _ImageUploadButtonState extends State<ImageUploadButton> {
           if (selectedRemoteBandData == null) {
             _isUploading = false;
             if (mounted) {
-              await showWarningDialogPage(context, "Please set the band data",
+              await showWarningDialogPage(
+                  context, AppLocalizations.of(context)!.pleaseSetTheBandBata,
                   page: const VisualizationSettings());
             }
             return;
@@ -104,17 +109,16 @@ class _ImageUploadButtonState extends State<ImageUploadButton> {
                   .postFieldImage(dataMap, widget.farmId, widget.field.id);
               _isUploading = false;
             } catch (e) {
-              print(e);
               if (!mounted) return;
-              await SmashDialogs.showErrorDialog(
-                  context, "Could not upload picture to server.");
+              await SmashDialogs.showErrorDialog(context,
+                  AppLocalizations.of(context)!.couldNotUploadPictureToServer);
               _isUploading = false;
             }
           } else {
             _isUploading = false;
             if (!mounted) return;
-            await SmashDialogs.showWarningDialog(
-                context, "Could not take picture from gallery");
+            await SmashDialogs.showWarningDialog(context,
+                AppLocalizations.of(context)!.couldNotTakePictureFromGallery);
           }
           setState(() {});
         },
@@ -167,9 +171,7 @@ class _ImageUploadButtonState extends State<ImageUploadButton> {
 
       try {
         await femApi!.postSensor(data, widget.farmId, error: error);
-      } catch (e) {
-        print(error['error']);
-      }
+      } catch (e) {}
       remoteSensorList = await femApi!.getRemoteSensors();
       if (remoteSensorList.isNotEmpty) {
         var rmList = remoteSensorList.map((rm) => rm.toMap()).toList();

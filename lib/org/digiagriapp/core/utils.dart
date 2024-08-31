@@ -1,17 +1,24 @@
 // ignore_for_file: constant_identifier_names
 
-import 'dart:io';
 import 'dart:collection';
+import 'dart:convert';
+import 'dart:io';
 
 import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
-import 'package:DigiAgriApp/org/digiagriapp/core/FemForms.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/about.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/batch/PlantDeathsBatchAction.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/batch/PlantMeasureBatchAction.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/batch/PlantObservationBatchAction.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/batch/PlantLabelBatchAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/settings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/plugin_api.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
+import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
-import 'package:device_info_plus/device_info_plus.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:latlong2/latlong.dart';
 
 const APP_NAME = "DigiAgriApp";
 
@@ -40,11 +47,38 @@ class FemMaps {
   static Future<TileLayer> getMapFromPreferences() async {
     String? name = await GpPreferences().getString(
         FemMaps.KEY_BACKGROUND_MAP, FemDefaultConfig.mapsBackgroundName);
-    if (name == null) {
-      return DEFAULT_BACKGROUND_MAP!;
+
+    var customMaps;
+    try {
+      customMaps =
+          jsonDecode(await GpPreferences().getString("customMaps") ?? "");
+    } catch (e) {
+      customMaps = [];
     }
-    var map = BACKGROUND_MAPS[name] ?? DEFAULT_BACKGROUND_MAP;
-    return map!;
+
+    if (customMaps.any((element) => element["name"] == name)) {
+      var map = (jsonDecode(await GpPreferences().getString("customMaps") ?? "")
+              as List)
+          .firstWhere((element) => element["name"] == name);
+
+      return map["isTms"]
+          ? TileLayer(
+              tms: true,
+              urlTemplate: map["url"],
+              subdomains: map["subdomains"].split(","),
+            )
+          : TileLayer(
+              wmsOptions: WMSTileLayerOptions(
+                baseUrl: "${map["url"]}?",
+                layers: map["layers"].split(","),
+                format: map["format"],
+                version: map["version"],
+                crs: map["epsg"] == "3857" ? Epsg3857() : Epsg4326(),
+              ),
+              subdomains: map["subdomains"].split(","),
+            );
+    }
+    return BACKGROUND_MAPS[name] ?? DEFAULT_BACKGROUND_MAP!;
   }
 }
 
@@ -58,6 +92,7 @@ class FemDefaultConfig {
   static const password = "your pwd";
   static const url = "https://yourserver/";
   static bool allPlants = false;
+  static bool subfieldPlants = false;
   static bool allCharts = true;
   static bool expandCollapsable = false;
   static const mapsBackgroundName = "OpenStreetMap";
@@ -92,7 +127,7 @@ class FemUI {
     );
   }
 
-  static Widget getBottomBarText(title) {
+  static Widget getBottomBarText(String title) {
     return Text(
       title,
       textAlign: TextAlign.center,
@@ -142,16 +177,29 @@ class FemUI {
     );
   }
 
-  static Text getListTileText(title) {
-    return Text(
-      title,
-      textAlign: TextAlign.start,
-      overflow: TextOverflow.ellipsis,
-      style: TextStyle(
-          color: FemColors.titleColor,
-          fontWeight: FontWeight.normal,
-          fontSize: 24),
-    );
+  static Text getListTileText(title, {nlines = null}) {
+    if (nlines != null) {
+      return Text(
+        title,
+        textAlign: TextAlign.start,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+            color: FemColors.titleColor,
+            fontWeight: FontWeight.normal,
+            fontSize: 24),
+        maxLines: nlines,
+      );
+    } else {
+      return Text(
+        title,
+        textAlign: TextAlign.start,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+            color: FemColors.titleColor,
+            fontWeight: FontWeight.normal,
+            fontSize: 24),
+      );
+    }
   }
 
   static Text getChartTooltipText(str) {
@@ -167,9 +215,96 @@ class FemUI {
 
   static List<Widget> getDrawerTilesList(BuildContext context) {
     double iconSize = SmashUI.MEDIUM_ICON_SIZE;
+    FemSelectionState selectionState =
+        Provider.of<FemSelectionState>(context, listen: false);
 
     Color c = FemColors.mainDecorations;
     return [
+      Visibility(
+          visible: selectionState.field != null,
+          child: Column(children: [
+            ListTile(
+              leading: Icon(
+                MdiIcons.binoculars,
+                color: c,
+                size: iconSize,
+              ),
+              title: SmashUI.normalText(
+                AppLocalizations.of(context)!.addObservation,
+                bold: true,
+                color: c,
+              ),
+              onTap: () async {
+                Navigator.of(context).pop();
+                await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (context) =>
+                            const PlantObservationBatchAction()));
+              },
+            ),
+            ListTile(
+              leading: Icon(
+                MdiIcons.rulerSquareCompass,
+                color: c,
+                size: iconSize,
+              ),
+              title: SmashUI.normalText(
+                AppLocalizations.of(context)!.addMeasurement,
+                bold: true,
+                color: c,
+              ),
+              onTap: () async {
+                Navigator.of(context).pop();
+                await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (context) => const PlantMeasureBatchAction()));
+              },
+            ),
+            ListTile(
+              leading: Icon(
+                Icons.playlist_remove,
+                color: c,
+                size: iconSize,
+              ),
+              title: SmashUI.normalText(
+                AppLocalizations.of(context)!.reportPlantDeaths,
+                bold: true,
+                color: c,
+              ),
+              onTap: () async {
+                Navigator.of(context).pop();
+                await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (context) => PlantDeathsBatchAction()));
+              },
+            ),
+            ListTile(
+              leading: Icon(
+                MdiIcons.numeric,
+                color: c,
+                size: iconSize,
+              ),
+              title: SmashUI.normalText(
+                AppLocalizations.of(context)!.assignLabelPlant,
+                bold: true,
+                color: c,
+              ),
+              onTap: () async {
+                Navigator.of(context).pop();
+                await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (context) => PlantLabelBatchAction()));
+              },
+            ),
+            Container(
+              height: 1,
+              color: FemColors.grayBackground,
+            ),
+          ])),
       ListTile(
         leading: Icon(
           Icons.settings,
@@ -177,7 +312,7 @@ class FemUI {
           size: iconSize,
         ),
         title: SmashUI.normalText(
-          "Settings",
+          AppLocalizations.of(context)!.settings,
           bold: true,
           color: c,
         ),
@@ -194,7 +329,7 @@ class FemUI {
           size: iconSize,
         ),
         title: SmashUI.normalText(
-          "About",
+          AppLocalizations.of(context)!.about,
           bold: true,
           color: c,
         ),
@@ -344,8 +479,8 @@ class ProgressTileState extends State<ProgressTile> {
               style: textStyle,
             )
           : TextButton(
-              child: const Text(
-                "An error occurred",
+              child: Text(
+                AppLocalizations.of(context)!.anErrorOccurred,
                 style:
                     TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
               ),
@@ -392,7 +527,7 @@ Future<void> showWarningDialogPage(BuildContext context, String prompt,
                       context, MaterialPageRoute(builder: (context) => page));
                 }
               },
-              child: const Text('Ok'),
+              child: Text(AppLocalizations.of(context)!.ok),
             )
           ],
         );
@@ -467,4 +602,39 @@ extension StringCasingExtension on String {
       .split(' ')
       .map((str) => str.toCapitalized())
       .join(' ');
+}
+
+//function to check if a point is in a polygon
+bool polygonContains(LatLng point, List<LatLng> points) {
+  int intersectCount = 0;
+  for (int j = 0; j < points.length - 1; j++) {
+    LatLng vertex1 = points[j];
+    LatLng vertex2 = points[j + 1];
+
+    // Check if the point is within the y bounds of the edge
+    if ((vertex1.latitude > point.latitude) !=
+            (vertex2.latitude > point.latitude) &&
+        point.longitude <
+            (vertex2.longitude - vertex1.longitude) *
+                    (point.latitude - vertex1.latitude) /
+                    (vertex2.latitude - vertex1.latitude) +
+                vertex1.longitude) {
+      intersectCount++;
+    }
+  }
+
+  // Check the last edge connecting the last and the first point
+  LatLng vertex1 = points.last;
+  LatLng vertex2 = points.first;
+  if ((vertex1.latitude > point.latitude) !=
+          (vertex2.latitude > point.latitude) &&
+      point.longitude <
+          (vertex2.longitude - vertex1.longitude) *
+                  (point.latitude - vertex1.latitude) /
+                  (vertex2.latitude - vertex1.latitude) +
+              vertex1.longitude) {
+    intersectCount++;
+  }
+
+  return intersectCount % 2 == 1;
 }
