@@ -251,6 +251,13 @@ class PlantObservationBatchActionState
     FemSelectionState selectionState =
         Provider.of<FemSelectionState>(context, listen: false);
     var formatter = DateFormat('yyyy-MM-dd H:m');
+
+    var femApi = projectState.getFemApi();
+    if (femApi == null) {
+      return SmashUI.errorWidget(
+          AppLocalizations.of(context)!.unableToConnectToTheServer);
+    }
+
     return Scaffold(
         appBar: AppBar(
           title: Row(
@@ -272,7 +279,9 @@ class PlantObservationBatchActionState
                         Future.wait([
                           DataFunctions.getSubfieldsFunction(context),
                           DataFunctions.getRowsFunction(context),
-                          DataFunctions.getPlantsFunction(context)
+                          DataFunctions.getPlantsFunction(context),
+                          femApi.getUsers(selectionState.farm.id),
+                          GpPreferences().getString('username')
                         ]).then((value) => Navigator.push(
                             context,
                             MaterialPageRoute(
@@ -286,6 +295,12 @@ class PlantObservationBatchActionState
                                   "row": selectedRows,
                                   "field": [selectionState.field!.id],
                                   "subfield": [selectionState.subfield?.id],
+                                  "observer": value[4] != null
+                                      ? value[3]
+                                          .firstWhere((user) =>
+                                              user.username == value[4])
+                                          .id
+                                      : null
                                 }),
                               ),
                             )));

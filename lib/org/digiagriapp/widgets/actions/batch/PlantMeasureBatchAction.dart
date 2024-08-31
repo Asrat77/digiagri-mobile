@@ -238,10 +238,12 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
                               "subfield": selectionState.subfield != null
                                   ? [selectionState.subfield!.id]
                                   : null,
-                              "observer": snapshot.data![3]
-                                  .firstWhere((user) =>
-                                      user.username == snapshot.data![4])
-                                  .id
+                              "observer": snapshot.data![4] != null
+                                  ? snapshot.data![3]
+                                      .firstWhere((user) =>
+                                          user.username == snapshot.data![4])
+                                      .id
+                                  : null
                             }),
                           );
                         })
