@@ -100,7 +100,7 @@ class FemDefaultConfig {
 }
 
 class FemUI {
-  static const double IMAGES_WIDTH_PERC = 5.0;
+  static const double IMAGES_WIDTH_PERC = 7.0;
   static const double MAX_DETAILPAGE_PANELS_HEIGHT = 600;
 
   static Text getTitle(title) {
