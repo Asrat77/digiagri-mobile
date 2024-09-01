@@ -230,6 +230,7 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
                             -1,
                             canEdit: true,
                             hideBackButton: true,
+                            returnPop: false,
                             initialData: Map<String, dynamic>.from({
                               "time": formatter.format(DateTime.now()),
                               "plant": [selectedPlant],
@@ -238,6 +239,7 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
                               "subfield": selectionState.subfield != null
                                   ? [selectionState.subfield!.id]
                                   : null,
+                              "integrity": true,
                               "observer": snapshot.data![4] != null
                                   ? snapshot.data![3]
                                       .firstWhere((user) =>

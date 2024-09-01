@@ -408,7 +408,7 @@ class FieldPlant extends SerializableObj<FieldPlant> {
       name = map["name"] ?? "";
       labelname = map["full_name"] ?? "";
       parentFieldName = map["field"];
-      parentSubFieldName = map["subfield"];
+      parentSubFieldName = map["subfield"] ?? null;
       parentRowName = map["row"] ?? null;
       block = map["block"] ?? null;
       position = map["position"] ?? null;

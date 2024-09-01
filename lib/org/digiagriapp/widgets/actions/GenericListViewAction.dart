@@ -24,7 +24,8 @@ class GenericListViewAction extends AbstractToolbarAction {
   String getName(
     BuildContext context,
   ) {
-    return _type;
+    var uiName = getFemTabNames(context)[_type];
+    return uiName;
   }
 
   String getFemTabName() {
