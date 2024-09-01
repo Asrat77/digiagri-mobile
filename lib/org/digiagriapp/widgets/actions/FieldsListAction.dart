@@ -63,19 +63,18 @@ class FieldsListAction extends AbstractToolbarAction {
   Future<List<Widget>> getFields(
       BuildContext context, FemProjectState projectState, int farmId) async {
     var _screenWidth = ScreenUtilities.getWidth(context);
-    var _isLargeScreen = ScreenUtilities.isLargeScreen(context);
     List<Widget> rows = [];
     var femApi = projectState.getFemApi();
     if (femApi == null) {
       return rows;
     }
-    var imagesWidth = _screenWidth / FemUI.IMAGES_WIDTH_PERC;
+    var imagesWidth = _screenWidth / (FemUI.IMAGES_WIDTH_PERC + 1);
     List<Field> fieldsList = await femApi.getFields(farmId);
     for (Field field in fieldsList) {
       Widget? imageWidget;
       if (field.imageB64.isEmpty) {
         imageWidget = Icon(
-          MdiIcons.tractor,
+          MdiIcons.landFields,
           size: imagesWidth,
           color: FemColors.mainDecorations,
         );
@@ -87,10 +86,10 @@ class FieldsListAction extends AbstractToolbarAction {
         );
       }
 
-      List<Widget> statsWidgets = [];
-      for (MapEntry entry in field.statsMap.entries) {
-        statsWidgets.add(SmashUI.normalText("${entry.key}: ${entry.value}"));
-      }
+      // List<Widget> statsWidgets = [];
+      // for (MapEntry entry in field.statsMap.entries) {
+      //   statsWidgets.add(SmashUI.normalText("${entry.key}: ${entry.value}"));
+      // }
 
       var row = Padding(
         padding: const EdgeInsets.symmetric(vertical: 5.0),
@@ -108,35 +107,13 @@ class FieldsListAction extends AbstractToolbarAction {
               Expanded(
                 flex: 3,
                 child: ListTile(
-                    contentPadding: const EdgeInsets.all(15),
-                    title: SmashUI.titleText(field.name,
-                        bold: true,
-                        color: FemColors.mainDecorations,
-                        textAlign: TextAlign.center),
-                    subtitle: SizedBox(
-                        child: GenericFormView(
-                          FemFormNames.FIELDS_LIST,
-                          field.id!,
-                          doScaffold: false,
-                        ),
-                        height: 300)),
-              ),
-              if (_isLargeScreen && statsWidgets.isNotEmpty)
-                Expanded(
-                  flex: 3,
-                  child: ListTile(
-                    contentPadding: const EdgeInsets.all(15),
-                    title: SmashUI.titleText(
-                        AppLocalizations.of(context)!.statistics,
-                        bold: true,
-                        color: FemColors.mainDecorations,
-                        textAlign: TextAlign.center),
-                    subtitle: Column(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: statsWidgets,
-                    ),
-                  ),
+                  contentPadding: const EdgeInsets.all(15),
+                  title: SmashUI.titleText(field.name,
+                      bold: true,
+                      color: FemColors.mainDecorations,
+                      textAlign: TextAlign.center),
                 ),
+              ),
               IconButton(
                   iconSize: imagesWidth / 2.0,
                   color: FemColors.mainDecorations,
