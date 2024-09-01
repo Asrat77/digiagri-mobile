@@ -18,6 +18,7 @@ class GenericFormView extends StatefulWidget {
   final List<int> sequentialPlantList;
   final initialData;
   final bool? hideBackButton;
+  final bool returnPop;
 
   GenericFormView(this.dataTypeName, this.id,
       {Key? key,
@@ -27,7 +28,8 @@ class GenericFormView extends StatefulWidget {
       this.doScaffold = true,
       this.sequentialPlantList = const [],
       this.initialData,
-      this.hideBackButton})
+      this.hideBackButton,
+      this.returnPop = true})
       : super(key: key);
 
   @override
@@ -46,6 +48,14 @@ class _GenericFormViewState extends State<GenericFormView> {
 
   _GenericFormViewState(this._dataTypeName, this._editMode) {
     formHelper = FemFormHelper(_dataTypeName);
+  }
+
+  void clearFormState() {
+    setState(() {
+      _data = null;
+      formHelper = FemFormHelper(_dataTypeName);
+      _refreshKey = UniqueKey(); // Generate a new key to refresh the form
+    });
   }
 
   @override
@@ -103,7 +113,12 @@ class _GenericFormViewState extends State<GenericFormView> {
               // trigger list reload
               GenericReloader provider =
                   Provider.of<GenericReloader>(context, listen: false);
-              Navigator.pop(context);
+              if (widget.returnPop) {
+                Navigator.pop(context);
+              } else {
+                clearFormState();
+                this.build(context);
+              }
               provider.reload();
             }
           } else {
