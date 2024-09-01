@@ -18,7 +18,8 @@ class FieldsListAction extends AbstractToolbarAction {
   String getName(
     BuildContext context,
   ) {
-    return FemFormNames.FIELDS;
+    var uiName = getFemTabNames(context)[FemFormNames.FIELDS];
+    return uiName;
   }
 
   String getFemTabName() {
