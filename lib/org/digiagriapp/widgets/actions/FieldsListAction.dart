@@ -68,7 +68,7 @@ class FieldsListAction extends AbstractToolbarAction {
     if (femApi == null) {
       return rows;
     }
-    var imagesWidth = _screenWidth / (FemUI.IMAGES_WIDTH_PERC + 1);
+    var imagesWidth = _screenWidth / (FemUI.IMAGES_WIDTH_PERC);
     List<Field> fieldsList = await femApi.getFields(farmId);
     for (Field field in fieldsList) {
       Widget? imageWidget;
