@@ -156,5 +156,6 @@
   "machines": "Macchinari",
   "map": "Mappa",
   "plant": "Pianta",
-  "noMaterial": "Nessun materiale"
+  "noMaterial": "Nessun materiale",
+  "experiment": "Esperimento"
 }
