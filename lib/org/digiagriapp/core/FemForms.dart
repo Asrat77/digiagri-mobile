@@ -60,25 +60,25 @@ Map FEM_ICONS = {
 /// TODO update them as they are created
 Map getFemTabNames(BuildContext context) {
   return {
-    FemFormNames.FIELDS: AppLocalizations.of(context)!.fieldsList,
+    FemFormNames.FIELDS: AppLocalizations.of(context)!.field,
     "Map View": AppLocalizations.of(context)!.mapView,
     "Sampling": AppLocalizations.of(context)!.sampling,
     "Images": AppLocalizations.of(context)!.images,
-    FemFormNames.MACHINERYS: AppLocalizations.of(context)!.machines,
+    FemFormNames.MACHINERYS: AppLocalizations.of(context)!.machinery,
     "Info": AppLocalizations.of(context)!.info,
     "Charts": AppLocalizations.of(context)!.charts,
-    FemFormNames.ROWS: AppLocalizations.of(context)!.rows,
-    FemFormNames.MATERIAL: AppLocalizations.of(context)!.materials,
-    FemFormNames.IRRIGATION: AppLocalizations.of(context)!.irrigations,
-    FemFormNames.PLANTS: AppLocalizations.of(context)!.plants,
-    FemFormNames.SUBFIELD: AppLocalizations.of(context)!.subfields,
-    FemFormNames.OPERATION: AppLocalizations.of(context)!.operations,
-    FemFormNames.TREATMENT: AppLocalizations.of(context)!.treatments,
-    FemFormNames.EXPERIMENT: AppLocalizations.of(context)!.experiments,
-    FemFormNames.OBSERVATION: AppLocalizations.of(context)!.observations,
+    FemFormNames.ROWS: AppLocalizations.of(context)!.row,
+    FemFormNames.MATERIAL: AppLocalizations.of(context)!.material,
+    FemFormNames.IRRIGATION: AppLocalizations.of(context)!.irrigation,
+    FemFormNames.PLANTS: AppLocalizations.of(context)!.plant,
+    FemFormNames.SUBFIELD: AppLocalizations.of(context)!.subfield,
+    FemFormNames.OPERATION: AppLocalizations.of(context)!.operation,
+    FemFormNames.TREATMENT: AppLocalizations.of(context)!.treatment,
+    FemFormNames.EXPERIMENT: AppLocalizations.of(context)!.experiment,
+    FemFormNames.OBSERVATION: AppLocalizations.of(context)!.observation,
     FemFormNames.THESIS: AppLocalizations.of(context)!.thesis,
     FemFormNames.THESISPLANT: AppLocalizations.of(context)!.thesisPlant,
-    FemFormNames.MEASURE: AppLocalizations.of(context)!.measures,
+    FemFormNames.MEASURE: AppLocalizations.of(context)!.measure,
   };
 }
 

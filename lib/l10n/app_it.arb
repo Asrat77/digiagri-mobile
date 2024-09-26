@@ -143,7 +143,9 @@
   "charts": "Grafici",
   "materials": "Materiali",
   "irrigations": "Irrigazioni",
+  "irrigation": "Irrigazione",
   "plants": "Piante",
+  "plant": "Pianta",
   "subfields": "Appezzamenti",
   "operations": "Operazioni",
   "treatments": "Trattamenti",
@@ -155,6 +157,15 @@
   "fieldsList": "Lista campi",
   "machines": "Macchinari",
   "map": "Mappa",
-  "plant": "Pianta",
-  "noMaterial": "Nessun materiale"
+  "noMaterial": "Nessun materiale",
+  "experiment": "Esperimento",
+  "operation": "Operazione",
+  "observation": "Osservazione",
+  "treatment": "Trattamento",
+  "material": "Materiale",
+  "measure": "Misura",
+  "subfield": "Appezzamento",
+  "field": "Campo",
+  "image": "Immagine",
+  "machinery": "Macchinari"
 }

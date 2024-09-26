@@ -143,7 +143,9 @@
   "rows": "Rows",
   "materials": "Materials",
   "irrigations": "Irrigations",
+  "irrigation": "Irrigation",
   "plants": "Plants",
+  "plant": "Plant",
   "subfields": "Subfields",
   "operations": "Operations",
   "treatments": "Treatments",
@@ -155,6 +157,15 @@
   "fieldsList": "Fields list",
   "machines": "Machines",
   "map": "Map",
-  "plant": "Plant",
-  "noMaterial": "No material"
+  "noMaterial": "No material",
+  "experiment": "Experiment",
+  "operation": "Operation",
+  "observation": "Observation",
+  "treatment": "Treatment",
+  "material": "Material",
+  "measure": "Measure",
+  "subfield": "SubField",
+  "field": "Field",
+  "image": "Image",
+  "machinery": "Machinery"
 }

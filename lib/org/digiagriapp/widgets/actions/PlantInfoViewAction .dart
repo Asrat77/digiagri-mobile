@@ -196,6 +196,20 @@ class PlantInfoViewAction extends AbstractToolbarAction {
             plant.labelname,
             MdiIcons.identifier
           ],
+      if (plant?.experimentName != null)
+        if (plant!.experimentName!.isNotEmpty)
+          [
+            AppLocalizations.of(context)!.experiment,
+            plant.experimentName,
+            MdiIcons.formatTitle
+          ],
+      if (plant?.thesisName != null)
+        if (plant!.thesisName!.isNotEmpty)
+          [
+            AppLocalizations.of(context)!.thesis,
+            plant.thesisName,
+            MdiIcons.formatTitle
+          ],
       ["ID", plant!.id, MdiIcons.formatTitle],
     ];
     if (plant.activeMaterials != null) {
