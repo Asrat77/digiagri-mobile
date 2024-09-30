@@ -42,7 +42,7 @@ abstract class AbstractToolbarAction {
         context,
         MaterialPageRoute(
           builder: (context) =>
-              GenericFormView(getName(context), -1, canEdit: true),
+              GenericFormView(getFemTabName(), -1, canEdit: true),
         ));
     GenericReloader provider =
         Provider.of<GenericReloader>(context, listen: false);
