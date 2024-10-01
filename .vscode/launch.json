@@ -8,58 +8,6 @@
             "name": "digiagriapp-mobile",
             "request": "launch",
             "type": "dart"
-        },
-        {
-            "name": "digiagriapp-mobile (profile mode)",
-            "request": "launch",
-            "type": "dart",
-            "flutterMode": "profile"
-        },
-        {
-            "name": "digiagriapp-mobile (release mode)",
-            "request": "launch",
-            "type": "dart",
-            "flutterMode": "release"
-        },
-        {
-            "name": "smashlibs",
-            "cwd": "smashlibs",
-            "request": "launch",
-            "type": "dart"
-        },
-        {
-            "name": "smashlibs (profile mode)",
-            "cwd": "smashlibs",
-            "request": "launch",
-            "type": "dart",
-            "flutterMode": "profile"
-        },
-        {
-            "name": "smashlibs (release mode)",
-            "cwd": "smashlibs",
-            "request": "launch",
-            "type": "dart",
-            "flutterMode": "release"
-        },
-        {
-            "name": "smashlibs_mapexample",
-            "cwd": "smashlibs/example/smashlibs_mapexample",
-            "request": "launch",
-            "type": "dart"
-        },
-        {
-            "name": "smashlibs_mapexample (profile mode)",
-            "cwd": "smashlibs/example/smashlibs_mapexample",
-            "request": "launch",
-            "type": "dart",
-            "flutterMode": "profile"
-        },
-        {
-            "name": "smashlibs_mapexample (release mode)",
-            "cwd": "smashlibs/example/smashlibs_mapexample",
-            "request": "launch",
-            "type": "dart",
-            "flutterMode": "release"
         }
     ]
 }

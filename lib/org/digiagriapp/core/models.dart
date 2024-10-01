@@ -117,6 +117,7 @@ class FemProjectState extends ChangeNotifier {
       // also get the forms
       var errors = <String, dynamic>{};
       List<FemForm> forms = await femApi.getForms(error: errors);
+      print("Downloaded ${forms.length} forms.");
       if (errors.isNotEmpty) {
         return errors["error"];
         // return "Unable to download forms definitions. Please contact your administrator.";
