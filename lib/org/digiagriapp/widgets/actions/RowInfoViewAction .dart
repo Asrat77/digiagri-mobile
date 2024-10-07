@@ -9,7 +9,7 @@ import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/toolbaractions.dart'
 import 'package:DigiAgriApp/org/digiagriapp/widgets/fields/PlantPage.dart';
 import 'package:dart_jts/dart_jts.dart' as JTS;
 import 'package:flutter/material.dart';
-import 'package:flutter_map/plugin_api.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
@@ -133,49 +133,48 @@ class RowInfoViewAction extends AbstractToolbarAction {
         final LatLng location =
             LatLng(plantgeom!.coordinates[1], plantgeom.coordinates[0]);
         final marker = Marker(
-            width: 100.0,
-            height: 40.0,
-            point: location,
-            builder: (ctx) {
-              return ConstrainedBox(
-                  constraints: BoxConstraints.tight(const Size(1, 1)),
-                  child: MouseRegion(
-                      cursor: SystemMouseCursors.click,
-                      child: GestureDetector(
-                          onTap: () async {
-                            selectionState.onPlantSelection(plant);
-                            var view = await PlantPage();
-                            Navigator.push(context,
-                                MaterialPageRoute(builder: (context) => view));
-                          },
-                          child: Row(children: [
-                            Container(
-                                decoration: new BoxDecoration(
-                                  color: Colors.white,
-                                  shape: BoxShape.circle,
-                                ),
-                                width: 38,
-                                height: 38,
-                                child: plant.icon != null
-                                    ? SvgPicture.asset(
-                                        'assets/plant_icons/${plant.icon}',
-                                        colorFilter: ColorFilter.mode(
-                                            FemColors.mainDecorations,
-                                            BlendMode.srcIn),
-                                      )
-                                    : Icon(MdiIcons.leaf,
-                                        color: FemColors.mainDecorations)),
-                            Container(
-                              width: 5,
+          width: 100.0,
+          height: 40.0,
+          point: location,
+          child: ConstrainedBox(
+              constraints: BoxConstraints.tight(const Size(1, 1)),
+              child: MouseRegion(
+                  cursor: SystemMouseCursors.click,
+                  child: GestureDetector(
+                      onTap: () async {
+                        selectionState.onPlantSelection(plant);
+                        var view = await PlantPage();
+                        Navigator.push(context,
+                            MaterialPageRoute(builder: (context) => view));
+                      },
+                      child: Row(children: [
+                        Container(
+                            decoration: new BoxDecoration(
+                              color: Colors.white,
+                              shape: BoxShape.circle,
                             ),
-                            Text(
-                              plant.getLabel(),
-                              style: TextStyle(
-                                  color: FemColors.mainDecorations,
-                                  backgroundColor: FemColors.mainBackground),
-                            )
-                          ]))));
-            });
+                            width: 38,
+                            height: 38,
+                            child: plant.icon != null
+                                ? SvgPicture.asset(
+                                    'assets/plant_icons/${plant.icon}',
+                                    colorFilter: ColorFilter.mode(
+                                        FemColors.mainDecorations,
+                                        BlendMode.srcIn),
+                                  )
+                                : Icon(MdiIcons.leaf,
+                                    color: FemColors.mainDecorations)),
+                        Container(
+                          width: 5,
+                        ),
+                        Text(
+                          plant.getLabel(),
+                          style: TextStyle(
+                              color: FemColors.mainDecorations,
+                              backgroundColor: FemColors.mainBackground),
+                        )
+                      ])))),
+        );
         points.add(marker);
       }
       fmap.addPostLayer(
@@ -192,22 +191,21 @@ class RowInfoViewAction extends AbstractToolbarAction {
         final LatLng location =
             LatLng(polegeom!.coordinates[1], polegeom.coordinates[0]);
         final marker = Marker(
-            width: 100.0,
-            height: 40.0,
-            point: location,
-            builder: (ctx) {
-              return ConstrainedBox(
-                constraints: BoxConstraints.tight(const Size(1, 1)),
-                child: Container(
-                    // decoration: new BoxDecoration(
-                    //   color: Colors.white,
-                    //   shape: BoxShape.circle,
-                    // ),
-                    width: 50,
-                    height: 50,
-                    child: Icon(MdiIcons.minusThick, color: Colors.grey)),
-              );
-            });
+          width: 100.0,
+          height: 40.0,
+          point: location,
+          child: ConstrainedBox(
+            constraints: BoxConstraints.tight(const Size(1, 1)),
+            child: Container(
+                // decoration: new BoxDecoration(
+                //   color: Colors.white,
+                //   shape: BoxShape.circle,
+                // ),
+                width: 50,
+                height: 50,
+                child: Icon(MdiIcons.minusThick, color: Colors.grey)),
+          ),
+        );
         pole_points.add(marker);
       }
       fmap.addPostLayer(

@@ -57,12 +57,17 @@ class DataFunctions {
     FemFormNames.THESISPLANT: uploadThesisPlantFunction,
   };
 
-  static void setUrlSubstitutions(FemSelectionState selectionState) {
-    FormsNetworkSupporter()
-        .addUrlSubstitution("farm_pk", selectionState.farm.id.toString());
+  static void setUrlSubstitutions(
+      BuildContext context, FemSelectionState selectionState) {
+    FormUrlItemsState formUrlItemsState =
+        Provider.of<FormUrlItemsState>(context, listen: false);
+
+    //! TODO check if these need to be triggered NOT silently
+    formUrlItemsState.setFormUrlItemSilently(
+        "farm_pk", selectionState.farm.id.toString());
     if (selectionState.field != null) {
-      FormsNetworkSupporter()
-          .addUrlSubstitution("field_pk", selectionState.field!.id.toString());
+      formUrlItemsState.setFormUrlItemSilently(
+          "field_pk", selectionState.field!.id.toString());
     }
   }
 
@@ -718,7 +723,7 @@ class DataFunctions {
           "${AppLocalizations.of(context)!.unableToRetrieveRowOfId} ${rowId}");
     }
 
-    setUrlSubstitutions(selectionState);
+    setUrlSubstitutions(context, selectionState);
     if (rowId != null) {
       return rows[0];
     } else {
@@ -749,7 +754,7 @@ class DataFunctions {
           "${AppLocalizations.of(context)!.unableToRetrievePlantOfId} ${plantId}");
     }
 
-    setUrlSubstitutions(selectionState);
+    setUrlSubstitutions(context, selectionState);
     if (plantId != null) {
       return plants[0];
     } else {
@@ -779,7 +784,7 @@ class DataFunctions {
           "${AppLocalizations.of(context)!.unableToRetrieveMachineryOfId} ${machineryId}");
     }
 
-    setUrlSubstitutions(selectionState);
+    setUrlSubstitutions(context, selectionState);
     if (machineryId != null) {
       return machinerys[0];
     } else {
@@ -811,7 +816,7 @@ class DataFunctions {
           "${AppLocalizations.of(context)!.unableToRetrieveOperationOfId} ${operationId}");
     }
 
-    setUrlSubstitutions(selectionState);
+    setUrlSubstitutions(context, selectionState);
     if (operationId != null) {
       return operations[0];
     } else {
@@ -843,7 +848,7 @@ class DataFunctions {
           "${AppLocalizations.of(context)!.unableToRetrieveTreatmentOfId} ${treatmentId}");
     }
 
-    setUrlSubstitutions(selectionState);
+    setUrlSubstitutions(context, selectionState);
     if (treatmentId != null) {
       return treatments[0];
     } else {
@@ -875,7 +880,7 @@ class DataFunctions {
           "${AppLocalizations.of(context)!.unableToRetrieveMaterialOfId} ${materialId}");
     }
 
-    setUrlSubstitutions(selectionState);
+    setUrlSubstitutions(context, selectionState);
     if (materialId != null) {
       return materials[0];
     } else {
@@ -906,7 +911,7 @@ class DataFunctions {
           "${AppLocalizations.of(context)!.unableToRetrieveIrrigationOfId} ${irrigationId}");
     }
 
-    setUrlSubstitutions(selectionState);
+    setUrlSubstitutions(context, selectionState);
     if (irrigationId != null) {
       return irrigations[0];
     } else {
@@ -935,7 +940,7 @@ class DataFunctions {
           "${AppLocalizations.of(context)!.unableToRetrieveFieldOfId} ${fieldId}");
     }
 
-    setUrlSubstitutions(selectionState);
+    setUrlSubstitutions(context, selectionState);
     if (fieldId != null) {
       return fields[0];
     } else {
@@ -964,7 +969,7 @@ class DataFunctions {
           "${AppLocalizations.of(context)!.unableToRetrieveSubfieldOfId} ${subfieldId}");
     }
 
-    setUrlSubstitutions(selectionState);
+    setUrlSubstitutions(context, selectionState);
     if (subfieldId != null) {
       return subfields[0];
     } else {
@@ -997,7 +1002,7 @@ class DataFunctions {
           "${AppLocalizations.of(context)!.unableToRetrieveEvidenceOfId} ${experimentId}");
     }
 
-    setUrlSubstitutions(selectionState);
+    setUrlSubstitutions(context, selectionState);
     if (experimentId != null) {
       return experiments[0];
     } else {
@@ -1029,7 +1034,7 @@ class DataFunctions {
           "${AppLocalizations.of(context)!.unableToRetrieveObservationOfId} ${observationId}");
     }
 
-    setUrlSubstitutions(selectionState);
+    setUrlSubstitutions(context, selectionState);
     if (observationId != null) {
       return observation[0];
     } else {
@@ -1061,7 +1066,7 @@ class DataFunctions {
           "${AppLocalizations.of(context)!.unableToRetrieveMeasureOfId} ${measureId}");
     }
 
-    setUrlSubstitutions(selectionState);
+    setUrlSubstitutions(context, selectionState);
     if (measureId != null) {
       return measures[0];
     } else {
@@ -1094,7 +1099,7 @@ class DataFunctions {
           "${AppLocalizations.of(context)!.unableToRetrieveObservationOfId} ${thesisPlantId}");
     }
 
-    setUrlSubstitutions(selectionState);
+    setUrlSubstitutions(context, selectionState);
     if (thesisPlantId != null) {
       return thesisplant[0];
     } else {

@@ -7,7 +7,7 @@ import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/toolbaractions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
-import 'package:flutter_map/plugin_api.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
@@ -97,48 +97,46 @@ class PlantInfoViewAction extends AbstractToolbarAction {
         width: 100.0,
         height: 40.0,
         point: location,
-        builder: (ctx) {
-          return ConstrainedBox(
-              constraints: BoxConstraints.tight(const Size(1, 1)),
-              child: MouseRegion(
-                  cursor: SystemMouseCursors.click,
-                  child: GestureDetector(
-                      onTap: () async {
-                        Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => GenericFormView(
-                                  FemFormNames.PLANTS, plant!.id!),
-                            ));
-                      },
-                      child: Row(children: [
-                        Container(
-                            decoration: new BoxDecoration(
-                              color: Colors.white,
-                              shape: BoxShape.circle,
-                            ),
-                            width: 38,
-                            height: 38,
-                            child: myplant.icon != null
-                                ? SvgPicture.asset(
-                                    'assets/plant_icons/${myplant.icon}',
-                                    colorFilter: ColorFilter.mode(
-                                        FemColors.mainDecorations,
-                                        BlendMode.srcIn),
-                                  )
-                                : Icon(MdiIcons.leaf,
-                                    color: FemColors.mainDecorations)),
-                        Container(
-                          width: 5,
-                        ),
-                        Text(
-                          myplant.getLabel(),
-                          style: TextStyle(
-                              color: FemColors.mainDecorations,
-                              backgroundColor: FemColors.mainBackground),
-                        )
-                      ]))));
-        });
+        child: ConstrainedBox(
+            constraints: BoxConstraints.tight(const Size(1, 1)),
+            child: MouseRegion(
+                cursor: SystemMouseCursors.click,
+                child: GestureDetector(
+                    onTap: () async {
+                      Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => GenericFormView(
+                                FemFormNames.PLANTS, plant!.id!),
+                          ));
+                    },
+                    child: Row(children: [
+                      Container(
+                          decoration: new BoxDecoration(
+                            color: Colors.white,
+                            shape: BoxShape.circle,
+                          ),
+                          width: 38,
+                          height: 38,
+                          child: myplant.icon != null
+                              ? SvgPicture.asset(
+                                  'assets/plant_icons/${myplant.icon}',
+                                  colorFilter: ColorFilter.mode(
+                                      FemColors.mainDecorations,
+                                      BlendMode.srcIn),
+                                )
+                              : Icon(MdiIcons.leaf,
+                                  color: FemColors.mainDecorations)),
+                      Container(
+                        width: 5,
+                      ),
+                      Text(
+                        myplant.getLabel(),
+                        style: TextStyle(
+                            color: FemColors.mainDecorations,
+                            backgroundColor: FemColors.mainBackground),
+                      )
+                    ])))));
     List<Marker> points = [marker];
 
     var env = LatLngBoundsExt.fromCoordinate(

@@ -13,7 +13,7 @@ import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/batch/PlantObservati
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/batch/PlantLabelBatchAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/settings.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_map/plugin_api.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';

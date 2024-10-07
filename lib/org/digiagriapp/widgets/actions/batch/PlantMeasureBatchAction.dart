@@ -8,7 +8,7 @@ import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:dart_jts/dart_jts.dart' as JTS;
 import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
-import 'package:flutter_map/plugin_api.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
@@ -81,7 +81,7 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
           width: 100.0,
           height: 40.0,
           point: LatLng(plant.geom!.coordinates[1], plant.geom!.coordinates[0]),
-          builder: (ctx) => MouseRegion(
+          child: MouseRegion(
               cursor: SystemMouseCursors.click,
               child: GestureDetector(
                 onTap: () {
@@ -143,21 +143,20 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
 
     final pole_markers = poles.map((pole) {
       return Marker(
-          width: 100.0,
-          height: 40.0,
-          point: LatLng(pole.geom!.coordinates[1], pole.geom!.coordinates[0]),
-          builder: (ctx) {
-            return ConstrainedBox(
-                constraints: BoxConstraints.tight(const Size(1, 1)),
-                child: Container(
-                    // decoration: new BoxDecoration(
-                    //   color: Colors.white,
-                    //   shape: BoxShape.circle,
-                    // ),
-                    width: 50,
-                    height: 50,
-                    child: Icon(MdiIcons.minusThick, color: Colors.grey)));
-          });
+        width: 100.0,
+        height: 40.0,
+        point: LatLng(pole.geom!.coordinates[1], pole.geom!.coordinates[0]),
+        child: ConstrainedBox(
+            constraints: BoxConstraints.tight(const Size(1, 1)),
+            child: Container(
+                // decoration: new BoxDecoration(
+                //   color: Colors.white,
+                //   shape: BoxShape.circle,
+                // ),
+                width: 50,
+                height: 50,
+                child: Icon(MdiIcons.minusThick, color: Colors.grey))),
+      );
     }).toList();
 
     var fmap = SmashMapWidget();

@@ -6,7 +6,7 @@ import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/toolbaractions.dart'
 import 'package:DigiAgriApp/org/digiagriapp/widgets/fields/FieldPage.dart';
 import 'package:dart_jts/dart_jts.dart' as JTS;
 import 'package:flutter/material.dart';
-import 'package:flutter_map/plugin_api.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';

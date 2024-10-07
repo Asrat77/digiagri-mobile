@@ -6,7 +6,7 @@
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_map/plugin_api.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart' hide Path;
 import 'package:provider/provider.dart';
 
@@ -28,7 +28,7 @@ class GpsPositionLayer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     FemGpsState gpsState = Provider.of<FemGpsState>(context, listen: false);
-    var map = FlutterMapState.maybeOf(context)!;
+    var map = MapCamera.maybeOf(context)!;
 
     return CustomPaint(
       painter: CurrentGpsPositionPainter(markerColor, markerColorStale,
@@ -39,7 +39,7 @@ class GpsPositionLayer extends StatelessWidget {
 
 /// A custom painter to draw the gps position.
 class CurrentGpsPositionPainter extends CustomPainter {
-  FlutterMapState map;
+  MapCamera map;
   Color markerColor;
   Color markerColorStale;
   Color? markerColorLogging;
@@ -69,7 +69,7 @@ class CurrentGpsPositionPainter extends CustomPainter {
     var pos = gpsState.lastPosition;
     if (pos != null) {
       LatLng mainPosLL = LatLng(pos.latitude, pos.longitude);
-      var bounds = map.bounds;
+      var bounds = map.visibleBounds;
       if (!bounds.contains(mainPosLL)) {
         return;
       }
