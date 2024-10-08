@@ -53,7 +53,7 @@ final _rowOperationUrl = _fieldRowsUrl + '/operations/{}';
 final _rowSubfieldOperationUrl = _subfieldRowsUrl + '/operations/{}';
 final _rowTreatmentUrl = _fieldRowsUrl + '/treatments/{}';
 final _rowSubfieldTreatmentUrl = _subfieldRowsUrl + '/treatments/{}';
-final _rowOsbervationUrl = _fieldRowsUrl + '/observations/{}';
+final _rowObservationUrl = _fieldRowsUrl + '/observations/{}';
 final _rowMeasureUrl = _fieldRowsUrl + '/measures/{}';
 final _rowSubfieldObservationUrl = _subfieldRowsUrl + '/observations/{}';
 final _rowSubfieldMeasureUrl = _subfieldRowsUrl + '/measures/{}';
@@ -1212,7 +1212,7 @@ class FemApi extends ApiUtils {
           ''
         ]);
       } else {
-        url = _rowOsbervationUrl.format([
+        url = _rowObservationUrl.format([
           apiVersion,
           farmId.toString(),
           fieldId.toString(),
@@ -1265,7 +1265,7 @@ class FemApi extends ApiUtils {
 
   Future<void> putObservation(farmId, fieldId, observationId, dataMap,
       {Map<String, dynamic>? error}) async {
-    var url = _fieldOperationsUrl.format([
+    var url = _fieldObservationUrl.format([
       apiVersion,
       farmId.toString(),
       fieldId.toString(),
