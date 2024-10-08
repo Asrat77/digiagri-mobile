@@ -61,7 +61,7 @@ MultiProvider getMainWidget() {
       ChangeNotifierProvider(create: (_) => SmashMapBuilder()),
       ChangeNotifierProvider(create: (_) => SmashMapState()),
       ChangeNotifierProvider(create: (_) => GeometryEditorState()),
-      ChangeNotifierProvider(create: (context) => FormUrlItemsState()),
+      ChangeNotifierProvider(create: (_) => FormUrlItemsState()),
     ],
     child: const FemFieldsApp(),
   );
@@ -447,6 +447,12 @@ class _FemHomePageState extends State<FemHomePage> {
                     FemSelectionState selectionState =
                         Provider.of<FemSelectionState>(context, listen: false);
                     selectionState.onFarmSelection(farm);
+
+                    FormUrlItemsState formUrlItemsState =
+                        Provider.of<FormUrlItemsState>(context, listen: false);
+                    formUrlItemsState.resetFormUrlItems();
+                    formUrlItemsState.setFormUrlItemSilently(
+                        "farm", farm.id.toString());
 
                     Navigator.push(
                         context,

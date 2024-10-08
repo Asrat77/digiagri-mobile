@@ -314,11 +314,13 @@ class ServerSettingsState extends State<ServerSettings> with AfterLayoutMixin {
                             reloader.reload();
                             setState(() {});
                           } catch (e) {
-                            setState(() {
-                              if (e is StateError) {
-                                serverError = e.message;
-                              }
-                            });
+                            if (mounted) {
+                              setState(() {
+                                if (e is StateError) {
+                                  serverError = e.message;
+                                }
+                              });
+                            }
                           }
                         },
                         child: Padding(

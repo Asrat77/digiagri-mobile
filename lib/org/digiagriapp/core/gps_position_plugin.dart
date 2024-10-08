@@ -87,10 +87,10 @@ class CurrentGpsPositionPainter extends CustomPainter {
         paintFill = paintFillWhite;
       }
 
-      CustomPoint pixelOrigin = map.pixelOrigin;
+      var pixelOrigin = map.pixelOrigin;
       var radius = markerSize / 2;
 
-      CustomPoint mainPosPixel = map.project(mainPosLL);
+      var mainPosPixel = map.project(mainPosLL);
       double mainCenterX = (mainPosPixel.x - pixelOrigin.x).toDouble();
       double mainCenterY = (mainPosPixel.y - pixelOrigin.y).toDouble();
 
