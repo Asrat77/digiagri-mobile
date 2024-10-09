@@ -638,3 +638,197 @@ bool polygonContains(LatLng point, List<LatLng> points) {
 
   return intersectCount % 2 == 1;
 }
+
+class FormUrlItemsSetterHelper {
+  static final String farmName = "farm";
+  static final String fieldName = "field";
+  static final String subfieldName = "subfield";
+  static final String rowName = "row";
+  static final String plantName = "plant";
+
+  static void setFarm(BuildContext context, dynamic fieldId) {
+    setFormUrlItem(context, farmName, fieldId);
+  }
+
+  static void setFarmSilently(BuildContext context, dynamic fieldId) {
+    setFormUrlItemSilently(context, farmName, fieldId);
+  }
+
+  static void removeFarm(BuildContext context) {
+    removeFormUrlItem(context, farmName);
+  }
+
+  static void removeFarmSilently(BuildContext context) {
+    removeFormUrlItemSilently(context, farmName);
+  }
+
+  static void setField(BuildContext context, dynamic fieldId) {
+    setFormUrlItem(context, fieldName, fieldId);
+  }
+
+  static void setFieldSilently(BuildContext context, dynamic fieldId) {
+    setFormUrlItemSilently(context, fieldName, fieldId);
+  }
+
+  static void removeField(BuildContext context) {
+    removeFormUrlItem(context, fieldName);
+  }
+
+  static void removeFieldSilently(BuildContext context) {
+    removeFormUrlItemSilently(context, fieldName);
+  }
+
+  static void setSubField(BuildContext context, dynamic subFieldId) {
+    setFormUrlItem(context, subfieldName, subFieldId);
+  }
+
+  static void setSubFieldSilently(BuildContext context, dynamic subFieldId) {
+    setFormUrlItemSilently(context, subfieldName, subFieldId);
+  }
+
+  static void removeSubField(BuildContext context) {
+    removeFormUrlItem(context, subfieldName);
+  }
+
+  static void removeSubFieldSilently(BuildContext context) {
+    removeFormUrlItemSilently(context, subfieldName);
+  }
+
+  static void setRow(BuildContext context, dynamic rowId) {
+    setFormUrlItem(context, rowName, rowId);
+  }
+
+  static void setRowSilently(BuildContext context, dynamic rowId) {
+    setFormUrlItemSilently(context, rowName, rowId);
+  }
+
+  static void removeRow(BuildContext context) {
+    removeFormUrlItem(context, rowName);
+  }
+
+  static void removeRowSilently(BuildContext context) {
+    removeFormUrlItemSilently(context, rowName);
+  }
+
+  static void setPlant(BuildContext context, dynamic plantId) {
+    setFormUrlItem(context, plantName, plantId);
+  }
+
+  static void setPlantSilently(BuildContext context, dynamic plantId) {
+    setFormUrlItemSilently(context, plantName, plantId);
+  }
+
+  static void removePlant(BuildContext context) {
+    removeFormUrlItem(context, plantName);
+  }
+
+  static void removePlantSilently(BuildContext context) {
+    removeFormUrlItemSilently(context, plantName);
+  }
+
+  static void reset(BuildContext context) {
+    FormUrlItemsState formUrlItemsState =
+        Provider.of<FormUrlItemsState>(context, listen: false);
+    formUrlItemsState.resetFormUrlItems();
+  }
+
+  static void removeFormUrlItemSilently(
+      BuildContext context, String variableName) {
+    FormUrlItemsState formUrlItemsState =
+        Provider.of<FormUrlItemsState>(context, listen: false);
+
+    // the hierarchy is farm, field, subfield, row, plant. If one above is removed, also
+    // the ones below should be removed.
+    if (variableName == farmName) {
+      formUrlItemsState.removeFormUrlItemSilently(fieldName);
+      formUrlItemsState.removeFormUrlItemSilently(subfieldName);
+      formUrlItemsState.removeFormUrlItemSilently(rowName);
+      formUrlItemsState.removeFormUrlItemSilently(plantName);
+    } else if (variableName == fieldName) {
+      formUrlItemsState.removeFormUrlItemSilently(subfieldName);
+      formUrlItemsState.removeFormUrlItemSilently(rowName);
+      formUrlItemsState.removeFormUrlItemSilently(plantName);
+    } else if (variableName == subfieldName) {
+      formUrlItemsState.removeFormUrlItemSilently(rowName);
+      formUrlItemsState.removeFormUrlItemSilently(plantName);
+    } else if (variableName == rowName) {
+      formUrlItemsState.removeFormUrlItemSilently(plantName);
+    }
+
+    formUrlItemsState.removeFormUrlItemSilently(variableName);
+  }
+
+  static void removeFormUrlItem(BuildContext context, String variableName) {
+    FormUrlItemsState formUrlItemsState =
+        Provider.of<FormUrlItemsState>(context, listen: false);
+    // the hierarchy is farm, field, subfield, row, plant. If one above is removed, also
+    // the ones below should be removed.
+    if (variableName == farmName) {
+      formUrlItemsState.removeFormUrlItemSilently(fieldName);
+      formUrlItemsState.removeFormUrlItemSilently(subfieldName);
+      formUrlItemsState.removeFormUrlItemSilently(rowName);
+      formUrlItemsState.removeFormUrlItemSilently(plantName);
+    } else if (variableName == fieldName) {
+      formUrlItemsState.removeFormUrlItemSilently(subfieldName);
+      formUrlItemsState.removeFormUrlItemSilently(rowName);
+      formUrlItemsState.removeFormUrlItemSilently(plantName);
+    } else if (variableName == subfieldName) {
+      formUrlItemsState.removeFormUrlItemSilently(rowName);
+      formUrlItemsState.removeFormUrlItemSilently(plantName);
+    } else if (variableName == rowName) {
+      formUrlItemsState.removeFormUrlItemSilently(plantName);
+    }
+    formUrlItemsState.removeFormUrlItem(variableName);
+  }
+
+  static void setFormUrlItemSilently(
+      BuildContext context, String variableName, dynamic value) {
+    FormUrlItemsState formUrlItemsState =
+        Provider.of<FormUrlItemsState>(context, listen: false);
+
+    // the hierarchy is farm, field, subfield, row, plant. If one above is set,
+    // the ones below should be removed.
+    if (variableName == farmName) {
+      formUrlItemsState.removeFormUrlItemSilently(fieldName);
+      formUrlItemsState.removeFormUrlItemSilently(subfieldName);
+      formUrlItemsState.removeFormUrlItemSilently(rowName);
+      formUrlItemsState.removeFormUrlItemSilently(plantName);
+    } else if (variableName == fieldName) {
+      formUrlItemsState.removeFormUrlItemSilently(subfieldName);
+      formUrlItemsState.removeFormUrlItemSilently(rowName);
+      formUrlItemsState.removeFormUrlItemSilently(plantName);
+    } else if (variableName == subfieldName) {
+      formUrlItemsState.removeFormUrlItemSilently(rowName);
+      formUrlItemsState.removeFormUrlItemSilently(plantName);
+    } else if (variableName == rowName) {
+      formUrlItemsState.removeFormUrlItemSilently(plantName);
+    }
+
+    formUrlItemsState.setFormUrlItemSilently(variableName, value);
+  }
+
+  static void setFormUrlItem(
+      BuildContext context, String variableName, dynamic value) {
+    FormUrlItemsState formUrlItemsState =
+        Provider.of<FormUrlItemsState>(context, listen: false);
+    // the hierarchy is farm, field, subfield, row, plant. If one above is set,
+    // the ones below should be removed.
+    if (variableName == farmName) {
+      formUrlItemsState.removeFormUrlItemSilently(fieldName);
+      formUrlItemsState.removeFormUrlItemSilently(subfieldName);
+      formUrlItemsState.removeFormUrlItemSilently(rowName);
+      formUrlItemsState.removeFormUrlItemSilently(plantName);
+    } else if (variableName == fieldName) {
+      formUrlItemsState.removeFormUrlItemSilently(subfieldName);
+      formUrlItemsState.removeFormUrlItemSilently(rowName);
+      formUrlItemsState.removeFormUrlItemSilently(plantName);
+    } else if (variableName == subfieldName) {
+      formUrlItemsState.removeFormUrlItemSilently(rowName);
+      formUrlItemsState.removeFormUrlItemSilently(plantName);
+    } else if (variableName == rowName) {
+      formUrlItemsState.removeFormUrlItemSilently(plantName);
+    }
+
+    formUrlItemsState.setFormUrlItem(variableName, value);
+  }
+}

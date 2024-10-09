@@ -143,6 +143,8 @@ class RowInfoViewAction extends AbstractToolbarAction {
                   child: GestureDetector(
                       onTap: () async {
                         selectionState.onPlantSelection(plant);
+                        FormUrlItemsSetterHelper.setPlantSilently(
+                            context, plant.id);
                         var view = await PlantPage();
                         Navigator.push(context,
                             MaterialPageRoute(builder: (context) => view));

@@ -279,9 +279,13 @@ class FieldInfoViewAction extends AbstractToolbarAction {
         FemSelectionState selectionState =
             Provider.of<FemSelectionState>(context, listen: false);
         selectionState.onSubFieldSelection(tappedFields.first);
+
+        FormUrlItemsSetterHelper.setSubFieldSilently(
+            context, tappedFields.first.id);
         await Navigator.push(
             context, MaterialPageRoute(builder: (context) => SubfieldPage()));
         selectionState.onSubFieldSelectionSilently(null);
+        FormUrlItemsSetterHelper.removeSubFieldSilently(context);
       }
     });
 

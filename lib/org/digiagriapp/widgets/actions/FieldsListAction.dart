@@ -122,9 +122,12 @@ class FieldsListAction extends AbstractToolbarAction {
                     FemSelectionState selectionState =
                         Provider.of<FemSelectionState>(context, listen: false);
                     selectionState.onFieldSelection(field);
+                    FormUrlItemsSetterHelper.setFieldSilently(
+                        context, field.id);
                     await Navigator.push(context,
                         MaterialPageRoute(builder: (context) => FieldPage()));
                     selectionState.onFieldSelectionSilently(null);
+                    FormUrlItemsSetterHelper.removeFieldSilently(context);
                   },
                   icon: Icon(MdiIcons.play))
             ],

@@ -448,11 +448,7 @@ class _FemHomePageState extends State<FemHomePage> {
                         Provider.of<FemSelectionState>(context, listen: false);
                     selectionState.onFarmSelection(farm);
 
-                    FormUrlItemsState formUrlItemsState =
-                        Provider.of<FormUrlItemsState>(context, listen: false);
-                    formUrlItemsState.resetFormUrlItems();
-                    formUrlItemsState.setFormUrlItemSilently(
-                        "farm", farm.id.toString());
+                    FormUrlItemsSetterHelper.setFarmSilently(context, farm.id);
 
                     Navigator.push(
                         context,
@@ -473,6 +469,8 @@ class _FemHomePageState extends State<FemHomePage> {
       FemSelectionState selectionState =
           Provider.of<FemSelectionState>(context, listen: false);
       selectionState.onFarmSelection(farmsList[0]);
+
+      FormUrlItemsSetterHelper.setFarmSilently(context, farmsList[0].id);
       Future.microtask(() => Navigator.push(
             context,
             MaterialPageRoute(builder: (context) => FieldsListPage()),

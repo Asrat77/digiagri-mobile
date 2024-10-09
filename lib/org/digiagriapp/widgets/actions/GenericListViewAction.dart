@@ -82,6 +82,7 @@ class GenericListViewAction extends AbstractToolbarAction {
           Provider.of<FemSelectionState>(context, listen: false);
       if (_type == "Row") {
         selectionState.onRowSelectionSilently(null);
+        FormUrlItemsSetterHelper.removeRowSilently(context);
       }
       dataObj = await dataFunction(context);
       if (dataObj is Widget) {
@@ -166,6 +167,7 @@ class _GenericListRowState extends State<GenericListRow> {
                   ),
                   height: 300)));
       selectionState.onFieldSelectionSilently(null);
+      FormUrlItemsSetterHelper.removeFieldSilently(context);
     } else if (ffn == "SubField") {
       exp_widget = Expanded(
           flex: 3,
@@ -183,6 +185,7 @@ class _GenericListRowState extends State<GenericListRow> {
                   ),
                   height: 300)));
       selectionState.onSubFieldSelectionSilently(null);
+      FormUrlItemsSetterHelper.removeSubFieldSilently(context);
     } else if (ffn == "Row") {
       exp_widget = Expanded(
           flex: 3,
@@ -200,6 +203,7 @@ class _GenericListRowState extends State<GenericListRow> {
                   ),
                   height: 300)));
       selectionState.onRowSelectionSilently(null);
+      FormUrlItemsSetterHelper.removeRowSilently(context);
     } else if (ffn == "Plant") {
       exp_widget = Expanded(
           flex: 3,
@@ -217,6 +221,7 @@ class _GenericListRowState extends State<GenericListRow> {
                   ),
                   height: 300)));
       selectionState.onPlantSelectionSilently(null);
+      FormUrlItemsSetterHelper.removePlantSilently(context);
     } else {
       exp_widget = Expanded(
         flex: 3,
@@ -308,6 +313,7 @@ class _GenericListRowState extends State<GenericListRow> {
         return null;
       }
       selectionState.onSubFieldSelection(subFields[0]);
+      FormUrlItemsSetterHelper.setSubFieldSilently(context, subFields[0].id);
       return SubfieldPage();
     } else if (ffn == "Row") {
       List<FieldRow> rows = await femApi.getRows(
@@ -317,6 +323,7 @@ class _GenericListRowState extends State<GenericListRow> {
         return null;
       }
       selectionState.onRowSelection(rows[0]);
+      FormUrlItemsSetterHelper.setRowSilently(context, rows[0].id);
       return RowPage();
     } else if (ffn == "Plant") {
       List<FieldPlant> plants = await femApi.getPlants(
@@ -328,6 +335,7 @@ class _GenericListRowState extends State<GenericListRow> {
         return null;
       }
       selectionState.onPlantSelection(plants[0]);
+      FormUrlItemsSetterHelper.setPlantSilently(context, plants[0].id);
       return PlantPage();
     } else {
       return GenericFormView(ffn, thisId);

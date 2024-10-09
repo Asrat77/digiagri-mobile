@@ -139,9 +139,12 @@ class MapViewAction extends AbstractToolbarAction {
         FemSelectionState selectionState =
             Provider.of<FemSelectionState>(context, listen: false);
         selectionState.onFieldSelection(tappedFields.first);
+        FormUrlItemsSetterHelper.setFieldSilently(
+            context, tappedFields.first.id);
         await Navigator.push(
             context, MaterialPageRoute(builder: (context) => FieldPage()));
         selectionState.onFieldSelectionSilently(null);
+        FormUrlItemsSetterHelper.removeFieldSilently(context);
       }
     });
 
