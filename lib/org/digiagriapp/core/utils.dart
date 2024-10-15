@@ -230,7 +230,7 @@ class FemUI {
                 size: iconSize,
               ),
               title: SmashUI.normalText(
-                AppLocalizations.of(context)!.addObservation,
+                AppLocalizations.of(context)!.addObservationToPlants,
                 bold: true,
                 color: c,
               ),
@@ -250,7 +250,7 @@ class FemUI {
                 size: iconSize,
               ),
               title: SmashUI.normalText(
-                AppLocalizations.of(context)!.addMeasurement,
+                AppLocalizations.of(context)!.addMeasurementsToPlant,
                 bold: true,
                 color: c,
               ),
