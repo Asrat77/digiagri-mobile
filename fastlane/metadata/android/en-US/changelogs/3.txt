@@ -1,0 +1,6 @@
+* Added support for translation
+* Added capability to click on polygon
+* Added function to add observation, measure and label to plants
+* Added function to sign death plants
+* Added capability to add new WMS/TMS services as background map
+* Other small improvements and fixes
