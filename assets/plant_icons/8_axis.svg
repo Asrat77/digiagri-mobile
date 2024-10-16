@@ -1,13 +1,77 @@
-<svg width="378" height="378" viewBox="0 0 378 378" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <g clip-path="url(#clip0_1_25)">
-        <path
-            d="M45.2598 41.2006C45.2598 41.2006 25.5318 225.687 181.145 226.11C336.748 226.172 317.023 39.5452 317.023 39.5452"
-            stroke="black" stroke-width="20" />
-        <path d="M181.674 225.521L181.938 362.649" stroke="black" stroke-width="20" />
-    </g>
-    <defs>
-        <clipPath id="clip0_1_25">
-            <rect width="377.953" height="377.953" fill="white" />
-        </clipPath>
-    </defs>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="378"
+   height="378"
+   viewBox="0 0 378 378"
+   fill="none"
+   version="1.1"
+   id="svg13"
+   sodipodi:docname="8_axis.svg"
+   inkscape:version="1.2.2 (b0a8486541, 2022-12-01)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview15"
+     pagecolor="#ffffff"
+     bordercolor="#666666"
+     borderopacity="1.0"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     showgrid="false"
+     inkscape:zoom="2.2195767"
+     inkscape:cx="158.81406"
+     inkscape:cy="189.22527"
+     inkscape:window-width="1920"
+     inkscape:window-height="1011"
+     inkscape:window-x="0"
+     inkscape:window-y="32"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg13" />
+  <g
+     clip-path="url(#clip0_1_7)"
+     id="g6">
+    <path
+       d="M45.2598 41.2006C45.2598 41.2006 25.5318 225.687 181.145 226.11C336.748 226.172 317.023 39.5452 317.023 39.5452"
+       stroke="black"
+       stroke-width="20"
+       id="path2" />
+    <path
+       d="M181.674 225.521L181.938 362.649"
+       stroke="black"
+       stroke-width="20"
+       id="path4" />
+  </g>
+  <defs
+     id="defs11">
+    <rect
+       x="94.054523"
+       y="54.291335"
+       width="183.0693"
+       height="111.55744"
+       id="rect244" />
+    <clipPath
+       id="clip0_1_7">
+      <rect
+         width="377.953"
+         height="377.953"
+         fill="white"
+         id="rect8" />
+    </clipPath>
+  </defs>
+  <text
+     xml:space="preserve"
+     id="text242"
+     style="font-style:normal;font-weight:normal;font-size:96px;line-height:1.25;font-family:sans-serif;white-space:pre;shape-inside:url(#rect244);display:inline;fill:#000000;fill-opacity:1;stroke:none"
+     x="52.656021"
+     y="0"
+     transform="translate(0,-2)"><tspan
+       x="130.00482"
+       y="141.63903"
+       id="tspan639"><tspan
+         style="text-align:center;text-anchor:middle"
+         id="tspan637">X8</tspan></tspan></text>
 </svg>
