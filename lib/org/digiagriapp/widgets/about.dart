@@ -16,24 +16,39 @@ class AboutPage extends StatelessWidget {
   Widget build(BuildContext context) {
     String version = _version;
     final ScrollController controller = ScrollController();
+    final headSupporter = AppLocalizations.of(context)!.fullSupporter;
+    final headSourceCode = AppLocalizations.of(context)!.fullSourceCode;
+    final aboutDescr1 = AppLocalizations.of(context)!.aboutDescr1;
+    final aboutDescr2 = AppLocalizations.of(context)!.aboutDescr2;
+    final aboutDescr3 = AppLocalizations.of(context)!.aboutDescr3;
     return Scaffold(
       appBar: AppBar(
-        title: Text("About $_appName"),
+        title: Text(AppLocalizations.of(context)!.aboutDigAgriApp),
       ),
       body: Container(
         padding: SmashUI.defaultPadding(),
         child: ListView(
           children: <Widget>[
             Markdown(
+                controller: controller,
+                selectable: true,
+                shrinkWrap: true,
+                data: """# **$_appName**"""),
+            Markdown(
+                controller: controller,
+                selectable: true,
+                shrinkWrap: true,
+                data: AppLocalizations.of(context)!.slogan),
+            Markdown(
               controller: controller,
               selectable: true,
               shrinkWrap: true,
-              data:
-                  """**$_appName** is a multiplatform, mainly designed for mobile, application to manage all information related to agriculture fields.
+              data: """$aboutDescr1
 
-It is *very versatile* and usable from *small family vegetable gardens* to *large commercial plots*.
+$aboutDescr2
 
-**$_appName** is based on robust and well established open source projects.""",
+$aboutDescr3
+""",
               // onTapLink: (String text, String href, String title) async {
               //   if (await canLaunch(href)) {
               //     await launch(href);
@@ -59,8 +74,7 @@ It is *very versatile* and usable from *small family vegetable gardens* to *larg
                   controller: controller,
                   selectable: true,
                   shrinkWrap: true,
-                  data:
-                      "**$_appName** is available under the **General Public License, version 3**."),
+                  data: AppLocalizations.of(context)!.fullLicense),
             ),
             ListTile(
               title: Text(AppLocalizations.of(context)!.supporter),
@@ -68,7 +82,7 @@ It is *very versatile* and usable from *small family vegetable gardens* to *larg
                   controller: controller,
                   selectable: true,
                   shrinkWrap: true,
-                  data: """**$_appName** is developed also with support of:
+                  data: """$headSupporter
 
 ![Fondazione Edmund Mach logo](assets/fem_logo.png) **Fondazione Edmund Mach**
 
@@ -77,11 +91,11 @@ It is *very versatile* and usable from *small family vegetable gardens* to *larg
             ),
             ListTile(
               title: Text(AppLocalizations.of(context)!.sourceCode),
-              subtitle: const Markdown(
+              subtitle: Markdown(
+                  controller: controller,
                   selectable: true,
                   shrinkWrap: true,
-                  data:
-                      "You can find the source code in the **DigiAgriApp GitLab project**"),
+                  data: headSourceCode),
               onTap: () async {
                 if (await canLaunchUrlString(
                     "https://gitlab.com/digiagriapp/")) {
