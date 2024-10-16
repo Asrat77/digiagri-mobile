@@ -13,6 +13,7 @@ import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
+import 'package:smashlibs/generated/l10n.dart';
 import 'package:smashlibs/smashlibs.dart';
 
 class LocaleNotifier extends ChangeNotifier {
@@ -76,8 +77,14 @@ class FemFieldsApp extends StatelessWidget {
     return Consumer<LocaleNotifier>(builder: (context, localeNotifier, child) {
       return MaterialApp(
         locale: localeNotifier.locale,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: [
+          ...AppLocalizations.localizationsDelegates,
+          ...SLL.localizationsDelegates,
+        ],
+        supportedLocales: [
+          ...AppLocalizations.supportedLocales,
+          ...SLL.supportedLocales,
+        ],
         title: APP_NAME,
         theme: ThemeData(
           useMaterial3: true,

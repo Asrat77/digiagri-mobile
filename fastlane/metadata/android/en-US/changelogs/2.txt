@@ -1,0 +1,2 @@
+* several fixes
+* added new features
