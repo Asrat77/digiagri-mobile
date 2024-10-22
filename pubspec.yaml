@@ -53,7 +53,7 @@ dependencies:
   latlong2: ^0.9.1
 
   # MIT
-  geolocator: ^9.0.0
+  geolocator: ^12.0.0
   # on IOS heading is not supported. For rotation we should try the plugin: location: 2.3.5
   # ON IOS NEEDS:
   #  <key>NSLocationWhenInUseUsageDescription</key>
