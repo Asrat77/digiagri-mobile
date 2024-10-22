@@ -88,7 +88,6 @@ class FieldInfoViewAction extends AbstractToolbarAction {
           polygonCoords.map((coords) => LatLng(coords[1], coords[0])).toList();
       final poly = Polygon(
         points: pointsList,
-        color: FemColors.mainDanger,
         borderColor: FemColors.mainDanger,
         borderStrokeWidth: 5,
       );
@@ -112,7 +111,6 @@ class FieldInfoViewAction extends AbstractToolbarAction {
             polygonsList.map((coords) => LatLng(coords[1], coords[0])).toList();
         final poly = Polygon(
             points: pointsList,
-            color: FemColors.mainDangerDark,
             borderColor: FemColors.mainDangerDark,
             borderStrokeWidth: 2,
             label: label,

@@ -80,7 +80,6 @@ class MapViewAction extends AbstractToolbarAction {
             .toList();
         final poly = Polygon(
             points: pointsList,
-            color: FemColors.mainDanger,
             borderColor: FemColors.mainDanger,
             borderStrokeWidth: 5,
             label: label,

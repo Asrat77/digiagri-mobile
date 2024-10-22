@@ -95,7 +95,6 @@ class SubFieldInfoViewAction extends AbstractToolbarAction {
           polygonCoords.map((coords) => LatLng(coords[1], coords[0])).toList();
       final poly = Polygon(
         points: pointsList,
-        color: FemColors.mainDanger,
         borderColor: FemColors.mainDanger,
         borderStrokeWidth: 5,
       );
