@@ -246,6 +246,7 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
                                       .id
                                   : null
                             }),
+                            excludeFields: true,
                           );
                         })
                     : Center(

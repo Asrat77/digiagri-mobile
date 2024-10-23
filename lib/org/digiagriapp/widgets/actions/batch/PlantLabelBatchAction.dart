@@ -220,6 +220,7 @@ class PlantLabelBatchActionState extends State<PlantLabelBatchAction> {
                             initialData: Map<String, dynamic>.from({
                               "plant": selectedPlant,
                             }),
+                            excludeFields: true,
                           );
                         })
                     : Center(

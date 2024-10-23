@@ -315,6 +315,7 @@ class PlantObservationBatchActionState
                                           .id
                                       : null
                                 }),
+                                excludeFields: true,
                               ),
                             )));
                       },

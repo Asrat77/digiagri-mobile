@@ -19,6 +19,8 @@ class GenericFormView extends StatefulWidget {
   final initialData;
   final bool? hideBackButton;
   final bool returnPop;
+  //final List<String> excludeFields;
+  final bool excludeFields;
 
   GenericFormView(this.dataTypeName, this.id,
       {Key? key,
@@ -29,7 +31,9 @@ class GenericFormView extends StatefulWidget {
       this.sequentialPlantList = const [],
       this.initialData,
       this.hideBackButton,
-      this.returnPop = true})
+      this.returnPop = true,
+      this.excludeFields = false})
+      //this.excludeFields = const []})
       : super(key: key);
 
   @override
@@ -48,6 +52,12 @@ class _GenericFormViewState extends State<GenericFormView> {
 
   _GenericFormViewState(this._dataTypeName, this._editMode) {
     formHelper = FemFormHelper(_dataTypeName);
+    // if (widget.excludeFields.length > 0){
+    //   formHelper.getHideFormItems(widget.excludeFields);
+    // }
+    if (widget.excludeFields) {
+      formHelper.getHideFormItems();
+    }
   }
 
   void clearFormState() {
