@@ -55,9 +55,11 @@ class _GenericFormViewState extends State<GenericFormView> {
     // if (widget.excludeFields.length > 0){
     //   formHelper.getHideFormItems(widget.excludeFields);
     // }
-    if (widget.excludeFields) {
-      formHelper.getHideFormItems();
-    }
+    // THIS CHECK RETURN ERROR:
+    // Null check operator used on null value
+    //if (widget.excludeFields == true) {
+    formHelper.getHideFormItems();
+    //}
   }
 
   void clearFormState() {
