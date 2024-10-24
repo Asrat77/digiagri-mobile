@@ -166,8 +166,7 @@ class PlantLabelBatchActionState extends State<PlantLabelBatchAction> {
     if (bounds != null) {
       fmap!.setInitParameters(
         maxZoom: 25,
-        initBounds: JTS.Envelope.fromCoordinates(
-            JTS.Coordinate(wsen[0], wsen[1]), JTS.Coordinate(wsen[2], wsen[3])),
+        initBounds: bounds,
       );
     } else {
       fmap!.setInitParameters(
