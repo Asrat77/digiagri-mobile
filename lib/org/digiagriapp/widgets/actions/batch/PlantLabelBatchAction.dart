@@ -27,6 +27,8 @@ class PlantLabelBatchActionState extends State<PlantLabelBatchAction> {
   late Future<List<FieldPlant>> plants;
   late Future<List<FieldPole>> poles;
   int? selectedPlant = null;
+  SmashMapWidget? fmap;
+  JTS.Envelope? bounds;
 
   @override
   void initState() {
@@ -76,6 +78,7 @@ class PlantLabelBatchActionState extends State<PlantLabelBatchAction> {
 
     final markers = plants.map((plant) {
       return Marker(
+          key: ValueKey(plant.id),
           width: 100.0,
           height: 40.0,
           point: LatLng(plant.geom!.coordinates[1], plant.geom!.coordinates[0]),
@@ -83,6 +86,9 @@ class PlantLabelBatchActionState extends State<PlantLabelBatchAction> {
               cursor: SystemMouseCursors.click,
               child: GestureDetector(
                 onTap: () {
+                  if (fmap != null) {
+                    bounds = fmap!.getBounds();
+                  }
                   setState(() {
                     if (selectedPlant == plant.id) {
                       selectedPlant = null;
@@ -139,6 +145,7 @@ class PlantLabelBatchActionState extends State<PlantLabelBatchAction> {
 
     final pole_markers = poles.map((pole) {
       return Marker(
+        key: ValueKey(pole.id),
         width: 100.0,
         height: 40.0,
         point: LatLng(pole.geom!.coordinates[1], pole.geom!.coordinates[0]),
@@ -155,17 +162,25 @@ class PlantLabelBatchActionState extends State<PlantLabelBatchAction> {
       );
     }).toList();
 
-    var fmap = SmashMapWidget();
-    fmap.setInitParameters(
-      maxZoom: 25,
-      initBounds: JTS.Envelope.fromCoordinates(
-          JTS.Coordinate(wsen[0], wsen[1]), JTS.Coordinate(wsen[2], wsen[3])),
-    );
-    fmap.addPostLayer(backgroundMap);
-    fmap.addPostLayer(GpsPositionLayer());
-    fmap.addPostLayer(
+    fmap = SmashMapWidget(key: UniqueKey());
+    if (bounds != null) {
+      fmap!.setInitParameters(
+        maxZoom: 25,
+        initBounds: JTS.Envelope.fromCoordinates(
+            JTS.Coordinate(wsen[0], wsen[1]), JTS.Coordinate(wsen[2], wsen[3])),
+      );
+    } else {
+      fmap!.setInitParameters(
+        maxZoom: 25,
+        initBounds: JTS.Envelope.fromCoordinates(
+            JTS.Coordinate(wsen[0], wsen[1]), JTS.Coordinate(wsen[2], wsen[3])),
+      );
+    }
+    fmap!.addPostLayer(backgroundMap);
+    fmap!.addPostLayer(GpsPositionLayer());
+    fmap!.addPostLayer(
         MarkerLayer(key: ValueKey("FEM_PLANTS_LAYER"), markers: markers));
-    fmap.addPostLayer(
+    fmap!.addPostLayer(
         MarkerLayer(key: ValueKey("FEM_POLE_LAYER"), markers: pole_markers));
 
     return Padding(
@@ -195,9 +210,8 @@ class PlantLabelBatchActionState extends State<PlantLabelBatchAction> {
                 child: selectedPlant != null
                     ? FutureBuilder(
                         future: Future.wait([
-                          DataFunctions.getSubfieldsFunction(context),
-                          DataFunctions.getRowsFunction(context),
-                          DataFunctions.getPlantsFunction(context)
+                          femApi.getUsers(farm.id),
+                          GpPreferences().getString('username')
                         ]),
                         builder: (context, snapshot) {
                           if (snapshot.hasError) {
