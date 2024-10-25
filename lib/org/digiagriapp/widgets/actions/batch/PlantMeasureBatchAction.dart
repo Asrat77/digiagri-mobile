@@ -31,6 +31,8 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
   JTS.Envelope? bounds;
   int? selectedPlant = null;
   int? selectedRow = null;
+  SmashMapWidget? fmap;
+  JTS.Envelope? bounds;
 
   @override
   void initState() {
@@ -88,9 +90,9 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
               cursor: SystemMouseCursors.click,
               child: GestureDetector(
                 onTap: () {
-                  // if (fmap != null) {
-                  //   bounds = fmap!.getBounds();
-                  // }
+                  if (fmap != null) {
+                    bounds = fmap!.getBounds();
+                  }
                   setState(() {
                     if (selectedPlant == plant.id) {
                       selectedPlant = null;
@@ -166,7 +168,10 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
       );
     }).toList();
 
+    // if (fmap == null) {
+    // ! TODO check the refresh engine better
     fmap = SmashMapWidget(key: UniqueKey());
+    // }
     if (bounds != null) {
       fmap!.setInitParameters(
         maxZoom: 25,
@@ -179,12 +184,12 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
             JTS.Coordinate(wsen[0], wsen[1]), JTS.Coordinate(wsen[2], wsen[3])),
       );
     }
+    // }
+    // fmap!.clearPostLayers();
     fmap!.addPostLayer(backgroundMap);
     fmap!.addPostLayer(GpsPositionLayer());
-    fmap!.addPostLayer(
-        MarkerLayer(key: ValueKey("FEM_PLANTS_LAYER"), markers: markers));
-    fmap!.addPostLayer(
-        MarkerLayer(key: ValueKey("FEM_POLE_LAYER"), markers: pole_markers));
+    fmap!.addPostLayer(MarkerLayer(key: UniqueKey(), markers: markers));
+    fmap!.addPostLayer(MarkerLayer(key: UniqueKey(), markers: pole_markers));
 
     return Padding(
       padding: const EdgeInsets.all(8.0),
