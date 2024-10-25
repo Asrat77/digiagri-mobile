@@ -31,8 +31,6 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
   JTS.Envelope? bounds;
   int? selectedPlant = null;
   int? selectedRow = null;
-  SmashMapWidget? fmap;
-  JTS.Envelope? bounds;
 
   @override
   void initState() {
