@@ -500,6 +500,13 @@ class FemApi extends ApiUtils {
     return response;
   }
 
+  Future<dynamic> postSensorNoFarm(data, {Map<String, dynamic>? error}) async {
+    var url = _farmRemoteSensors.format([apiVersion, ""]);
+
+    dynamic response = await doPost(url, data, error: error);
+    return response;
+  }
+
   /// Get the list of row chart data from the server.
   ///
   /// If [error] contains something after the call, then something went wrong, and the

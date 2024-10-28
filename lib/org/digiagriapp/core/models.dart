@@ -105,14 +105,18 @@ class FemProjectState extends ChangeNotifier {
         String jsonString = jsonEncode(rmList);
         await GpPreferences()
             .setString(FemApi.FEMAPI_KEY_REMOTEBAND, jsonString);
+
+        var defaultRempoteBand = remoteBands.where((b) => b.id == 1).first;
+        await GpPreferences().setString(FemApi.FEMAPI_KEY_REMOTEBAND_SELECTED,
+            defaultRempoteBand.toJsonString());
       }
-      List<RemoteSensor> remoteSensors = await femApi.getRemoteSensors();
-      if (remoteSensors.isNotEmpty) {
-        var rmList = remoteSensors.map((rm) => rm.toMap()).toList();
-        String jsonString = jsonEncode(rmList);
-        await GpPreferences()
-            .setString(FemApi.FEMAPI_KEY_REMOTESENSOR, jsonString);
-      }
+      // List<RemoteSensor> remoteSensors = await femApi.getRemoteSensors();
+      // if (remoteSensors.isNotEmpty) {
+      //   var rmList = remoteSensors.map((rm) => rm.toMap()).toList();
+      //   String jsonString = jsonEncode(rmList);
+      //   await GpPreferences()
+      //       .setString(FemApi.FEMAPI_KEY_REMOTESENSOR, jsonString);
+      // }
 
       // also get the forms
       var errors = <String, dynamic>{};

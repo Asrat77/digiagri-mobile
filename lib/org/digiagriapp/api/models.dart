@@ -730,15 +730,15 @@ class RemoteBandData extends SerializableObj<RemoteBandData> {
 }
 
 class RemoteSensor extends SerializableObj<RemoteSensor> {
-  late int id;
-  late String name;
-  late String description;
-  late String uid;
-  late String url;
-  late int farmId;
+  int? id;
+  String? name;
+  String? description;
+  String? uid;
+  String? url;
+  int? farmId;
 
   String getLabel() {
-    return name;
+    return name!;
   }
 
   @override

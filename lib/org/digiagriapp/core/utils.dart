@@ -364,30 +364,6 @@ class FemUI {
     ];
   }
 
-  static Future<RemoteSensor?> getSensor(FemApi? femApi) async {
-    // check if the current sensor is available on the server
-    String? remoteSensorJson =
-        await GpPreferences().getString(FemApi.FEMAPI_KEY_REMOTESENSOR, null);
-    List<RemoteSensor> remoteSensorList = [];
-    if (remoteSensorJson != null) {
-      List<dynamic> remoteSensorMapsList = jsonDecode(remoteSensorJson);
-      remoteSensorList = remoteSensorMapsList
-          .map((e) => RemoteSensor().populateFromMap(e))
-          .toList();
-    }
-    var deviceInfo = Device();
-    var deviceId = await deviceInfo.getDeviceId();
-    RemoteSensor? selectedRemoteSensor;
-    if (remoteSensorList.length == 1) {
-      // ! TODO Luca, check if this is ok
-      selectedRemoteSensor = remoteSensorList.first;
-    } else if (remoteSensorList.isNotEmpty) {
-      selectedRemoteSensor =
-          remoteSensorList.firstWhere((rs) => rs.uid == deviceId);
-    }
-    return selectedRemoteSensor;
-  }
-
   static Future<void> takeInsectPicture(BuildContext context) async {
     var cameras = await getCameras();
     if (cameras.isEmpty) {
@@ -430,11 +406,18 @@ class FemUI {
           FemProjectState projectState =
               Provider.of<FemProjectState>(context, listen: false);
           var femApi = projectState.getFemApi();
-          var sensor = await getSensor(femApi);
+          var defaultBand = await GpPreferences()
+              .getString(FemApi.FEMAPI_KEY_REMOTEBAND_SELECTED, null);
+          var band = RemoteBandData().populateFromMap(jsonDecode(defaultBand!));
+          var defaultSensor = await GpPreferences()
+              .getString(FemApi.FEMAPI_KEY_REMOTESENSOR_SELECTED, null);
+          var sensor =
+              RemoteBandData().populateFromMap(jsonDecode(defaultSensor!));
+
           var dataMap = {
             'field': selectionState.field!.id,
-            'band': 2,
-            'sensor': sensor!.id,
+            'band': band.id,
+            'sensor': sensor.id,
             'time': ts,
             'image': base64Encode(imageBytes),
           };
