@@ -322,93 +322,7 @@ class FemUI {
               onTap: () async {
                 Navigator.of(context).pop();
 
-                var cameras = await getCameras();
-                if (cameras.isEmpty) {
-                  await SmashDialogs.showErrorDialog(
-                      context, "No camera found");
-                  return;
-                }
-
-                String resolutionValue = GpPreferences().getStringSync(
-                        SmashPreferencesKeys.KEY_CAMERA_RESOLUTION,
-                        CameraResolutions.MEDIUM) ??
-                    CameraResolutions.MEDIUM;
-                int? frameWidth = GpPreferences()
-                    .getIntSync(SmashPreferencesKeys.KEY_CAMERA_FRAME_W, null);
-                int? frameHeight = GpPreferences()
-                    .getIntSync(SmashPreferencesKeys.KEY_CAMERA_FRAME_H, null);
-                String? frameColor = GpPreferences().getStringSync(
-                    SmashPreferencesKeys.KEY_CAMERA_FRAME_COLOR, "#00FF00");
-                FrameProperties? frameProperties;
-                if (frameWidth != null && frameHeight != null) {
-                  var ratio = frameWidth / frameHeight;
-                  frameProperties = FrameProperties.defineRatio(ratio,
-                      color: ColorExt(frameColor!), strokeWidth: 3);
-                }
-                if (context.mounted) {
-                  String? img = await Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => AdvancedCameraWidget(
-                          cameras,
-                          frameProperties: frameProperties,
-                          cameraResolution: resolutionValue,
-                        ),
-                      ));
-                  if (context.mounted) {
-                    if (img != null) {
-                      var imageBytes = ImageUtilities.bytesFromImageFile(img);
-                      var ts = TimeUtilities.ISO8601_TS_FORMATTER
-                          .format(DateTime.now());
-                      FemSelectionState selectionState =
-                          Provider.of<FemSelectionState>(context,
-                              listen: false);
-                      FemProjectState projectState =
-                          Provider.of<FemProjectState>(context, listen: false);
-                      var femApi = projectState.getFemApi();
-                      var sensor = await getSensor(femApi);
-                      var dataMap = {
-                        'field': selectionState.field!.id,
-                        'band': 2,
-                        'sensor': sensor!.id,
-                        'time': ts,
-                        'image': base64Encode(imageBytes),
-                      };
-
-                      try {
-                        SmashDialogs.showToast(
-                            context, "Sending image to server...",
-                            durationSeconds: 5);
-                        Map<String, dynamic>? errorMap = {};
-                        var response = await femApi!
-                            .postPredictInsectsImage(dataMap, error: errorMap);
-                        if (errorMap.isNotEmpty) {
-                          await SmashDialogs.showErrorDialog(
-                              context, errorMap["error"]);
-                        } else {
-                          var detail = response["detail"];
-                          if (detail != null) {
-                            SmashDialogs.showInfoDialog(
-                                context, detail.toString());
-                          } else {
-                            SmashDialogs.showInfoDialog(context,
-                                "Image uploaded, but no response from server.");
-                          }
-                        }
-                      } catch (e) {
-                        print(e);
-                        if (!context.mounted) return;
-                        await SmashDialogs.showErrorDialog(
-                            context,
-                            AppLocalizations.of(context)!
-                                .couldNotUploadPictureToServer);
-                      }
-                    } else {
-                      SmashDialogs.showToast(context, "No image was taken.",
-                          durationSeconds: 3);
-                    }
-                  }
-                }
+                await takeInsectPicture(context);
               },
             ),
             Container(
@@ -472,6 +386,88 @@ class FemUI {
           remoteSensorList.firstWhere((rs) => rs.uid == deviceId);
     }
     return selectedRemoteSensor;
+  }
+
+  static Future<void> takeInsectPicture(BuildContext context) async {
+    var cameras = await getCameras();
+    if (cameras.isEmpty) {
+      await SmashDialogs.showErrorDialog(context, "No camera found");
+      return;
+    }
+
+    String resolutionValue = GpPreferences().getStringSync(
+            SmashPreferencesKeys.KEY_CAMERA_RESOLUTION,
+            CameraResolutions.MEDIUM) ??
+        CameraResolutions.MEDIUM;
+    int? frameWidth = GpPreferences()
+        .getIntSync(SmashPreferencesKeys.KEY_CAMERA_FRAME_W, null);
+    int? frameHeight = GpPreferences()
+        .getIntSync(SmashPreferencesKeys.KEY_CAMERA_FRAME_H, null);
+    String? frameColor = GpPreferences()
+        .getStringSync(SmashPreferencesKeys.KEY_CAMERA_FRAME_COLOR, "#00FF00");
+    FrameProperties? frameProperties;
+    if (frameWidth != null && frameHeight != null) {
+      var ratio = frameWidth / frameHeight;
+      frameProperties = FrameProperties.defineRatio(ratio,
+          color: ColorExt(frameColor!), strokeWidth: 3);
+    }
+    if (context.mounted) {
+      String? img = await Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => AdvancedCameraWidget(
+              cameras,
+              frameProperties: frameProperties,
+              cameraResolution: resolutionValue,
+            ),
+          ));
+      if (context.mounted) {
+        if (img != null) {
+          var imageBytes = ImageUtilities.bytesFromImageFile(img);
+          var ts = TimeUtilities.ISO8601_TS_FORMATTER.format(DateTime.now());
+          FemSelectionState selectionState =
+              Provider.of<FemSelectionState>(context, listen: false);
+          FemProjectState projectState =
+              Provider.of<FemProjectState>(context, listen: false);
+          var femApi = projectState.getFemApi();
+          var sensor = await getSensor(femApi);
+          var dataMap = {
+            'field': selectionState.field!.id,
+            'band': 2,
+            'sensor': sensor!.id,
+            'time': ts,
+            'image': base64Encode(imageBytes),
+          };
+
+          try {
+            SmashDialogs.showToast(context, "Sending image to server...",
+                durationSeconds: 5);
+            Map<String, dynamic>? errorMap = {};
+            var response =
+                await femApi!.postPredictInsectsImage(dataMap, error: errorMap);
+            if (errorMap.isNotEmpty) {
+              await SmashDialogs.showErrorDialog(context, errorMap["error"]);
+            } else {
+              var detail = response["detail"];
+              if (detail != null) {
+                SmashDialogs.showInfoDialog(context, detail.toString());
+              } else {
+                SmashDialogs.showInfoDialog(
+                    context, "Image uploaded, but no response from server.");
+              }
+            }
+          } catch (e) {
+            print(e);
+            if (!context.mounted) return;
+            await SmashDialogs.showErrorDialog(context,
+                AppLocalizations.of(context)!.couldNotUploadPictureToServer);
+          }
+        } else {
+          SmashDialogs.showToast(context, "No image was taken.",
+              durationSeconds: 3);
+        }
+      }
+    }
   }
 }
 
