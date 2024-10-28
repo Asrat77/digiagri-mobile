@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
+import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/about.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/batch/PlantDeathsBatchAction.dart';
@@ -17,8 +18,11 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
+import 'package:geoimage/geoimage.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:dart_hydrologis_utils/dart_hydrologis_utils.dart'
+    hide TextStyle;
 
 const APP_NAME = "DigiAgriApp";
 
@@ -304,6 +308,113 @@ class FemUI {
               height: 1,
               color: FemColors.grayBackground,
             ),
+            ListTile(
+              leading: Icon(
+                MdiIcons.camera,
+                color: c,
+                size: iconSize,
+              ),
+              title: SmashUI.normalText(
+                "Take insect picture",
+                bold: true,
+                color: c,
+              ),
+              onTap: () async {
+                Navigator.of(context).pop();
+
+                var cameras = await getCameras();
+                if (cameras.isEmpty) {
+                  await SmashDialogs.showErrorDialog(
+                      context, "No camera found");
+                  return;
+                }
+
+                String resolutionValue = GpPreferences().getStringSync(
+                        SmashPreferencesKeys.KEY_CAMERA_RESOLUTION,
+                        CameraResolutions.MEDIUM) ??
+                    CameraResolutions.MEDIUM;
+                int? frameWidth = GpPreferences()
+                    .getIntSync(SmashPreferencesKeys.KEY_CAMERA_FRAME_W, null);
+                int? frameHeight = GpPreferences()
+                    .getIntSync(SmashPreferencesKeys.KEY_CAMERA_FRAME_H, null);
+                String? frameColor = GpPreferences().getStringSync(
+                    SmashPreferencesKeys.KEY_CAMERA_FRAME_COLOR, "#00FF00");
+                FrameProperties? frameProperties;
+                if (frameWidth != null && frameHeight != null) {
+                  var ratio = frameWidth / frameHeight;
+                  frameProperties = FrameProperties.defineRatio(ratio,
+                      color: ColorExt(frameColor!), strokeWidth: 3);
+                }
+                if (context.mounted) {
+                  String? img = await Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => AdvancedCameraWidget(
+                          cameras,
+                          frameProperties: frameProperties,
+                          cameraResolution: resolutionValue,
+                        ),
+                      ));
+                  if (context.mounted) {
+                    if (img != null) {
+                      var imageBytes = ImageUtilities.bytesFromImageFile(img);
+                      var ts = TimeUtilities.ISO8601_TS_FORMATTER
+                          .format(DateTime.now());
+                      FemSelectionState selectionState =
+                          Provider.of<FemSelectionState>(context,
+                              listen: false);
+                      FemProjectState projectState =
+                          Provider.of<FemProjectState>(context, listen: false);
+                      var femApi = projectState.getFemApi();
+                      var sensor = await getSensor(femApi);
+                      var dataMap = {
+                        'field': selectionState.field!.id,
+                        'band': 2,
+                        'sensor': sensor!.id,
+                        'time': ts,
+                        'image': base64Encode(imageBytes),
+                      };
+
+                      try {
+                        SmashDialogs.showToast(
+                            context, "Sending image to server...",
+                            durationSeconds: 5);
+                        Map<String, dynamic>? errorMap = {};
+                        var response = await femApi!
+                            .postPredictInsectsImage(dataMap, error: errorMap);
+                        if (errorMap.isNotEmpty) {
+                          await SmashDialogs.showErrorDialog(
+                              context, errorMap["error"]);
+                        } else {
+                          var detail = response["detail"];
+                          if (detail != null) {
+                            SmashDialogs.showInfoDialog(
+                                context, detail.toString());
+                          } else {
+                            SmashDialogs.showInfoDialog(context,
+                                "Image uploaded, but no response from server.");
+                          }
+                        }
+                      } catch (e) {
+                        print(e);
+                        if (!context.mounted) return;
+                        await SmashDialogs.showErrorDialog(
+                            context,
+                            AppLocalizations.of(context)!
+                                .couldNotUploadPictureToServer);
+                      }
+                    } else {
+                      SmashDialogs.showToast(context, "No image was taken.",
+                          durationSeconds: 3);
+                    }
+                  }
+                }
+              },
+            ),
+            Container(
+              height: 1,
+              color: FemColors.grayBackground,
+            ),
           ])),
       ListTile(
         leading: Icon(
@@ -337,6 +448,30 @@ class FemUI {
             MaterialPageRoute(builder: (context) => const AboutPage())),
       ),
     ];
+  }
+
+  static Future<RemoteSensor?> getSensor(FemApi? femApi) async {
+    // check if the current sensor is available on the server
+    String? remoteSensorJson =
+        await GpPreferences().getString(FemApi.FEMAPI_KEY_REMOTESENSOR, null);
+    List<RemoteSensor> remoteSensorList = [];
+    if (remoteSensorJson != null) {
+      List<dynamic> remoteSensorMapsList = jsonDecode(remoteSensorJson);
+      remoteSensorList = remoteSensorMapsList
+          .map((e) => RemoteSensor().populateFromMap(e))
+          .toList();
+    }
+    var deviceInfo = Device();
+    var deviceId = await deviceInfo.getDeviceId();
+    RemoteSensor? selectedRemoteSensor;
+    if (remoteSensorList.length == 1) {
+      // ! TODO Luca, check if this is ok
+      selectedRemoteSensor = remoteSensorList.first;
+    } else if (remoteSensorList.isNotEmpty) {
+      selectedRemoteSensor =
+          remoteSensorList.firstWhere((rs) => rs.uid == deviceId);
+    }
+    return selectedRemoteSensor;
   }
 }
 

@@ -63,6 +63,19 @@ class SettingsWidgetState extends State<SettingsWidget> {
           showSettingsSheet(context);
         });
 
+    final ListTile cameraSettingTile = ListTile(
+        leading: Icon(
+          CameraSetting.iconData,
+          color: FemColors.mainDecorations,
+        ),
+        title: SmashUI.normalText("Camera Settings"),
+        subtitle: Text("Configure camera settings"),
+        trailing: const Icon(Icons.arrow_right),
+        onTap: () {
+          _selectedSetting = CameraSetting();
+          showSettingsSheet(context);
+        });
+
     return Scaffold(
       appBar: AppBar(
         title: Text(AppLocalizations.of(context)!.settings),
@@ -70,6 +83,7 @@ class SettingsWidgetState extends State<SettingsWidget> {
       body: ListView(children: <Widget>[
         deviceSettingTile,
         viewSettingTile,
+        cameraSettingTile,
       ]),
     );
   }
@@ -1288,5 +1302,192 @@ class VisualizationSettingsState extends State<VisualizationSettings>
         )
       ];
     }
+  }
+}
+
+class CameraSetting extends StatefulWidget {
+  static var iconData = MdiIcons.camera;
+
+  @override
+  CameraSettingState createState() {
+    return CameraSettingState();
+  }
+}
+
+class CameraSettingState extends State<CameraSetting> {
+  //static final title = "Camera";
+  //static final subtitle = "Camera Resolution";
+
+  @override
+  Widget build(BuildContext context) {
+    String resolutionValue = GpPreferences().getStringSync(
+            SmashPreferencesKeys.KEY_CAMERA_RESOLUTION,
+            CameraResolutions.MEDIUM) ??
+        CameraResolutions.MEDIUM;
+    int? frameWidth = GpPreferences()
+        .getIntSync(SmashPreferencesKeys.KEY_CAMERA_FRAME_W, null);
+    int? frameHeight = GpPreferences()
+        .getIntSync(SmashPreferencesKeys.KEY_CAMERA_FRAME_H, null);
+    String? frameColor = GpPreferences()
+        .getStringSync(SmashPreferencesKeys.KEY_CAMERA_FRAME_COLOR, "#00FF00");
+
+    return Scaffold(
+      appBar: new AppBar(
+        title: Row(
+          children: <Widget>[
+            Padding(
+              padding: const EdgeInsets.only(right: 8.0),
+              child: Icon(
+                CameraSetting.iconData,
+                color: FemColors.mainBackground,
+              ),
+            ),
+            Text("Camera"),
+          ],
+        ),
+      ),
+      body: Column(
+        children: <Widget>[
+          Card(
+            margin: SmashUI.defaultMargin(),
+            // elevation: SmashUI.DEFAULT_ELEVATION,
+            color: FemColors.mainBackground,
+            child: Column(
+              children: [
+                ListTile(
+                  leading: Icon(MdiIcons.camera),
+                  title: SmashUI.titleText(
+                    "Resolution",
+                    bold: true,
+                    color: FemColors.mainDecorations,
+                  ), //"Resolution"
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Padding(
+                        padding: SmashUI.defaultTBPadding(),
+                        child: Text(
+                          "The camera resolution",
+                          textAlign: TextAlign.justify,
+                        ),
+                      ),
+                      DropdownButton<String>(
+                        value: resolutionValue,
+                        isExpanded: false,
+                        items: [
+                          DropdownMenuItem(
+                            child: Container(
+                              child: Text(
+                                CameraResolutions.HIGH,
+                                textAlign: TextAlign.center,
+                              ),
+                              width: 200,
+                            ),
+                            value: CameraResolutions.HIGH,
+                          ),
+                          DropdownMenuItem(
+                            child: Container(
+                              child: Text(
+                                CameraResolutions.MEDIUM,
+                                textAlign: TextAlign.center,
+                              ),
+                              width: 200,
+                            ),
+                            value: CameraResolutions.MEDIUM,
+                          ),
+                          DropdownMenuItem(
+                            child: Container(
+                              child: Text(
+                                CameraResolutions.LOW,
+                                textAlign: TextAlign.center,
+                              ),
+                              width: 200,
+                            ),
+                            value: CameraResolutions.LOW,
+                          ),
+                        ],
+                        onChanged: (selected) async {
+                          await GpPreferences().setString(
+                              SmashPreferencesKeys.KEY_CAMERA_RESOLUTION,
+                              selected!);
+                          setState(() {});
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+                ListTile(
+                  leading: Icon(MdiIcons.cameraSwitchOutline),
+                  title: SmashUI.titleText(
+                    "Frame",
+                    bold: true,
+                    color: SmashColors.mainDecorations,
+                  ), // Text(SL.of(context).settings_frame), //"Frame"
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      TextField(
+                        decoration: InputDecoration(labelText: "Width"),
+                        keyboardType: TextInputType.number,
+                        onChanged: (value) async {
+                          if (value.isEmpty) {
+                            value = "0";
+                          }
+                          await GpPreferences().setInt(
+                              SmashPreferencesKeys.KEY_CAMERA_FRAME_W,
+                              int.parse(value));
+                          setState(() {});
+                        },
+                        controller: TextEditingController()
+                          ..text = frameWidth?.toString() ?? "",
+                      ),
+                      TextField(
+                        decoration: InputDecoration(
+                          labelText: "Height",
+                        ),
+                        keyboardType: TextInputType.number,
+                        onChanged: (value) async {
+                          if (value.isEmpty) {
+                            value = "0";
+                          }
+                          await GpPreferences().setInt(
+                              SmashPreferencesKeys.KEY_CAMERA_FRAME_H,
+                              int.parse(value));
+                          setState(() {});
+                        },
+                        controller: TextEditingController()
+                          ..text = frameHeight?.toString() ?? "",
+                      ),
+                      Row(
+                        mainAxisSize: MainAxisSize.max,
+                        children: <Widget>[
+                          SmashUI.normalText("Color"),
+                          Expanded(
+                              child: Padding(
+                            padding: const EdgeInsets.only(
+                              left: SmashUI.DEFAULT_PADDING,
+                              right: SmashUI.DEFAULT_PADDING,
+                            ),
+                            child: ColorPickerButton(
+                                Color(ColorExt(frameColor!).value),
+                                (newColor) async {
+                              var newColorStr = ColorExt.asHex(newColor);
+                              await GpPreferences().setString(
+                                  SmashPreferencesKeys.KEY_CAMERA_FRAME_COLOR,
+                                  newColorStr);
+                              setState(() {});
+                            }),
+                          )),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

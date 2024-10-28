@@ -152,7 +152,10 @@ class _ImageUploadButtonState extends State<ImageUploadButton> {
     var deviceInfo = Device();
     var deviceId = await deviceInfo.getDeviceId();
     RemoteSensor? selectedRemoteSensor;
-    if (remoteSensorList.isNotEmpty) {
+    if (remoteSensorList.length == 1) {
+      // ! TODO Luca, check if this is ok
+      selectedRemoteSensor = remoteSensorList.first;
+    } else if (remoteSensorList.isNotEmpty) {
       selectedRemoteSensor =
           remoteSensorList.firstWhere((rs) => rs.uid == deviceId);
     }
