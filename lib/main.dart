@@ -240,7 +240,7 @@ class WelcomeWidgetState extends State<WelcomeWidget> {
         }
       }
       return null;
-    } on Exception catch (e) {
+    } on Exception {
       var msg =
           AppLocalizations.of(context)!.errorWhileGettingLocationPermission;
       return msg;
@@ -251,7 +251,7 @@ class WelcomeWidgetState extends State<WelcomeWidget> {
     try {
       await GpPreferences().initialize();
       return null;
-    } on Exception catch (e, s) {
+    } on Exception {
       var msg = AppLocalizations.of(context)!.errorWhileReadingPreferences;
       return msg;
     }
@@ -261,7 +261,7 @@ class WelcomeWidgetState extends State<WelcomeWidget> {
     try {
       FemGpsState gpsState = Provider.of<FemGpsState>(context, listen: false);
       gpsState.init();
-    } on Exception catch (e, s) {
+    } on Exception {
       var msg = AppLocalizations.of(context)!.errorWhileEnablingGps;
       return msg;
     }
