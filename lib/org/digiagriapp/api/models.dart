@@ -1,7 +1,5 @@
 import 'dart:convert';
-import 'dart:ffi';
 import 'package:geojson_vi/geojson_vi.dart';
-import 'package:smashlibs/smashlibs.dart';
 
 /// Interface for the models used in the API.
 abstract class SerializableObj<T> {
