@@ -29,6 +29,7 @@ class PlantLabelBatchActionState extends State<PlantLabelBatchAction> {
   int? selectedPlant = null;
   SmashMapWidget? fmap;
   JTS.Envelope? bounds;
+  late Future<List> futuresList;
 
   @override
   void initState() {
@@ -52,6 +53,11 @@ class PlantLabelBatchActionState extends State<PlantLabelBatchAction> {
       fieldId: selectionState.field?.id,
       subfieldId: selectionState.subfield?.id,
     );
+    futuresList = Future.wait([
+      DataFunctions.getSubfieldsFunction(context),
+      DataFunctions.getRowsFunction(context),
+      DataFunctions.getPlantsFunction(context)
+    ]);
   }
 
   Future<Widget> _getFieldData(
@@ -67,9 +73,6 @@ class PlantLabelBatchActionState extends State<PlantLabelBatchAction> {
       return SmashUI.errorWidget(
           AppLocalizations.of(context)!.unableToConnectToTheServer);
     }
-
-    FemSelectionState selectionState =
-        Provider.of<FemSelectionState>(context, listen: false);
 
     Field field = fields.firstWhere((f) => f.id == infield.id);
     var geom = field.geom!;
@@ -208,10 +211,7 @@ class PlantLabelBatchActionState extends State<PlantLabelBatchAction> {
                 flex: 1,
                 child: selectedPlant != null
                     ? FutureBuilder(
-                        future: Future.wait([
-                          femApi.getUsers(farm.id),
-                          GpPreferences().getString('username')
-                        ]),
+                        future: futuresList,
                         builder: (context, snapshot) {
                           if (snapshot.hasError) {
                             return SmashUI.errorWidget(
