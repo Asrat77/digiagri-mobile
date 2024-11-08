@@ -31,6 +31,7 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
   JTS.Envelope? bounds;
   int? selectedPlant = null;
   int? selectedRow = null;
+  late Future<List> futuresList;
 
   @override
   void initState() {
@@ -54,6 +55,13 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
       fieldId: selectionState.field?.id,
       subfieldId: selectionState.subfield?.id,
     );
+    futuresList = Future.wait([
+      DataFunctions.getSubfieldsFunction(context),
+      DataFunctions.getRowsFunction(context),
+      DataFunctions.getPlantsFunction(context),
+      femApi.getUsers(selectionState.farm.id),
+      GpPreferences().getString('username')
+    ]);
   }
 
   Future<Widget> _getFieldData(
@@ -215,10 +223,7 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
                 flex: 1,
                 child: selectedPlant != null
                     ? FutureBuilder<List>(
-                        future: Future.wait([
-                          femApi.getUsers(farm.id),
-                          GpPreferences().getString('username')
-                        ]),
+                        future: futuresList,
                         builder: (context, snapshot) {
                           if (snapshot.hasError) {
                             return SmashUI.errorWidget(

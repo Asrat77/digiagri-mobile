@@ -23,7 +23,7 @@ class PlantDeathsBatchAction extends StatefulWidget {
 
 class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction> {
   List<int> deadPlants = [];
-  int? selectedMaterial;
+  Map<int, int> plantMaterialMap = {};
   late Future<List<Field>> fields;
   late Future<List<FieldPlant>> plants;
   late Future<List<FieldPole>> poles;
@@ -246,7 +246,8 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction> {
 
                                                     return DropdownButton<int>(
                                                         isExpanded: true,
-                                                        value: selectedMaterial,
+                                                        value: plantMaterialMap[
+                                                            plantId],
                                                         items: [
                                                               DropdownMenuItem<
                                                                       int>(
@@ -270,8 +271,15 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction> {
                                                             }).toList(),
                                                         onChanged: (value) {
                                                           setState(() {
-                                                            selectedMaterial =
-                                                                value;
+                                                            if (value == null) {
+                                                              plantMaterialMap
+                                                                  .remove(
+                                                                      plantId);
+                                                            } else {
+                                                              plantMaterialMap[
+                                                                      plantId] =
+                                                                  value;
+                                                            }
                                                           });
                                                         });
                                                   }),
@@ -330,7 +338,8 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction> {
                   child: IconButton(
                       onPressed: () {
                         femApi!
-                            .deletePlants(selectionState.farm.id, deadPlants)
+                            .deletePlants(selectionState.farm.id, deadPlants,
+                                plantMaterialMap)
                             .then((response) {
                           setState(() {
                             deadPlants.clear();
