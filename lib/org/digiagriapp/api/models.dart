@@ -534,7 +534,7 @@ class MaterialData extends SerializableObj<MaterialData> {
   @override
   MaterialData populateFromMap(map) {
     id = map["id"];
-    start = map["start_date"];
+    start = map["start_date"] ?? "";
     end = map["end_date"];
     field = map["field"] ?? [];
     subfield = map["subfield"] ?? [];
