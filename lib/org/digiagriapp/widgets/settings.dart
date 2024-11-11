@@ -888,7 +888,7 @@ class VisualizationSettingsState extends State<VisualizationSettings>
                             AppLocalizations.of(context)!.enterDaysNumber,
                       ),
                       keyboardType: TextInputType.number,
-                      initialValue: _chartDays.toString(),
+                      // initialValue: _chartDays.toString(),
                       onChanged: (String? value) async {
                         // This is called when the user selects an item.
                         int? intvalue = int.parse(value!);
@@ -1188,6 +1188,8 @@ class CameraSettingState extends State<CameraSetting> {
     String? frameColor = GpPreferences()
         .getStringSync(SmashPreferencesKeys.KEY_CAMERA_FRAME_COLOR, "#00FF00");
 
+    var p = SmashUI.DEFAULT_PADDING;
+
     return Scaffold(
       appBar: new AppBar(
         title: Row(
@@ -1278,42 +1280,68 @@ class CameraSettingState extends State<CameraSetting> {
                   title: SmashUI.titleText(
                     "Frame",
                     bold: true,
-                    color: SmashColors.mainDecorations,
+                    color: FemColors.mainDecorations,
                   ), // Text(SL.of(context).settings_frame), //"Frame"
                   subtitle: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      TextField(
-                        decoration: InputDecoration(labelText: "Width"),
-                        keyboardType: TextInputType.number,
-                        onChanged: (value) async {
-                          if (value.isEmpty) {
-                            value = "0";
-                          }
-                          await GpPreferences().setInt(
-                              SmashPreferencesKeys.KEY_CAMERA_FRAME_W,
-                              int.parse(value));
-                          setState(() {});
-                        },
-                        controller: TextEditingController()
-                          ..text = frameWidth?.toString() ?? "",
-                      ),
-                      TextField(
-                        decoration: InputDecoration(
-                          labelText: "Height",
+                      Padding(
+                        padding: EdgeInsets.only(top: p, bottom: p, right: p),
+                        child: EditableTextField(
+                          "Width",
+                          frameWidth?.toString() ?? "",
+                          (res) async {
+                            await GpPreferences().setInt(
+                                SmashPreferencesKeys.KEY_CAMERA_FRAME_W,
+                                int.parse(res));
+                            setState(() {
+                              frameWidth = int.parse(res);
+                            });
+                          },
+                          validationFunction: (text) {
+                            if (text == null || text.isEmpty) {
+                              return null;
+                            }
+                            int? w = int.tryParse(text);
+                            if (w != null) {
+                              return null;
+                            } else {
+                              return "The width needs to be an integer";
+                            }
+                          },
+                          textColor: FemColors.mainTextColor,
+                          buttonColor: FemColors.mainDecorationsDarker,
+                          withLabel: true,
                         ),
-                        keyboardType: TextInputType.number,
-                        onChanged: (value) async {
-                          if (value.isEmpty) {
-                            value = "0";
-                          }
-                          await GpPreferences().setInt(
-                              SmashPreferencesKeys.KEY_CAMERA_FRAME_H,
-                              int.parse(value));
-                          setState(() {});
-                        },
-                        controller: TextEditingController()
-                          ..text = frameHeight?.toString() ?? "",
+                      ),
+                      Padding(
+                        padding: EdgeInsets.only(top: p, bottom: p, right: p),
+                        child: EditableTextField(
+                          "Height",
+                          frameHeight?.toString() ?? "",
+                          (res) async {
+                            await GpPreferences().setInt(
+                                SmashPreferencesKeys.KEY_CAMERA_FRAME_H,
+                                int.parse(res));
+                            setState(() {
+                              frameHeight = int.parse(res);
+                            });
+                          },
+                          validationFunction: (text) {
+                            if (text == null || text.isEmpty) {
+                              return null;
+                            }
+                            int? h = int.tryParse(text);
+                            if (h != null) {
+                              return null;
+                            } else {
+                              return "The height needs to be an integer";
+                            }
+                          },
+                          textColor: FemColors.mainTextColor,
+                          buttonColor: FemColors.mainDecorationsDarker,
+                          withLabel: true,
+                        ),
                       ),
                       Row(
                         mainAxisSize: MainAxisSize.max,
