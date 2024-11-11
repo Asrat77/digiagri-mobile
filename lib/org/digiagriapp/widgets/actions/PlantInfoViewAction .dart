@@ -258,12 +258,10 @@ class PlantInfoViewAction extends AbstractToolbarAction {
       decoration: BoxDecoration(
           borderRadius: const BorderRadius.all(Radius.circular(5)),
           border: Border.all(color: FemColors.mainDecorations, width: 2)),
-      child: SingleChildScrollView(
-        child: ListView(
-          scrollDirection: Axis.vertical,
-          shrinkWrap: true,
-          children: infoTiles,
-        ),
+      child: ListView(
+        scrollDirection: Axis.vertical,
+        shrinkWrap: true,
+        children: infoTiles,
       ),
     );
 

@@ -23,11 +23,13 @@ class PlantDeathsBatchAction extends StatefulWidget {
 
 class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction> {
   List<int> deadPlants = [];
-  int? selectedMaterial;
+  Map<int, int> plantMaterialMap = {};
   late Future<List<Field>> fields;
   late Future<List<FieldPlant>> plants;
   late Future<List<FieldPole>> poles;
   late FemSelectionState selectionState;
+  SmashMapWidget? fmap;
+  JTS.Envelope? bounds;
 
   @override
   void initState() {
@@ -73,6 +75,7 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction> {
 
     final markers = plants.map((plant) {
       return Marker(
+        key: ValueKey(plant.id),
         width: 100.0,
         height: 40.0,
         point: LatLng(plant.geom!.coordinates[1], plant.geom!.coordinates[0]),
@@ -80,6 +83,9 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction> {
             cursor: SystemMouseCursors.click,
             child: GestureDetector(
               onTap: () {
+                if (fmap != null) {
+                  bounds = fmap!.getBounds();
+                }
                 setState(() {
                   if (deadPlants.contains(plant.id)) {
                     deadPlants.remove(plant.id);
@@ -159,17 +165,24 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction> {
       subfieldId: selectionState.subfield?.id,
     );
 
-    var fmap = SmashMapWidget();
-    fmap.setInitParameters(
-      maxZoom: 25,
-      initBounds: JTS.Envelope.fromCoordinates(
-          JTS.Coordinate(wsen[0], wsen[1]), JTS.Coordinate(wsen[2], wsen[3])),
-    );
-    fmap.addPostLayer(backgroundMap);
-    fmap.addPostLayer(GpsPositionLayer());
-    fmap.addPostLayer(
+    fmap = SmashMapWidget(key: UniqueKey());
+    if (bounds != null) {
+      fmap!.setInitParameters(
+        maxZoom: 25,
+        initBounds: bounds,
+      );
+    } else {
+      fmap!.setInitParameters(
+        maxZoom: 25,
+        initBounds: JTS.Envelope.fromCoordinates(
+            JTS.Coordinate(wsen[0], wsen[1]), JTS.Coordinate(wsen[2], wsen[3])),
+      );
+    }
+    fmap!.addPostLayer(backgroundMap);
+    fmap!.addPostLayer(GpsPositionLayer());
+    fmap!.addPostLayer(
         MarkerLayer(key: ValueKey("FEM_PLANTS_LAYER"), markers: markers));
-    fmap.addPostLayer(
+    fmap!.addPostLayer(
         MarkerLayer(key: ValueKey("FEM_POLE_LAYER"), markers: pole_markers));
 
     return Padding(
@@ -233,7 +246,8 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction> {
 
                                                     return DropdownButton<int>(
                                                         isExpanded: true,
-                                                        value: selectedMaterial,
+                                                        value: plantMaterialMap[
+                                                            plantId],
                                                         items: [
                                                               DropdownMenuItem<
                                                                       int>(
@@ -257,8 +271,15 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction> {
                                                             }).toList(),
                                                         onChanged: (value) {
                                                           setState(() {
-                                                            selectedMaterial =
-                                                                value;
+                                                            if (value == null) {
+                                                              plantMaterialMap
+                                                                  .remove(
+                                                                      plantId);
+                                                            } else {
+                                                              plantMaterialMap[
+                                                                      plantId] =
+                                                                  value;
+                                                            }
                                                           });
                                                         });
                                                   }),
@@ -317,7 +338,8 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction> {
                   child: IconButton(
                       onPressed: () {
                         femApi!
-                            .deletePlants(selectionState.farm.id, deadPlants)
+                            .deletePlants(selectionState.farm.id, deadPlants,
+                                plantMaterialMap)
                             .then((response) {
                           setState(() {
                             deadPlants.clear();

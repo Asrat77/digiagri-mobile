@@ -1,7 +1,5 @@
 import 'dart:convert';
-import 'dart:ffi';
 import 'package:geojson_vi/geojson_vi.dart';
-import 'package:smashlibs/smashlibs.dart';
 
 /// Interface for the models used in the API.
 abstract class SerializableObj<T> {
@@ -536,7 +534,7 @@ class MaterialData extends SerializableObj<MaterialData> {
   @override
   MaterialData populateFromMap(map) {
     id = map["id"];
-    start = map["start_date"];
+    start = map["start_date"] ?? "";
     end = map["end_date"];
     field = map["field"] ?? [];
     subfield = map["subfield"] ?? [];

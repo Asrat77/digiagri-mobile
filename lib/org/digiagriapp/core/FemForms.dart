@@ -216,4 +216,32 @@ class FemFormHelper extends AFormhelper {
     }
     return null;
   }
+
+  // List<String>? getHideFormItems(List<String> inp) {
+  //   return inp;
+  // }
+  @override
+  List<String>? getHideFormItems() {
+    List<String> output = [];
+    var forms = section.getForms();
+    List combos = [
+      "intcombo",
+      "multiintcombo",
+    ];
+    for (var form in forms) {
+      var formItems = form.getFormItems();
+      for (SmashFormItem formItem in formItems) {
+        if (combos.contains(formItem.type)) {
+          if (formItem.value.toString() != "-1") {
+            output.add(formItem.key);
+          }
+        } else {
+          if (formItem.value != "") {
+            output.add(formItem.key);
+          }
+        }
+      }
+    }
+    return output;
+  }
 }
