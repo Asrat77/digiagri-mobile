@@ -62,6 +62,7 @@ MultiProvider getMainWidget() {
       ChangeNotifierProvider(create: (_) => SmashMapState()),
       ChangeNotifierProvider(create: (_) => GeometryEditorState()),
       ChangeNotifierProvider(create: (_) => FormUrlItemsState()),
+      ChangeNotifierProvider(create: (_) => CameraState()),
     ],
     child: const FemFieldsApp(),
   );
@@ -158,23 +159,43 @@ class WelcomeWidget extends StatefulWidget {
   WelcomeWidgetState createState() => WelcomeWidgetState();
 }
 
-class WelcomeWidgetState extends State<WelcomeWidget> {
+class WelcomeWidgetState extends State<WelcomeWidget>
+    with WidgetsBindingObserver {
   ValueNotifier<int> orderNotifier = ValueNotifier<int>(0);
 
   /// modify this number if the app is going to require more permissions
   var finalOrder = 3;
 
   bool _initFinished = false;
+  CameraState? cameraState;
 
   @override
   void initState() {
+    cameraState = Provider.of<CameraState>(context, listen: false);
+
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+
     orderNotifier.addListener(() {
       if (orderNotifier.value == finalOrder) {
         _initFinished = true;
         setState(() {});
       }
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (cameraState != null) {
+      cameraState!.init(context);
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
   }
 
   @override
