@@ -398,59 +398,134 @@ class FemUI {
             ),
           ));
       if (context.mounted) {
-        if (img != null) {
-          var imageBytes = ImageUtilities.bytesFromImageFile(img);
-          var ts = TimeUtilities.ISO8601_TS_FORMATTER.format(DateTime.now());
-          FemSelectionState selectionState =
-              Provider.of<FemSelectionState>(context, listen: false);
-          FemProjectState projectState =
-              Provider.of<FemProjectState>(context, listen: false);
-          var femApi = projectState.getFemApi();
-          var defaultBand = await GpPreferences()
-              .getString(FemApi.FEMAPI_KEY_REMOTEBAND_SELECTED, null);
-          var band = RemoteBandData().populateFromMap(jsonDecode(defaultBand!));
-          var defaultSensor = await GpPreferences()
-              .getString(FemApi.FEMAPI_KEY_REMOTESENSOR_SELECTED, null);
-          var sensor =
-              RemoteBandData().populateFromMap(jsonDecode(defaultSensor!));
-
-          var dataMap = {
-            'field': selectionState.field!.id,
-            'band': band.id,
-            'sensor': sensor.id,
-            'time': ts,
-            'image': base64Encode(imageBytes),
-          };
-
-          try {
-            SmashDialogs.showToast(context, "Sending image to server...",
-                durationSeconds: 5);
-            Map<String, dynamic>? errorMap = {};
-            var response =
-                await femApi!.postPredictInsectsImage(dataMap, error: errorMap);
-            if (errorMap.isNotEmpty) {
-              await SmashDialogs.showErrorDialog(context, errorMap["error"]);
-            } else {
-              var detail = response["detail"];
-              if (detail != null) {
-                SmashDialogs.showInfoDialog(context, detail.toString());
-              } else {
-                SmashDialogs.showInfoDialog(
-                    context, "Image uploaded, but no response from server.");
-              }
-            }
-          } catch (e) {
-            print(e);
-            if (!context.mounted) return;
-            await SmashDialogs.showErrorDialog(context,
-                AppLocalizations.of(context)!.couldNotUploadPictureToServer);
-          }
+        if (img != null && img.isNotEmpty && File(img).existsSync()) {
+          await Navigator.push(
+              context,
+              MaterialPageRoute(
+                  builder: (context) => InsectPhotoUploaderView(img)));
         } else {
           SmashDialogs.showToast(context, "No image was taken.",
               durationSeconds: 3);
         }
       }
     }
+  }
+}
+
+class InsectPhotoUploaderView extends StatefulWidget {
+  final String imagePath;
+
+  const InsectPhotoUploaderView(this.imagePath, {super.key});
+
+  @override
+  State<InsectPhotoUploaderView> createState() =>
+      InsectPhotoUploaderViewState();
+}
+
+class InsectPhotoUploaderViewState extends State<InsectPhotoUploaderView> {
+  int uploadState = 0; // 0 = uploading, 1 = done, 2 = error
+  String? errorMessage = null;
+  String doneMessage = "No message available.";
+
+  @override
+  void initState() {
+    super.initState();
+
+    uploadImage();
+  }
+
+  Future<void> uploadImage() async {
+    var img = widget.imagePath;
+    var imageBytes = ImageUtilities.bytesFromImageFile(img);
+    var ts = TimeUtilities.ISO8601_TS_FORMATTER.format(DateTime.now());
+    FemSelectionState selectionState =
+        Provider.of<FemSelectionState>(context, listen: false);
+    FemProjectState projectState =
+        Provider.of<FemProjectState>(context, listen: false);
+    var femApi = projectState.getFemApi();
+    var defaultBand = await GpPreferences()
+        .getString(FemApi.FEMAPI_KEY_REMOTEBAND_SELECTED, null);
+    var band = RemoteBandData().populateFromMap(jsonDecode(defaultBand!));
+    var defaultSensor = await GpPreferences()
+        .getString(FemApi.FEMAPI_KEY_REMOTESENSOR_SELECTED, null);
+    var sensor = RemoteBandData().populateFromMap(jsonDecode(defaultSensor!));
+
+    var dataMap = {
+      'field': selectionState.field!.id,
+      'band': band.id,
+      'sensor': sensor.id,
+      'time': ts,
+      'image': base64Encode(imageBytes),
+    };
+
+    try {
+      Map<String, dynamic>? errorMap = {};
+      var response =
+          await femApi!.postPredictInsectsImage(dataMap, error: errorMap);
+      if (errorMap.isNotEmpty) {
+        errorMessage = errorMap["error"];
+        setState(() {
+          uploadState = 2;
+        });
+      } else {
+        var detail = response["detail"];
+        if (detail != null) {
+          doneMessage = detail.toString();
+          setState(() {
+            uploadState = 1;
+          });
+        } else {
+          doneMessage = "Image uploaded, but no response from server.";
+          setState(() {
+            uploadState = 1;
+          });
+        }
+      }
+    } catch (e) {
+      errorMessage =
+          AppLocalizations.of(context)!.couldNotUploadPictureToServer +
+              ":: " +
+              e.toString();
+      setState(() {
+        uploadState = 2;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    Widget widget = Container();
+    if (uploadState == 0) {
+      widget = Center(
+        child: SmashCircularProgress(
+          label: "Uploading image...",
+          doBold: true,
+          doTitle: true,
+        ),
+      );
+    } else if (uploadState == 1) {
+      widget = Center(
+        child: SmashUI.titleText(doneMessage,
+            color: FemColors.mainDecorations, bold: true),
+      );
+    } else if (uploadState == 2) {
+      if (errorMessage == null) {
+        errorMessage = "Unknown error.";
+      }
+      widget = Center(
+        child: SmashUI.titleText(errorMessage!,
+            color: FemColors.mainSelection, bold: true),
+      );
+    }
+    return Scaffold(
+      appBar: AppBar(
+        title: Text("Insect image upload"),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(8.0),
+        child: widget,
+      ),
+    );
   }
 }
 
