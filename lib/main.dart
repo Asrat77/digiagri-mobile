@@ -4,6 +4,7 @@ import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
 import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/CreateAccountView.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/fields/FieldsListPage.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/settings.dart';
 import 'package:flutter/foundation.dart';
@@ -323,20 +324,40 @@ class _FemHomePageState extends State<FemHomePage> {
                 ),
               ),
               Center(
-                  child: TextButton(
-                style: TextButton.styleFrom(backgroundColor: Colors.red),
-                child: Text(
-                  AppLocalizations.of(context)!.goToLogInSettingsPage,
-                  style: TextStyle(
-                      color: Colors.white, fontWeight: FontWeight.bold),
+                child: TextButton(
+                  style: TextButton.styleFrom(backgroundColor: Colors.red),
+                  child: Text(
+                    AppLocalizations.of(context)!.goToLogInSettingsPage,
+                    style: TextStyle(
+                        color: Colors.white, fontWeight: FontWeight.bold),
+                  ),
+                  onPressed: () async {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) => const ServerSettings()));
+                  },
                 ),
-                onPressed: () async {
-                  Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (context) => const ServerSettings()));
-                },
-              ))
+              ),
+              Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: TextButton(
+                    style: TextButton.styleFrom(backgroundColor: Colors.blue),
+                    child: SmashUI.normalText(
+                      AppLocalizations.of(context)!.registerNewUser,
+                      color: FemColors.mainBackground,
+                      bold: true,
+                    ),
+                    onPressed: () async {
+                      Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (context) => CreateAccountPage()));
+                    },
+                  ),
+                ),
+              ),
             ]);
       } else {
         mainWidget = farmWidget(projectState);
