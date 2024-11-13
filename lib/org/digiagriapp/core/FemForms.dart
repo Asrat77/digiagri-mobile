@@ -133,13 +133,15 @@ class FemForm {
 
 class FemFormHelper extends AFormhelper {
   late SmashSection section;
+  bool exclude = false;
 
   // the data used to fill the form and that
   // need to be sent back with the changed data
   late Map<String, dynamic> _dataUsed;
 
-  FemFormHelper(String formName) {
+  FemFormHelper(String formName, {bool exclude = false}) {
     var formJsonString = FemForm.getFormByName(formName);
+    this.exclude = exclude;
 
     var tm = TagsManager();
     tm.readTags(tagsString: formJsonString);
@@ -222,6 +224,9 @@ class FemFormHelper extends AFormhelper {
   // }
   @override
   List<String>? getHideFormItems() {
+    if (!this.exclude) {
+      return null;
+    }
     List<String> output = [];
     var forms = section.getForms();
     List combos = [

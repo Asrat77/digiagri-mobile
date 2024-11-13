@@ -51,21 +51,13 @@ class _GenericFormViewState extends State<GenericFormView> {
   var _data;
 
   _GenericFormViewState(this._dataTypeName, this._editMode) {
-    formHelper = FemFormHelper(_dataTypeName);
-    // if (widget.excludeFields.length > 0){
-    //   formHelper.getHideFormItems(widget.excludeFields);
-    // }
-    // THIS CHECK RETURN ERROR:
-    // Null check operator used on null value
-    //if (widget.excludeFields == true) {
-    formHelper.getHideFormItems();
-    //}
+    formHelper = FemFormHelper(_dataTypeName, exclude = widget.excludeFields);
   }
 
   void clearFormState() {
     setState(() {
       _data = null;
-      formHelper = FemFormHelper(_dataTypeName);
+      formHelper = FemFormHelper(_dataTypeName, exclude = widget.excludeFields);
       _refreshKey = UniqueKey(); // Generate a new key to refresh the form
     });
   }
