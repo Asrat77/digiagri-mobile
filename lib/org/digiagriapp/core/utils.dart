@@ -436,6 +436,7 @@ class InsectPhotoUploaderViewState extends State<InsectPhotoUploaderView> {
 
   Future<void> uploadImage() async {
     var img = widget.imagePath;
+    print("Uploading image: $img");
     var imageBytes = ImageUtilities.bytesFromImageFile(img);
     var ts = TimeUtilities.ISO8601_TS_FORMATTER.format(DateTime.now());
     FemSelectionState selectionState =
@@ -494,17 +495,22 @@ class InsectPhotoUploaderViewState extends State<InsectPhotoUploaderView> {
 
   @override
   Widget build(BuildContext context) {
-    Widget widget = Container();
+    Widget finalWidget = Container();
     if (uploadState == 0) {
-      widget = Center(
-        child: SmashCircularProgress(
-          label: "Uploading image...",
-          doBold: true,
-          doTitle: true,
+      finalWidget = Center(
+        child: Column(
+          children: [
+            SmashCircularProgress(
+              label: "Uploading image...",
+              doBold: true,
+              doTitle: true,
+            ),
+            Image.file(File(widget.imagePath)),
+          ],
         ),
       );
     } else if (uploadState == 1) {
-      widget = Center(
+      finalWidget = Center(
         child: SmashUI.titleText(doneMessage,
             color: FemColors.mainDecorations, bold: true),
       );
@@ -512,7 +518,7 @@ class InsectPhotoUploaderViewState extends State<InsectPhotoUploaderView> {
       if (errorMessage == null) {
         errorMessage = "Unknown error.";
       }
-      widget = Center(
+      finalWidget = Center(
         child: SmashUI.titleText(errorMessage!,
             color: FemColors.mainSelection, bold: true),
       );
@@ -523,7 +529,7 @@ class InsectPhotoUploaderViewState extends State<InsectPhotoUploaderView> {
       ),
       body: Padding(
         padding: const EdgeInsets.all(8.0),
-        child: widget,
+        child: finalWidget,
       ),
     );
   }
