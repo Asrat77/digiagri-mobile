@@ -224,10 +224,10 @@ class FemFormHelper extends AFormhelper {
   // }
   @override
   List<String>? getHideFormItems() {
-    if (!this.exclude) {
-      return null;
-    }
     List<String> output = [];
+    if (!this.exclude) {
+      return output;
+    }
     var forms = section.getForms();
     List combos = [
       "intcombo",

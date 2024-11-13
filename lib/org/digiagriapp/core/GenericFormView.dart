@@ -19,7 +19,6 @@ class GenericFormView extends StatefulWidget {
   final initialData;
   final bool? hideBackButton;
   final bool returnPop;
-  //final List<String> excludeFields;
   final bool excludeFields;
 
   GenericFormView(this.dataTypeName, this.id,
@@ -33,16 +32,16 @@ class GenericFormView extends StatefulWidget {
       this.hideBackButton,
       this.returnPop = true,
       this.excludeFields = false})
-      //this.excludeFields = const []})
       : super(key: key);
 
   @override
   State<GenericFormView> createState() =>
-      _GenericFormViewState(dataTypeName, editMode);
+      _GenericFormViewState(dataTypeName, editMode, excludeFields);
 }
 
 class _GenericFormViewState extends State<GenericFormView> {
   bool _editMode;
+  bool _excludeFields;
   String _dataTypeName;
   Key _refreshKey = UniqueKey();
   int sequentialPlantIndex = 0;
@@ -50,14 +49,15 @@ class _GenericFormViewState extends State<GenericFormView> {
   late FemFormHelper formHelper;
   var _data;
 
-  _GenericFormViewState(this._dataTypeName, this._editMode) {
-    formHelper = FemFormHelper(_dataTypeName, exclude = widget.excludeFields);
+  _GenericFormViewState(
+      this._dataTypeName, this._editMode, this._excludeFields) {
+    formHelper = FemFormHelper(_dataTypeName, exclude: _excludeFields);
   }
 
   void clearFormState() {
     setState(() {
       _data = null;
-      formHelper = FemFormHelper(_dataTypeName, exclude = widget.excludeFields);
+      formHelper = FemFormHelper(_dataTypeName, exclude: _excludeFields);
       _refreshKey = UniqueKey(); // Generate a new key to refresh the form
     });
   }
