@@ -1,5 +1,7 @@
+import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:smashlibs/smashlibs.dart';
 
 class CreateAccountPage extends StatefulWidget {
   @override
@@ -18,38 +20,33 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
 
   Future<void> _createAccount() async {
     if (_formKey.currentState!.validate()) {
-      // Placeholder for server request; use `_serverUrlController.text`, etc. here
       String url = _serverUrlController.text;
       String email = _emailController.text;
       String username = _usernameController.text;
       String password = _passwordController.text;
 
       try {
-        // Replace with actual request logic
-        final response = await http.post(
-          Uri.parse(url),
-          body: {
-            'email': email,
-            'username': username,
-            'password': password,
-          },
-        );
-
-        if (response.statusCode == 200) {
-          // Account creation successful
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text('Account created successfully!'),
-          ));
+        var payload = {
+          'email': email,
+          'username': username,
+          'password1': password,
+          'password2': password,
+        };
+        Map<String, dynamic> error = {};
+        String? response = await FemApi().registerNewUser(url, payload, error);
+        if (error.isNotEmpty) {
+          String errorString = error['error'] ?? 'Unknown error';
+          SmashDialogs.showErrorDialog(context, errorString);
         } else {
-          // Error response
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text('Failed to create account: ${response.body}'),
-          ));
+          var prompt =
+              'Account creation request sent, please check your email for further instructions.';
+          if (response != null) {
+            prompt = response;
+          }
+          SmashDialogs.showInfoDialog(context, prompt);
         }
       } catch (e) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text('Error: $e'),
-        ));
+        SmashDialogs.showErrorDialog(context, e.toString());
       }
     }
   }

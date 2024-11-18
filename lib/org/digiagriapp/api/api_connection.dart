@@ -9,6 +9,7 @@ import 'package:DigiAgriApp/org/digiagriapp/core/FemForms.dart';
 import 'package:smashlibs/smashlibs.dart';
 
 final _tokenUrl = "api/token-auth/";
+final _userRegistrationUrl = "api/rest-auth/registration/";
 final _baseUrl = 'api/{}';
 final _farmsUrl = _baseUrl + '/farms/{}';
 final _farmUsersUrl = _baseUrl + '/farms/{}/users';
@@ -126,6 +127,38 @@ class FemApi extends ApiUtils {
   static const DEFAULT_BACKGROUND_MAP_NAME = "OpenStreetMap";
   static const CHART_DAYS_NUMBER = "chart_days";
   static const USER_LANG = "en";
+
+  Future<String?> registerNewUser(String serverUrl, Map<String, String> dataMap,
+      Map<String, dynamic>? error) async {
+    var url = _userRegistrationUrl;
+    if (!url.endsWith("/")) {
+      url = url + "/";
+    }
+    if (!serverUrl.endsWith("/")) {
+      serverUrl = serverUrl + "/";
+    }
+    Uri uri = Uri.parse(serverUrl + url);
+
+    http.Response response = await http.post(
+      uri,
+      headers: <String, String>{
+        'Content-Type': 'application/json; charset=UTF-8',
+      },
+      body: jsonEncode(dataMap),
+    );
+
+    if (response.statusCode == 200 || response.statusCode == 201) {
+      return response.body;
+    } else {
+      if (error != null) {
+        error.putIfAbsent(
+            "error",
+            () =>
+                "An error occurred while posting data to the server: ${response.body}");
+      }
+      return null;
+    }
+  }
 
   /// Get the list of available forms from the server.
   ///
