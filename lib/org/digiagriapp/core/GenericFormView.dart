@@ -20,6 +20,7 @@ class GenericFormView extends StatefulWidget {
   final bool? hideBackButton;
   final bool returnPop;
   final bool excludeFields;
+  PresentationMode? presentationMode;
 
   GenericFormView(this.dataTypeName, this.id,
       {Key? key,
@@ -30,6 +31,7 @@ class GenericFormView extends StatefulWidget {
       this.sequentialPlantList = const [],
       this.initialData,
       this.hideBackButton,
+      this.presentationMode,
       this.returnPop = true,
       this.excludeFields = false})
       : super(key: key);
@@ -218,23 +220,25 @@ class _GenericFormViewState extends State<GenericFormView> {
 
     formHelper.setData(_data);
 
-    PresentationMode presentationMode = PresentationMode();
-    if (_editMode) {
-      presentationMode.isReadOnly = false;
-      presentationMode.doIgnoreEmpties = false;
-    } else {
-      presentationMode.isReadOnly = true;
-      presentationMode.doIgnoreEmpties = true;
+    if (widget.presentationMode == null) {
+      widget.presentationMode = PresentationMode();
+      widget.presentationMode!.detailMode = DetailMode.NORMAL;
+      widget.presentationMode!.labelTextColor = FemColors.mainDecorationsDarker;
+      widget.presentationMode!.doValueBold = false;
+      widget.presentationMode!.doLabelBold = true;
     }
-    presentationMode.detailMode = DetailMode.NORMAL;
-    presentationMode.labelTextColor = FemColors.mainDecorationsDarker;
-    presentationMode.doValueBold = false;
-    presentationMode.doLabelBold = true;
+    if (_editMode) {
+      widget.presentationMode!.isReadOnly = false;
+      widget.presentationMode!.doIgnoreEmpties = false;
+    } else {
+      widget.presentationMode!.isReadOnly = true;
+      widget.presentationMode!.doIgnoreEmpties = true;
+    }
 
     return MasterDetailPage(
       formHelper,
       doScaffold: false,
-      presentationMode: presentationMode,
+      presentationMode: widget.presentationMode,
     );
   }
 }

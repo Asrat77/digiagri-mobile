@@ -10,6 +10,7 @@ import 'package:smashlibs/smashlibs.dart';
 /// to be found in the form API of the server to be
 /// used for UI generation.
 class FemFormNames {
+  static final FARMS = "Farm";
   static final FIELDS = "Field";
   static final FIELDS_LIST = "Field_list";
   static final PLANTS = "Plant";

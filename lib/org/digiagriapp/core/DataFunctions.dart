@@ -8,6 +8,7 @@ import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class DataFunctions {
   static final DATA_RETRIEVER_FUNCTION = {
+    FemFormNames.FARMS: getFarmsFunction,
     FemFormNames.PLANTS: getPlantsFunction,
     FemFormNames.ROWS: getRowsFunction,
     FemFormNames.MACHINERYS: getMachinerysFunction,
@@ -27,6 +28,7 @@ class DataFunctions {
     FemFormNames.THESISPLANT: getThesisPlantFunction,
   };
   static final DATA_CREATOR_FUNCTION = {
+    FemFormNames.FARMS: createFarmFunction,
     FemFormNames.PLANTS: createPlantFunction,
     FemFormNames.ROWS: createRowFunction,
     FemFormNames.MACHINERYS: createMachineryFunction,
@@ -42,6 +44,7 @@ class DataFunctions {
     FemFormNames.THESISPLANT: createThesisPlantFunction,
   };
   static final DATA_UPLOAD_FUNCTION = {
+    FemFormNames.FARMS: uploadFarmFunction,
     FemFormNames.PLANTS: uploadPlantFunction,
     FemFormNames.ROWS: uploadRowFunction,
     FemFormNames.MACHINERYS: uploadMachineryFunction,
@@ -434,6 +437,37 @@ class DataFunctions {
     return null;
   }
 
+  static Future<String?> uploadFarmFunction(
+      BuildContext context, int farmId, Map<String, dynamic> dataMap) async {
+    FemProjectState projectState =
+        Provider.of<FemProjectState>(context, listen: false);
+
+    var femApi = projectState.getFemApi();
+    if (femApi == null) {
+      return AppLocalizations.of(context)!.unableToConnectToTheServer;
+    }
+
+    // !TODO check if this is needed
+    // checkNull(dataMap, "soil");
+    // checkNull(dataMap, "management");
+
+    Map<String, dynamic> errorMap = {};
+    if (farmId == -1) {
+      // a new field is uploaded, remove the id, it will be server generated
+      dataMap.remove('id');
+
+      await femApi.postFarm(dataMap, error: errorMap);
+    } else {
+      await femApi.putFarm(farmId, dataMap, error: errorMap);
+    }
+    if (errorMap.isNotEmpty) {
+      return errorMap['error'] ??
+          AppLocalizations.of(context)!.fieldUploadError;
+    }
+
+    return null;
+  }
+
   static Future<String?> uploadSubfieldFunction(BuildContext context,
       int subFieldId, Map<String, dynamic> dataMap) async {
     FemProjectState projectState =
@@ -651,6 +685,11 @@ class DataFunctions {
   static dynamic createFieldFunction() {
     Field ffield = Field();
     return ffield.toMap();
+  }
+
+  static dynamic createFarmFunction() {
+    Farm ffarm = Farm();
+    return ffarm.toMap();
   }
 
   static dynamic createSubfieldFunction() {
@@ -945,6 +984,31 @@ class DataFunctions {
       return fields[0];
     } else {
       return fields;
+    }
+  }
+
+  static Future<dynamic> getFarmsFunction(BuildContext context,
+      [int? farmId]) async {
+    FemProjectState projectState =
+        Provider.of<FemProjectState>(context, listen: false);
+
+    var femApi = projectState.getFemApi();
+    if (femApi == null) {
+      return SmashUI.errorWidget(
+          AppLocalizations.of(context)!.unableToConnectToTheServer);
+    }
+
+    List<Farm> farms = await femApi.getFarms(farmId: farmId);
+
+    if (farmId != null && farms.length != 1) {
+      return SmashUI.errorWidget(
+          "${AppLocalizations.of(context)!.unableToRetrieveFieldOfId} ${farmId}");
+    }
+
+    if (farmId != null) {
+      return farms[0];
+    } else {
+      return farms;
     }
   }
 

@@ -18,12 +18,38 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
   final TextEditingController _verifyPasswordController =
       TextEditingController();
 
+  @override
+  void initState() {
+    String? serverUrl =
+        GpPreferences().getStringSync(FemApi.FEMAPI_KEY_BASEURL);
+    if (serverUrl != null) {
+      _serverUrlController.text = serverUrl;
+    }
+    String? serverUser =
+        GpPreferences().getStringSync(FemApi.FEMAPI_KEY_USERNAME);
+    if (serverUser != null) {
+      _usernameController.text = serverUser;
+    }
+    String? serverPwd =
+        GpPreferences().getStringSync(FemApi.FEMAPI_KEY_PASSWORD);
+    if (serverPwd != null) {
+      _passwordController.text = serverPwd;
+      _verifyPasswordController.text = serverPwd;
+    }
+
+    super.initState();
+  }
+
   Future<void> _createAccount() async {
     if (_formKey.currentState!.validate()) {
       String url = _serverUrlController.text;
       String email = _emailController.text;
       String username = _usernameController.text;
       String password = _passwordController.text;
+
+      await GpPreferences().setString(FemApi.FEMAPI_KEY_BASEURL, url);
+      await GpPreferences().setString(FemApi.FEMAPI_KEY_USERNAME, username);
+      await GpPreferences().setString(FemApi.FEMAPI_KEY_PASSWORD, password);
 
       try {
         var payload = {

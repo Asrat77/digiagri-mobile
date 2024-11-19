@@ -46,8 +46,8 @@ class FieldChartsViewAction extends AbstractToolbarAction {
 
         return widget;
       },
-      future: _getCharts(
-          context, projectState, selectionState.farm.id, selectionState.field!),
+      future: _getCharts(context, projectState, selectionState.farm.id!,
+          selectionState.field!),
     );
   }
 

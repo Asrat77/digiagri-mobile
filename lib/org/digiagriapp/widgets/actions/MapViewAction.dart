@@ -50,7 +50,7 @@ class MapViewAction extends AbstractToolbarAction {
 
         return map;
       },
-      future: getMaps(context, projectState, selectionState.farm.id),
+      future: getMaps(context, projectState, selectionState.farm.id!),
     );
   }
 

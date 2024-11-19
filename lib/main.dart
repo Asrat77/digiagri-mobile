@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
 import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/FemForms.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/GenericFormView.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/CreateAccountView.dart';
@@ -370,6 +372,26 @@ class _FemHomePageState extends State<FemHomePage> {
             child: SmashUI.titleText(APP_NAME,
                 bold: true, color: FemColors.mainBackground),
           ),
+          actions: [
+            Tooltip(
+              message: "Add a new farm",
+              child: IconButton(
+                icon: Icon(Icons.add_circle_outline_outlined),
+                onPressed: () {
+                  Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (context) => GenericFormView(
+                                FemFormNames.FARMS,
+                                -1,
+                                canEdit: true,
+                                editMode: true,
+                                doScaffold: true,
+                              )));
+                },
+              ),
+            ),
+          ],
         ),
         body: mainWidget,
         drawer: Drawer(
@@ -426,8 +448,11 @@ class _FemHomePageState extends State<FemHomePage> {
 
     var imagesWidth = _screenWidth / FemUI.IMAGES_WIDTH_PERC;
     for (var farm in farmsList) {
+      if (farm.id == null) {
+        continue;
+      }
       Widget? imageWidget;
-      if (farm.imageB64.isEmpty) {
+      if (farm.imageB64 == null || farm.imageB64!.isEmpty) {
         imageWidget = Icon(
           MdiIcons.barn,
           size: imagesWidth,
@@ -435,7 +460,7 @@ class _FemHomePageState extends State<FemHomePage> {
         );
       } else {
         imageWidget = Image.memory(
-          base64Decode(farm.imageB64),
+          base64Decode(farm.imageB64!),
           width: imagesWidth,
         );
       }
@@ -457,6 +482,39 @@ class _FemHomePageState extends State<FemHomePage> {
         infos.add(SmashUI.normalText(
             "${AppLocalizations.of(context)!.email}: ${farm.email}"));
       }
+      Widget farmInfoWidget = ListTile(
+        contentPadding: const EdgeInsets.all(15),
+        title: SmashUI.titleText(farm.name,
+            bold: true, color: FemColors.mainDecorations),
+        subtitle: Row(
+          children: [
+            Tooltip(
+              message: "Show Farm Info",
+              child: IconButton(
+                onPressed: () {
+                  FormUrlItemsSetterHelper.setFarmSilently(context, farm.id);
+                  Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (context) => GenericFormView(
+                                FemFormNames.FARMS,
+                                farm.id ?? -1,
+                                canEdit: true,
+                                editMode: false,
+                                doScaffold: true,
+                              )));
+                },
+                icon: Icon(
+                  Icons.info_outline,
+                  color: FemColors.mainDecorations,
+                  size: 38,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+
       var row = Padding(
         padding: const EdgeInsets.symmetric(vertical: 5.0),
         child: Container(
@@ -472,15 +530,7 @@ class _FemHomePageState extends State<FemHomePage> {
               imageWidget,
               Expanded(
                 flex: 3,
-                child: ListTile(
-                  contentPadding: const EdgeInsets.all(15),
-                  title: SmashUI.titleText(farm.name,
-                      bold: true, color: FemColors.mainDecorations),
-                  subtitle: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: infos,
-                  ),
-                ),
+                child: farmInfoWidget,
               ),
               IconButton(
                   iconSize: imagesWidth / 2.0,

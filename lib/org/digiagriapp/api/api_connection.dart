@@ -187,15 +187,19 @@ class FemApi extends ApiUtils {
   ///
   /// If [error] contains something after the call, then something went wrong, and the
   /// key "error" can be used to get a message for the user.
-  Future<List<Farm>> getFarms({farmId, Map<String, dynamic>? error}) async {
-    farmId ??= "";
-    var url = _farmsUrl.format([apiVersion, farmId.toString()]);
+  Future<List<Farm>> getFarms(
+      {int? farmId, Map<String, dynamic>? error}) async {
+    String farmIdStr = farmId != null ? farmId.toString() : "";
+    var url = _farmsUrl.format([apiVersion, farmIdStr]);
     if (!url.endsWith("/")) {
       url = url + "/";
     }
     dynamic farmsList = await doGet(url, error: error);
     if (error != null && error.isNotEmpty) {
       return <Farm>[];
+    }
+    if (farmId != null) {
+      return [Farm()..populateFromMap(farmsList)];
     }
     if (farmsList is List) {
       return farmsList.map((e) => Farm()..populateFromMap(e)).toList();
@@ -262,6 +266,22 @@ class FemApi extends ApiUtils {
       {Map<String, dynamic>? error}) async {
     var url =
         _fieldsUrl.format([apiVersion, farmId.toString(), fieldId.toString()]);
+    if (!url.endsWith("/")) {
+      url = url + "/";
+    }
+    await doPut(url, dataMap, error: error);
+  }
+
+  Future<void> postFarm(dataMap, {Map<String, dynamic>? error}) async {
+    var url = _farmsUrl.format([apiVersion, ""]);
+    if (!url.endsWith("/")) {
+      url = url + "/";
+    }
+    await doPost(url, dataMap, error: error);
+  }
+
+  Future<void> putFarm(farmId, dataMap, {Map<String, dynamic>? error}) async {
+    var url = _farmsUrl.format([apiVersion, farmId.toString()]);
     if (!url.endsWith("/")) {
       url = url + "/";
     }
