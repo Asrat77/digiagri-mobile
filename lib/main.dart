@@ -499,7 +499,7 @@ class _FemHomePageState extends State<FemHomePage> {
                           builder: (context) => GenericFormView(
                                 FemFormNames.FARMS,
                                 farm.id ?? -1,
-                                canEdit: true,
+                                canEdit: false,
                                 editMode: false,
                                 doScaffold: true,
                               )));
