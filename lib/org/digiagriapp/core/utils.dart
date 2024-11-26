@@ -382,7 +382,10 @@ class FemUI {
     String? frameColor = GpPreferences()
         .getStringSync(SmashPreferencesKeys.KEY_CAMERA_FRAME_COLOR, "#00FF00");
     FrameProperties? frameProperties;
-    if (frameWidth != null && frameHeight != null) {
+    if (frameWidth != null &&
+        frameHeight != null &&
+        frameWidth > 0 &&
+        frameHeight > 0) {
       var ratio = frameWidth / frameHeight;
       frameProperties = FrameProperties.defineRatio(ratio,
           color: ColorExt(frameColor!), strokeWidth: 3);

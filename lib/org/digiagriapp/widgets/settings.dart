@@ -1188,6 +1188,23 @@ class CameraSettingState extends State<CameraSetting> {
     String? frameColor = GpPreferences()
         .getStringSync(SmashPreferencesKeys.KEY_CAMERA_FRAME_COLOR, "#00FF00");
 
+    String frameWidthString = "";
+    if (frameWidth != null) {
+      if (frameWidth == 0) {
+        frameWidthString = "";
+      } else {
+        frameWidthString = frameWidth.toString();
+      }
+    }
+    String frameHeightString = "";
+    if (frameHeight != null) {
+      if (frameHeight == 0) {
+        frameHeightString = "";
+      } else {
+        frameHeightString = frameHeight.toString();
+      }
+    }
+
     var p = SmashUI.DEFAULT_PADDING;
 
     return Scaffold(
@@ -1289,8 +1306,11 @@ class CameraSettingState extends State<CameraSetting> {
                         padding: EdgeInsets.only(top: p, bottom: p, right: p),
                         child: EditableTextField(
                           "Width",
-                          frameWidth?.toString() ?? "",
+                          frameWidthString,
                           (res) async {
+                            if (res == null || res.isEmpty) {
+                              res = "0";
+                            }
                             await GpPreferences().setInt(
                                 SmashPreferencesKeys.KEY_CAMERA_FRAME_W,
                                 int.parse(res));
@@ -1318,8 +1338,11 @@ class CameraSettingState extends State<CameraSetting> {
                         padding: EdgeInsets.only(top: p, bottom: p, right: p),
                         child: EditableTextField(
                           "Height",
-                          frameHeight?.toString() ?? "",
+                          frameHeightString,
                           (res) async {
+                            if (res == null || res.isEmpty) {
+                              res = "0";
+                            }
                             await GpPreferences().setInt(
                                 SmashPreferencesKeys.KEY_CAMERA_FRAME_H,
                                 int.parse(res));
