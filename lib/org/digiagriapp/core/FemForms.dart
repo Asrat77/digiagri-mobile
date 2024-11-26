@@ -135,14 +135,17 @@ class FemForm {
 class FemFormHelper extends AFormhelper {
   late SmashSection section;
   bool exclude = false;
+  List<String>? excludeKeys;
 
   // the data used to fill the form and that
   // need to be sent back with the changed data
   late Map<String, dynamic> _dataUsed;
 
-  FemFormHelper(String formName, {bool exclude = false}) {
+  FemFormHelper(String formName,
+      {bool exclude = false, List<String>? excludeKeys}) {
     var formJsonString = FemForm.getFormByName(formName);
     this.exclude = exclude;
+    this.excludeKeys = excludeKeys;
 
     var tm = TagsManager();
     tm.readTags(tagsString: formJsonString);
@@ -226,28 +229,34 @@ class FemFormHelper extends AFormhelper {
   @override
   List<String>? getHideFormItems() {
     List<String> output = [];
-    if (!this.exclude) {
-      return output;
-    }
     var forms = section.getForms();
     List combos = [
       "intcombo",
       "multiintcombo",
+      "multistringcombo",
     ];
     for (var form in forms) {
       var formItems = form.getFormItems();
       for (SmashFormItem formItem in formItems) {
-        if (combos.contains(formItem.type)) {
-          if (formItem.value.toString() != "-1") {
-            output.add(formItem.key);
+        if (exclude) {
+          if (combos.contains(formItem.type)) {
+            if (formItem.value.toString() != "-1") {
+              output.add(formItem.key);
+            }
+          } else {
+            if (formItem.value != "") {
+              output.add(formItem.key);
+            }
           }
-        } else {
-          if (formItem.value != "") {
+        }
+        if (excludeKeys != null) {
+          if (excludeKeys!.contains(formItem.key)) {
             output.add(formItem.key);
           }
         }
       }
     }
+
     return output;
   }
 }
