@@ -47,8 +47,8 @@ class FieldImagesViewAction extends AbstractToolbarAction {
 
         return widget;
       },
-      future: _getImageWidget(
-          context, projectState, selectionState.farm.id, selectionState.field!),
+      future: _getImageWidget(context, projectState, selectionState.farm.id!,
+          selectionState.field!),
     );
   }
 

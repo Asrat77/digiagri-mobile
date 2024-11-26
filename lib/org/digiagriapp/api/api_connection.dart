@@ -9,6 +9,7 @@ import 'package:DigiAgriApp/org/digiagriapp/core/FemForms.dart';
 import 'package:smashlibs/smashlibs.dart';
 
 final _tokenUrl = "api/token-auth/";
+final _userRegistrationUrl = "api/rest-auth/registration/";
 final _baseUrl = 'api/{}';
 final _farmsUrl = _baseUrl + '/farms/{}';
 final _farmUsersUrl = _baseUrl + '/farms/{}/users';
@@ -103,6 +104,7 @@ final _formsUrl = _baseUrl + '/forms/';
 final _machineryUrl = _farmsUrl + '/machinerys/{}';
 // this url need the GET parameter 'plants' with a list of plants ID like '?plants=1,2,3,4'
 final _plantDead = _baseUrl + '/plant-dead/delete/';
+final _imagesPredictInsectsUrl = _baseUrl + '/images-predict-insects/';
 final apiVersion = "v1";
 
 /// The main API object for the project.
@@ -125,6 +127,38 @@ class FemApi extends ApiUtils {
   static const DEFAULT_BACKGROUND_MAP_NAME = "OpenStreetMap";
   static const CHART_DAYS_NUMBER = "chart_days";
   static const USER_LANG = "en";
+
+  Future<String?> registerNewUser(String serverUrl, Map<String, String> dataMap,
+      Map<String, dynamic>? error) async {
+    var url = _userRegistrationUrl;
+    if (!url.endsWith("/")) {
+      url = url + "/";
+    }
+    if (!serverUrl.endsWith("/")) {
+      serverUrl = serverUrl + "/";
+    }
+    Uri uri = Uri.parse(serverUrl + url);
+
+    http.Response response = await http.post(
+      uri,
+      headers: <String, String>{
+        'Content-Type': 'application/json; charset=UTF-8',
+      },
+      body: jsonEncode(dataMap),
+    );
+
+    if (response.statusCode == 200 || response.statusCode == 201) {
+      return response.body;
+    } else {
+      if (error != null) {
+        error.putIfAbsent(
+            "error",
+            () =>
+                "An error occurred while posting data to the server: ${response.body}");
+      }
+      return null;
+    }
+  }
 
   /// Get the list of available forms from the server.
   ///
@@ -153,15 +187,19 @@ class FemApi extends ApiUtils {
   ///
   /// If [error] contains something after the call, then something went wrong, and the
   /// key "error" can be used to get a message for the user.
-  Future<List<Farm>> getFarms({farmId, Map<String, dynamic>? error}) async {
-    farmId ??= "";
-    var url = _farmsUrl.format([apiVersion, farmId.toString()]);
+  Future<List<Farm>> getFarms(
+      {int? farmId, Map<String, dynamic>? error}) async {
+    String farmIdStr = farmId != null ? farmId.toString() : "";
+    var url = _farmsUrl.format([apiVersion, farmIdStr]);
     if (!url.endsWith("/")) {
       url = url + "/";
     }
     dynamic farmsList = await doGet(url, error: error);
     if (error != null && error.isNotEmpty) {
       return <Farm>[];
+    }
+    if (farmId != null) {
+      return [Farm()..populateFromMap(farmsList)];
     }
     if (farmsList is List) {
       return farmsList.map((e) => Farm()..populateFromMap(e)).toList();
@@ -228,6 +266,22 @@ class FemApi extends ApiUtils {
       {Map<String, dynamic>? error}) async {
     var url =
         _fieldsUrl.format([apiVersion, farmId.toString(), fieldId.toString()]);
+    if (!url.endsWith("/")) {
+      url = url + "/";
+    }
+    await doPut(url, dataMap, error: error);
+  }
+
+  Future<void> postFarm(dataMap, {Map<String, dynamic>? error}) async {
+    var url = _farmsUrl.format([apiVersion, ""]);
+    if (!url.endsWith("/")) {
+      url = url + "/";
+    }
+    await doPost(url, dataMap, error: error);
+  }
+
+  Future<void> putFarm(farmId, dataMap, {Map<String, dynamic>? error}) async {
+    var url = _farmsUrl.format([apiVersion, farmId.toString()]);
     if (!url.endsWith("/")) {
       url = url + "/";
     }
@@ -474,17 +528,33 @@ class FemApi extends ApiUtils {
     return "";
   }
 
-  Future<dynamic> postFieldImage(imageData, farmId, fieldId) async {
+  Future<dynamic> postFieldImage(imageData, farmId, fieldId,
+      {Map<String, dynamic>? error}) async {
     var url = _fieldImagesUrl
         .format([apiVersion, farmId.toString(), fieldId.toString()]);
 
-    dynamic response = await doPost(url, imageData);
+    dynamic response = await doPost(url, imageData, error: error);
+    return response;
+  }
+
+  Future<dynamic> postPredictInsectsImage(data,
+      {Map<String, dynamic>? error}) async {
+    var url = _imagesPredictInsectsUrl.format([apiVersion]);
+
+    dynamic response = await doPost(url, data, error: error);
     return response;
   }
 
   Future<dynamic> postSensor(data, farmId,
       {Map<String, dynamic>? error}) async {
     var url = _onlyFarmRemoteSensorsUrl.format([apiVersion, farmId.toString()]);
+
+    dynamic response = await doPost(url, data, error: error);
+    return response;
+  }
+
+  Future<dynamic> postSensorNoFarm(data, {Map<String, dynamic>? error}) async {
+    var url = _farmRemoteSensors.format([apiVersion, ""]);
 
     dynamic response = await doPost(url, data, error: error);
     return response;

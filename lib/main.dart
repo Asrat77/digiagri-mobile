@@ -2,8 +2,11 @@ import 'dart:convert';
 
 import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
 import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/FemForms.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/GenericFormView.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/CreateAccountView.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/fields/FieldsListPage.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/settings.dart';
 import 'package:flutter/foundation.dart';
@@ -62,6 +65,7 @@ MultiProvider getMainWidget() {
       ChangeNotifierProvider(create: (_) => SmashMapState()),
       ChangeNotifierProvider(create: (_) => GeometryEditorState()),
       ChangeNotifierProvider(create: (_) => FormUrlItemsState()),
+      ChangeNotifierProvider(create: (_) => CameraState()),
     ],
     child: const FemFieldsApp(),
   );
@@ -158,23 +162,43 @@ class WelcomeWidget extends StatefulWidget {
   WelcomeWidgetState createState() => WelcomeWidgetState();
 }
 
-class WelcomeWidgetState extends State<WelcomeWidget> {
+class WelcomeWidgetState extends State<WelcomeWidget>
+    with WidgetsBindingObserver {
   ValueNotifier<int> orderNotifier = ValueNotifier<int>(0);
 
   /// modify this number if the app is going to require more permissions
   var finalOrder = 3;
 
   bool _initFinished = false;
+  CameraState? cameraState;
 
   @override
   void initState() {
+    cameraState = Provider.of<CameraState>(context, listen: false);
+
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+
     orderNotifier.addListener(() {
       if (orderNotifier.value == finalOrder) {
         _initFinished = true;
         setState(() {});
       }
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (cameraState != null) {
+      cameraState!.init(context);
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
   }
 
   @override
@@ -302,20 +326,40 @@ class _FemHomePageState extends State<FemHomePage> {
                 ),
               ),
               Center(
-                  child: TextButton(
-                style: TextButton.styleFrom(backgroundColor: Colors.red),
-                child: Text(
-                  AppLocalizations.of(context)!.goToLogInSettingsPage,
-                  style: TextStyle(
-                      color: Colors.white, fontWeight: FontWeight.bold),
+                child: TextButton(
+                  style: TextButton.styleFrom(backgroundColor: Colors.red),
+                  child: Text(
+                    AppLocalizations.of(context)!.goToLogInSettingsPage,
+                    style: TextStyle(
+                        color: Colors.white, fontWeight: FontWeight.bold),
+                  ),
+                  onPressed: () async {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) => const ServerSettings()));
+                  },
                 ),
-                onPressed: () async {
-                  Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (context) => const ServerSettings()));
-                },
-              ))
+              ),
+              // Center(
+              //   child: Padding(
+              //     padding: const EdgeInsets.all(8.0),
+              //     child: TextButton(
+              //       style: TextButton.styleFrom(backgroundColor: Colors.blue),
+              //       child: SmashUI.normalText(
+              //         AppLocalizations.of(context)!.registerNewUser,
+              //         color: FemColors.mainBackground,
+              //         bold: true,
+              //       ),
+              //       onPressed: () async {
+              //         Navigator.push(
+              //             context,
+              //             MaterialPageRoute(
+              //                 builder: (context) => CreateAccountPage()));
+              //       },
+              //     ),
+              //   ),
+              // ),
             ]);
       } else {
         mainWidget = farmWidget(projectState);
@@ -328,6 +372,26 @@ class _FemHomePageState extends State<FemHomePage> {
             child: SmashUI.titleText(APP_NAME,
                 bold: true, color: FemColors.mainBackground),
           ),
+          actions: [
+            Tooltip(
+              message: "Add a new farm",
+              child: IconButton(
+                icon: Icon(Icons.add_circle_outline_outlined),
+                onPressed: () {
+                  Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (context) => GenericFormView(
+                                FemFormNames.FARMS,
+                                -1,
+                                canEdit: true,
+                                editMode: true,
+                                doScaffold: true,
+                              )));
+                },
+              ),
+            ),
+          ],
         ),
         body: mainWidget,
         drawer: Drawer(
@@ -384,8 +448,11 @@ class _FemHomePageState extends State<FemHomePage> {
 
     var imagesWidth = _screenWidth / FemUI.IMAGES_WIDTH_PERC;
     for (var farm in farmsList) {
+      if (farm.id == null) {
+        continue;
+      }
       Widget? imageWidget;
-      if (farm.imageB64.isEmpty) {
+      if (farm.imageB64 == null || farm.imageB64!.isEmpty) {
         imageWidget = Icon(
           MdiIcons.barn,
           size: imagesWidth,
@@ -393,7 +460,7 @@ class _FemHomePageState extends State<FemHomePage> {
         );
       } else {
         imageWidget = Image.memory(
-          base64Decode(farm.imageB64),
+          base64Decode(farm.imageB64!),
           width: imagesWidth,
         );
       }
@@ -415,6 +482,39 @@ class _FemHomePageState extends State<FemHomePage> {
         infos.add(SmashUI.normalText(
             "${AppLocalizations.of(context)!.email}: ${farm.email}"));
       }
+      Widget farmInfoWidget = ListTile(
+        contentPadding: const EdgeInsets.all(15),
+        title: SmashUI.titleText(farm.name,
+            bold: true, color: FemColors.mainDecorations),
+        subtitle: Row(
+          children: [
+            Tooltip(
+              message: "Show Farm Info",
+              child: IconButton(
+                onPressed: () {
+                  FormUrlItemsSetterHelper.setFarmSilently(context, farm.id);
+                  Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (context) => GenericFormView(
+                                FemFormNames.FARMS,
+                                farm.id ?? -1,
+                                canEdit: true,
+                                editMode: false,
+                                doScaffold: true,
+                              )));
+                },
+                icon: Icon(
+                  Icons.info_outline,
+                  color: FemColors.mainDecorations,
+                  size: 38,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+
       var row = Padding(
         padding: const EdgeInsets.symmetric(vertical: 5.0),
         child: Container(
@@ -430,15 +530,7 @@ class _FemHomePageState extends State<FemHomePage> {
               imageWidget,
               Expanded(
                 flex: 3,
-                child: ListTile(
-                  contentPadding: const EdgeInsets.all(15),
-                  title: SmashUI.titleText(farm.name,
-                      bold: true, color: FemColors.mainDecorations),
-                  subtitle: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: infos,
-                  ),
-                ),
+                child: farmInfoWidget,
               ),
               IconButton(
                   iconSize: imagesWidth / 2.0,

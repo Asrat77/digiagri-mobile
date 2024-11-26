@@ -53,7 +53,7 @@ class FieldsListAction extends AbstractToolbarAction {
           ),
         );
       },
-      future: getFields(context, projectState, selectionState.farm.id),
+      future: getFields(context, projectState, selectionState.farm.id!),
     );
   }
 

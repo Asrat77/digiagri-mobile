@@ -46,25 +46,13 @@ class _ImageUploadButtonState extends State<ImageUploadButton> {
                     .itIsNotYetPossibleToUploadImagesFromDesktop);
             return;
           }
-          // check if the current sensor is available on the server
-          RemoteSensor? selectedRemoteSensor = await getSensor(femApi);
-          if (selectedRemoteSensor == null) {
-            if (mounted) {
-              SmashDialogs.showErrorDialog(
-                  context,
-                  AppLocalizations.of(context)!
-                      .aSensorForThisDeviceCouldNotBeCreatedOnTheServer);
-            }
-            return;
-          }
-          RemoteBandData? selectedRemoteBandData;
-          String? selectedRemoteBandDataJson = await GpPreferences()
+
+          var defaultBand = await GpPreferences()
               .getString(FemApi.FEMAPI_KEY_REMOTEBAND_SELECTED, null);
-          if (selectedRemoteBandDataJson != null) {
-            selectedRemoteBandData = RemoteBandData()
-                .populateFromMap(jsonDecode(selectedRemoteBandDataJson));
-          }
-          if (selectedRemoteBandData == null) {
+          var defaultSensor = await GpPreferences()
+              .getString(FemApi.FEMAPI_KEY_REMOTESENSOR_SELECTED, null);
+
+          if (defaultSensor == null) {
             _isUploading = false;
             if (mounted) {
               await showWarningDialogPage(
@@ -73,33 +61,19 @@ class _ImageUploadButtonState extends State<ImageUploadButton> {
             }
             return;
           }
-          // RemoteSensor? selectedRemoteSensor;
-          // String? selectedRemoteSensorJson = await GpPreferences()
-          //     .getString(FemApi.FEMAPI_KEY_REMOTESENSOR_SELECTED, null);
-          // if (selectedRemoteSensorJson != null) {
-          //   selectedRemoteSensor = RemoteSensor()
-          //       .populateFromMap(jsonDecode(selectedRemoteSensorJson));
-          // }
-          // if (selectedRemoteSensor == null) {
-          //   _isUploading = false;
-          //   if (mounted) {
-          //     await showWarningDialogPage(
-          //         context, "Please set the type of sensor of your camera",
-          //         page: const VisualizationSettings());
-          //   }
-          //   return;
-          // }
+          var band = RemoteBandData().populateFromMap(jsonDecode(defaultBand!));
+          var sensor =
+              RemoteBandData().populateFromMap(jsonDecode(defaultSensor!));
 
           var imagePath = await Camera.loadImageFromGallery();
           if (imagePath != null) {
-            // var imageName = FileUtilities.nameFromFile(imagePath, true);
             var imageBytes = ImageUtilities.bytesFromImageFile(imagePath);
 
             var ts = TimeUtilities.ISO8601_TS_FORMATTER.format(DateTime.now());
             var dataMap = {
               'field_id': widget.field.id,
-              'band_id': selectedRemoteBandData.id,
-              'sensor_id': selectedRemoteSensor.id,
+              'band_id': band.id,
+              'sensor_id': sensor.id,
               'time': ts,
               'image': base64Encode(imageBytes),
             };
@@ -152,7 +126,10 @@ class _ImageUploadButtonState extends State<ImageUploadButton> {
     var deviceInfo = Device();
     var deviceId = await deviceInfo.getDeviceId();
     RemoteSensor? selectedRemoteSensor;
-    if (remoteSensorList.isNotEmpty) {
+    if (remoteSensorList.length == 1) {
+      // ! TODO Luca, check if this is ok
+      selectedRemoteSensor = remoteSensorList.first;
+    } else if (remoteSensorList.isNotEmpty) {
       selectedRemoteSensor =
           remoteSensorList.firstWhere((rs) => rs.uid == deviceId);
     }

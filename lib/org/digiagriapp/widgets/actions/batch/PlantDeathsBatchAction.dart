@@ -338,7 +338,7 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction> {
                   child: IconButton(
                       onPressed: () {
                         femApi!
-                            .deletePlants(selectionState.farm.id, deadPlants,
+                            .deletePlants(selectionState.farm.id!, deadPlants,
                                 plantMaterialMap)
                             .then((response) {
                           setState(() {

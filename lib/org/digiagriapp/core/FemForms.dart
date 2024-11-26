@@ -10,6 +10,7 @@ import 'package:smashlibs/smashlibs.dart';
 /// to be found in the form API of the server to be
 /// used for UI generation.
 class FemFormNames {
+  static final FARMS = "Farm";
   static final FIELDS = "Field";
   static final FIELDS_LIST = "Field_list";
   static final PLANTS = "Plant";
@@ -133,13 +134,15 @@ class FemForm {
 
 class FemFormHelper extends AFormhelper {
   late SmashSection section;
+  bool exclude = false;
 
   // the data used to fill the form and that
   // need to be sent back with the changed data
   late Map<String, dynamic> _dataUsed;
 
-  FemFormHelper(String formName) {
+  FemFormHelper(String formName, {bool exclude = false}) {
     var formJsonString = FemForm.getFormByName(formName);
+    this.exclude = exclude;
 
     var tm = TagsManager();
     tm.readTags(tagsString: formJsonString);
@@ -223,6 +226,9 @@ class FemFormHelper extends AFormhelper {
   @override
   List<String>? getHideFormItems() {
     List<String> output = [];
+    if (!this.exclude) {
+      return output;
+    }
     var forms = section.getForms();
     List combos = [
       "intcombo",

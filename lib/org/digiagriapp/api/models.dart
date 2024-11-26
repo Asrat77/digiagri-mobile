@@ -69,17 +69,17 @@ abstract class GeneralDescrSerializable<T>
 
 /// Farm object used in the main view.
 class Farm extends SerializableObj<Farm> {
-  late int id;
+  int? id;
   int? manager;
   List<int> users = [];
-  late String name;
-  late String? address;
-  late String? website;
-  late String? short_code;
-  late String? municipality;
-  late String? ref;
+  String name = "";
+  String? address;
+  String? website;
+  String? short_code;
+  String? municipality;
+  String? ref;
   String? email;
-  late String imageB64;
+  String? imageB64;
 
   String getLabel() {
     return name;
@@ -91,13 +91,13 @@ class Farm extends SerializableObj<Farm> {
     if (id != null) {
       this.id = id;
       name = map["name"] ?? "";
-      address = map["address"];
-      website = map["website"];
-      imageB64 = map["image"];
-      email = map["email"];
-      short_code = map["short_code"];
-      municipality = map["municipality"];
-      ref = map["ref"];
+      address = map["address"] ?? "";
+      website = map["website"] ?? "";
+      imageB64 = map["image"] ?? "";
+      email = map["email"] ?? "";
+      short_code = map["short_code"] ?? "";
+      municipality = map["municipality"] ?? "";
+      ref = map["ref"] ?? "";
     } else {
       throw ArgumentError("A Farm needs a unique id.");
     }
@@ -728,15 +728,15 @@ class RemoteBandData extends SerializableObj<RemoteBandData> {
 }
 
 class RemoteSensor extends SerializableObj<RemoteSensor> {
-  late int id;
-  late String name;
-  late String description;
-  late String uid;
-  late String url;
-  late int farmId;
+  int? id;
+  String? name;
+  String? description;
+  String? uid;
+  String? url;
+  int? farmId;
 
   String getLabel() {
-    return name;
+    return name!;
   }
 
   @override

@@ -19,8 +19,8 @@ class GenericFormView extends StatefulWidget {
   final initialData;
   final bool? hideBackButton;
   final bool returnPop;
-  //final List<String> excludeFields;
   final bool excludeFields;
+  PresentationMode? presentationMode;
 
   GenericFormView(this.dataTypeName, this.id,
       {Key? key,
@@ -31,18 +31,19 @@ class GenericFormView extends StatefulWidget {
       this.sequentialPlantList = const [],
       this.initialData,
       this.hideBackButton,
+      this.presentationMode,
       this.returnPop = true,
       this.excludeFields = false})
-      //this.excludeFields = const []})
       : super(key: key);
 
   @override
   State<GenericFormView> createState() =>
-      _GenericFormViewState(dataTypeName, editMode);
+      _GenericFormViewState(dataTypeName, editMode, excludeFields);
 }
 
 class _GenericFormViewState extends State<GenericFormView> {
   bool _editMode;
+  bool _excludeFields;
   String _dataTypeName;
   Key _refreshKey = UniqueKey();
   int sequentialPlantIndex = 0;
@@ -50,22 +51,15 @@ class _GenericFormViewState extends State<GenericFormView> {
   late FemFormHelper formHelper;
   var _data;
 
-  _GenericFormViewState(this._dataTypeName, this._editMode) {
-    formHelper = FemFormHelper(_dataTypeName);
-    // if (widget.excludeFields.length > 0){
-    //   formHelper.getHideFormItems(widget.excludeFields);
-    // }
-    // THIS CHECK RETURN ERROR:
-    // Null check operator used on null value
-    //if (widget.excludeFields == true) {
-    formHelper.getHideFormItems();
-    //}
+  _GenericFormViewState(
+      this._dataTypeName, this._editMode, this._excludeFields) {
+    formHelper = FemFormHelper(_dataTypeName, exclude: _excludeFields);
   }
 
   void clearFormState() {
     setState(() {
       _data = null;
-      formHelper = FemFormHelper(_dataTypeName);
+      formHelper = FemFormHelper(_dataTypeName, exclude: _excludeFields);
       _refreshKey = UniqueKey(); // Generate a new key to refresh the form
     });
   }
@@ -226,23 +220,25 @@ class _GenericFormViewState extends State<GenericFormView> {
 
     formHelper.setData(_data);
 
-    PresentationMode presentationMode = PresentationMode();
-    if (_editMode) {
-      presentationMode.isReadOnly = false;
-      presentationMode.doIgnoreEmpties = false;
-    } else {
-      presentationMode.isReadOnly = true;
-      presentationMode.doIgnoreEmpties = true;
+    if (widget.presentationMode == null) {
+      widget.presentationMode = PresentationMode();
+      widget.presentationMode!.detailMode = DetailMode.NORMAL;
+      widget.presentationMode!.labelTextColor = FemColors.mainDecorationsDarker;
+      widget.presentationMode!.doValueBold = false;
+      widget.presentationMode!.doLabelBold = true;
     }
-    presentationMode.detailMode = DetailMode.NORMAL;
-    presentationMode.labelTextColor = FemColors.mainDecorationsDarker;
-    presentationMode.doValueBold = false;
-    presentationMode.doLabelBold = true;
+    if (_editMode) {
+      widget.presentationMode!.isReadOnly = false;
+      widget.presentationMode!.doIgnoreEmpties = false;
+    } else {
+      widget.presentationMode!.isReadOnly = true;
+      widget.presentationMode!.doIgnoreEmpties = true;
+    }
 
     return MasterDetailPage(
       formHelper,
       doScaffold: false,
-      presentationMode: presentationMode,
+      presentationMode: widget.presentationMode,
     );
   }
 }

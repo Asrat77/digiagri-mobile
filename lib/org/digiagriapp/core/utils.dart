@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
+import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/about.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/batch/PlantDeathsBatchAction.dart';
@@ -17,8 +18,11 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
+import 'package:geoimage/geoimage.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:dart_hydrologis_utils/dart_hydrologis_utils.dart'
+    hide TextStyle;
 
 const APP_NAME = "DigiAgriApp";
 
@@ -304,6 +308,27 @@ class FemUI {
               height: 1,
               color: FemColors.grayBackground,
             ),
+            ListTile(
+              leading: Icon(
+                MdiIcons.camera,
+                color: c,
+                size: iconSize,
+              ),
+              title: SmashUI.normalText(
+                "Take insect picture",
+                bold: true,
+                color: c,
+              ),
+              onTap: () async {
+                Navigator.of(context).pop();
+
+                await takeInsectPicture(context);
+              },
+            ),
+            Container(
+              height: 1,
+              color: FemColors.grayBackground,
+            ),
           ])),
       ListTile(
         leading: Icon(
@@ -337,6 +362,179 @@ class FemUI {
             MaterialPageRoute(builder: (context) => const AboutPage())),
       ),
     ];
+  }
+
+  static Future<void> takeInsectPicture(BuildContext context) async {
+    var cameras = await getCameras();
+    if (cameras.isEmpty) {
+      await SmashDialogs.showErrorDialog(context, "No camera found");
+      return;
+    }
+
+    String resolutionValue = GpPreferences().getStringSync(
+            SmashPreferencesKeys.KEY_CAMERA_RESOLUTION,
+            CameraResolutions.MEDIUM) ??
+        CameraResolutions.MEDIUM;
+    int? frameWidth = GpPreferences()
+        .getIntSync(SmashPreferencesKeys.KEY_CAMERA_FRAME_W, null);
+    int? frameHeight = GpPreferences()
+        .getIntSync(SmashPreferencesKeys.KEY_CAMERA_FRAME_H, null);
+    String? frameColor = GpPreferences()
+        .getStringSync(SmashPreferencesKeys.KEY_CAMERA_FRAME_COLOR, "#00FF00");
+    FrameProperties? frameProperties;
+    if (frameWidth != null &&
+        frameHeight != null &&
+        frameWidth > 0 &&
+        frameHeight > 0) {
+      var ratio = frameWidth / frameHeight;
+      frameProperties = FrameProperties.defineRatio(ratio,
+          color: ColorExt(frameColor!), strokeWidth: 3);
+    }
+    if (context.mounted) {
+      String? img = await Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => AdvancedCameraWidget(
+              cameras,
+              frameProperties: frameProperties,
+              cameraResolution: resolutionValue,
+            ),
+          ));
+      if (context.mounted) {
+        if (img != null && img.isNotEmpty && File(img).existsSync()) {
+          await Navigator.push(
+              context,
+              MaterialPageRoute(
+                  builder: (context) => InsectPhotoUploaderView(img)));
+        } else {
+          SmashDialogs.showToast(context, "No image was taken.",
+              durationSeconds: 3);
+        }
+      }
+    }
+  }
+}
+
+class InsectPhotoUploaderView extends StatefulWidget {
+  final String imagePath;
+
+  const InsectPhotoUploaderView(this.imagePath, {super.key});
+
+  @override
+  State<InsectPhotoUploaderView> createState() =>
+      InsectPhotoUploaderViewState();
+}
+
+class InsectPhotoUploaderViewState extends State<InsectPhotoUploaderView> {
+  int uploadState = 0; // 0 = uploading, 1 = done, 2 = error
+  String? errorMessage = null;
+  String doneMessage = "No message available.";
+
+  @override
+  void initState() {
+    super.initState();
+
+    uploadImage();
+  }
+
+  Future<void> uploadImage() async {
+    var img = widget.imagePath;
+    print("Uploading image: $img");
+    var imageBytes = ImageUtilities.bytesFromImageFile(img);
+    var ts = TimeUtilities.ISO8601_TS_FORMATTER.format(DateTime.now());
+    FemSelectionState selectionState =
+        Provider.of<FemSelectionState>(context, listen: false);
+    FemProjectState projectState =
+        Provider.of<FemProjectState>(context, listen: false);
+    var femApi = projectState.getFemApi();
+    var defaultBand = await GpPreferences()
+        .getString(FemApi.FEMAPI_KEY_REMOTEBAND_SELECTED, null);
+    var band = RemoteBandData().populateFromMap(jsonDecode(defaultBand!));
+    var defaultSensor = await GpPreferences()
+        .getString(FemApi.FEMAPI_KEY_REMOTESENSOR_SELECTED, null);
+    var sensor = RemoteBandData().populateFromMap(jsonDecode(defaultSensor!));
+
+    var dataMap = {
+      'field': selectionState.field!.id,
+      'band': band.id,
+      'sensor': sensor.id,
+      'time': ts,
+      'image': base64Encode(imageBytes),
+    };
+
+    try {
+      Map<String, dynamic>? errorMap = {};
+      var response =
+          await femApi!.postPredictInsectsImage(dataMap, error: errorMap);
+      if (errorMap.isNotEmpty) {
+        errorMessage = errorMap["error"];
+        setState(() {
+          uploadState = 2;
+        });
+      } else {
+        var detail = response["detail"];
+        if (detail != null) {
+          doneMessage = detail.toString();
+          setState(() {
+            uploadState = 1;
+          });
+        } else {
+          doneMessage = "Image uploaded, but no response from server.";
+          setState(() {
+            uploadState = 1;
+          });
+        }
+      }
+    } catch (e) {
+      errorMessage =
+          AppLocalizations.of(context)!.couldNotUploadPictureToServer +
+              ":: " +
+              e.toString();
+      setState(() {
+        uploadState = 2;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    Widget finalWidget = Container();
+    if (uploadState == 0) {
+      finalWidget = Center(
+        child: Column(
+          children: [
+            SmashCircularProgress(
+              label: "Uploading image...",
+              doBold: true,
+              doTitle: true,
+            ),
+            Image.file(File(widget.imagePath)),
+          ],
+        ),
+      );
+    } else if (uploadState == 1) {
+      finalWidget = Center(
+        child: SmashUI.titleText(doneMessage,
+            color: FemColors.mainDecorations, bold: true),
+      );
+    } else if (uploadState == 2) {
+      if (errorMessage == null) {
+        errorMessage = "Unknown error.";
+      }
+      finalWidget = Center(
+        child: SmashUI.titleText(errorMessage!,
+            color: FemColors.mainSelection, bold: true),
+      );
+    }
+    return Scaffold(
+      appBar: AppBar(
+        title: Text("Insect image upload"),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(8.0),
+        child: finalWidget,
+      ),
+    );
   }
 }
 
