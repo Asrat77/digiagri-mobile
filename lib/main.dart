@@ -341,25 +341,25 @@ class _FemHomePageState extends State<FemHomePage> {
                   },
                 ),
               ),
-              Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: TextButton(
-                    style: TextButton.styleFrom(backgroundColor: Colors.blue),
-                    child: SmashUI.normalText(
-                      AppLocalizations.of(context)!.registerNewUser,
-                      color: FemColors.mainBackground,
-                      bold: true,
-                    ),
-                    onPressed: () async {
-                      Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (context) => CreateAccountPage()));
-                    },
-                  ),
-                ),
-              ),
+              // Center(
+              //   child: Padding(
+              //     padding: const EdgeInsets.all(8.0),
+              //     child: TextButton(
+              //       style: TextButton.styleFrom(backgroundColor: Colors.blue),
+              //       child: SmashUI.normalText(
+              //         AppLocalizations.of(context)!.registerNewUser,
+              //         color: FemColors.mainBackground,
+              //         bold: true,
+              //       ),
+              //       onPressed: () async {
+              //         Navigator.push(
+              //             context,
+              //             MaterialPageRoute(
+              //                 builder: (context) => CreateAccountPage()));
+              //       },
+              //     ),
+              //   ),
+              // ),
             ]);
       } else {
         mainWidget = farmWidget(projectState);
