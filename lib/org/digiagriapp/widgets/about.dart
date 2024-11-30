@@ -8,7 +8,7 @@ import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 /// The application information page.
 class AboutPage extends StatelessWidget {
   final String _appName = APP_NAME;
-  final String _version = "0.2.0";
+  final String _version = "0.3.0";
 
   const AboutPage({Key? key}) : super(key: key);
 

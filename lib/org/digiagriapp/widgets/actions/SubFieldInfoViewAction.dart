@@ -86,7 +86,8 @@ class SubFieldInfoViewAction extends AbstractToolbarAction {
     List<Polygon> subFieldPolygons = [];
     var geom = subfield.geom;
     if (geom == null) {
-      return SmashUI.errorWidget("Could not load subfield geometry.");
+      return SmashUI.errorWidget(
+          AppLocalizations.of(context)!.couldNotLoadSubfieldGeometry);
     }
     List<double> wsen = geom.bbox;
     List<List<List<double>>> coordinates = geom.coordinates;
@@ -389,7 +390,7 @@ class SubFieldInfoViewAction extends AbstractToolbarAction {
       child: Padding(
         padding: const EdgeInsets.all(8.0),
         child: FloatingActionButton(
-          tooltip: "Edit subfield.",
+          tooltip: AppLocalizations.of(context)!.editSubfield,
           onPressed: () async {
             await Navigator.push(
                 context,

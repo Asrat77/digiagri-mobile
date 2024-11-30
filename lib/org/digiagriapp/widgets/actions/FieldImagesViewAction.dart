@@ -82,7 +82,8 @@ class FieldImagesViewAction extends AbstractToolbarAction {
           errorWidget: (context, url, error) {
             return Center(
                 child: SmashUI.errorWidget(
-                    "Unable to load image with id: ${image.id}"));
+                    AppLocalizations.of(context)!.unableLoadImageId +
+                        "${image.id}"));
           },
           httpHeaders: {
             "Authorization": "TOKEN $token",
@@ -118,7 +119,9 @@ class FieldImagesViewAction extends AbstractToolbarAction {
                                 errorWidget: (context, url, error) {
                                   return Center(
                                       child: SmashUI.errorWidget(
-                                          "Unable to load image with id: ${image.id}"));
+                                          AppLocalizations.of(context)!
+                                                  .unableLoadImageId +
+                                              "${image.id}"));
                                 },
                                 httpHeaders: {
                                   "Authorization": "TOKEN $token",
