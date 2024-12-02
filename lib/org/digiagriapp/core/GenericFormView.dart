@@ -3,6 +3,7 @@ import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
 
@@ -81,7 +82,8 @@ class _GenericFormViewState extends State<GenericFormView> {
           return SmashUI.errorWidget(snapshot.error.toString());
         } else if (snapshot.connectionState == ConnectionState.none ||
             snapshot.data == null) {
-          return SmashCircularProgress(label: "Loading data...");
+          return SmashCircularProgress(
+              label: AppLocalizations.of(context)!.loadingData);
         }
 
         Widget widget = snapshot.data! as Widget;
@@ -107,8 +109,10 @@ class _GenericFormViewState extends State<GenericFormView> {
           _editMode = !_editMode;
           if (!_editMode) {
             if (GeometryEditManager().isEditing()) {
-              SmashDialogs.showErrorDialog(context,
-                  "You are still editing a geometry. Please finish editing before saving.");
+              var errtext = AppLocalizations.of(context)!.stillEditingGeometry;
+              errtext +=
+                  AppLocalizations.of(context)!.pleaseFinishEditingBeforeSaving;
+              SmashDialogs.showErrorDialog(context, errtext);
               return;
             }
 
@@ -138,7 +142,9 @@ class _GenericFormViewState extends State<GenericFormView> {
             setState(() {});
           }
         },
-        tooltip: _editMode ? 'Save' : 'Enter edit mode',
+        tooltip: _editMode
+            ? AppLocalizations.of(context)!.save
+            : AppLocalizations.of(context)!.enterEditMode,
         child: _editMode ? Icon(MdiIcons.contentSave) : Icon(MdiIcons.pencil),
       );
       // fabLoc = FloatingActionButtonLocation.endFloat;
@@ -198,7 +204,8 @@ class _GenericFormViewState extends State<GenericFormView> {
         DataFunctions.DATA_RETRIEVER_FUNCTION[widget.dataTypeName];
     if (dataFunction == null) {
       return SmashUI.errorWidget(
-          "No data function available for type: ${widget.dataTypeName}.");
+          AppLocalizations.of(context)!.noDatafunctionAvailableForType +
+              "${widget.dataTypeName}.");
     }
     if (_data == null) {
       if (widget.id == -1) {

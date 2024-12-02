@@ -68,8 +68,8 @@ class SettingsWidgetState extends State<SettingsWidget> {
           CameraSetting.iconData,
           color: FemColors.mainDecorations,
         ),
-        title: SmashUI.normalText("Camera Settings"),
-        subtitle: Text("Configure camera settings"),
+        title: SmashUI.normalText(AppLocalizations.of(context)!.cameraSettings),
+        subtitle: Text(AppLocalizations.of(context)!.configureCameraSettings),
         trailing: const Icon(Icons.arrow_right),
         onTap: () {
           _selectedSetting = CameraSetting();
@@ -317,7 +317,7 @@ class ServerSettingsState extends State<ServerSettings> with AfterLayoutMixin {
                         onPressed: () async {
                           try {
                             serverError = null;
-                            var errorMsg = await projectState.login();
+                            var errorMsg = await projectState.login(context);
                             if (errorMsg != null) {
                               serverError = errorMsg;
                             }
@@ -331,8 +331,10 @@ class ServerSettingsState extends State<ServerSettings> with AfterLayoutMixin {
                                 var doAddAsSensor =
                                     await SmashDialogs.showConfirmDialog(
                                         context,
-                                        "ADD DEVICE AS SENSOR",
-                                        "Do you want to use your device to load images? In that case your device will be configured as a sensor.");
+                                        AppLocalizations.of(context)!
+                                            .addDeviceSensor,
+                                        AppLocalizations.of(context)!
+                                            .doYouWantLoadImages);
                                 if (doAddAsSensor != null && doAddAsSensor) {
                                   var deviceInfo = Device();
                                   var uid = await deviceInfo.getDeviceId();
@@ -516,7 +518,8 @@ class VisualizationSettingsState extends State<VisualizationSettings>
 
     femApi = projectState.getFemApi();
     if (femApi == null) {
-      return SmashUI.errorWidget("Unable to connect to the server.");
+      return SmashUI.errorWidget(
+          AppLocalizations.of(context)!.unableToConnectToTheServer);
     }
     backgroundMapWidget = SizedBox(
       width: double.infinity,
@@ -1218,7 +1221,7 @@ class CameraSettingState extends State<CameraSetting> {
                 color: FemColors.mainBackground,
               ),
             ),
-            Text("Camera"),
+            Text(AppLocalizations.of(context)!.camera),
           ],
         ),
       ),
@@ -1233,7 +1236,7 @@ class CameraSettingState extends State<CameraSetting> {
                 ListTile(
                   leading: Icon(MdiIcons.camera),
                   title: SmashUI.titleText(
-                    "Resolution",
+                    AppLocalizations.of(context)!.resolution,
                     bold: true,
                     color: FemColors.mainDecorations,
                   ), //"Resolution"
@@ -1243,7 +1246,7 @@ class CameraSettingState extends State<CameraSetting> {
                       Padding(
                         padding: SmashUI.defaultTBPadding(),
                         child: Text(
-                          "The camera resolution",
+                          AppLocalizations.of(context)!.cameraResolution,
                           textAlign: TextAlign.justify,
                         ),
                       ),
@@ -1295,7 +1298,7 @@ class CameraSettingState extends State<CameraSetting> {
                 ListTile(
                   leading: Icon(MdiIcons.cameraSwitchOutline),
                   title: SmashUI.titleText(
-                    "Frame",
+                    AppLocalizations.of(context)!.frame,
                     bold: true,
                     color: FemColors.mainDecorations,
                   ), // Text(SL.of(context).settings_frame), //"Frame"
@@ -1305,7 +1308,7 @@ class CameraSettingState extends State<CameraSetting> {
                       Padding(
                         padding: EdgeInsets.only(top: p, bottom: p, right: p),
                         child: EditableTextField(
-                          "Width",
+                          AppLocalizations.of(context)!.width,
                           frameWidthString,
                           (res) async {
                             if (res == null || res.isEmpty) {
@@ -1326,7 +1329,8 @@ class CameraSettingState extends State<CameraSetting> {
                             if (w != null) {
                               return null;
                             } else {
-                              return "The width needs to be an integer";
+                              return AppLocalizations.of(context)!
+                                  .widthNeedsToBeInteger;
                             }
                           },
                           textColor: FemColors.mainTextColor,
@@ -1337,7 +1341,7 @@ class CameraSettingState extends State<CameraSetting> {
                       Padding(
                         padding: EdgeInsets.only(top: p, bottom: p, right: p),
                         child: EditableTextField(
-                          "Height",
+                          AppLocalizations.of(context)!.height,
                           frameHeightString,
                           (res) async {
                             if (res == null || res.isEmpty) {
@@ -1358,7 +1362,8 @@ class CameraSettingState extends State<CameraSetting> {
                             if (h != null) {
                               return null;
                             } else {
-                              return "The height needs to be an integer";
+                              return AppLocalizations.of(context)!
+                                  .heightNeedsToBeInteger;
                             }
                           },
                           textColor: FemColors.mainTextColor,
@@ -1369,7 +1374,8 @@ class CameraSettingState extends State<CameraSetting> {
                       Row(
                         mainAxisSize: MainAxisSize.max,
                         children: <Widget>[
-                          SmashUI.normalText("Color"),
+                          SmashUI.normalText(
+                              AppLocalizations.of(context)!.color),
                           Expanded(
                               child: Padding(
                             padding: const EdgeInsets.only(

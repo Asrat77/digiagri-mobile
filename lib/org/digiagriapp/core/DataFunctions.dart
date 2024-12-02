@@ -533,7 +533,8 @@ class DataFunctions {
           error: errorMap);
     }
     if (errorMap.isNotEmpty) {
-      return errorMap['error'] ?? "Field upload error";
+      return errorMap['error'] ??
+          AppLocalizations.of(context)!.fieldUploadError;
     }
 
     return null;
@@ -571,7 +572,8 @@ class DataFunctions {
           error: errorMap);
     }
     if (errorMap.isNotEmpty) {
-      return errorMap['error'] ?? "Field upload error";
+      return errorMap['error'] ??
+          AppLocalizations.of(context)!.fieldUploadError;
     }
 
     return null;

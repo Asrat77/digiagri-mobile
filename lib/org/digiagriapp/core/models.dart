@@ -6,6 +6,7 @@ import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/FemForms.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:flutter/material.dart' hide Form;
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:smashlibs/smashlibs.dart';
 
@@ -67,7 +68,7 @@ class FemProjectState extends ChangeNotifier {
   }
 
   /// Perform a login with user and pwd to retrieve a token.
-  Future<String?> login() async {
+  Future<String?> login(BuildContext context) async {
     GpPreferences().remove(FemApi.FEMAPI_KEY_TOKEN);
     String? serverUser =
         GpPreferences().getStringSync(FemApi.FEMAPI_KEY_USERNAME, null);
@@ -91,7 +92,8 @@ class FemProjectState extends ChangeNotifier {
       } on StateError catch (e) {
         return e.message;
       } catch (e) {
-        return "Unable to get token. ${e.toString()}.";
+        return AppLocalizations.of(context)!.unableGetToken +
+            "${e.toString()}.";
       }
       FemApi femApi = FemApi();
       femApi.setConfiguration(config);
@@ -136,7 +138,7 @@ class FemProjectState extends ChangeNotifier {
 
       return null;
     } else {
-      return "Please fill the necessary parameters to login.";
+      return AppLocalizations.of(context)!.pleaseFillNecessaryParametersLogin;
     }
   }
 }
