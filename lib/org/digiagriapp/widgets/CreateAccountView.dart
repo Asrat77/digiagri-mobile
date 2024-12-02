@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
@@ -70,8 +72,14 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
               .accountCreationRequestSentCheckYourEmail;
           if (response != null) {
             prompt = response;
+            // check if it contains - {"detail":"User with this email already exists."}
+            var map = jsonDecode(response);
+            if (map.containsKey('detail')) {
+              prompt = map['detail'];
+            }
           }
           SmashDialogs.showInfoDialog(context, prompt);
+          Navigator.pop(context);
         }
       } catch (e) {
         SmashDialogs.showErrorDialog(context, e.toString());

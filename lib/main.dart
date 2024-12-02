@@ -341,25 +341,25 @@ class _FemHomePageState extends State<FemHomePage> {
                   },
                 ),
               ),
-              // Center(
-              //   child: Padding(
-              //     padding: const EdgeInsets.all(8.0),
-              //     child: TextButton(
-              //       style: TextButton.styleFrom(backgroundColor: Colors.blue),
-              //       child: SmashUI.normalText(
-              //         AppLocalizations.of(context)!.registerNewUser,
-              //         color: FemColors.mainBackground,
-              //         bold: true,
-              //       ),
-              //       onPressed: () async {
-              //         Navigator.push(
-              //             context,
-              //             MaterialPageRoute(
-              //                 builder: (context) => CreateAccountPage()));
-              //       },
-              //     ),
-              //   ),
-              // ),
+              Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: TextButton(
+                    style: TextButton.styleFrom(backgroundColor: Colors.blue),
+                    child: SmashUI.normalText(
+                      AppLocalizations.of(context)!.registerNewUser,
+                      color: FemColors.mainBackground,
+                      bold: true,
+                    ),
+                    onPressed: () async {
+                      Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (context) => CreateAccountPage()));
+                    },
+                  ),
+                ),
+              ),
             ]);
       } else {
         mainWidget = farmWidget(projectState);
@@ -373,24 +373,48 @@ class _FemHomePageState extends State<FemHomePage> {
                 bold: true, color: FemColors.mainBackground),
           ),
           actions: [
-            // Tooltip(
-            //   message: "Add a new farm",
-            //   child: IconButton(
-            //     icon: Icon(Icons.add_circle_outline_outlined),
-            //     onPressed: () {
-            //       Navigator.push(
-            //           context,
-            //           MaterialPageRoute(
-            //               builder: (context) => GenericFormView(
-            //                     FemFormNames.FARMS,
-            //                     -1,
-            //                     canEdit: true,
-            //                     editMode: true,
-            //                     doScaffold: true,
-            //                   )));
-            //     },
-            //   ),
-            // ),
+            Tooltip(
+              message: "Add a new farm",
+              child: IconButton(
+                icon: Icon(Icons.add_circle_outline_outlined),
+                onPressed: () async {
+                  FemProjectState projectState =
+                      Provider.of<FemProjectState>(context, listen: false);
+
+                  var femApi = projectState.getFemApi();
+
+                  var error = <String, dynamic>{};
+                  int? id = await femApi!.getUserId(error: error);
+                  if (error.isNotEmpty) {
+                    var msg = error["error"];
+                    SmashDialogs.showErrorDialog(context, msg);
+                    return;
+                  }
+
+                  await Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (context) => GenericFormView(
+                                FemFormNames.FARMS,
+                                -1,
+                                canEdit: true,
+                                editMode: true,
+                                doScaffold: true,
+                                initialData: {
+                                  "manager": id,
+                                  "users": [id]
+                                },
+                                excludeKeys: [
+                                  "manager",
+                                  "users",
+                                  "municipality"
+                                ],
+                              )));
+
+                  setState(() {});
+                },
+              ),
+            ),
           ],
         ),
         body: mainWidget,
@@ -502,7 +526,7 @@ class _FemHomePageState extends State<FemHomePage> {
                                 canEdit: true,
                                 editMode: false,
                                 doScaffold: true,
-                                excludeKeys: ["users", "type"],
+                                // excludeKeys: ["users", "type"],
                               )));
                 },
                 icon: Icon(

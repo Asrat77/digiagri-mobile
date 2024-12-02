@@ -447,9 +447,8 @@ class DataFunctions {
       return AppLocalizations.of(context)!.unableToConnectToTheServer;
     }
 
-    // !TODO check if this is needed
-    // checkNull(dataMap, "soil");
-    // checkNull(dataMap, "management");
+    checkNull(dataMap, "municipality");
+    checkNull(dataMap, "users");
 
     Map<String, dynamic> errorMap = {};
     if (farmId == -1) {

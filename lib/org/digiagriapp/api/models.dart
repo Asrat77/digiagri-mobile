@@ -70,16 +70,22 @@ abstract class GeneralDescrSerializable<T>
 /// Farm object used in the main view.
 class Farm extends SerializableObj<Farm> {
   int? id;
-  int? manager;
-  List<int> users = [];
+  String? naturalName;
+  String? imageB64;
   String name = "";
   String? address;
   String? website;
-  String? short_code;
-  String? municipality;
-  String? ref;
   String? email;
-  String? imageB64;
+  String? phone;
+  GeoJSONPoint? geom;
+  String? short_code;
+  String? ref;
+  String? region;
+  String? postalCode;
+  int? manager;
+  String? municipality;
+  List<int> users = [];
+  List<dynamic> type = [];
 
   String getLabel() {
     return name;
@@ -90,14 +96,25 @@ class Farm extends SerializableObj<Farm> {
     var id = map["id"];
     if (id != null) {
       this.id = id;
+      naturalName = map["natural_name"] ?? "";
+      imageB64 = map["image"] ?? "";
       name = map["name"] ?? "";
       address = map["address"] ?? "";
       website = map["website"] ?? "";
-      imageB64 = map["image"] ?? "";
       email = map["email"] ?? "";
+      phone = map["phone"] ?? "";
+      var geomMap = map["geom"];
+      if (geomMap != null) {
+        geom = GeoJSONPoint.fromMap(geomMap);
+      }
       short_code = map["short_code"] ?? "";
-      municipality = map["municipality"] ?? "";
       ref = map["ref"] ?? "";
+      region = map["region"] ?? "";
+      postalCode = map["postal_code"] ?? "";
+      manager = map["manager"] ?? null;
+      municipality = map["municipality"] ?? "";
+      users = map["users"]?.cast<int>() ?? [];
+      type = map["type"] ?? [];
     } else {
       throw ArgumentError("A Farm needs a unique id.");
     }
@@ -108,14 +125,22 @@ class Farm extends SerializableObj<Farm> {
   Map<String, dynamic> toMap() {
     return {
       "id": id,
+      "natural_name": naturalName,
+      "image": imageB64,
       "name": name,
       "address": address,
       "website": website,
-      "image": imageB64,
       "email": email,
+      "phone": phone,
+      "geom": geom?.toJSON(),
       "short_code": short_code,
+      "ref": ref,
+      "region": region,
+      "postal_code": postalCode,
+      "manager": manager,
       "municipality": municipality,
-      "ref": ref
+      "users": users,
+      "type": type
     };
   }
 }

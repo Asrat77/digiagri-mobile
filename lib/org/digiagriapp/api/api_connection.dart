@@ -8,7 +8,9 @@ import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/FemForms.dart';
 import 'package:smashlibs/smashlibs.dart';
 
-final _tokenUrl = "api/token-auth/";
+final _tokenUrlOld = "api/token-auth/";
+final _tokenUrl = "api/rest-auth/login/";
+final _userInfoUrl = "api/rest-auth/user/";
 final _userRegistrationUrl = "api/rest-auth/registration/";
 final _baseUrl = 'api/{}';
 final _farmsUrl = _baseUrl + '/farms/{}';
@@ -158,6 +160,17 @@ class FemApi extends ApiUtils {
       }
       return null;
     }
+  }
+
+  Future<int?> getUserId({Map<String, dynamic>? error}) async {
+    Map<String, dynamic>? formsData = await doGet(_userInfoUrl, error: error);
+    if ((error != null && error.isNotEmpty) || formsData == null) {
+      return null;
+    }
+    if (formsData.isNotEmpty) {
+      return formsData['pk'];
+    }
+    return null;
   }
 
   /// Get the list of available forms from the server.
@@ -2172,6 +2185,9 @@ class TokenAuthentication {
       var body = response.body;
       var tokenMap = jsonDecode(body);
       var token = tokenMap["token"];
+      if (token == null) {
+        token = tokenMap["key"];
+      }
       _configuration[FemApi.FEMAPI_KEY_TOKEN] = token;
       await GpPreferences().setString('username', username);
       return token;
