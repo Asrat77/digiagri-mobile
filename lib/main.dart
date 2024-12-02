@@ -513,7 +513,7 @@ class _FemHomePageState extends State<FemHomePage> {
         subtitle: Row(
           children: [
             Tooltip(
-              message: "Show Farm Info",
+              message: AppLocalizations.of(context)!.showFarmInfo,
               child: IconButton(
                 onPressed: () {
                   FormUrlItemsSetterHelper.setFarmSilently(context, farm.id);
