@@ -1,6 +1,7 @@
 import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:smashlibs/smashlibs.dart';
 
 class CreateAccountPage extends StatefulWidget {
@@ -61,11 +62,12 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
         Map<String, dynamic> error = {};
         String? response = await FemApi().registerNewUser(url, payload, error);
         if (error.isNotEmpty) {
-          String errorString = error['error'] ?? 'Unknown error';
+          String errorString =
+              error['error'] ?? AppLocalizations.of(context)!.unknownError;
           SmashDialogs.showErrorDialog(context, errorString);
         } else {
-          var prompt =
-              'Account creation request sent, please check your email for further instructions.';
+          var prompt = AppLocalizations.of(context)!
+              .accountCreationRequestSentCheckYourEmail;
           if (response != null) {
             prompt = response;
           }
@@ -80,7 +82,7 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Create Account')),
+      appBar: AppBar(title: Text(AppLocalizations.of(context)!.createAccount)),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Form(
@@ -89,49 +91,56 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
             children: [
               TextFormField(
                 controller: _serverUrlController,
-                decoration: InputDecoration(labelText: 'Server URL'),
+                decoration: InputDecoration(
+                    labelText: AppLocalizations.of(context)!.serverUrl),
                 validator: (value) {
                   final urlPattern =
                       r'^(https?:\/\/)?[\w\-]+(\.[\w\-]+)+[\w\-\._~:/?#[\]@!\$&()*+,;=.]+$';
                   if (value == null || value.isEmpty) {
-                    return 'Server URL is required';
+                    return AppLocalizations.of(context)!.serverUrlIsRequired;
                   } else if (!RegExp(urlPattern).hasMatch(value)) {
-                    return 'Enter a valid URL';
+                    return AppLocalizations.of(context)!.enterValidUrl;
                   }
                   return null;
                 },
               ),
               TextFormField(
                 controller: _emailController,
-                decoration: InputDecoration(labelText: 'Email'),
+                decoration: InputDecoration(
+                    labelText: AppLocalizations.of(context)!.email),
                 keyboardType: TextInputType.emailAddress,
-                validator: (value) =>
-                    value == null || value.isEmpty ? 'Email is required' : null,
+                validator: (value) => value == null || value.isEmpty
+                    ? AppLocalizations.of(context)!.emailIsRequired
+                    : null,
               ),
               TextFormField(
                 controller: _usernameController,
-                decoration: InputDecoration(labelText: 'Username'),
+                decoration: InputDecoration(
+                    labelText: AppLocalizations.of(context)!.username),
                 validator: (value) => value == null || value.isEmpty
-                    ? 'Username is required'
+                    ? AppLocalizations.of(context)!.usernameIsRequired
                     : null,
               ),
               TextFormField(
                 controller: _passwordController,
-                decoration: InputDecoration(labelText: 'Password'),
+                decoration: InputDecoration(
+                    labelText: AppLocalizations.of(context)!.password),
                 obscureText: true,
                 validator: (value) => value == null || value.isEmpty
-                    ? 'Password is required'
+                    ? AppLocalizations.of(context)!.passwordIsRequired
                     : null,
               ),
               TextFormField(
                 controller: _verifyPasswordController,
-                decoration: InputDecoration(labelText: 'Verify Password'),
+                decoration: InputDecoration(
+                    labelText: AppLocalizations.of(context)!.verifyPassword),
                 obscureText: true,
                 validator: (value) {
                   if (value == null || value.isEmpty) {
-                    return 'Please verify your password';
+                    return AppLocalizations.of(context)!
+                        .pleaseVerifyYourPassword;
                   } else if (value != _passwordController.text) {
-                    return 'Passwords do not match';
+                    return AppLocalizations.of(context)!.passwordsDoNotMatch;
                   }
                   return null;
                 },
@@ -139,7 +148,7 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
               SizedBox(height: 20),
               ElevatedButton(
                 onPressed: _createAccount,
-                child: Text('Create Account'),
+                child: Text(AppLocalizations.of(context)!.createAccount),
               ),
             ],
           ),

@@ -315,7 +315,7 @@ class FemUI {
                 size: iconSize,
               ),
               title: SmashUI.normalText(
-                "Take insect picture",
+                AppLocalizations.of(context)!.detectInsect,
                 bold: true,
                 color: c,
               ),
@@ -367,7 +367,8 @@ class FemUI {
   static Future<void> takeInsectPicture(BuildContext context) async {
     var cameras = await getCameras();
     if (cameras.isEmpty) {
-      await SmashDialogs.showErrorDialog(context, "No camera found");
+      await SmashDialogs.showErrorDialog(
+          context, AppLocalizations.of(context)!.noCameraFound);
       return;
     }
 
@@ -407,7 +408,8 @@ class FemUI {
               MaterialPageRoute(
                   builder: (context) => InsectPhotoUploaderView(img)));
         } else {
-          SmashDialogs.showToast(context, "No image was taken.",
+          SmashDialogs.showToast(
+              context, AppLocalizations.of(context)!.noImageTaken,
               durationSeconds: 3);
         }
       }
@@ -428,7 +430,7 @@ class InsectPhotoUploaderView extends StatefulWidget {
 class InsectPhotoUploaderViewState extends State<InsectPhotoUploaderView> {
   int uploadState = 0; // 0 = uploading, 1 = done, 2 = error
   String? errorMessage = null;
-  String doneMessage = "No message available.";
+  String doneMessage = "No message available";
 
   @override
   void initState() {
@@ -479,7 +481,7 @@ class InsectPhotoUploaderViewState extends State<InsectPhotoUploaderView> {
             uploadState = 1;
           });
         } else {
-          doneMessage = "Image uploaded, but no response from server.";
+          doneMessage = AppLocalizations.of(context)!.imageUploadedNoResponse;
           setState(() {
             uploadState = 1;
           });
@@ -504,7 +506,7 @@ class InsectPhotoUploaderViewState extends State<InsectPhotoUploaderView> {
         child: Column(
           children: [
             SmashCircularProgress(
-              label: "Uploading image...",
+              label: AppLocalizations.of(context)!.uploadingImage,
               doBold: true,
               doTitle: true,
             ),
@@ -519,7 +521,7 @@ class InsectPhotoUploaderViewState extends State<InsectPhotoUploaderView> {
       );
     } else if (uploadState == 2) {
       if (errorMessage == null) {
-        errorMessage = "Unknown error.";
+        errorMessage = AppLocalizations.of(context)!.unknownError;
       }
       finalWidget = Center(
         child: SmashUI.titleText(errorMessage!,
@@ -528,7 +530,7 @@ class InsectPhotoUploaderViewState extends State<InsectPhotoUploaderView> {
     }
     return Scaffold(
       appBar: AppBar(
-        title: Text("Insect image upload"),
+        title: Text(AppLocalizations.of(context)!.detectInsectImageUpload),
       ),
       body: Padding(
         padding: const EdgeInsets.all(8.0),
