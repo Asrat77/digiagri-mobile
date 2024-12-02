@@ -109,6 +109,7 @@ class ServerSettings extends StatefulWidget {
 
 class ServerSettingsState extends State<ServerSettings> with AfterLayoutMixin {
   static var iconData = MdiIcons.cloudLock;
+  bool isLoggingIn = false;
 
   String? _serverUrl;
   String? _serverUser;
@@ -304,94 +305,110 @@ class ServerSettingsState extends State<ServerSettings> with AfterLayoutMixin {
                   Center(
                     child: Padding(
                       padding: const EdgeInsets.all(8.0),
-                      child: OutlinedButton(
-                        style: OutlinedButton.styleFrom(
-                          side: BorderSide(
-                              color: FemColors.mainDecorations, width: 3),
-                          shape: const RoundedRectangleBorder(
-                            borderRadius: BorderRadius.all(
-                              Radius.circular(16),
-                            ),
-                          ),
-                        ),
-                        onPressed: () async {
-                          try {
-                            serverError = null;
-                            var errorMsg = await projectState.login(context);
-                            if (errorMsg != null) {
-                              serverError = errorMsg;
-                            }
-
-                            if (serverError == null) {
-                              var defaultSensor = await GpPreferences()
-                                  .getString(
-                                      FemApi.FEMAPI_KEY_REMOTESENSOR_SELECTED,
-                                      null);
-                              if (defaultSensor == null) {
-                                var doAddAsSensor =
-                                    await SmashDialogs.showConfirmDialog(
-                                        context,
-                                        AppLocalizations.of(context)!
-                                            .addDeviceSensor,
-                                        AppLocalizations.of(context)!
-                                            .doYouWantLoadImages);
-                                if (doAddAsSensor != null && doAddAsSensor) {
-                                  var deviceInfo = Device();
-                                  var uid = await deviceInfo.getDeviceId();
-                                  var model = await deviceInfo.getModel();
-                                  var name = await deviceInfo.getName();
-                                  var data = {
-                                    "name": model,
-                                    "description": name,
-                                    "uid": uid,
-                                    "url": null
-                                  };
-                                  var femApi = projectState.getFemApi();
-                                  Map<String, dynamic> error = {};
-                                  var response = await femApi!
-                                      .postSensorNoFarm(data, error: error);
-                                  if (error.isNotEmpty) {
-                                    // ! TODO check if error is: "uid": "sensor with this uid already exists"
-                                    // ! and in case call the get method for that uid to get the sensor
-                                    await SmashDialogs.showErrorDialog(
-                                        context, error["error"]);
-                                  } else {
-                                    RemoteSensor remoteSensor = RemoteSensor()
-                                        .populateFromMap(response);
-                                    await GpPreferences().setString(
-                                        FemApi.FEMAPI_KEY_REMOTESENSOR_SELECTED,
-                                        remoteSensor.toJsonString());
+                      child: isLoggingIn
+                          ? SmashCircularProgress()
+                          : OutlinedButton(
+                              style: OutlinedButton.styleFrom(
+                                side: BorderSide(
+                                    color: FemColors.mainDecorations, width: 3),
+                                shape: const RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.all(
+                                    Radius.circular(16),
+                                  ),
+                                ),
+                              ),
+                              onPressed: () async {
+                                try {
+                                  setState(() {
+                                    isLoggingIn = true;
+                                  });
+                                  serverError = null;
+                                  var errorMsg =
+                                      await projectState.login(context);
+                                  if (errorMsg != null) {
+                                    serverError = errorMsg;
                                   }
-                                } else {
-                                  var dummyRemoteSensor = RemoteSensor()
-                                    ..id = -1;
-                                  await GpPreferences().setString(
-                                      FemApi.FEMAPI_KEY_REMOTESENSOR_SELECTED,
-                                      dummyRemoteSensor.toJsonString());
+
+                                  if (serverError == null) {
+                                    var defaultSensor = await GpPreferences()
+                                        .getString(
+                                            FemApi
+                                                .FEMAPI_KEY_REMOTESENSOR_SELECTED,
+                                            null);
+                                    if (defaultSensor == null) {
+                                      var doAddAsSensor =
+                                          await SmashDialogs.showConfirmDialog(
+                                              context,
+                                              AppLocalizations.of(context)!
+                                                  .addDeviceSensor,
+                                              AppLocalizations.of(context)!
+                                                  .doYouWantLoadImages);
+                                      if (doAddAsSensor != null &&
+                                          doAddAsSensor) {
+                                        var deviceInfo = Device();
+                                        var uid =
+                                            await deviceInfo.getDeviceId();
+                                        var model = await deviceInfo.getModel();
+                                        var name = await deviceInfo.getName();
+                                        var data = {
+                                          "name": model,
+                                          "description": name,
+                                          "uid": uid,
+                                          "url": null
+                                        };
+                                        var femApi = projectState.getFemApi();
+                                        Map<String, dynamic> error = {};
+                                        var response = await femApi!
+                                            .postSensorNoFarm(data,
+                                                error: error);
+                                        if (error.isNotEmpty) {
+                                          // ! TODO check if error is: "uid": "sensor with this uid already exists"
+                                          // ! and in case call the get method for that uid to get the sensor
+                                          await SmashDialogs.showErrorDialog(
+                                              context, error["error"]);
+                                        } else {
+                                          RemoteSensor remoteSensor =
+                                              RemoteSensor()
+                                                  .populateFromMap(response);
+                                          await GpPreferences().setString(
+                                              FemApi
+                                                  .FEMAPI_KEY_REMOTESENSOR_SELECTED,
+                                              remoteSensor.toJsonString());
+                                        }
+                                      } else {
+                                        var dummyRemoteSensor = RemoteSensor()
+                                          ..id = -1;
+                                        await GpPreferences().setString(
+                                            FemApi
+                                                .FEMAPI_KEY_REMOTESENSOR_SELECTED,
+                                            dummyRemoteSensor.toJsonString());
+                                      }
+                                    }
+                                  }
+                                  GenericReloader reloader =
+                                      Provider.of<GenericReloader>(context,
+                                          listen: false);
+                                  reloader.reload();
+                                  setState(() {
+                                    isLoggingIn = false;
+                                  });
+                                } catch (e) {
+                                  if (mounted) {
+                                    setState(() {
+                                      isLoggingIn = false;
+                                      if (e is StateError) {
+                                        serverError = e.message;
+                                      }
+                                    });
+                                  }
                                 }
-                              }
-                            }
-                            GenericReloader reloader =
-                                Provider.of<GenericReloader>(context,
-                                    listen: false);
-                            reloader.reload();
-                            setState(() {});
-                          } catch (e) {
-                            if (mounted) {
-                              setState(() {
-                                if (e is StateError) {
-                                  serverError = e.message;
-                                }
-                              });
-                            }
-                          }
-                        },
-                        child: Padding(
-                          padding: const EdgeInsets.all(15.0),
-                          child: SmashUI.titleText(
-                              AppLocalizations.of(context)!.logIn),
-                        ),
-                      ),
+                              },
+                              child: Padding(
+                                padding: const EdgeInsets.all(15.0),
+                                child: SmashUI.titleText(
+                                    AppLocalizations.of(context)!.logIn),
+                              ),
+                            ),
                     ),
                   ),
                   Padding(
