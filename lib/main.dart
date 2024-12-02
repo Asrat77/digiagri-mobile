@@ -377,8 +377,21 @@ class _FemHomePageState extends State<FemHomePage> {
               message: "Add a new farm",
               child: IconButton(
                 icon: Icon(Icons.add_circle_outline_outlined),
-                onPressed: () {
-                  Navigator.push(
+                onPressed: () async {
+                  FemProjectState projectState =
+                      Provider.of<FemProjectState>(context, listen: false);
+
+                  var femApi = projectState.getFemApi();
+
+                  var error = <String, dynamic>{};
+                  int? id = await femApi!.getUserId(error: error);
+                  if (error.isNotEmpty) {
+                    var msg = error["error"];
+                    SmashDialogs.showErrorDialog(context, msg);
+                    return;
+                  }
+
+                  await Navigator.push(
                       context,
                       MaterialPageRoute(
                           builder: (context) => GenericFormView(
@@ -387,7 +400,18 @@ class _FemHomePageState extends State<FemHomePage> {
                                 canEdit: true,
                                 editMode: true,
                                 doScaffold: true,
+                                initialData: {
+                                  "manager": id,
+                                  "users": [id]
+                                },
+                                excludeKeys: [
+                                  "manager",
+                                  "users",
+                                  "municipality"
+                                ],
                               )));
+
+                  setState(() {});
                 },
               ),
             ),
