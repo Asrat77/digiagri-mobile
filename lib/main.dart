@@ -327,7 +327,7 @@ class _FemHomePageState extends State<FemHomePage> {
               ),
               Center(
                 child: TextButton(
-                  style: TextButton.styleFrom(backgroundColor: Colors.red),
+                  style: TextButton.styleFrom(backgroundColor: Colors.green),
                   child: Text(
                     AppLocalizations.of(context)!.goToLogInSettingsPage,
                     style: TextStyle(
@@ -345,7 +345,7 @@ class _FemHomePageState extends State<FemHomePage> {
                 child: Padding(
                   padding: const EdgeInsets.all(8.0),
                   child: TextButton(
-                    style: TextButton.styleFrom(backgroundColor: Colors.blue),
+                    style: TextButton.styleFrom(backgroundColor: Colors.grey),
                     child: SmashUI.normalText(
                       AppLocalizations.of(context)!.registerNewUser,
                       color: FemColors.mainBackground,
