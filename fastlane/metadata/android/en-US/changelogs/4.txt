@@ -1,0 +1,4 @@
+* Added capability to register as new user in a DigiAgriApp server
+* Added capability to take an image of a sticky trap send to the server and get the answer about detecting Scaphoideus titanus and Orientus ishidae
+* Improved capability and speedup of forms
+* Remove unused code
