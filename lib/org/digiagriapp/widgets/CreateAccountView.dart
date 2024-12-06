@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
@@ -20,6 +21,8 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
   final TextEditingController _passwordController = TextEditingController();
   final TextEditingController _verifyPasswordController =
       TextEditingController();
+
+  bool _isWaiting = false;
 
   @override
   void initState() {
@@ -44,46 +47,57 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
   }
 
   Future<void> _createAccount() async {
-    if (_formKey.currentState!.validate()) {
-      String url = _serverUrlController.text;
-      String email = _emailController.text;
-      String username = _usernameController.text;
-      String password = _passwordController.text;
+    setState(() {
+      _isWaiting = true;
+    });
+    try {
+      if (_formKey.currentState!.validate()) {
+        String url = _serverUrlController.text;
+        String email = _emailController.text;
+        String username = _usernameController.text;
+        String password = _passwordController.text;
 
-      await GpPreferences().setString(FemApi.FEMAPI_KEY_BASEURL, url);
-      await GpPreferences().setString(FemApi.FEMAPI_KEY_USERNAME, username);
-      await GpPreferences().setString(FemApi.FEMAPI_KEY_PASSWORD, password);
+        await GpPreferences().setString(FemApi.FEMAPI_KEY_BASEURL, url);
+        await GpPreferences().setString(FemApi.FEMAPI_KEY_USERNAME, username);
+        await GpPreferences().setString(FemApi.FEMAPI_KEY_PASSWORD, password);
 
-      try {
-        var payload = {
-          'email': email,
-          'username': username,
-          'password1': password,
-          'password2': password,
-        };
-        Map<String, dynamic> error = {};
-        String? response = await FemApi().registerNewUser(url, payload, error);
-        if (error.isNotEmpty) {
-          String errorString =
-              error['error'] ?? AppLocalizations.of(context)!.unknownError;
-          SmashDialogs.showErrorDialog(context, errorString);
-        } else {
-          var prompt = AppLocalizations.of(context)!
-              .accountCreationRequestSentCheckYourEmail;
-          if (response != null) {
-            prompt = response;
-            // check if it contains - {"detail":"User with this email already exists."}
-            var map = jsonDecode(response);
-            if (map.containsKey('detail')) {
-              prompt = map['detail'];
+        try {
+          var payload = {
+            'email': email,
+            'username': username,
+            'password1': password,
+            'password2': password,
+          };
+          Map<String, dynamic> error = {};
+          String? response =
+              await FemApi().registerNewUser(url, payload, error);
+          if (error.isNotEmpty) {
+            String errorString =
+                error['error'] ?? AppLocalizations.of(context)!.unknownError;
+            await SmashDialogs.showErrorDialog(context, errorString);
+          } else {
+            var prompt = AppLocalizations.of(context)!
+                .accountCreationRequestSentCheckYourEmail;
+            if (response != null) {
+              prompt = response;
+              // check if it contains - {"detail":"User with this email already exists."}
+              var map = jsonDecode(response);
+              if (map.containsKey('detail')) {
+                prompt = map['detail'];
+              }
             }
+            await SmashDialogs.showInfoDialog(context, prompt);
+            Navigator.pop(context);
           }
-          SmashDialogs.showInfoDialog(context, prompt);
-          Navigator.pop(context);
+        } catch (e) {
+          await SmashDialogs.showErrorDialog(context, e.toString());
         }
-      } catch (e) {
-        SmashDialogs.showErrorDialog(context, e.toString());
       }
+    } finally {
+      if (mounted)
+        setState(() {
+          _isWaiting = false;
+        });
     }
   }
 
@@ -154,10 +168,18 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
                 },
               ),
               SizedBox(height: 20),
-              ElevatedButton(
-                onPressed: _createAccount,
-                child: Text(AppLocalizations.of(context)!.createAccount),
-              ),
+              _isWaiting
+                  ? SmashCircularProgress()
+                  : ElevatedButton(
+                      onPressed: _createAccount,
+                      child: Padding(
+                        padding: const EdgeInsets.all(8.0),
+                        child: SmashUI.titleText(
+                            AppLocalizations.of(context)!.createAccount,
+                            bold: true,
+                            color: FemColors.mainDecorationsDarker),
+                      ),
+                    ),
             ],
           ),
         ),
