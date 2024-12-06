@@ -15,6 +15,7 @@
   "errorWhileEnablingGps": "Errore durante l'attivazione del GPS",
   "pleaseLoginToTheServerInTheSettingsPageToUseTheApp": "Effettua il login al server nella pagina delle impostazioni per utilizzare l'app.",
   "goToLogInSettingsPage": "Vai alla pagina delle impostazioni di accesso",
+  "registerNewUser": "Registra nuovo utente",
   "enablingGps": "Attivazione del GPS",
   "gpsEnabled": "GPS attivato",
   "loadingData": "Caricamento dati",
