@@ -573,6 +573,19 @@ class FemApi extends ApiUtils {
     return response;
   }
 
+  Future<List<RemoteSensor>> getSensorNoFarm(
+      {Map<String, dynamic>? error}) async {
+    var url = _farmRemoteSensors.format([apiVersion, ""]);
+
+    List<dynamic> response = await doGet(url, error: error);
+    List<RemoteSensor> remoteSensors = [];
+    for (var sensorDict in response) {
+      RemoteSensor remoteSensor = RemoteSensor().populateFromMap(sensorDict);
+      remoteSensors.add(remoteSensor);
+    }
+    return remoteSensors;
+  }
+
   /// Get the list of row chart data from the server.
   ///
   /// If [error] contains something after the call, then something went wrong, and the

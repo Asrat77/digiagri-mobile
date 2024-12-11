@@ -362,10 +362,24 @@ class ServerSettingsState extends State<ServerSettings> with AfterLayoutMixin {
                                             .postSensorNoFarm(data,
                                                 error: error);
                                         if (error.isNotEmpty) {
-                                          // ! TODO check if error is: "uid": "sensor with this uid already exists"
-                                          // ! and in case call the get method for that uid to get the sensor
-                                          await SmashDialogs.showErrorDialog(
-                                              context, error["error"]);
+                                          error = {};
+                                          List<RemoteSensor> sensorsList =
+                                              await femApi.getSensorNoFarm(
+                                                  error: error);
+                                          if (error.isNotEmpty) {
+                                            await SmashDialogs.showErrorDialog(
+                                                context, error["error"]);
+                                          } else {
+                                            RemoteSensor remoteSensor =
+                                                sensorsList.firstWhere(
+                                                    (element) =>
+                                                        element.uid != null &&
+                                                        element.uid == uid);
+                                            await GpPreferences().setString(
+                                                FemApi
+                                                    .FEMAPI_KEY_REMOTESENSOR_SELECTED,
+                                                remoteSensor.toJsonString());
+                                          }
                                         } else {
                                           RemoteSensor remoteSensor =
                                               RemoteSensor()
