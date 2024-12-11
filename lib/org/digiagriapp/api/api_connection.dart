@@ -2194,9 +2194,9 @@ class TokenAuthentication {
       body: jsonEncode(map),
     );
 
+    var body = response.body;
+    var tokenMap = jsonDecode(body);
     if (response.statusCode == 200) {
-      var body = response.body;
-      var tokenMap = jsonDecode(body);
       var token = tokenMap["token"];
       if (token == null) {
         token = tokenMap["key"];
@@ -2205,8 +2205,16 @@ class TokenAuthentication {
       await GpPreferences().setString('username', username);
       return token;
     } else {
-      throw StateError(
-          "An error occurred while getting the token from the server (http ${response.statusCode}).");
+      if (tokenMap.containsKey("non_field_errors")) {
+        var errMsg = tokenMap["non_field_errors"].toString();
+        if (errMsg.startsWith("[")) {
+          errMsg = errMsg.substring(1, errMsg.length - 1);
+        }
+        throw StateError(errMsg);
+      } else {
+        throw StateError(
+            "An error occurred while getting the token from the server (http ${response.statusCode}).");
+      }
     }
   }
 }
