@@ -29,15 +29,21 @@ const APP_NAME = "DigiAgriApp";
 class FemMaps {
   static final KEY_BACKGROUND_MAP = "FEM_KEY_BACKGROUND_MAP";
   static var BACKGROUND_MAPS = {
+    "ESRI Satellite": TileLayer(
+        urlTemplate:
+            "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+        additionalOptions: {'attribution': 'Tiles &copy; Esri &mdash;'}),
     "OpenStreetMap": TileLayer(
-        urlTemplate: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-        subdomains: ['a', 'b', 'c']),
+        urlTemplate: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+        additionalOptions: {'attribution': '© OpenStreetMap contributors'}),
     "Sentinel cloudfree": TileLayer(
-        wmsOptions: WMSTileLayerOptions(
-          baseUrl: 'https://{s}.s2maps-tiles.eu/wms/?',
-          layers: ['s2cloudless-2020_3857'],
-        ),
-        subdomains: const ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'])
+      wmsOptions: WMSTileLayerOptions(
+        baseUrl: 'https://{s}.s2maps-tiles.eu/wms/?',
+        layers: ['s2cloudless-2020_3857'],
+      ),
+      subdomains: const ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'],
+      additionalOptions: {'attribution': 'Sentinel-2 by EOX GMBH'},
+    ),
   };
 
   static var DEFAULT_BACKGROUND_MAP =
@@ -50,7 +56,7 @@ class FemMaps {
 
   static Future<TileLayer> getMapFromPreferences() async {
     String? name = await GpPreferences().getString(
-        FemMaps.KEY_BACKGROUND_MAP, FemDefaultConfig.mapsBackgroundName);
+        FemMaps.KEY_BACKGROUND_MAP, FemApi.DEFAULT_BACKGROUND_MAP_NAME);
 
     var customMaps;
     try {
@@ -99,7 +105,6 @@ class FemDefaultConfig {
   static bool subfieldPlants = false;
   static bool allCharts = true;
   static bool expandCollapsable = false;
-  static const mapsBackgroundName = "OpenStreetMap";
   static const chartDays = 7;
 }
 

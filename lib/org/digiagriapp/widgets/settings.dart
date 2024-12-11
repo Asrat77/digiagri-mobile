@@ -516,7 +516,7 @@ class VisualizationSettingsState extends State<VisualizationSettings>
     bool? expandCollapse = await GpPreferences().getBoolean(
         FemApi.APP_EXPAND_COLLAPSABLE, FemDefaultConfig.expandCollapsable);
     String? mapsBackgroundName = await GpPreferences().getString(
-        FemMaps.KEY_BACKGROUND_MAP, FemDefaultConfig.mapsBackgroundName);
+        FemMaps.KEY_BACKGROUND_MAP, FemApi.DEFAULT_BACKGROUND_MAP_NAME);
 
     // set it in case it was null
     if (expandCollapse != null) {
@@ -579,7 +579,7 @@ class VisualizationSettingsState extends State<VisualizationSettings>
                           if (!localMaps.any(
                               (map) => map["name"] == _mapsBackgroundName)) {
                             _mapsBackgroundName =
-                                FemMaps.BACKGROUND_MAPS.keys.toList()[0];
+                                FemApi.DEFAULT_BACKGROUND_MAP_NAME;
                           }
 
                           return StatefulBuilder(builder: (context, setState) {

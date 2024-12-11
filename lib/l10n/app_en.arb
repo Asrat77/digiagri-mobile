@@ -100,7 +100,7 @@
   "pleaseVerifyYourPassword": "Please verify your password",
   "passwordsDoNotMatch": "Passwords do not match",
   "logIn": "Log in",
-  "notConnectedLogIn": "You are not connect, please log in",
+  "notConnectedLogIn": "You are not connected, please log in",
   "lastValidConnectionAt": "Last valid connection at",
   "chooseVisualizationDays": "Choose the number of days for data visualization",
   "enterDaysNumber": "Enter days number",

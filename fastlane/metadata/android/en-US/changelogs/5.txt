@@ -1,2 +1,3 @@
 * Fixes for remote sensor definition
 * Better login error messages
+* Added more basemaps
