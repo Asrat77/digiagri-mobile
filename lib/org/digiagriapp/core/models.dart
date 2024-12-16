@@ -170,10 +170,12 @@ class FemGpsState extends ChangeNotifier {
           onPositionUpdate(position);
 
           if (proxyGpsState != null) {
-            proxyGpsState.lastGpsPosition = SmashPosition.fromLocation(position,
-                filteredLatitude: position.latitude,
-                filteredLongitude: position.longitude,
-                filteredAccuracy: position.accuracy);
+            proxyGpsState.statusQuiet = GpsStatus.ON_WITH_FIX;
+            proxyGpsState.lastGpsPosition = SmashPosition.fromCoords(
+              position.longitude,
+              position.latitude,
+              position.timestamp.millisecondsSinceEpoch.toDouble(),
+            );
           }
         }
       });
