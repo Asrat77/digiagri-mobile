@@ -754,14 +754,14 @@ class FemApi extends ApiUtils {
     var url = _plantDead.format([apiVersion, farmId.toString()]);
 
     return doDelete(url, parameters: {
-      "plants": plantIds
+      "plants": jsonEncode(plantIds
           .map(
             (plantId) => {
               "plant_id": plantId,
               "material_id": plantMaterialMap[plantId] ?? null,
             },
           )
-          .toString()
+          .toList())
     });
   }
 
