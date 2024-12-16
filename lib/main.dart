@@ -286,25 +286,10 @@ class WelcomeWidgetState extends State<WelcomeWidget>
 
   Future<String?> _enableGps(BuildContext context) async {
     try {
-      FemGpsState gpsState = Provider.of<FemGpsState>(context, listen: false);
-      gpsState.init();
       GpsState smashGpsState = Provider.of<GpsState>(context, listen: false);
       smashGpsState.init();
-      const LocationSettings locationSettings = LocationSettings(
-        accuracy: LocationAccuracy.high,
-        distanceFilter: 1,
-      );
-      positionStream =
-          Geolocator.getPositionStream(locationSettings: locationSettings)
-              .listen((Position? position) {
-        if (position != null) {
-          var ts = DateTime.now().millisecondsSinceEpoch;
-          smashGpsState.lastGpsPosition = SmashPosition.fromLocation(position,
-              filteredLatitude: position.latitude,
-              filteredLongitude: position.longitude,
-              filteredAccuracy: position.accuracy);
-        }
-      });
+      FemGpsState gpsState = Provider.of<FemGpsState>(context, listen: false);
+      gpsState.init(proxyGpsState: smashGpsState);
     } on Exception {
       var msg = AppLocalizations.of(context)!.errorWhileEnablingGps;
       return msg;
