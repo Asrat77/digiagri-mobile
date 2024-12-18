@@ -2,7 +2,6 @@ import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/DataFunctions.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/FemForms.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/GenericFormView.dart';
-import 'package:DigiAgriApp/org/digiagriapp/core/gps_position_plugin.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:dart_jts/dart_jts.dart' as JTS;

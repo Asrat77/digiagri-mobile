@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
@@ -60,6 +61,7 @@ MultiProvider getMainWidget() {
       ChangeNotifierProvider(create: (_) => FemProjectState()),
       ChangeNotifierProvider(create: (_) => GenericReloader()),
       ChangeNotifierProvider(create: (_) => FemGpsState()),
+      ChangeNotifierProvider(create: (_) => GpsState()),
       ChangeNotifierProvider(create: (_) => FemSelectionState()),
       ChangeNotifierProvider(create: (_) => SmashMapBuilder()),
       ChangeNotifierProvider(create: (_) => SmashMapState()),
@@ -168,6 +170,7 @@ class WelcomeWidgetState extends State<WelcomeWidget>
 
   /// modify this number if the app is going to require more permissions
   var finalOrder = 3;
+  StreamSubscription<Position>? positionStream;
 
   bool _initFinished = false;
   CameraState? cameraState;
@@ -283,12 +286,15 @@ class WelcomeWidgetState extends State<WelcomeWidget>
 
   Future<String?> _enableGps(BuildContext context) async {
     try {
+      GpsState smashGpsState = Provider.of<GpsState>(context, listen: false);
+      smashGpsState.init();
       FemGpsState gpsState = Provider.of<FemGpsState>(context, listen: false);
-      gpsState.init();
+      gpsState.init(proxyGpsState: smashGpsState);
     } on Exception {
       var msg = AppLocalizations.of(context)!.errorWhileEnablingGps;
       return msg;
     }
+
     return null;
   }
 }

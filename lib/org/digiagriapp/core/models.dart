@@ -153,7 +153,7 @@ class FemGpsState extends ChangeNotifier {
   int positionDelta = 0;
 
   /// Initialize the gps listener, if not already done.
-  init() {
+  init({GpsState? proxyGpsState}) {
     if (positionStream == null && !SmashPlatform.isDesktop()) {
       const LocationSettings locationSettings = LocationSettings(
         accuracy: LocationAccuracy.high,
@@ -168,6 +168,15 @@ class FemGpsState extends ChangeNotifier {
           positionDelta = ts - lastPositionTs;
           lastPositionTs = ts;
           onPositionUpdate(position);
+
+          if (proxyGpsState != null) {
+            proxyGpsState.statusQuiet = GpsStatus.ON_WITH_FIX;
+            proxyGpsState.lastGpsPosition = SmashPosition.fromCoords(
+              position.longitude,
+              position.latitude,
+              position.timestamp.millisecondsSinceEpoch.toDouble(),
+            );
+          }
         }
       });
     }
