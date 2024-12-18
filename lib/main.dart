@@ -170,7 +170,6 @@ class WelcomeWidgetState extends State<WelcomeWidget>
 
   /// modify this number if the app is going to require more permissions
   var finalOrder = 3;
-  StreamSubscription<Position>? positionStream;
 
   bool _initFinished = false;
   CameraState? cameraState;
