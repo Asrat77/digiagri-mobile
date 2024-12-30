@@ -1,0 +1,36 @@
+# This CITATION.cff file was generated with cffinit.
+
+cff-version: 1.2.0
+title: DigiAgriApp multiplatform client
+message: >-
+  If you use this software, please cite it using the
+  metadata from this file.
+type: software
+repository-code: 'https://gitlab.com/digiagriapp/digiagriapp-mobile'
+url: 'https://digiagriapp.gitlab.io/digiagriapp-website/'
+abstract: >-
+  DigiAgriApp is a software solution aimed at farmers and
+  anyone with cultivated land. DigiAgriApp is able to save
+  operations carried out in the field, data from different
+  devices (mobile, weather stations, remote such as drones
+  or satellites)
+keywords:
+  - Agriculture
+  - GIS
+  - Data
+  - Flutter
+  - Android
+  - iOS
+  - Linux
+  - Windows
+  - MacOS
+license: GPL-3.0+
+authors:
+  - given-names: Luca
+    family-names: Delucchi
+    affiliation: Fondazione Edmund Mach
+    orcid: 'https://orcid.org/0000-0002-0493-3516'
+  - given-names: Andrea
+    family-names: Antonello
+  - given-names: Samuele
+    family-names: Dassatti
