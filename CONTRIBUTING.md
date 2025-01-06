@@ -1,4 +1,4 @@
-## How to contribute to the DigiAgriApp project
+# How to contribute to the DigiAgriApp project
 
 Since the project is open source, all users, regardless of the profession or skill level,
 have the ability to contribute to DigiAgriApp. Here's a few suggestion on how:
@@ -61,7 +61,7 @@ Note that not all feature requests are accepted.
 ## Write documentation
 
 DigiAgriApp is in dire need of better documentation. Any contributions of documentation
-are greatly appreciated. The DigiAgriApp documentation is available on 
+are greatly appreciated. The DigiAgriApp documentation is available on
 [DigiAgriApp documentation website](https://digiagriapp.gitlab.io/digiagriapp-documentation/).
 The website is generated with [Sphinx](http://www.sphinx-doc.org/en/stable/). Contributions
 to the documentation should be made as [Merge Requests](https://gitlab.com/digiagriapp/digiagriapp-documentation/-/merge_requests)
@@ -118,7 +118,7 @@ improperly contributing code to the source repository:
 ## Acknowledgements
 
 This CONTRIBUTING file is mainly inspired by
-[PROJ.4's rules](https://github.com/OSGeo/proj.4/blob/master/CONTRIBUTING.md) and 
+[PROJ.4's rules](https://github.com/OSGeo/proj.4/blob/master/CONTRIBUTING.md) and
 [actinia](https://github.com/actinia-org/actinia-core/blob/main/CONTRIBUTING.md) with some hints taken
 from [GDAL's rules](https://github.com/OSGeo/gdal/blob/master/CONTRIBUTING.md) as well as
 from [GRASS GIS's "get-involved"](https://grass.osgeo.org/get-involved/) page.
