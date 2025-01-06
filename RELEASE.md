@@ -18,8 +18,25 @@ Create a new tag with the right version number and push it to the origin remote,
 the tag version need to follow the following schema `v0.0.0`
 (*this is important for the automated F-Droid compilation*)
 
-    git tag v0.3.0
-    git push --tags
+```bash
+git tag v0.3.0
+git push --tags
+```
+
+## Update changelog
+
+After the release of a new tag it is needed to update the changelog file. To create the changelog automatically [git-changelog](https://github.com/pawamoy/git-changelog) it is used. To update the changelog file run
+
+```bash
+git-changelog -io CHANGELOG.md
+```
+
+After this check the output file if it is correct, maybe some commits can be merged in a singular row.
+
+### How to install git-changelog
+
+To install `git-changelog` you can follow the [instructions](https://pawamoy.github.io/git-changelog/#installation),
+you can also use `pipx` to install the package without a Python environment.
 
 ## Automated compilation
 
