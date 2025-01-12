@@ -122,6 +122,8 @@ class RowInfoViewAction extends AbstractToolbarAction {
     fmap.addPostLayer(GpsPositionLayer());
 
     errorMap = {};
+    bool? allInfo =
+        await GpPreferences().getBoolean(FemApi.APP_ALL_INFO, false);
     if (allPlants!) {
       List<FieldPlant> plants = await femApi.getPlants(farm.id, field.id,
           subfieldId: subfield?.id, rowId: row.id, error: errorMap);
@@ -219,27 +221,34 @@ class RowInfoViewAction extends AbstractToolbarAction {
           border: Border.all(color: FemColors.mainDecorations, width: 2)),
       child: fmap,
     );
-    String fieldview = field.name;
-    if (farm.short_code != null) {
-      fieldview += " (${farm.short_code})";
-    } else {
-      fieldview += " (${farm.name})";
-    }
-    var infoList = [
-      [
-        AppLocalizations.of(context)!.fieldName,
-        fieldview,
-        MdiIcons.formatTitle
-      ],
-      if (subfield != null)
+
+    var infoList = [];
+    if (allInfo!) {
+      String fieldview = field.name;
+      if (farm.short_code != null) {
+        fieldview += " (${farm.short_code})";
+      } else {
+        fieldview += " (${farm.name})";
+      }
+      infoList += [
         [
-          AppLocalizations.of(context)!.subfieldName,
-          subfield.name,
-          MdiIcons.identifier
+          AppLocalizations.of(context)!.fieldName,
+          fieldview,
+          MdiIcons.formatTitle
         ],
-      [AppLocalizations.of(context)!.rowName, row.name, MdiIcons.identifier],
+        if (subfield != null)
+          {
+            [
+              AppLocalizations.of(context)!.subfieldName,
+              subfield.name,
+              MdiIcons.formatTitle
+            ],
+          }
+      ];
+    }
+    infoList += [
+      [AppLocalizations.of(context)!.rowName, row.name, MdiIcons.formatTitle],
       ["ID", row.id, MdiIcons.formatTitle],
-      [AppLocalizations.of(context)!.length, row.length, MdiIcons.vectorLine],
     ];
     if (row.activeMaterials != null && row.activeMaterials!.isNotEmpty) {
       n_material = field.activeMaterials!.length;
@@ -249,6 +258,10 @@ class RowInfoViewAction extends AbstractToolbarAction {
         MdiIcons.sprout
       ]);
     }
+    infoList += [
+      [AppLocalizations.of(context)!.length, row.length, MdiIcons.vectorLine],
+    ];
+
     for (MapEntry entry in row.lastsMap.entries) {
       String label = entry.key.replaceAll("_", " ");
       infoList.add([label.toCapitalized(), entry.value, MdiIcons.information]);
@@ -260,7 +273,7 @@ class RowInfoViewAction extends AbstractToolbarAction {
             .add([label.toCapitalized(), entry.value, MdiIcons.information]);
       }
     }
-    if (row.note != null)
+    if (row.note != null && row.note != "")
       infoList.add(
           [AppLocalizations.of(context)!.note, row.note, MdiIcons.information]);
     var infoTiles = infoList

@@ -1,3 +1,4 @@
+import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
 import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/FemForms.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/GenericFormView.dart';
@@ -153,6 +154,8 @@ class PlantInfoViewAction extends AbstractToolbarAction {
     fmap.addPostLayer(GpsPositionLayer());
 
     errorMap = {};
+    bool? allInfo =
+        await GpPreferences().getBoolean(FemApi.APP_ALL_INFO, false);
 
     var map = Container(
       decoration: BoxDecoration(
@@ -160,25 +163,35 @@ class PlantInfoViewAction extends AbstractToolbarAction {
           border: Border.all(color: FemColors.mainDecorations, width: 2)),
       child: fmap,
     );
-    var infoList = [
-      [
-        AppLocalizations.of(context)!.farmName,
-        field.parentFarm,
-        MdiIcons.formatTitle
-      ],
-      [
-        AppLocalizations.of(context)!.fieldName,
-        field.name,
-        MdiIcons.formatTitle
-      ],
-      if (subfield != null)
+    var infoList = [];
+    if (allInfo!) {
+      String fieldview = field.name;
+      if (farm.short_code != null) {
+        fieldview += " (${farm.short_code})";
+      } else {
+        fieldview += " (${farm.name})";
+      }
+      infoList += [
         [
-          AppLocalizations.of(context)!.subfieldName,
-          subfield.name,
-          MdiIcons.identifier
+          AppLocalizations.of(context)!.fieldName,
+          fieldview,
+          MdiIcons.formatTitle
         ],
-      if (row != null)
-        [AppLocalizations.of(context)!.rowName, row.name, MdiIcons.identifier],
+        if (subfield != null)
+          [
+            AppLocalizations.of(context)!.subfieldName,
+            subfield.name,
+            MdiIcons.identifier
+          ],
+        if (row != null)
+          [
+            AppLocalizations.of(context)!.rowName,
+            row.name,
+            MdiIcons.identifier
+          ],
+      ];
+    }
+    infoList += [
       if (plant?.name != null)
         if (plant!.name!.isNotEmpty)
           [
@@ -193,24 +206,9 @@ class PlantInfoViewAction extends AbstractToolbarAction {
             plant.labelname,
             MdiIcons.identifier
           ],
-      if (plant?.experimentName != null)
-        if (plant!.experimentName!.isNotEmpty)
-          [
-            AppLocalizations.of(context)!.experiment,
-            plant.experimentName,
-            MdiIcons.formatTitle
-          ],
-      if (plant?.thesisName != null)
-        if (plant!.thesisName!.isNotEmpty)
-          [
-            AppLocalizations.of(context)!.thesis,
-            plant.thesisName,
-            MdiIcons.formatTitle
-          ],
-      ["ID", plant!.id, MdiIcons.formatTitle],
     ];
-    if (plant.activeMaterials != null) {
-      if (plant.activeMaterials!.isNotEmpty) {
+    if (plant?.activeMaterials != null) {
+      if (plant!.activeMaterials!.isNotEmpty) {
         n_material = field.activeMaterials!.length;
         infoList.add([
           AppLocalizations.of(context)!.activeMaterials,
@@ -219,18 +217,36 @@ class PlantInfoViewAction extends AbstractToolbarAction {
         ]);
       }
     }
-    for (MapEntry entry in plant.lastsMap.entries) {
+    infoList += [
+      ["ID", plant?.id, MdiIcons.formatTitle],
+      if (plant?.thesisName != null)
+        if (plant!.thesisName!.isNotEmpty)
+          [
+            AppLocalizations.of(context)!.thesis,
+            plant.thesisName,
+            MdiIcons.formatTitle
+          ],
+      if (plant?.experimentName != null)
+        if (plant!.experimentName!.isNotEmpty)
+          [
+            AppLocalizations.of(context)!.experiment,
+            plant.experimentName,
+            MdiIcons.formatTitle
+          ],
+    ];
+
+    for (MapEntry entry in plant!.lastsMap.entries) {
       String label = entry.key.replaceAll("_", " ");
       infoList.add([label.toCapitalized(), entry.value, MdiIcons.information]);
     }
-    for (MapEntry entry in plant.statsMap.entries) {
+    for (MapEntry entry in plant!.statsMap.entries) {
       if (entry.value != null && entry.value > 0) {
         String label = entry.key.replaceAll("_", " ");
         infoList
             .add([label.toCapitalized(), entry.value, MdiIcons.information]);
       }
     }
-    if (plant.note != null)
+    if (plant.note != null && plant.note != "")
       infoList.add([
         AppLocalizations.of(context)!.note,
         plant.note,

@@ -219,5 +219,7 @@
   "accountCreationRequestSentCheckYourEmail": "Account creation request sent, please check your email for further instructions.",
   "couldNotLoadSubfieldGeometry": "Could not load subfield geometry.",
   "editSubfield": "Edit subfield.",
-  "showFarmInfo": "Show Farm Info"
+  "showFarmInfo": "Show Farm Info",
+  "showAllInformation": "Show all the information related to elements.",
+  "showAllInformationAlsoDuplicated": "Checked show all the information related to elements, also the already duplicated ones (like farm or field for a plant)."
 }
