@@ -240,24 +240,42 @@ class SubFieldInfoViewAction extends AbstractToolbarAction {
           border: Border.all(color: FemColors.mainDecorations, width: 2)),
       child: fmap,
     );
-    String fieldview = field.name;
-    if (farm.short_code != null) {
-      fieldview += " (${farm.short_code})";
-    } else {
-      fieldview += " (${farm.name})";
+
+    var infoList = [];
+    bool? allInfo = await GpPreferences().getBoolean(FemApi.APP_ALL_INFO, true);
+    if (allInfo!) {
+      String fieldview = field.name;
+      if (farm.short_code != null) {
+        fieldview += " (${farm.short_code})";
+      } else {
+        fieldview += " (${farm.name})";
+      }
+      infoList += [
+        [
+          AppLocalizations.of(context)!.fieldName,
+          fieldview,
+          MdiIcons.formatTitle
+        ],
+      ];
     }
-    var infoList = [
-      [
-        AppLocalizations.of(context)!.fieldName,
-        fieldview,
-        MdiIcons.formatTitle
-      ],
+    infoList += [
       [
         AppLocalizations.of(context)!.subfieldName,
         subfield.name,
         MdiIcons.identifier
       ],
       ["ID", subfield.id, MdiIcons.formatTitle],
+    ];
+    if (subfield.activeMaterials != null &&
+        subfield.activeMaterials!.isNotEmpty) {
+      n_material = field.activeMaterials!.length;
+      infoList.add([
+        AppLocalizations.of(context)!.activeMaterials,
+        subfield.activeMaterials!.join("\n"),
+        MdiIcons.sprout
+      ]);
+    }
+    infoList += [
       if (subfield.managementName != null)
         [
           AppLocalizations.of(context)!.management,
@@ -275,15 +293,6 @@ class SubFieldInfoViewAction extends AbstractToolbarAction {
         MdiIcons.crosshairsGps
       ],
     ];
-    if (subfield.activeMaterials != null &&
-        subfield.activeMaterials!.isNotEmpty) {
-      n_material = field.activeMaterials!.length;
-      infoList.add([
-        AppLocalizations.of(context)!.activeMaterials,
-        subfield.activeMaterials!.join("\n"),
-        MdiIcons.sprout
-      ]);
-    }
     for (MapEntry entry in subfield.lastsMap.entries) {
       String label = entry.key.replaceAll("_", " ");
       infoList.add([label.toCapitalized(), entry.value, MdiIcons.information]);
@@ -296,7 +305,7 @@ class SubFieldInfoViewAction extends AbstractToolbarAction {
             .add([label.toCapitalized(), entry.value, MdiIcons.information]);
       }
     }
-    if (subfield.note != null)
+    if (subfield.note != null && subfield.note != "")
       infoList.add([
         AppLocalizations.of(context)!.note,
         subfield.note,

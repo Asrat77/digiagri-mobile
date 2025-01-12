@@ -105,6 +105,7 @@ class FemDefaultConfig {
   static bool subfieldPlants = false;
   static bool allCharts = true;
   static bool expandCollapsable = false;
+  static bool allInfo = true;
   static const chartDays = 7;
 }
 
@@ -191,18 +192,19 @@ class FemUI {
       return Text(
         title,
         textAlign: TextAlign.start,
-        overflow: TextOverflow.ellipsis,
+        overflow: TextOverflow.visible,
         style: TextStyle(
             color: FemColors.titleColor,
             fontWeight: FontWeight.normal,
-            fontSize: 24),
+            fontSize: 24,
+            height: 1.5),
         maxLines: nlines,
       );
     } else {
       return Text(
         title,
         textAlign: TextAlign.start,
-        overflow: TextOverflow.ellipsis,
+        overflow: TextOverflow.visible,
         style: TextStyle(
             color: FemColors.titleColor,
             fontWeight: FontWeight.normal,

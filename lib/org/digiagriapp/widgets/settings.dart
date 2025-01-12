@@ -470,6 +470,7 @@ class VisualizationSettingsState extends State<VisualizationSettings>
   bool? _allCharts = true;
   bool? _expandCollapsed = false;
   int? _chartDays = 7;
+  bool? _allInfo = true;
   String? _mapsBackgroundName = "OpenStreetMap";
   Widget? backgroundMapWidget;
   Widget? chartDaysWidget;
@@ -517,6 +518,8 @@ class VisualizationSettingsState extends State<VisualizationSettings>
         FemApi.APP_EXPAND_COLLAPSABLE, FemDefaultConfig.expandCollapsable);
     String? mapsBackgroundName = await GpPreferences().getString(
         FemMaps.KEY_BACKGROUND_MAP, FemApi.DEFAULT_BACKGROUND_MAP_NAME);
+    bool? allInfo = await GpPreferences()
+        .getBoolean(FemApi.APP_ALL_INFO, FemDefaultConfig.allInfo);
 
     // set it in case it was null
     if (expandCollapse != null) {
@@ -531,6 +534,7 @@ class VisualizationSettingsState extends State<VisualizationSettings>
       _allRows = allRows;
       _subfieldPlants = subfieldPlants;
       _allCharts = allCharts;
+      _allInfo = allInfo;
       _expandCollapsed = expandCollapse;
       _mapsBackgroundName = mapsBackgroundName;
       _chartDays = chartDays;
@@ -1031,6 +1035,34 @@ class VisualizationSettingsState extends State<VisualizationSettings>
                           .setBoolean(FemApi.APP_SUBFIELD_PLANTS, newValue!);
                       setState(() {
                         _subfieldPlants = newValue;
+                      });
+                    },
+                    controlAffinity: ListTileControlAffinity
+                        .leading, //  <-- leading Checkbox
+                  )
+                ],
+              ),
+            ),
+          ),
+          SizedBox(
+            width: double.infinity,
+            child: Card(
+              margin: SmashUI.defaultMargin(),
+              color: FemColors.mainBackground,
+              child: Column(
+                children: <Widget>[
+                  CheckboxListTile(
+                    title: SmashUI.normalText(
+                        AppLocalizations.of(context)!.showAllInformation,
+                        bold: true),
+                    subtitle: SmashUI.normalText(AppLocalizations.of(context)!
+                        .showAllInformationAlsoDuplicated),
+                    value: _allInfo,
+                    onChanged: (newValue) async {
+                      await GpPreferences()
+                          .setBoolean(FemApi.APP_ALL_INFO, newValue!);
+                      setState(() {
+                        _allInfo = newValue;
                       });
                     },
                     controlAffinity: ListTileControlAffinity

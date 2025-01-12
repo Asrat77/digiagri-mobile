@@ -218,5 +218,7 @@
   "accountCreationRequestSentCheckYourEmail": "Richiesta per la creazione dell'utente spedita, per favore controllare la sua email per maggiori informazioni.",
   "couldNotLoadSubfieldGeometry": "Non è possibile caricare la geometria dell'appezzamento.",
   "editSubfield": "Modifica appezzamento",
-  "showFarmInfo": "Mostra informazioni dell'azienda"
+  "showFarmInfo": "Mostra informazioni dell'azienda",
+  "showAllInformation": "Mostra tutte le informazioni relative agli elementi.",
+  "showAllInformationAlsoDuplicated": "Seleziona per mostrare tutte le informazioni relative agli elementi, anche quelle già duplicate (per esempio azienda o campo per una pianta)."
 }

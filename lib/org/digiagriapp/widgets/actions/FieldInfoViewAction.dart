@@ -308,6 +308,16 @@ class FieldInfoViewAction extends AbstractToolbarAction {
         MdiIcons.formatTitle
       ],
       ["ID", field.id, MdiIcons.formatTitle],
+    ];
+    if (field.activeMaterials != null && field.activeMaterials!.isNotEmpty) {
+      n_material = field.activeMaterials!.length;
+      infoList.add([
+        AppLocalizations.of(context)!.activeMaterials,
+        field.activeMaterials!.join("\n"),
+        MdiIcons.sprout
+      ]);
+    }
+    infoList += [
       if (field.soilName != null)
         [AppLocalizations.of(context)!.soil, field.soilName, MdiIcons.terrain],
       if (field.managementName != null)
@@ -324,16 +334,11 @@ class FieldInfoViewAction extends AbstractToolbarAction {
       ],
     ];
     for (MapEntry entry in field.lastsMap.entries) {
-      String label = entry.key.replaceAll("_", " ");
-      infoList.add([label.toCapitalized(), entry.value, MdiIcons.information]);
-    }
-    if (field.activeMaterials != null && field.activeMaterials!.isNotEmpty) {
-      n_material = field.activeMaterials!.length;
-      infoList.add([
-        AppLocalizations.of(context)!.activeMaterials,
-        field.activeMaterials!.join("\n"),
-        MdiIcons.sprout
-      ]);
+      if (!entry.key.contains("_id")) {
+        String label = entry.key.replaceAll("_", " ");
+        infoList
+            .add([label.toCapitalized(), entry.value, MdiIcons.information]);
+      }
     }
     for (MapEntry entry in field.statsMap.entries) {
       if (entry.value != null && entry.value > 0) {
@@ -342,7 +347,7 @@ class FieldInfoViewAction extends AbstractToolbarAction {
             .add([label.toCapitalized(), entry.value, MdiIcons.information]);
       }
     }
-    if (field.note != null)
+    if (field.note != null && field.note != "")
       infoList.add([
         AppLocalizations.of(context)!.note,
         field.note,
@@ -448,12 +453,14 @@ class FieldInfoViewAction extends AbstractToolbarAction {
                 title: FemUI.getListTileTitle(e[0] as String),
                 subtitle:
                     FemUI.getListTileText(e[1].toString(), nlines: n_material),
+                visualDensity: VisualDensity(horizontal: 0, vertical: 2),
               )
             : ListTile(
                 leading: Icon(e[2] as IconData,
                     size: 50, color: FemColors.mainDecorations),
                 title: FemUI.getListTileTitle(e[0] as String),
                 subtitle: FemUI.getListTileText(e[1].toString()),
+                visualDensity: VisualDensity(horizontal: 0, vertical: 2),
               ))
         .toList();
     // if (material != null) {
