@@ -463,6 +463,8 @@ class InsectPhotoUploaderViewState extends State<InsectPhotoUploaderView> {
         .getString(FemApi.FEMAPI_KEY_REMOTESENSOR_SELECTED, null);
     var sensor = RemoteBandData().populateFromMap(jsonDecode(defaultSensor!));
 
+    FemGpsState gpsState = Provider.of<FemGpsState>(context, listen: false);
+
     var dataMap = {
       'field': selectionState.field!.id,
       'band': band.id,
@@ -470,6 +472,11 @@ class InsectPhotoUploaderViewState extends State<InsectPhotoUploaderView> {
       'time': ts,
       'image': base64Encode(imageBytes),
     };
+    var lastPosition = gpsState.lastPosition;
+    if (lastPosition != null && gpsState.hasFix()) {
+      dataMap['geom'] =
+          'POINT(${lastPosition.longitude} ${lastPosition.latitude})';
+    }
 
     try {
       Map<String, dynamic>? errorMap = {};
