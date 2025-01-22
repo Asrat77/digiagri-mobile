@@ -13,6 +13,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
+import 'package:intl/intl.dart';
 
 class PlantLabelBatchAction extends StatefulWidget {
   const PlantLabelBatchAction({Key? key}) : super(key: key);
@@ -37,7 +38,6 @@ class PlantLabelBatchActionState extends State<PlantLabelBatchAction> {
         Provider.of<FemProjectState>(context, listen: false);
     FemSelectionState selectionState =
         Provider.of<FemSelectionState>(context, listen: false);
-
     var femApi = projectState.getFemApi();
 
     fields = femApi!
@@ -73,6 +73,7 @@ class PlantLabelBatchActionState extends State<PlantLabelBatchAction> {
           AppLocalizations.of(context)!.unableToConnectToTheServer);
     }
 
+    var formatter = DateFormat('yyyy-MM-dd');
     Field field = fields.firstWhere((f) => f.id == infield.id);
     var geom = field.geom!;
     List<double> wsen = geom.bbox;
@@ -230,9 +231,12 @@ class PlantLabelBatchActionState extends State<PlantLabelBatchAction> {
                             canEdit: true,
                             hideBackButton: true,
                             initialData: Map<String, dynamic>.from({
+                              "start_date": formatter.format(DateTime.now()),
                               "plant": selectedPlant,
                             }),
-                            excludeFields: true,
+                            excludeKeys: [
+                              "plant",
+                            ],
                           );
                         })
                     : Center(

@@ -244,6 +244,7 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction> {
                                                     }
 
                                                     return DropdownButton<int>(
+                                                        itemHeight: 100.0,
                                                         isExpanded: true,
                                                         value: plantMaterialMap[
                                                             plantId],
@@ -261,12 +262,15 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction> {
                                                                 (material) {
                                                               return DropdownMenuItem<
                                                                       int>(
-                                                                  value:
-                                                                      material
-                                                                          .id,
-                                                                  child: Text(
-                                                                      material
-                                                                          .getLabel()));
+                                                                  value: material
+                                                                      .id,
+                                                                  child: Padding(
+                                                                      padding: EdgeInsets.symmetric(
+                                                                          vertical:
+                                                                              5.0),
+                                                                      child: Text(
+                                                                          material
+                                                                              .getLabel())));
                                                             }).toList(),
                                                         onChanged: (value) {
                                                           setState(() {
