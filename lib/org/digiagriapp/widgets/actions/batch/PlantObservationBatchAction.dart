@@ -314,7 +314,14 @@ class PlantObservationBatchActionState
                                           .id
                                       : null
                                 }),
-                                excludeFields: true,
+                                excludeKeys: [
+                                  "time",
+                                  "plant",
+                                  "row",
+                                  "field",
+                                  "subfield",
+                                  "observer"
+                                ],
                               ),
                             )));
                       },

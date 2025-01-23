@@ -266,7 +266,15 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
                                       .id
                                   : null
                             }),
-                            excludeFields: true,
+                            excludeKeys: [
+                              "time",
+                              "plant",
+                              "row",
+                              "field",
+                              "subfield",
+                              "integrity",
+                              "observer"
+                            ],
                           );
                         })
                     : Center(
