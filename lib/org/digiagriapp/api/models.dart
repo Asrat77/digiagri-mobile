@@ -415,6 +415,7 @@ class FieldPlant extends SerializableObj<FieldPlant> {
   String? icon;
   String? thesisName;
   String? experimentName;
+  bool? uneven_aged;
 
   String getLabel() {
     if (name != null && name != "") {
@@ -442,6 +443,7 @@ class FieldPlant extends SerializableObj<FieldPlant> {
       icon = map["icon"] ?? null;
       thesisName = map["thesis_name"] ?? null;
       experimentName = map["experiment_name"] ?? null;
+      uneven_aged = map["uneven_aged"] ?? false;
       var geomMap = map["geom"];
       if (geomMap != null) {
         geom = GeoJSONPoint.fromMap(geomMap);
@@ -489,7 +491,8 @@ class FieldPlant extends SerializableObj<FieldPlant> {
       "active_materials": activeMaterials,
       "thesis_name": thesisName,
       "experiment_name": experimentName,
-      "icon": icon
+      "icon": icon,
+      "uneven_aged": uneven_aged
     };
   }
 }

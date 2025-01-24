@@ -91,6 +91,12 @@ class PlantInfoViewAction extends AbstractToolbarAction {
     // get all plants for the field
     var myplant = plants[0];
     var plantgeom = myplant.geom;
+    var color;
+    if (myplant.uneven_aged != null && myplant.uneven_aged!) {
+      color = FemColors.mainDanger;
+    } else {
+      color = FemColors.mainDecorations;
+    }
     final LatLng location =
         LatLng(plantgeom!.coordinates[1], plantgeom.coordinates[0]);
     final marker = Marker(
@@ -121,12 +127,10 @@ class PlantInfoViewAction extends AbstractToolbarAction {
                           child: myplant.icon != null
                               ? SvgPicture.asset(
                                   'assets/plant_icons/${myplant.icon}',
-                                  colorFilter: ColorFilter.mode(
-                                      FemColors.mainDecorations,
-                                      BlendMode.srcIn),
+                                  colorFilter:
+                                      ColorFilter.mode(color, BlendMode.srcIn),
                                 )
-                              : Icon(MdiIcons.leaf,
-                                  color: FemColors.mainDecorations)),
+                              : Icon(MdiIcons.leaf, color: color)),
                       Container(
                         width: 5,
                       ),

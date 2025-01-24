@@ -80,6 +80,12 @@ class PlantLabelBatchActionState extends State<PlantLabelBatchAction> {
     var backgroundMap = await FemMaps.getMapFromPreferences();
 
     final markers = plants.map((plant) {
+      var color;
+      if (plant.uneven_aged != null && plant.uneven_aged!) {
+        color = FemColors.mainDanger;
+      } else {
+        color = FemColors.mainDecorations;
+      }
       return Marker(
           key: ValueKey(plant.id),
           width: 100.0,
@@ -104,9 +110,7 @@ class PlantLabelBatchActionState extends State<PlantLabelBatchAction> {
                   children: [
                     Container(
                       decoration: new BoxDecoration(
-                        color: selectedPlant == plant.id
-                            ? FemColors.mainDecorations
-                            : Colors.white,
+                        color: selectedPlant == plant.id ? color : Colors.white,
                         shape: BoxShape.circle,
                       ),
                       width: 38,
@@ -117,14 +121,14 @@ class PlantLabelBatchActionState extends State<PlantLabelBatchAction> {
                               colorFilter: ColorFilter.mode(
                                   selectedPlant == plant.id
                                       ? FemColors.mainBackground
-                                      : FemColors.mainDecorations,
+                                      : color,
                                   BlendMode.srcIn),
                             )
                           : Icon(
                               MdiIcons.leaf,
                               color: selectedPlant == plant.id
                                   ? FemColors.mainBackground
-                                  : FemColors.mainDecorations,
+                                  : color,
                             ),
                     ),
                     Container(
@@ -135,10 +139,9 @@ class PlantLabelBatchActionState extends State<PlantLabelBatchAction> {
                       style: TextStyle(
                         color: selectedPlant == plant.id
                             ? FemColors.mainBackground
-                            : FemColors.mainDecorations,
-                        backgroundColor: selectedPlant == plant.id
-                            ? FemColors.mainDecorations
-                            : Colors.white,
+                            : color,
+                        backgroundColor:
+                            selectedPlant == plant.id ? color : Colors.white,
                       ),
                     )
                   ],
