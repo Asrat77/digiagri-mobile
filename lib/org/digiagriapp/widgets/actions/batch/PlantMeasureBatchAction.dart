@@ -244,7 +244,9 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
                                     AppLocalizations.of(context)!.loadingData);
                           }
                           var title = Text(
-                              "Create new measure\nfor plant id: $selectedPlant");
+                            "Create new measure\nfor plant id: $selectedPlant",
+                            softWrap: true,
+                          );
                           return GenericFormView(
                             key: Key(selectedPlant.toString()),
                             FemFormNames.MEASURE,

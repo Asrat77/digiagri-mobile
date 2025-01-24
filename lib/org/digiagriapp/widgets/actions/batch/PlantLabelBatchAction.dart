@@ -226,11 +226,15 @@ class PlantLabelBatchActionState extends State<PlantLabelBatchAction> {
                                 label:
                                     AppLocalizations.of(context)!.loadingData);
                           }
-
+                          var title = Text(
+                            "Create new thesis label\nfor plant id: $selectedPlant",
+                            softWrap: true,
+                          );
                           return GenericFormView(
                             key: Key(selectedPlant.toString()),
                             FemFormNames.THESISPLANT,
                             -1,
+                            title: title.data!,
                             canEdit: true,
                             hideBackButton: true,
                             initialData: Map<String, dynamic>.from({
