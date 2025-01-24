@@ -418,6 +418,8 @@ class DataFunctions {
 
     checkNull(dataMap, "soil");
     checkNull(dataMap, "management");
+    checkNull(dataMap, "start_date");
+    checkNull(dataMap, "end_date");
 
     Map<String, dynamic> errorMap = {};
     if (fieldId == -1) {
@@ -480,6 +482,8 @@ class DataFunctions {
     }
 
     checkNull(dataMap, "management");
+    checkNull(dataMap, "start_date");
+    checkNull(dataMap, "end_date");
 
     Map<String, dynamic> errorMap = {};
     if (subFieldId == -1) {
