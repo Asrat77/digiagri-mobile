@@ -73,6 +73,12 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction> {
     var backgroundMap = await FemMaps.getMapFromPreferences();
 
     final markers = plants.map((plant) {
+      var color;
+      if (plant.uneven_aged != null && plant.uneven_aged!) {
+        color = FemColors.mainDanger;
+      } else {
+        color = FemColors.mainDecorations;
+      }
       return Marker(
         key: ValueKey(plant.id),
         width: 100.0,
@@ -97,9 +103,8 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction> {
                 children: [
                   Container(
                     decoration: new BoxDecoration(
-                      color: deadPlants.contains(plant.id)
-                          ? FemColors.mainDecorations
-                          : Colors.white,
+                      color:
+                          deadPlants.contains(plant.id) ? color : Colors.white,
                       shape: BoxShape.circle,
                     ),
                     width: 38,
@@ -110,14 +115,14 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction> {
                             colorFilter: ColorFilter.mode(
                                 deadPlants.contains(plant.id)
                                     ? FemColors.mainBackground
-                                    : FemColors.mainDecorations,
+                                    : color,
                                 BlendMode.srcIn),
                           )
                         : Icon(
                             MdiIcons.leaf,
                             color: deadPlants.contains(plant.id)
                                 ? FemColors.mainBackground
-                                : FemColors.mainDecorations,
+                                : color,
                           ),
                   ),
                   Container(
@@ -244,6 +249,7 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction> {
                                                     }
 
                                                     return DropdownButton<int>(
+                                                        itemHeight: 100.0,
                                                         isExpanded: true,
                                                         value: plantMaterialMap[
                                                             plantId],
@@ -261,12 +267,15 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction> {
                                                                 (material) {
                                                               return DropdownMenuItem<
                                                                       int>(
-                                                                  value:
-                                                                      material
-                                                                          .id,
-                                                                  child: Text(
-                                                                      material
-                                                                          .getLabel()));
+                                                                  value: material
+                                                                      .id,
+                                                                  child: Padding(
+                                                                      padding: EdgeInsets.symmetric(
+                                                                          vertical:
+                                                                              5.0),
+                                                                      child: Text(
+                                                                          material
+                                                                              .getLabel())));
                                                             }).toList(),
                                                         onChanged: (value) {
                                                           setState(() {

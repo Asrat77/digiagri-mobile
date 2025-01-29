@@ -5,7 +5,6 @@
 Modify the following file settings the right version number
 
 * pubspeck.yaml
-* lib/org/digiagriapp/widgets/about.dart
 
 ## Fastlane changelogs
 

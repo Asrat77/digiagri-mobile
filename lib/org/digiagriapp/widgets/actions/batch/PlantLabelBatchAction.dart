@@ -13,6 +13,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
+import 'package:intl/intl.dart';
 
 class PlantLabelBatchAction extends StatefulWidget {
   const PlantLabelBatchAction({Key? key}) : super(key: key);
@@ -37,7 +38,6 @@ class PlantLabelBatchActionState extends State<PlantLabelBatchAction> {
         Provider.of<FemProjectState>(context, listen: false);
     FemSelectionState selectionState =
         Provider.of<FemSelectionState>(context, listen: false);
-
     var femApi = projectState.getFemApi();
 
     fields = femApi!
@@ -73,12 +73,19 @@ class PlantLabelBatchActionState extends State<PlantLabelBatchAction> {
           AppLocalizations.of(context)!.unableToConnectToTheServer);
     }
 
+    var formatter = DateFormat('yyyy-MM-dd');
     Field field = fields.firstWhere((f) => f.id == infield.id);
     var geom = field.geom!;
     List<double> wsen = geom.bbox;
     var backgroundMap = await FemMaps.getMapFromPreferences();
 
     final markers = plants.map((plant) {
+      var color;
+      if (plant.uneven_aged != null && plant.uneven_aged!) {
+        color = FemColors.mainDanger;
+      } else {
+        color = FemColors.mainDecorations;
+      }
       return Marker(
           key: ValueKey(plant.id),
           width: 100.0,
@@ -103,9 +110,7 @@ class PlantLabelBatchActionState extends State<PlantLabelBatchAction> {
                   children: [
                     Container(
                       decoration: new BoxDecoration(
-                        color: selectedPlant == plant.id
-                            ? FemColors.mainDecorations
-                            : Colors.white,
+                        color: selectedPlant == plant.id ? color : Colors.white,
                         shape: BoxShape.circle,
                       ),
                       width: 38,
@@ -116,14 +121,14 @@ class PlantLabelBatchActionState extends State<PlantLabelBatchAction> {
                               colorFilter: ColorFilter.mode(
                                   selectedPlant == plant.id
                                       ? FemColors.mainBackground
-                                      : FemColors.mainDecorations,
+                                      : color,
                                   BlendMode.srcIn),
                             )
                           : Icon(
                               MdiIcons.leaf,
                               color: selectedPlant == plant.id
                                   ? FemColors.mainBackground
-                                  : FemColors.mainDecorations,
+                                  : color,
                             ),
                     ),
                     Container(
@@ -134,10 +139,9 @@ class PlantLabelBatchActionState extends State<PlantLabelBatchAction> {
                       style: TextStyle(
                         color: selectedPlant == plant.id
                             ? FemColors.mainBackground
-                            : FemColors.mainDecorations,
-                        backgroundColor: selectedPlant == plant.id
-                            ? FemColors.mainDecorations
-                            : Colors.white,
+                            : color,
+                        backgroundColor:
+                            selectedPlant == plant.id ? color : Colors.white,
                       ),
                     )
                   ],
@@ -222,17 +226,24 @@ class PlantLabelBatchActionState extends State<PlantLabelBatchAction> {
                                 label:
                                     AppLocalizations.of(context)!.loadingData);
                           }
-
+                          var title = Text(
+                            "Create new thesis label\nfor plant id: $selectedPlant",
+                            softWrap: true,
+                          );
                           return GenericFormView(
                             key: Key(selectedPlant.toString()),
                             FemFormNames.THESISPLANT,
                             -1,
+                            title: title.data!,
                             canEdit: true,
                             hideBackButton: true,
                             initialData: Map<String, dynamic>.from({
+                              "start_date": formatter.format(DateTime.now()),
                               "plant": selectedPlant,
                             }),
-                            excludeFields: true,
+                            excludeKeys: [
+                              "plant",
+                            ],
                           );
                         })
                     : Center(

@@ -74,6 +74,12 @@ class PlantObservationBatchActionState
     var backgroundMap = await FemMaps.getMapFromPreferences();
 
     final markers = plants.map((plant) {
+      var color;
+      if (plant.uneven_aged != null && plant.uneven_aged!) {
+        color = FemColors.mainDanger;
+      } else {
+        color = FemColors.mainDecorations;
+      }
       return Marker(
         key: ValueKey(plant.id),
         width: 100.0,
@@ -106,7 +112,7 @@ class PlantObservationBatchActionState
                   Container(
                     decoration: new BoxDecoration(
                       color: selectedPlants.contains(plant.id)
-                          ? FemColors.mainDecorations
+                          ? color
                           : Colors.white,
                       shape: BoxShape.circle,
                     ),
@@ -118,14 +124,14 @@ class PlantObservationBatchActionState
                             colorFilter: ColorFilter.mode(
                                 selectedPlants.contains(plant.id)
                                     ? FemColors.mainBackground
-                                    : FemColors.mainDecorations,
+                                    : color,
                                 BlendMode.srcIn),
                           )
                         : Icon(
                             MdiIcons.leaf,
                             color: selectedPlants.contains(plant.id)
                                 ? FemColors.mainBackground
-                                : FemColors.mainDecorations,
+                                : color,
                           ),
                   ),
                   Container(
@@ -136,9 +142,9 @@ class PlantObservationBatchActionState
                     style: TextStyle(
                       color: selectedPlants.contains(plant.id)
                           ? FemColors.mainBackground
-                          : FemColors.mainDecorations,
+                          : color,
                       backgroundColor: selectedPlants.contains(plant.id)
-                          ? FemColors.mainDecorations
+                          ? color
                           : Colors.white,
                     ),
                   )
@@ -314,7 +320,14 @@ class PlantObservationBatchActionState
                                           .id
                                       : null
                                 }),
-                                excludeFields: true,
+                                excludeKeys: [
+                                  "time",
+                                  "plant",
+                                  "row",
+                                  "field",
+                                  "subfield",
+                                  "observer"
+                                ],
                               ),
                             )));
                       },

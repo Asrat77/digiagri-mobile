@@ -131,6 +131,12 @@ class RowInfoViewAction extends AbstractToolbarAction {
       List<Marker> points = [];
       for (FieldPlant plant in plants) {
         var plantgeom = plant.geom;
+        var color;
+        if (plant.uneven_aged != null && plant.uneven_aged!) {
+          color = FemColors.mainDanger;
+        } else {
+          color = FemColors.mainDecorations;
+        }
         final LatLng location =
             LatLng(plantgeom!.coordinates[1], plantgeom.coordinates[0]);
         final marker = Marker(
@@ -162,11 +168,9 @@ class RowInfoViewAction extends AbstractToolbarAction {
                                 ? SvgPicture.asset(
                                     'assets/plant_icons/${plant.icon}',
                                     colorFilter: ColorFilter.mode(
-                                        FemColors.mainDecorations,
-                                        BlendMode.srcIn),
+                                        color, BlendMode.srcIn),
                                   )
-                                : Icon(MdiIcons.leaf,
-                                    color: FemColors.mainDecorations)),
+                                : Icon(MdiIcons.leaf, color: color)),
                         Container(
                           width: 5,
                         ),
