@@ -38,11 +38,41 @@ abstract class AbstractToolbarAction {
 
   /// Add a new object using the generic view for this type.
   Future<void> addNewAction(BuildContext context) async {
+    FemSelectionState selectionState =
+        Provider.of<FemSelectionState>(context, listen: false);
+
+    List<String> excludeKeys = [];
+    var initialData = <String, dynamic>{};
+
+    if (selectionState.row == null) {
+      excludeKeys.add("plant");
+    } else {
+      initialData["row"] = selectionState.row!.id;
+    }
+    if (selectionState.subfield == null) {
+      excludeKeys.add("row");
+    } else {
+      initialData["subfield"] = selectionState.subfield!.id;
+    }
+    if (selectionState.field == null) {
+      excludeKeys.add("subfield");
+    } else {
+      initialData["field"] = selectionState.field!.id;
+    }
+    if (selectionState.plant != null) {
+      initialData["plant"] = selectionState.plant!.id;
+    }
+
     await Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (context) =>
-              GenericFormView(getFemTabName(), -1, canEdit: true),
+          builder: (context) => GenericFormView(
+            getFemTabName(),
+            -1,
+            canEdit: true,
+            excludeKeys: excludeKeys,
+            initialData: initialData,
+          ),
         ));
     GenericReloader provider =
         Provider.of<GenericReloader>(context, listen: false);

@@ -96,6 +96,10 @@ dependencies:
 
   package_info_plus: ^8.1.3
 
+  # BSD 3
+  sembast: ^3.8.2
+
+
 # Uncomment this for publishing on F-Droid
 #fdependency_overrides:
 #f  geolocator_android:

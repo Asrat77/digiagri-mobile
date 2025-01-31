@@ -19,6 +19,9 @@ import 'package:material_design_icons_flutter/material_design_icons_flutter.dart
 import 'package:provider/provider.dart';
 import 'package:smashlibs/generated/l10n.dart';
 import 'package:smashlibs/smashlibs.dart';
+import 'package:sembast/sembast_io.dart';
+import 'package:path/path.dart' hide context;
+import 'package:path_provider/path_provider.dart';
 
 class LocaleNotifier extends ChangeNotifier {
   Locale _locale = Locale("en");
@@ -71,6 +74,45 @@ MultiProvider getMainWidget() {
     ],
     child: const FemFieldsApp(),
   );
+}
+
+class MyCache implements ISmashCache {
+  late Database db;
+  var storesMap = <String, StoreRef>{};
+
+  @override
+  Future<void> init() async {
+    final dir = await getApplicationDocumentsDirectory();
+    final dbPath = join(dir.path, 'digiagriapp_cache.db');
+    db = await databaseFactoryIo.openDatabase(dbPath);
+  }
+
+  StoreRef _getStore(String name) {
+    if (!storesMap.containsKey(name)) {
+      storesMap[name] = StoreRef<String, dynamic>.main();
+    }
+    return storesMap[name]!;
+  }
+
+  @override
+  Future<void> clear({String? cacheName}) async {
+    var store = _getStore(cacheName ?? "default");
+    await store.drop(db);
+    storesMap.remove(cacheName ?? "default");
+  }
+
+  @override
+  Future<dynamic> get(String key, {String? cacheName}) async {
+    var store = _getStore(cacheName ?? "default");
+    var object = await store.record(key).get(db);
+    return object;
+  }
+
+  @override
+  Future<void> put(String key, dynamic value, {String? cacheName}) async {
+    var store = _getStore(cacheName ?? "default");
+    await store.record(key).put(db, value);
+  }
 }
 
 /// Main Application entry point.
@@ -276,6 +318,10 @@ class WelcomeWidgetState extends State<WelcomeWidget>
   Future<String?> _handlePreferences(BuildContext context) async {
     try {
       await GpPreferences().initialize();
+
+      // also init the cache
+      SmashCache().init(MyCache());
+
       return null;
     } on Exception {
       var msg = AppLocalizations.of(context)!.errorWhileReadingPreferences;
