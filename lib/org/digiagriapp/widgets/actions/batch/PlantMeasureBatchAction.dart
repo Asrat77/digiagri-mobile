@@ -79,7 +79,7 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
 
     FemSelectionState selectionState =
         Provider.of<FemSelectionState>(context, listen: false);
-    var formatter = DateFormat('yyyy-MM-dd H:m');
+    var formatter = DateFormat('yyyy-MM-dd HH:mm');
     Field field = fields.firstWhere((f) => f.id == infield.id);
     var geom = field.geom!;
     List<double> wsen = geom.bbox;

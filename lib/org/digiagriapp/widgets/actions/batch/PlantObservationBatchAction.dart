@@ -268,7 +268,7 @@ class PlantObservationBatchActionState
         Provider.of<FemProjectState>(context, listen: false);
     FemSelectionState selectionState =
         Provider.of<FemSelectionState>(context, listen: false);
-    var formatter = DateFormat('yyyy-MM-dd H:m');
+    var formatter = DateFormat('yyyy-MM-dd HH:mm');
 
     var femApi = projectState.getFemApi();
     if (femApi == null) {

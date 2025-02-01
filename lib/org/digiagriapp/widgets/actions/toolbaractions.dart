@@ -4,6 +4,7 @@ import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:intl/intl.dart';
 
 abstract class AbstractToolbarAction {
   /// Get the name of the action
@@ -62,6 +63,11 @@ abstract class AbstractToolbarAction {
     if (selectionState.plant != null) {
       initialData["plant"] = selectionState.plant!.id;
     }
+    var timeformatter = DateFormat('yyyy-MM-dd HH:mm');
+    var dateformatter = DateFormat('yyyy-MM-dd');
+    initialData["time"] = timeformatter.format(DateTime.now());
+    initialData["start_date"] = dateformatter.format(DateTime.now());
+    initialData["date"] = dateformatter.format(DateTime.now());
 
     await Navigator.push(
         context,
