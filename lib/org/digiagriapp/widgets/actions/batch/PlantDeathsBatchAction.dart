@@ -344,6 +344,7 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction> {
               Visibility(
                   visible: deadPlants.isNotEmpty,
                   child: IconButton(
+                      tooltip: AppLocalizations.of(context)!.reportPlantDeaths,
                       onPressed: () {
                         femApi!
                             .deletePlants(selectionState.farm.id!, deadPlants,

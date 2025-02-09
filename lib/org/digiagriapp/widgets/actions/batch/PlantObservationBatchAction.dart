@@ -293,6 +293,8 @@ class PlantObservationBatchActionState
               Visibility(
                   visible: selectedPlants.isNotEmpty,
                   child: IconButton(
+                      tooltip:
+                          AppLocalizations.of(context)!.addObservationToPlants,
                       onPressed: () async {
                         Future.wait([
                           DataFunctions.getSubfieldsFunction(context),
