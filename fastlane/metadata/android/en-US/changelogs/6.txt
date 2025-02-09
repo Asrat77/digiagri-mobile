@@ -1,0 +1,6 @@
+* added basemaps
+* added GPS position to image upload
+* small improvements in plant action
+* added style according to uneven aged plants
+* some improvements in forms
+* fixed cache issue
