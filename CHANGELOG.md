@@ -1,6 +1,29 @@
 # DigiAgriApp multiplatform app changelog
 
 <!-- insertion marker -->
+## [v0.3.2](https://gitlab.com/digiagriapp/digiagriapp-mobile/tags/v0.3.2) - 2025-02-09
+
+<small>[Compare with v0.3.1](https://gitlab.com/digiagriapp/digiagriapp-mobile/compare/v0.3.1...v0.3.2)</small>
+
+### Added
+
+- added tooltip to plant actions ([195feb6](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/195feb60a6ad99ca38e8d3c150f781e2d660787f) by Luca Delucchi).
+- added field to experiment model ([8005698](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/8005698d2223c3097abb4736476bada38c5cde52) by Luca Delucchi).
+- added datetime to initial data for genericforview ([a5ca6d6](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/a5ca6d69da03a0b6908c8eceffe9ae097fb24226) by Luca Delucchi).
+- add new cache to remove isar + add excludekeys and initdata for genericforms based on field selection ([dcb8049](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/dcb804905624c115e62f81e437d094c522d80e53) by Andrea Antonello).
+- added new fields to check_null function ([b7c9168](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/b7c9168cfc4ecbbd7b4248e13c40165c9a6b71d8) by Luca Delucchi).
+- added style according to uneven aged plants ([db00133](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/db001330de2c1b0c4a5ef1f3ee5a6a5e74c5575a) by Luca Delucchi).
+- add gps position to image upload ([da5038e](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/da5038ebd4ebd4fe6197e9d1d9bfad3d01103e2c) by Andrea Antonello).
+- added changelog file and fixed release instruction ([14636a5](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/14636a57f960dce51a76db48d7d1f27f7320e53f) by Luca Delucchi).
+
+### Fixed
+
+- fixing cache and future issue ([35b4680](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/35b4680cde5c69ca23f0b94445af381d49f09a03) by Andrea Antonello).
+- fixed fields to hide ([6da4c54](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/6da4c54ff42a8fc30f758fec5800f224283907c0) by Luca Delucchi).
+- fixed some markdown problems ([8683fd5](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/8683fd5f89724f62721455d6abf858baf14baf2b) by Luca Delucchi).
+- fixed README file markdown style ([ce616a4](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/ce616a4182901749f08952944b7fa5b76230bbe4) by Luca Delucchi).
+- fixes and adding more basemaps ([6083d49](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/6083d49be06e104d8a068b8788fd64d00418b845) by Andrea Antonello).
+
 
 ## [v0.3.1](https://gitlab.com/digiagriapp/digiagriapp-mobile/tags/v0.3.1) - 2024-12-31
 
