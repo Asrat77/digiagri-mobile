@@ -4,6 +4,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
+import 'package:DigiAgriApp/org/digiagriapp/api/functions.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/FemForms.dart';
 import 'package:smashlibs/smashlibs.dart';
@@ -291,6 +292,7 @@ class FemApi extends ApiUtils {
     if (!url.endsWith("/")) {
       url = url + "/";
     }
+    convertFarm(dataMap);
     await doPost(url, dataMap, error: error);
   }
 
@@ -336,6 +338,7 @@ class FemApi extends ApiUtils {
     if (!url.endsWith("/")) {
       url = url + "/";
     }
+    convertSubfield(dataMap);
     await doPost(url, dataMap, error: error);
   }
 
@@ -412,6 +415,7 @@ class FemApi extends ApiUtils {
     if (!url.endsWith("/")) {
       url = url + "/";
     }
+    convertRow(dataMap);
     await doPost(url, dataMap, error: error);
   }
 
@@ -747,6 +751,7 @@ class FemApi extends ApiUtils {
     if (!url.endsWith("/")) {
       url = url + "/";
     }
+    convertPlant(dataMap);
     await doPost(url, dataMap, error: error);
   }
 
@@ -894,6 +899,7 @@ class FemApi extends ApiUtils {
     if (!url.endsWith("/")) {
       url = url + "/";
     }
+    convertMaterial(dataMap);
     await doPost(url, dataMap, error: error);
   }
 
@@ -1022,6 +1028,7 @@ class FemApi extends ApiUtils {
     if (!url.endsWith("/")) {
       url = url + "/";
     }
+    convertOperation(dataMap);
     await doPost(url, dataMap, error: error);
   }
 
@@ -1151,6 +1158,7 @@ class FemApi extends ApiUtils {
     if (!url.endsWith("/")) {
       url = url + "/";
     }
+    convertTreatment(dataMap);
     await doPost(url, dataMap, error: error);
   }
 
@@ -1250,6 +1258,7 @@ class FemApi extends ApiUtils {
     if (!url.endsWith("/")) {
       url = url + "/";
     }
+    convertIrrigation(dataMap);
     await doPut(url, dataMap, error: error);
   }
 
@@ -1366,6 +1375,7 @@ class FemApi extends ApiUtils {
     if (!url.endsWith("/")) {
       url = url + "/";
     }
+    convertObservation(dataMap);
     await doPost(url, dataMap, error: error);
   }
 
@@ -1494,6 +1504,7 @@ class FemApi extends ApiUtils {
     if (!url.endsWith("/")) {
       url = url + "/";
     }
+    convertMeasure(dataMap);
     await doPost(url, dataMap, error: error);
   }
 
@@ -1592,6 +1603,7 @@ class FemApi extends ApiUtils {
     if (!url.endsWith("/")) {
       url = url + "/";
     }
+    convertMachinery(dataMap);
     await doPost(url, dataMap, error: error);
   }
 
@@ -1715,6 +1727,7 @@ class FemApi extends ApiUtils {
     if (!url.endsWith("/")) {
       url = url + "/";
     }
+    convertExperiment(dataMap);
     await doPost(url, dataMap, error: error);
   }
 
@@ -1838,6 +1851,7 @@ class FemApi extends ApiUtils {
     if (!url.endsWith("/")) {
       url = url + "/";
     }
+    convertThesisPlant(dataMap);
     await doPost(url, dataMap, error: error);
   }
 

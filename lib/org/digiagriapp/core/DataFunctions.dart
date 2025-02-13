@@ -1,4 +1,5 @@
 import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
+import 'package:DigiAgriApp/org/digiagriapp/api/functions.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/FemForms.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:flutter/material.dart';
@@ -74,46 +75,6 @@ class DataFunctions {
     }
   }
 
-  static void checkNull(Map<String, dynamic> dataMap, dynamic field) {
-    List<String> fieldList;
-    if (field is List) {
-      fieldList = field.map((e) => e.toString()).toList();
-    } else {
-      fieldList = [field.toString()];
-    }
-    for (var field in fieldList) {
-      var data = dataMap[field];
-      if (data != null) {
-        if (data is int && data == -1) {
-          dataMap[field] = null;
-        }
-        if (data is String && data == "") {
-          dataMap[field] = null;
-        }
-      }
-    }
-  }
-
-  static void convertToIntList(Map<String, dynamic> dataMap, String field) {
-    var data = dataMap[field];
-    if (data != null) {
-      if (data is String) {
-        List<int> intList;
-        if (data.isEmpty) {
-          intList = [];
-        } else {
-          intList = data.split(";").map((e) => int.parse(e)).toList();
-          intList.removeWhere((e) => e == -1);
-        }
-        dataMap[field] = intList;
-      } else if (data is int && data == -1) {
-        dataMap[field] = [];
-      }
-    } else {
-      dataMap[field] = [];
-    }
-  }
-
 // TODO implement upload functions
   static Future<String?> uploadPlantFunction(
       BuildContext context, int plantId, Map<String, dynamic> dataMap) async {
@@ -127,11 +88,7 @@ class DataFunctions {
       return AppLocalizations.of(context)!.unableToConnectToTheServer;
     }
 
-    checkNull(dataMap, "row");
-    checkNull(dataMap, "subfield");
-    checkNull(dataMap, "position");
-    checkNull(dataMap, "block");
-    checkNull(dataMap, "tag");
+    convertPlant(dataMap);
 
     Map<String, dynamic> errorMap = {};
     if (plantId == -1) {
@@ -165,7 +122,7 @@ class DataFunctions {
     if (femApi == null) {
       return AppLocalizations.of(context)!.unableToConnectToTheServer;
     }
-    checkNull(dataMap, "subfield");
+    convertRow(dataMap);
 
     Map<String, dynamic> errorMap = {};
     if (rowId == -1) {
@@ -199,7 +156,7 @@ class DataFunctions {
       return AppLocalizations.of(context)!.unableToConnectToTheServer;
     }
 
-    checkNull(dataMap, ["capacity", "uid", "year"]);
+    convertMachinery(dataMap);
 
     Map<String, dynamic> errorMap = {};
     if (machineryId == -1) {
@@ -232,12 +189,7 @@ class DataFunctions {
       return AppLocalizations.of(context)!.unableToConnectToTheServer;
     }
 
-    checkNull(dataMap, ["date", "machinery", "typee"]);
-
-    convertToIntList(dataMap, "field");
-    convertToIntList(dataMap, "subfield");
-    convertToIntList(dataMap, "row");
-    convertToIntList(dataMap, "plant");
+    convertOperation(dataMap);
 
     Map<String, dynamic> errorMap = {};
     if (operationId == -1) {
@@ -272,22 +224,7 @@ class DataFunctions {
       return AppLocalizations.of(context)!.unableToConnectToTheServer;
     }
 
-    checkNull(dataMap, [
-      "mixture",
-      "adversity",
-      "machinery",
-      "typee",
-      "note",
-      "field",
-      "subfield",
-      "row",
-      "plant"
-    ]);
-    convertToIntList(dataMap, "field");
-    convertToIntList(dataMap, "subfield");
-    convertToIntList(dataMap, "row");
-    convertToIntList(dataMap, "plant");
-    convertToIntList(dataMap, "products");
+    convertTreatment(dataMap);
 
     Map<String, dynamic> errorMap = {};
     if (treatmentId == -1) {
@@ -324,13 +261,7 @@ class DataFunctions {
 
     Map<String, dynamic> dataMapToSend = Map.from(dataMap);
 
-    checkNull(dataMapToSend, "unit");
-    checkNull(dataMapToSend, "value");
-
-    convertToIntList(dataMapToSend, "field");
-    convertToIntList(dataMapToSend, "subfield");
-    convertToIntList(dataMapToSend, "row");
-    convertToIntList(dataMapToSend, "openings");
+    convertIrrigation(dataMap);
 
     Map<String, dynamic> errorMap = {};
     if (treatmentId == -1) {
@@ -364,24 +295,7 @@ class DataFunctions {
     if (femApi == null) {
       return AppLocalizations.of(context)!.unableToConnectToTheServer;
     }
-
-    checkNull(dataMap, [
-      "spacing",
-      "system",
-      "form",
-      "status",
-      "clone",
-      "rootstock",
-      "end",
-      "rootstock_clone",
-      "nursery",
-      "creation_type",
-      "supplier"
-    ]);
-    convertToIntList(dataMap, "field");
-    convertToIntList(dataMap, "subfield");
-    convertToIntList(dataMap, "row");
-    convertToIntList(dataMap, "plant");
+    convertMaterial(dataMap);
 
     Map<String, dynamic> errorMap = {};
     if (materialId == -1) {
@@ -416,10 +330,7 @@ class DataFunctions {
       return AppLocalizations.of(context)!.unableToConnectToTheServer;
     }
 
-    checkNull(dataMap, "soil");
-    checkNull(dataMap, "management");
-    checkNull(dataMap, "start_date");
-    checkNull(dataMap, "end_date");
+    convertField(dataMap);
 
     Map<String, dynamic> errorMap = {};
     if (fieldId == -1) {
@@ -449,8 +360,7 @@ class DataFunctions {
       return AppLocalizations.of(context)!.unableToConnectToTheServer;
     }
 
-    checkNull(dataMap, "municipality");
-    checkNull(dataMap, "users");
+    convertFarm(dataMap);
 
     Map<String, dynamic> errorMap = {};
     if (farmId == -1) {
@@ -481,9 +391,7 @@ class DataFunctions {
       return AppLocalizations.of(context)!.unableToConnectToTheServer;
     }
 
-    checkNull(dataMap, "management");
-    checkNull(dataMap, "start_date");
-    checkNull(dataMap, "end_date");
+    convertSubfield(dataMap);
 
     Map<String, dynamic> errorMap = {};
     if (subFieldId == -1) {
@@ -518,11 +426,7 @@ class DataFunctions {
       return AppLocalizations.of(context)!.unableToConnectToTheServer;
     }
 
-    checkNull(dataMap, "year_type");
-    convertToIntList(dataMap, "typee");
-    convertToIntList(dataMap, "user");
-    convertToIntList(dataMap, "thesis");
-    convertToIntList(dataMap, "farm");
+    convertExperiment(dataMap);
 
     Map<String, dynamic> errorMap = {};
     if (experimentId == -1) {
@@ -555,12 +459,7 @@ class DataFunctions {
       return AppLocalizations.of(context)!.unableToConnectToTheServer;
     }
 
-    checkNull(dataMap, "block");
-    checkNull(dataMap, "start_date");
-    checkNull(dataMap, "end_date");
-    convertToIntList(dataMap, "plant");
-    convertToIntList(dataMap, "experiment");
-    convertToIntList(dataMap, "thesis");
+    convertThesisPlant(dataMap);
 
     Map<String, dynamic> errorMap = {};
     if (thesisPlantId == -1) {
@@ -594,15 +493,7 @@ class DataFunctions {
       return AppLocalizations.of(context)!.unableToConnectToTheServer;
     }
 
-    checkNull(dataMap, ["time", "note"]);
-
-    convertToIntList(dataMap, "observer");
-    convertToIntList(dataMap, "adversity");
-    convertToIntList(dataMap, "status");
-    convertToIntList(dataMap, "field");
-    convertToIntList(dataMap, "subfield");
-    convertToIntList(dataMap, "row");
-    convertToIntList(dataMap, "plant");
+    convertObservation(dataMap);
 
     Map<String, dynamic> errorMap = {};
     if (observationId == -1) {
@@ -637,14 +528,7 @@ class DataFunctions {
       return AppLocalizations.of(context)!.unableToConnectToTheServer;
     }
 
-    checkNull(dataMap, ["time", "note", "value", "integrity"]);
-
-    convertToIntList(dataMap, "observer");
-    convertToIntList(dataMap, "valuetype");
-    convertToIntList(dataMap, "field");
-    convertToIntList(dataMap, "subfield");
-    convertToIntList(dataMap, "row");
-    convertToIntList(dataMap, "plant");
+    convertMeasure(dataMap);
 
     Map<String, dynamic> errorMap = {};
     if (measureId == -1) {
