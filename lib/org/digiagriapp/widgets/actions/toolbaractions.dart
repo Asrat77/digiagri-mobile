@@ -5,6 +5,7 @@ import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
+import 'package:smashlibs/smashlibs.dart';
 
 abstract class AbstractToolbarAction {
   /// Get the name of the action
@@ -41,6 +42,12 @@ abstract class AbstractToolbarAction {
   Future<void> addNewAction(BuildContext context) async {
     FemSelectionState selectionState =
         Provider.of<FemSelectionState>(context, listen: false);
+    FemProjectState projectState =
+        Provider.of<FemProjectState>(context, listen: false);
+    var femApi = projectState.getFemApi();
+    var users = await femApi?.getUsers(selectionState.farm.id);
+    var this_user = await GpPreferences().getString('username');
+    var user = users!.firstWhere((user) => user.username == this_user).id;
 
     List<String> excludeKeys = [];
     var initialData = <String, dynamic>{};
@@ -68,6 +75,8 @@ abstract class AbstractToolbarAction {
     initialData["time"] = timeformatter.format(DateTime.now());
     initialData["start_date"] = dateformatter.format(DateTime.now());
     initialData["date"] = dateformatter.format(DateTime.now());
+    initialData["operator"] = user;
+    initialData["user"] = user;
 
     await Navigator.push(
         context,
