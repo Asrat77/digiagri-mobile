@@ -1,4 +1,5 @@
 import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
+import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/DataFunctions.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/FemForms.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/GenericFormView.dart';
@@ -175,6 +176,8 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
                 child: Icon(MdiIcons.minusThick, color: Colors.grey))),
       );
     }).toList();
+    bool? mapRotation = await GpPreferences()
+        .getBoolean(FemApi.MAP_ROTATION, FemDefaultConfig.mapRotation);
 
     // if (fmap == null) {
     // ! TODO check the refresh engine better
@@ -190,6 +193,7 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
         maxZoom: 25,
         initBounds: JTS.Envelope.fromCoordinates(
             JTS.Coordinate(wsen[0], wsen[1]), JTS.Coordinate(wsen[2], wsen[3])),
+        canRotate: mapRotation!,
       );
     }
     // }

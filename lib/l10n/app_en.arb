@@ -221,5 +221,6 @@
   "editSubfield": "Edit subfield.",
   "showFarmInfo": "Show Farm Info",
   "showAllInformation": "Show all the information related to elements.",
-  "showAllInformationAlsoDuplicated": "Checked show all the information related to elements, also the already duplicated ones (like farm or field for a plant)."
+  "showAllInformationAlsoDuplicated": "Checked show all the information related to elements, also the already duplicated ones (like farm or field for a plant).",
+  "allowMapRotation": "Allow map rotation (experimental)"
 }

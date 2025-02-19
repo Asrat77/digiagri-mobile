@@ -146,11 +146,14 @@ class PlantInfoViewAction extends AbstractToolbarAction {
     var env = LatLngBoundsExt.fromCoordinate(
             LatLngExt.fromLatLng(location).toCoordinate(), 0.001)
         .toEnvelope();
+    bool? mapRotation = await GpPreferences()
+        .getBoolean(FemApi.MAP_ROTATION, FemDefaultConfig.mapRotation);
 
     var fmap = SmashMapWidget();
     fmap.setInitParameters(
       maxZoom: 25,
       initBounds: env,
+      canRotate: mapRotation!,
     );
     fmap.addPostLayer(backgroundMap);
     fmap.addPostLayer(

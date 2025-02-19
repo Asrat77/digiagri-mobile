@@ -106,6 +106,7 @@ class FemDefaultConfig {
   static bool allCharts = true;
   static bool expandCollapsable = false;
   static bool allInfo = true;
+  static bool mapRotation = false;
   static const chartDays = 7;
 }
 

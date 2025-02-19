@@ -220,5 +220,6 @@
   "editSubfield": "Modifica appezzamento",
   "showFarmInfo": "Mostra informazioni dell'azienda",
   "showAllInformation": "Mostra tutte le informazioni relative agli elementi.",
-  "showAllInformationAlsoDuplicated": "Seleziona per mostrare tutte le informazioni relative agli elementi, anche quelle già duplicate (per esempio azienda o campo per una pianta)."
+  "showAllInformationAlsoDuplicated": "Seleziona per mostrare tutte le informazioni relative agli elementi, anche quelle già duplicate (per esempio azienda o campo per una pianta).",
+  "allowMapRotation": "Permetti rotazione della mappa (sperimentale)"
 }
