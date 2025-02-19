@@ -471,6 +471,7 @@ class VisualizationSettingsState extends State<VisualizationSettings>
   bool? _expandCollapsed = false;
   int? _chartDays = 7;
   bool? _allInfo = true;
+  bool? _mapRotation = false;
   String? _mapsBackgroundName = "OpenStreetMap";
   Widget? backgroundMapWidget;
   Widget? chartDaysWidget;
@@ -518,6 +519,8 @@ class VisualizationSettingsState extends State<VisualizationSettings>
         FemApi.APP_EXPAND_COLLAPSABLE, FemDefaultConfig.expandCollapsable);
     String? mapsBackgroundName = await GpPreferences().getString(
         FemMaps.KEY_BACKGROUND_MAP, FemApi.DEFAULT_BACKGROUND_MAP_NAME);
+    bool? mapRotation = await GpPreferences()
+        .getBoolean(FemApi.MAP_ROTATION, FemDefaultConfig.mapRotation);
     bool? allInfo = await GpPreferences()
         .getBoolean(FemApi.APP_ALL_INFO, FemDefaultConfig.allInfo);
 
@@ -537,6 +540,7 @@ class VisualizationSettingsState extends State<VisualizationSettings>
       _allInfo = allInfo;
       _expandCollapsed = expandCollapse;
       _mapsBackgroundName = mapsBackgroundName;
+      _mapRotation = mapRotation;
       _chartDays = chartDays;
       _controller.text = chartDays.toString();
       _selectedLanguage = selLocale;
@@ -1129,6 +1133,34 @@ class VisualizationSettingsState extends State<VisualizationSettings>
           ),
           chartDaysWidget!,
           backgroundMapWidget!,
+          SizedBox(
+            width: double.infinity,
+            child: Card(
+              margin: SmashUI.defaultMargin(),
+              color: FemColors.mainBackground,
+              child: Column(
+                children: <Widget>[
+                  CheckboxListTile(
+                    title: SmashUI.normalText(
+                        AppLocalizations.of(context)!.allowMapRotation,
+                        bold: true),
+                    subtitle: SmashUI.normalText(AppLocalizations.of(context)!
+                        .showAllInformationAlsoDuplicated),
+                    value: _mapRotation,
+                    onChanged: (newValue) async {
+                      await GpPreferences()
+                          .setBoolean(FemApi.MAP_ROTATION, newValue!);
+                      setState(() {
+                        _mapRotation = newValue;
+                      });
+                    },
+                    controlAffinity: ListTileControlAffinity
+                        .leading, //  <-- leading Checkbox
+                  )
+                ],
+              ),
+            ),
+          ),
           SizedBox(
               width: double.infinity,
               child: Card(

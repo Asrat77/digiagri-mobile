@@ -106,6 +106,8 @@ class RowInfoViewAction extends AbstractToolbarAction {
     rowsPolylines.add(line);
 
     var backgroundMap = await FemMaps.getMapFromPreferences();
+    bool? mapRotation = await GpPreferences()
+        .getBoolean(FemApi.MAP_ROTATION, FemDefaultConfig.mapRotation);
 
     bool? allPlants =
         await GpPreferences().getBoolean(FemApi.APP_SUBFIELD_PLANTS, false);
@@ -115,6 +117,7 @@ class RowInfoViewAction extends AbstractToolbarAction {
       maxZoom: 25,
       initBounds: JTS.Envelope.fromCoordinates(
           JTS.Coordinate(wsen[0], wsen[1]), JTS.Coordinate(wsen[2], wsen[3])),
+      canRotate: mapRotation!,
     );
     fmap.addPostLayer(backgroundMap);
     fmap.addPostLayer(PolylineLayer(

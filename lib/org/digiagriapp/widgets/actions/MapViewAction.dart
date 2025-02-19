@@ -1,4 +1,5 @@
 import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
+import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/toolbaractions.dart';
@@ -92,6 +93,8 @@ class MapViewAction extends AbstractToolbarAction {
     diff_lat = (env.getMaxY() - env.getMinY()) * multiplier;
     diff_long = (env.getMaxX() - env.getMinX()) * multiplier;
     var backgroundMap = await FemMaps.getMapFromPreferences();
+    bool? mapRotation = await GpPreferences()
+        .getBoolean(FemApi.MAP_ROTATION, FemDefaultConfig.mapRotation);
 
     var fmap = SmashMapWidget();
     fmap.setInitParameters(
@@ -99,6 +102,7 @@ class MapViewAction extends AbstractToolbarAction {
         JTS.Coordinate(env.getMinX() - diff_lat, env.getMinY() - diff_long),
         JTS.Coordinate(env.getMaxX() + diff_lat, env.getMaxY() + diff_long),
       ),
+      canRotate: mapRotation!,
     );
     fmap.addPostLayer(backgroundMap);
     fmap.addPostLayer(PolygonLayer(

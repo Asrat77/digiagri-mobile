@@ -122,12 +122,15 @@ class FieldInfoViewAction extends AbstractToolbarAction {
 
     // get images
     var backgroundMap = await FemMaps.getMapFromPreferences();
+    bool? mapRotation = await GpPreferences()
+        .getBoolean(FemApi.MAP_ROTATION, FemDefaultConfig.mapRotation);
 
     var fmap = SmashMapWidget();
     fmap.setInitParameters(
       maxZoom: 25,
       initBounds: JTS.Envelope.fromCoordinates(
           JTS.Coordinate(wsen[0], wsen[1]), JTS.Coordinate(wsen[2], wsen[3])),
+      canRotate: mapRotation!,
     );
     fmap.addPostLayer(backgroundMap);
     fmap.addPostLayer(PolygonLayer(

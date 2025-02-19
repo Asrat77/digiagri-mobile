@@ -1,4 +1,5 @@
 import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
+import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/DataFunctions.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/FemForms.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/GenericFormView.dart';
@@ -168,11 +169,15 @@ class PlantLabelBatchActionState extends State<PlantLabelBatchAction> {
       );
     }).toList();
 
+    bool? mapRotation = await GpPreferences()
+        .getBoolean(FemApi.MAP_ROTATION, FemDefaultConfig.mapRotation);
+
     fmap = SmashMapWidget(key: UniqueKey());
     if (bounds != null) {
       fmap!.setInitParameters(
         maxZoom: 25,
         initBounds: bounds,
+        canRotate: mapRotation!,
       );
     } else {
       fmap!.setInitParameters(

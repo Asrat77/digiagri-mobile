@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
+import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:dart_jts/dart_jts.dart' as JTS;
@@ -168,12 +169,15 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction> {
       selectionState.field?.id,
       subfieldId: selectionState.subfield?.id,
     );
+    bool? mapRotation = await GpPreferences()
+        .getBoolean(FemApi.MAP_ROTATION, FemDefaultConfig.mapRotation);
 
     fmap = SmashMapWidget(key: UniqueKey());
     if (bounds != null) {
       fmap!.setInitParameters(
         maxZoom: 25,
         initBounds: bounds,
+        canRotate: mapRotation!,
       );
     } else {
       fmap!.setInitParameters(
