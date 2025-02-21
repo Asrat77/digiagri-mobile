@@ -1,0 +1,6 @@
+* Aggiunte più mappa di base
+* agiunta la posizione del GPS alle immagini caricate
+* piccole migliore nelle azioni sulle piante
+* migliorato lo stile delle piante a seconda se sono disetanee o no
+* alcuni miglioramenti nei forms
+* risolto problema con la cache

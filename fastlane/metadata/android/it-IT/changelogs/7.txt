@@ -1,0 +1,4 @@
+* Aggiunta rotazione della mappa
+* Aggiunto l'utente come parametro già popolato ai form generici
+* Risolto problema con il cellulare come sensore
+* Risolto problema nell'aggiunta di nuovi dati

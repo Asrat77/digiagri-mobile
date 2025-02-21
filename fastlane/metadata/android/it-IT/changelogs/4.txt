@@ -1,0 +1,4 @@
+* Aggiunta funzionalità per registrare nuovi utenti in un server di DigiAgriApp
+* Aggiunta funzionalità per scattare un'immagine di una trappola cromotropica, mandarla al server e ottenere la risposta se sono stati trovati Scaphoideus titanus e Orientus ishidae
+* Migliorate le funzionalità e la velocità dei forms
+* Rimosso codice non utilizzato

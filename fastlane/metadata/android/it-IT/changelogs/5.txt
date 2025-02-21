@@ -1,0 +1,3 @@
+* Risolta definizione dei sensori remoti
+* Migliore gestione dei messaggi di errore
+* Aggiunte più mappa di base

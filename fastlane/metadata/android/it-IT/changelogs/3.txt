@@ -1,0 +1,6 @@
+* Aggiunto supporto per le traduzioni
+* Aggiunta possibilità di cliccare sui poligoni
+* Aggiunte funzioni per aggiungere osservazioni, misure e etichetta alle piante
+* Aggiunta funzione per marcare piante morte
+* Aggiunto possibilità di aggiungere nuovi WMS/TMS servizi come mappa di background
+* Altri piccole migliorie e risoluzioni di problemi

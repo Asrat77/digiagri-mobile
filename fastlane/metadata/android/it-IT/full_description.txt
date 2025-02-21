@@ -1,0 +1,6 @@
+<b>DigiAgriApp</b> è un software libero e open source rivolto agli agricoltori e a chiunque abbia un terreno coltivato. <b>DigiAgriApp</b> in grado di gestire le operazioni svolte nel campo e tutti i dati collegati al campo derivanti da diversi dispositivi (smartphone, stazioni meteo, remoti come droni o satelliti) in modo capillare, dal campo alla singola pianta.
+
+Maggiori informazioni su DigiAgriApp sul
+ <li><a href="https://digiagriapp.gitlab.io/digiagriapp-website/" target="_blank>nostro sito internet</a>
+ <li><a href="https://digiagriapp.gitlab.io/digiagriapp-documentation/" target="_blank">documentazione</a>
+ <li><a href="https://digiagriapp.gitlab.io/digiagriapp-presentations/" target="_blank">presentazioni</a>
