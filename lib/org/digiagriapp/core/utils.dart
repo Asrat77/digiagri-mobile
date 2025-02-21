@@ -23,6 +23,7 @@ import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:dart_hydrologis_utils/dart_hydrologis_utils.dart'
     hide TextStyle;
+import 'package:win32/win32.dart';
 
 const APP_NAME = "DigiAgriApp";
 
@@ -330,7 +331,14 @@ class FemUI {
               onTap: () async {
                 Navigator.of(context).pop();
 
-                await takeInsectPicture(context);
+                var defaultSensor = await GpPreferences()
+                    .getString(FemApi.FEMAPI_KEY_REMOTESENSOR_SELECTED, null);
+                var sensorDecode = jsonDecode(defaultSensor!);
+                if (defaultSensor != null && sensorDecode["id"] != -1) {
+                  await takeInsectPicture(context);
+                } else {
+                  showLoadSensor(context);
+                }
               },
             ),
             Container(
@@ -747,6 +755,48 @@ Future<void> showWarningDialogPage(BuildContext context, String prompt,
           ],
         );
       });
+}
+
+Future<void> showLoadSensor(
+  BuildContext context,
+) async {
+  FemProjectState projectState =
+      Provider.of<FemProjectState>(context, listen: false);
+  var doAddAsSensor = await SmashDialogs.showConfirmDialog(
+      context,
+      AppLocalizations.of(context)!.addDeviceSensor,
+      AppLocalizations.of(context)!.doYouWantLoadImages);
+  if (doAddAsSensor != null && doAddAsSensor) {
+    var deviceInfo = Device();
+    var uid = await deviceInfo.getDeviceId();
+    var model = await deviceInfo.getModel();
+    var name = await deviceInfo.getName();
+    var data = {"name": model, "description": name, "uid": uid, "url": null};
+    var femApi = projectState.getFemApi();
+    Map<String, dynamic> error = {};
+    var response = await femApi!.postSensorNoFarm(data, error: error);
+    if (error.isNotEmpty) {
+      error = {};
+      List<RemoteSensor> sensorsList =
+          await femApi.getSensorNoFarm(error: error);
+      if (error.isNotEmpty) {
+        await SmashDialogs.showErrorDialog(context, error["error"]);
+      } else {
+        RemoteSensor remoteSensor = sensorsList
+            .firstWhere((element) => element.uid != null && element.uid == uid);
+        await GpPreferences().setString(FemApi.FEMAPI_KEY_REMOTESENSOR_SELECTED,
+            remoteSensor.toJsonString());
+      }
+    } else {
+      RemoteSensor remoteSensor = RemoteSensor().populateFromMap(response);
+      await GpPreferences().setString(
+          FemApi.FEMAPI_KEY_REMOTESENSOR_SELECTED, remoteSensor.toJsonString());
+    }
+  } else {
+    var dummyRemoteSensor = RemoteSensor()..id = -1;
+    await GpPreferences().setString(FemApi.FEMAPI_KEY_REMOTESENSOR_SELECTED,
+        dummyRemoteSensor.toJsonString());
+  }
 }
 
 /// Extension to be able to properly format the urls.

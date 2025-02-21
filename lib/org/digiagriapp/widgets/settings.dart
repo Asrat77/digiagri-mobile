@@ -336,67 +336,7 @@ class ServerSettingsState extends State<ServerSettings> with AfterLayoutMixin {
                                                 .FEMAPI_KEY_REMOTESENSOR_SELECTED,
                                             null);
                                     if (defaultSensor == null) {
-                                      var doAddAsSensor =
-                                          await SmashDialogs.showConfirmDialog(
-                                              context,
-                                              AppLocalizations.of(context)!
-                                                  .addDeviceSensor,
-                                              AppLocalizations.of(context)!
-                                                  .doYouWantLoadImages);
-                                      if (doAddAsSensor != null &&
-                                          doAddAsSensor) {
-                                        var deviceInfo = Device();
-                                        var uid =
-                                            await deviceInfo.getDeviceId();
-                                        var model = await deviceInfo.getModel();
-                                        var name = await deviceInfo.getName();
-                                        var data = {
-                                          "name": model,
-                                          "description": name,
-                                          "uid": uid,
-                                          "url": null
-                                        };
-                                        var femApi = projectState.getFemApi();
-                                        Map<String, dynamic> error = {};
-                                        var response = await femApi!
-                                            .postSensorNoFarm(data,
-                                                error: error);
-                                        if (error.isNotEmpty) {
-                                          error = {};
-                                          List<RemoteSensor> sensorsList =
-                                              await femApi.getSensorNoFarm(
-                                                  error: error);
-                                          if (error.isNotEmpty) {
-                                            await SmashDialogs.showErrorDialog(
-                                                context, error["error"]);
-                                          } else {
-                                            RemoteSensor remoteSensor =
-                                                sensorsList.firstWhere(
-                                                    (element) =>
-                                                        element.uid != null &&
-                                                        element.uid == uid);
-                                            await GpPreferences().setString(
-                                                FemApi
-                                                    .FEMAPI_KEY_REMOTESENSOR_SELECTED,
-                                                remoteSensor.toJsonString());
-                                          }
-                                        } else {
-                                          RemoteSensor remoteSensor =
-                                              RemoteSensor()
-                                                  .populateFromMap(response);
-                                          await GpPreferences().setString(
-                                              FemApi
-                                                  .FEMAPI_KEY_REMOTESENSOR_SELECTED,
-                                              remoteSensor.toJsonString());
-                                        }
-                                      } else {
-                                        var dummyRemoteSensor = RemoteSensor()
-                                          ..id = -1;
-                                        await GpPreferences().setString(
-                                            FemApi
-                                                .FEMAPI_KEY_REMOTESENSOR_SELECTED,
-                                            dummyRemoteSensor.toJsonString());
-                                      }
+                                      showLoadSensor(context);
                                     }
                                   }
                                   GenericReloader reloader =

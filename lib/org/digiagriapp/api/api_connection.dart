@@ -1982,7 +1982,7 @@ class ApiUtils {
         uri,
         headers: headers,
       );
-      if (response.statusCode != 200) {
+      if (!isResponseCodeOk(response)) {
         if (error != null) {
           dynamic resp;
           try {
@@ -2012,6 +2012,9 @@ class ApiUtils {
     }
   }
 
+  bool isResponseCodeOk(http.Response response) =>
+      response.statusCode == 200 || response.statusCode == 201;
+
   Future<dynamic> doDelete(url,
       {Map<String, dynamic>? parameters, Map<String, dynamic>? error}) async {
     String? baseUrl = getBaseUrl();
@@ -2033,7 +2036,7 @@ class ApiUtils {
         uri,
         headers: headers,
       );
-      if (response.statusCode != 200) {
+      if (!isResponseCodeOk(response)) {
         if (error != null) {
           dynamic resp;
           try {
@@ -2085,7 +2088,7 @@ class ApiUtils {
       body: jsonEncode(data),
     );
 
-    if (response.statusCode == 200 || response.statusCode == 201) {
+    if (isResponseCodeOk(response)) {
       return jsonDecode(response.body);
     } else {
       if (error != null) {
@@ -2121,7 +2124,7 @@ class ApiUtils {
       body: jsonEncode(data),
     );
 
-    if (response.statusCode == 200 || response.statusCode == 201) {
+    if (isResponseCodeOk(response)) {
       return jsonDecode(response.body);
     } else {
       if (error != null) {
