@@ -1,6 +1,21 @@
 # DigiAgriApp multiplatform app changelog
 
 <!-- insertion marker -->
+## [v0.3.3](https://gitlab.com/digiagriapp/digiagriapp-mobile/tags/v0.3.3) - 2025-02-21
+
+<small>[Compare with v0.3.2](https://gitlab.com/digiagriapp/digiagriapp-mobile/compare/v0.3.2...v0.3.3)</small>
+
+### Added
+
+- added italian fastlane ([7b51d7b](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/7b51d7b07e203c7ac33a0725595c8d83c42d820f) by Luca Delucchi).
+- added map rotation as parameter into settings ([75bc8e3](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/75bc8e3c71458774bacddaf6a504fd24943d91c2) by Luca Delucchi).
+- added user to initialdata in generic form ([fd68eb4](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/fd68eb41681650ebe2b9a5cf7bbee798c7f8fd22) by Luca Delucchi).
+
+### Fixed
+
+- fixed mobile as sensor, improved response code thanks @moovida ([5dcca1a](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/5dcca1a2073b464a9ac64fd14d6009cfcebed6a2) by Luca Delucchi).
+- fixed errors on uploading new data ([b55fe4e](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/b55fe4e0eaf18f3c477b241bf45e74cb1265e550) by Luca Delucchi).
+
 ## [v0.3.2](https://gitlab.com/digiagriapp/digiagriapp-mobile/tags/v0.3.2) - 2025-02-09
 
 <small>[Compare with v0.3.1](https://gitlab.com/digiagriapp/digiagriapp-mobile/compare/v0.3.1...v0.3.2)</small>
