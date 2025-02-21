@@ -1,0 +1,4 @@
+* Added map rotation
+* Added user to initialdata in generic form
+* fixed mobile as sensor
+* fixed errors on uploading new data
