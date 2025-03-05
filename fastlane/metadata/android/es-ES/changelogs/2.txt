@@ -1,0 +1,2 @@
+* varias correcciones
+* nuevas funciones añadidas
