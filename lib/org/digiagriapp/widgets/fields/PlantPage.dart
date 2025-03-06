@@ -122,6 +122,7 @@ class _PlantPageState extends State<PlantPage> {
                   icon: const Icon(Icons.arrow_back),
                   onPressed: () {
                     Navigator.of(context).pop();
+                    selectionState.onPlantSelection(null);
                   },
                 ),
               ],

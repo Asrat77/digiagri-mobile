@@ -127,6 +127,7 @@ class _RowPageState extends State<RowPage> {
                   icon: const Icon(Icons.arrow_back),
                   onPressed: () {
                     Navigator.of(context).pop();
+                    selectionState.onRowSelection(null);
                   },
                 ),
               ],

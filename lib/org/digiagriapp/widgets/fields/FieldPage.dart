@@ -131,6 +131,7 @@ class _FieldPageState extends State<FieldPage> {
                   icon: const Icon(Icons.arrow_back),
                   onPressed: () {
                     Navigator.of(context).pop();
+                    selectionState.onFieldSelection(null);
                   },
                 ),
               ],

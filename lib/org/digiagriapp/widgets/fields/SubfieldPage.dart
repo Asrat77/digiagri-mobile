@@ -132,6 +132,7 @@ class _SubfieldPageState extends State<SubfieldPage> {
                   icon: const Icon(Icons.arrow_back),
                   onPressed: () {
                     Navigator.of(context).pop();
+                    selectionState.onSubFieldSelection(null);
                   },
                 ),
               ],
