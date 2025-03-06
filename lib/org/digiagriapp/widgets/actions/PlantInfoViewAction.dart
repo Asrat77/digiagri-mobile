@@ -19,11 +19,11 @@ class PlantInfoViewAction extends AbstractToolbarAction {
   String getName(
     BuildContext context,
   ) {
-    return AppLocalizations.of(context)!.plant;
+    return AppLocalizations.of(context)!.info;
   }
 
   String getFemTabName() {
-    return "Plant";
+    return "Info";
   }
 
   @override
