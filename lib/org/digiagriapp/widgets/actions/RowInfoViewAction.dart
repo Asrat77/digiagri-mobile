@@ -21,11 +21,11 @@ class RowInfoViewAction extends AbstractToolbarAction {
   String getName(
     BuildContext context,
   ) {
-    return AppLocalizations.of(context)!.row;
+    return AppLocalizations.of(context)!.info;
   }
 
   String getFemTabName() {
-    return "Row";
+    return "Info";
   }
 
   @override
