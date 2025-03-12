@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:smashlibs/smashlibs.dart';
+import 'package:url_launcher/url_launcher_string.dart';
 
 class CreateAccountPage extends StatefulWidget {
   @override
@@ -46,6 +47,33 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
     super.initState();
   }
 
+  static Future<bool?> showConfirmDialog(
+      BuildContext context, String title, Widget prompt,
+      {trueText = 'Yes', falseText = 'No'}) async {
+    return await showDialog<bool>(
+        context: context,
+        builder: (BuildContext context) {
+          return AlertDialog(
+            title: Text(title),
+            content: prompt,
+            actions: <Widget>[
+              TextButton(
+                onPressed: () {
+                  Navigator.pop(context, true);
+                },
+                child: Text(trueText),
+              ),
+              TextButton(
+                onPressed: () {
+                  Navigator.pop(context, false);
+                },
+                child: Text(falseText),
+              )
+            ],
+          );
+        });
+  }
+
   Future<void> _createAccount() async {
     setState(() {
       _isWaiting = true;
@@ -53,6 +81,52 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
     try {
       if (_formKey.currentState!.validate()) {
         String url = _serverUrlController.text;
+
+        bool? acceptedTerms = await showConfirmDialog(
+          context,
+          "DigiAgriApp Terms of Use",
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                "By clicking 'Yes', you agree to the DigiAgriApp Terms of Use.",
+                style: TextStyle(fontSize: 16),
+              ),
+              SizedBox(height: 10),
+              Text(
+                "Please read the DigiAgriApp Terms of Use before proceeding.",
+                style: TextStyle(fontSize: 16),
+              ),
+              SizedBox(height: 10),
+              InkWell(
+                onTap: () async {
+                  if (!url.endsWith('/')) {
+                    url += '/';
+                  }
+                  String touUrl = url + 'website/termofuse/';
+                  if (await canLaunchUrlString(touUrl)) {
+                    await launchUrlString(touUrl);
+                  } else {
+                    throw 'Could not launch $touUrl';
+                  }
+                },
+                child: Text(
+                  'DigiAgriApp Terms of Use',
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: Colors.blue,
+                    decoration: TextDecoration.underline,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+        if (acceptedTerms == null || !acceptedTerms) {
+          return;
+        }
+
         String email = _emailController.text;
         String username = _usernameController.text;
         String password = _passwordController.text;
@@ -167,6 +241,7 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
                   return null;
                 },
               ),
+              SizedBox(height: 20),
               SizedBox(height: 20),
               _isWaiting
                   ? SmashCircularProgress()
