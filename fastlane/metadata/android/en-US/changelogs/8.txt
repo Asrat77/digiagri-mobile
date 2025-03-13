@@ -1,0 +1,3 @@
+* Added term of use dialog during registration
+* fixed plants and poles urls
+* fixed unset elements
