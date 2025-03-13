@@ -828,7 +828,7 @@ class FemApi extends ApiUtils {
             farmId.toString(),
             fieldId.toString(),
             subfieldId.toString(),
-            rowId.toString(),
+            plantId.toString(),
             '',
           ]);
         } else {
@@ -959,7 +959,7 @@ class FemApi extends ApiUtils {
             farmId.toString(),
             fieldId.toString(),
             subfieldId.toString(),
-            rowId.toString(),
+            plantId.toString(),
             '',
           ]);
         } else {
@@ -1304,7 +1304,7 @@ class FemApi extends ApiUtils {
             farmId.toString(),
             fieldId.toString(),
             subfieldId.toString(),
-            rowId.toString(),
+            plantId.toString(),
             '',
           ]);
         } else {
@@ -1435,7 +1435,7 @@ class FemApi extends ApiUtils {
             farmId.toString(),
             fieldId.toString(),
             subfieldId.toString(),
-            rowId.toString(),
+            plantId.toString(),
             '',
           ]);
         } else {
