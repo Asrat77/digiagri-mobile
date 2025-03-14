@@ -1,0 +1,3 @@
+* Aggiunta finestra per i term of use durante la registrazione
+* Aggiustati indirizzi per piante e pali
+* Aggiustato gestione degli elementi
