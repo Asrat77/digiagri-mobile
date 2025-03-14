@@ -1,6 +1,21 @@
 # DigiAgriApp multiplatform app changelog
 
 <!-- insertion marker -->
+## [v0.3.4](https://gitlab.com/digiagriapp/digiagriapp-mobile/tags/v0.3.4) - 2025-03-13
+
+<small>[Compare with v0.3.3](https://gitlab.com/digiagriapp/digiagriapp-mobile/compare/v0.3.3...v0.3.4)</small>
+
+### Added
+
+- add terms of use dialog ([2f48404](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/2f48404f805337911cd78dab8066764cfa38ba57) by Andrea Antonello).
+- added translation using Weblate (Spanish) ([e76198c](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/e76198cb865a1dd55c81eea94365ebe0b2304f21) by Languages add-on).
+
+### Fixed
+
+- fixed plant urls ([0bef02d](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/0bef02dcfbc84d14b4fa34c3d00d1e3303508c45) by Luca Delucchi).
+- fixed unset element from selectionstate when clicking on arrow back to previous element ([1767731](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/17677315360b74c0d1de89a60fc9cf30b9d26ff5) by Luca Delucchi).
+- fixed row poles url ([f040c05](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/f040c05cfa3fbeac0a2e00dcab3e4af52dccc3fd) by Luca Delucchi).
+
 ## [v0.3.3](https://gitlab.com/digiagriapp/digiagriapp-mobile/tags/v0.3.3) - 2025-02-21
 
 <small>[Compare with v0.3.2](https://gitlab.com/digiagriapp/digiagriapp-mobile/compare/v0.3.2...v0.3.3)</small>
