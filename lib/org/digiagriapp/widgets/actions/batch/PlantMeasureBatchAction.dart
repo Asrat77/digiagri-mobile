@@ -82,7 +82,13 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
         Provider.of<FemSelectionState>(context, listen: false);
     var formatter = DateFormat('yyyy-MM-dd HH:mm');
     Field field = fields.firstWhere((f) => f.id == infield.id);
-    var geom = field.geom!;
+    var subfield = selectionState.subfield;
+    var geom;
+    if (subfield != null) {
+      geom = subfield.geom!;
+    } else {
+      geom = field.geom!;
+    }
     List<double> wsen = geom.bbox;
     var backgroundMap = await FemMaps.getMapFromPreferences();
 

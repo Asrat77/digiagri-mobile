@@ -32,6 +32,7 @@ class PlantObservationBatchActionState
   late Future<List<FieldPole>> poles;
   SmashMapWidget? fmap;
   JTS.Envelope? bounds;
+  var subfield;
 
   @override
   void initState() {
@@ -54,6 +55,7 @@ class PlantObservationBatchActionState
       fieldId: selectionState.field?.id,
       subfieldId: selectionState.subfield?.id,
     );
+    subfield = selectionState.subfield;
   }
 
   Future<Widget> _getFieldData(
@@ -70,7 +72,13 @@ class PlantObservationBatchActionState
           AppLocalizations.of(context)!.unableToConnectToTheServer);
     }
     Field field = fields.firstWhere((f) => f.id == infield.id);
-    var geom = field.geom!;
+
+    var geom;
+    if (subfield != null) {
+      geom = subfield.geom!;
+    } else {
+      geom = field.geom!;
+    }
     List<double> wsen = geom.bbox;
     var backgroundMap = await FemMaps.getMapFromPreferences();
 
