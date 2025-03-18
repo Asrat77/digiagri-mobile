@@ -49,7 +49,6 @@ void convertMaterial(Map<String, dynamic> dataMap) {
     "status",
     "clone",
     "rootstock",
-    "end",
     "rootstock_clone",
     "nursery",
     "creation_type",
@@ -62,30 +61,24 @@ void convertMaterial(Map<String, dynamic> dataMap) {
 }
 
 void convertField(Map<String, dynamic> dataMap) {
-  checkNull(dataMap, "soil");
-  checkNull(dataMap, "management");
-  checkNull(dataMap, "start_date");
-  checkNull(dataMap, "end_date");
+  checkNull(dataMap, ["soil", "management", "end_date", "note"]);
 }
 
 void convertPlant(Map<String, dynamic> dataMap) {
-  checkNull(dataMap, "row");
-  checkNull(dataMap, "subfield");
-  checkNull(dataMap, "position");
-  checkNull(dataMap, "block");
-  checkNull(dataMap, "tag");
+  checkNull(
+      dataMap, ["row", "subfield", "position", "block", "tag", "note", "name"]);
 }
 
 void convertRow(Map<String, dynamic> dataMap) {
-  checkNull(dataMap, "subfield");
+  checkNull(dataMap, ["subfield", "note"]);
 }
 
 void convertMachinery(Map<String, dynamic> dataMap) {
-  checkNull(dataMap, ["capacity", "uid", "year"]);
+  checkNull(dataMap, ["capacity", "uid", "year", "model", "capacity"]);
 }
 
 void convertOperation(Map<String, dynamic> dataMap) {
-  checkNull(dataMap, ["date", "machinery", "typee"]);
+  checkNull(dataMap, ["machinery", "note"]);
 
   convertToIntList(dataMap, "field");
   convertToIntList(dataMap, "subfield");
@@ -94,17 +87,7 @@ void convertOperation(Map<String, dynamic> dataMap) {
 }
 
 void convertTreatment(Map<String, dynamic> dataMap) {
-  checkNull(dataMap, [
-    "mixture",
-    "adversity",
-    "machinery",
-    "typee",
-    "note",
-    "field",
-    "subfield",
-    "row",
-    "plant"
-  ]);
+  checkNull(dataMap, ["adversity", "machinery", "note"]);
   convertToIntList(dataMap, "field");
   convertToIntList(dataMap, "subfield");
   convertToIntList(dataMap, "row");
@@ -122,34 +105,45 @@ void convertIrrigation(Map<String, dynamic> dataMap) {
 }
 
 void convertFarm(Map<String, dynamic> dataMap) {
-  checkNull(dataMap, ["municipality", "users"]);
+  checkNull(dataMap, [
+    "municipality",
+    "users",
+    "address",
+    "website",
+    "email",
+    "phone",
+    "image",
+    "short_code",
+    "ref",
+    "region",
+    "postal_code",
+    "municipality"
+  ]);
+
+  convertToIntList(dataMap, "users");
+  convertToIntList(dataMap, "type");
 }
 
 void convertSubfield(Map<String, dynamic> dataMap) {
-  checkNull(dataMap, ["management", "start_date", "end_date"]);
+  checkNull(dataMap, ["management", "note", "end_date"]);
 }
 
 void convertExperiment(Map<String, dynamic> dataMap) {
-  checkNull(dataMap, "year_type");
+  checkNull(dataMap, ["year_type", "start_date", "end_date"]);
   convertToIntList(dataMap, "typee");
   convertToIntList(dataMap, "user");
   convertToIntList(dataMap, "thesis");
   convertToIntList(dataMap, "farm");
+  convertToIntList(dataMap, "field");
 }
 
 void convertThesisPlant(Map<String, dynamic> dataMap) {
   checkNull(dataMap, ["block", "start_date", "end_date"]);
-  convertToIntList(dataMap, "plant");
-  convertToIntList(dataMap, "experiment");
-  convertToIntList(dataMap, "thesis");
 }
 
 void convertObservation(Map<String, dynamic> dataMap) {
-  checkNull(dataMap, ["time", "note"]);
+  checkNull(dataMap, ["note", "observer", "adversity", "status"]);
 
-  convertToIntList(dataMap, "observer");
-  convertToIntList(dataMap, "adversity");
-  convertToIntList(dataMap, "status");
   convertToIntList(dataMap, "field");
   convertToIntList(dataMap, "subfield");
   convertToIntList(dataMap, "row");
@@ -157,10 +151,8 @@ void convertObservation(Map<String, dynamic> dataMap) {
 }
 
 void convertMeasure(Map<String, dynamic> dataMap) {
-  checkNull(dataMap, ["time", "note", "value", "integrity"]);
+  checkNull(dataMap, ["note", "integrity", "observer"]);
 
-  convertToIntList(dataMap, "observer");
-  convertToIntList(dataMap, "valuetype");
   convertToIntList(dataMap, "field");
   convertToIntList(dataMap, "subfield");
   convertToIntList(dataMap, "row");
