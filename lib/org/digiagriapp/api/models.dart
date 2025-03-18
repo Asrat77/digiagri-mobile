@@ -81,7 +81,7 @@ class Farm extends SerializableObj<Farm> {
   String? short_code;
   String? ref;
   String? region;
-  String? postalCode;
+  String? postal_code;
   int? manager;
   String? municipality;
   List<int> users = [];
@@ -110,7 +110,7 @@ class Farm extends SerializableObj<Farm> {
       short_code = map["short_code"] ?? "";
       ref = map["ref"] ?? "";
       region = map["region"] ?? "";
-      postalCode = map["postal_code"] ?? "";
+      postal_code = map["postal_code"] ?? "";
       manager = map["manager"] ?? null;
       municipality = map["municipality"] ?? "";
       users = map["users"]?.cast<int>() ?? [];
@@ -136,7 +136,7 @@ class Farm extends SerializableObj<Farm> {
       "short_code": short_code,
       "ref": ref,
       "region": region,
-      "postal_code": postalCode,
+      "postal_code": postal_code,
       "manager": manager,
       "municipality": municipality,
       "users": users,
@@ -531,8 +531,8 @@ class ChartData extends SerializableObj<ChartData> {
 
 class MaterialData extends SerializableObj<MaterialData> {
   int? id;
-  String start = "";
-  String? end;
+  String start_date = "";
+  String? end_date;
   List<dynamic>? field;
   List<dynamic>? subfield;
   List<dynamic>? row;
@@ -562,8 +562,8 @@ class MaterialData extends SerializableObj<MaterialData> {
   @override
   MaterialData populateFromMap(map) {
     id = map["id"];
-    start = map["start_date"] ?? "";
-    end = map["end_date"] ?? "";
+    start_date = map["start_date"] ?? "";
+    end_date = map["end_date"] ?? "";
     field = map["field"] ?? [];
     subfield = map["subfield"] ?? [];
     row = map["row"] ?? [];
@@ -592,8 +592,8 @@ class MaterialData extends SerializableObj<MaterialData> {
   Map<String, dynamic> toMap() {
     return {
       "id": id,
-      "start_date": start,
-      "end_date": end,
+      "start_date": start_date,
+      "end_date": end_date,
       "field": field,
       "subfield": subfield,
       "row": row,

@@ -31,6 +31,7 @@ class PlantLabelBatchActionState extends State<PlantLabelBatchAction> {
   SmashMapWidget? fmap;
   JTS.Envelope? bounds;
   late Future<List> futuresList;
+  var subfield;
 
   @override
   void initState() {
@@ -58,6 +59,7 @@ class PlantLabelBatchActionState extends State<PlantLabelBatchAction> {
       DataFunctions.getRowsFunction(context),
       DataFunctions.getPlantsFunction(context)
     ]);
+    subfield = selectionState.subfield;
   }
 
   Future<Widget> _getFieldData(
@@ -76,7 +78,13 @@ class PlantLabelBatchActionState extends State<PlantLabelBatchAction> {
 
     var formatter = DateFormat('yyyy-MM-dd');
     Field field = fields.firstWhere((f) => f.id == infield.id);
-    var geom = field.geom!;
+
+    var geom;
+    if (subfield != null) {
+      geom = subfield.geom!;
+    } else {
+      geom = field.geom!;
+    }
     List<double> wsen = geom.bbox;
     var backgroundMap = await FemMaps.getMapFromPreferences();
 

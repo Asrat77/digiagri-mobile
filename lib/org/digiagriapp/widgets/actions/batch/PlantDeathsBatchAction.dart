@@ -30,6 +30,7 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction> {
   late FemSelectionState selectionState;
   SmashMapWidget? fmap;
   JTS.Envelope? bounds;
+  var subfield;
 
   @override
   void initState() {
@@ -69,7 +70,12 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction> {
     }
 
     Field field = fields.firstWhere((f) => f.id == infield.id);
-    var geom = field.geom!;
+    var geom;
+    if (subfield != null) {
+      geom = subfield.geom!;
+    } else {
+      geom = field.geom!;
+    }
     List<double> wsen = geom.bbox;
     var backgroundMap = await FemMaps.getMapFromPreferences();
 
