@@ -1,6 +1,15 @@
 # DigiAgriApp multiplatform app changelog
 
 <!-- insertion marker -->
+## [v0.3.5](https://gitlab.com/digiagriapp/digiagriapp-mobile/tags/v0.3.5) - 2025-03-19
+
+<small>[Compare with v0.3.4](https://gitlab.com/digiagriapp/digiagriapp-mobile/compare/v0.3.4...v0.3.5)</small>
+
+### Fixed
+
+- fixed zoom according the right selected area ([73ed2dd](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/73ed2dd5ab4a4d5e24e165d4ff5b3fa871775295) by Luca Delucchi).
+- fixed function models and functions to prepare the data to upload ([e9ed91b](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/e9ed91b39d27a22d24a56e62758fafc2399e2f3e) by Luca Delucchi).
+
 ## [v0.3.4](https://gitlab.com/digiagriapp/digiagriapp-mobile/tags/v0.3.4) - 2025-03-13
 
 <small>[Compare with v0.3.3](https://gitlab.com/digiagriapp/digiagriapp-mobile/compare/v0.3.3...v0.3.4)</small>
