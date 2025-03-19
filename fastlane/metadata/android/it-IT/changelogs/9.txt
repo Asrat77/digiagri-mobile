@@ -1,0 +1,2 @@
+* risolto problema nel caricamento dati
+* migliorata la visualizzazione della mappa nelle operazioni sulle piante
