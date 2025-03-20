@@ -44,6 +44,7 @@ class SubFieldInfoViewAction extends AbstractToolbarAction {
         if (projectSnap.hasError) {
           return SmashUI.errorWidget(projectSnap.error.toString());
         } else if (projectSnap.connectionState == ConnectionState.none ||
+            projectSnap.connectionState == ConnectionState.waiting ||
             projectSnap.data == null) {
           return SmashCircularProgress(
               label: AppLocalizations.of(context)!.loadingData);
