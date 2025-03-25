@@ -30,5 +30,7 @@
   "preferencesLoaded": "環境設定のロード",
   "@preferencesLoaded": {},
   "gpsEnabled": "GPSが有効",
-  "@gpsEnabled": {}
+  "@gpsEnabled": {},
+  "rowUploadError": "列アップロードエラー",
+  "@rowUploadError": {}
 }
