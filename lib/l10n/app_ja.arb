@@ -28,5 +28,7 @@
   "errorWhileGettingLocationPermission": "位置情報の許可を取得中にエラーが発生しました",
   "@errorWhileGettingLocationPermission": {},
   "preferencesLoaded": "環境設定のロード",
-  "@preferencesLoaded": {}
+  "@preferencesLoaded": {},
+  "gpsEnabled": "GPSが有効",
+  "@gpsEnabled": {}
 }
