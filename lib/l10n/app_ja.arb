@@ -116,5 +116,19 @@
   "about": "約",
   "@about": {},
   "addObservationToPlants": "植物に観察を加える",
-  "@addObservationToPlants": {}
+  "@addObservationToPlants": {},
+  "editRow": "行を編集",
+  "@editRow": {},
+  "editPlant": "植物を編集",
+  "@editPlant": {},
+  "itIsNotYetPossibleToUploadImagesFromDesktop": "デスクトップから画像をアップロードすることはまだできません",
+  "@itIsNotYetPossibleToUploadImagesFromDesktop": {},
+  "aSensorForThisDeviceCouldNotBeCreatedOnTheServer": "このデバイスのセンサーをサーバー上に作成できませんでした。",
+  "@aSensorForThisDeviceCouldNotBeCreatedOnTheServer": {},
+  "pleaseSetTheBandBata": "バンドデータを設定してください",
+  "@pleaseSetTheBandBata": {},
+  "couldNotTakePictureFromGallery": "ギャラリーから写真を取得できませんでした",
+  "@couldNotTakePictureFromGallery": {},
+  "couldNotUploadPictureToServer": "サーバーに画像をアップロードできませんでした。",
+  "@couldNotUploadPictureToServer": {}
 }
