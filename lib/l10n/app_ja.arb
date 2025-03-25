@@ -144,5 +144,7 @@
   "name": "名前",
   "@name": {},
   "aboutDigAgriApp": "DigiAgriAppについて",
-  "@aboutDigAgriApp": {}
+  "@aboutDigAgriApp": {},
+  "noDatafunctionAvailableForType": "次のタイプに使用できるデータ関数はありません:",
+  "@noDatafunctionAvailableForType": {}
 }
