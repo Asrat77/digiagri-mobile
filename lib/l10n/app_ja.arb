@@ -134,5 +134,7 @@
   "couldNotLoadSubfieldGeometry": "サブフィールドのジオメトリをロードできませんでした。",
   "@couldNotLoadSubfieldGeometry": {},
   "accountCreationRequestSentCheckYourEmail": "アカウント作成リクエストを送信しました、詳細はEメールをご確認ください。",
-  "@accountCreationRequestSentCheckYourEmail": {}
+  "@accountCreationRequestSentCheckYourEmail": {},
+  "unableToRetrieveSubfieldOfId": "IDの一部が取得できません",
+  "@unableToRetrieveSubfieldOfId": {}
 }
