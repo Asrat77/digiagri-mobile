@@ -150,5 +150,7 @@
   "createAccount": "アカウントを作成",
   "@createAccount": {},
   "color": "カラー",
-  "@color": {}
+  "@color": {},
+  "url": "URL",
+  "@url": {}
 }
