@@ -24,5 +24,7 @@
   "locationPermissionHandled": "位置情報の許可の処理",
   "@locationPermissionHandled": {},
   "errorWhileReadingPreferences": "環境設定の読み取り中にエラーが発生しました",
-  "@errorWhileReadingPreferences": {}
+  "@errorWhileReadingPreferences": {},
+  "errorWhileGettingLocationPermission": "位置情報の許可を取得中にエラーが発生しました",
+  "@errorWhileGettingLocationPermission": {}
 }
