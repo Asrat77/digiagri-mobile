@@ -102,5 +102,9 @@
   "addMultipleMeasurements": "複数の測定結果を加える",
   "@addMultipleMeasurements": {},
   "addMultipleObservations": "複数の観察を追加する",
-  "@addMultipleObservations": {}
+  "@addMultipleObservations": {},
+  "clickOnTheLeafIconToSelectPlants": "植物を選択するには、葉っぱのアイコンをクリックしてください",
+  "@clickOnTheLeafIconToSelectPlants": {},
+  "clickOnTheLeafIconToReportDeadPlants": "枯れた植物を報告するには、葉っぱのアイコンをクリックしてください",
+  "@clickOnTheLeafIconToReportDeadPlants": {}
 }
