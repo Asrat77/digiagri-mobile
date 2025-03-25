@@ -152,5 +152,9 @@
   "color": "カラー",
   "@color": {},
   "url": "URL",
-  "@url": {}
+  "@url": {},
+  "subdomainsHelper": "カンマで区切ってサブドメインを入力してください",
+  "@subdomainsHelper": {},
+  "layers": "GISレイヤー",
+  "@layers": {}
 }
