@@ -86,5 +86,7 @@
   "fieldUploadError": "圃場アップロードエラー",
   "@fieldUploadError": {},
   "reportPlantDeaths": "作物の枯死の報告",
-  "@reportPlantDeaths": {}
+  "@reportPlantDeaths": {},
+  "plantUploadError": "作物アップロードエラー",
+  "@plantUploadError": {}
 }
