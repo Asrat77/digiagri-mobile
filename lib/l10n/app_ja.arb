@@ -156,5 +156,15 @@
   "subdomainsHelper": "カンマで区切ってサブドメインを入力してください",
   "@subdomainsHelper": {},
   "layers": "GISレイヤー",
-  "@layers": {}
+  "@layers": {},
+  "anErrorOccurred": "エラーが発生しました",
+  "@anErrorOccurred": {},
+  "ok": "わかりました",
+  "@ok": {},
+  "applicationVersion": "アプリケーションのバージョン",
+  "@applicationVersion": {},
+  "license": "許可",
+  "@license": {},
+  "supporter": "味方",
+  "@supporter": {}
 }
