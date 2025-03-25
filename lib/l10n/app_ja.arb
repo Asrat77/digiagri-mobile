@@ -32,5 +32,7 @@
   "gpsEnabled": "GPSが有効",
   "@gpsEnabled": {},
   "rowUploadError": "列アップロードエラー",
-  "@rowUploadError": {}
+  "@rowUploadError": {},
+  "loadingData": "データをロード中",
+  "@loadingData": {}
 }
