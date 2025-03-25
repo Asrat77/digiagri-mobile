@@ -130,5 +130,9 @@
   "couldNotTakePictureFromGallery": "ギャラリーから写真を取得できませんでした",
   "@couldNotTakePictureFromGallery": {},
   "couldNotUploadPictureToServer": "サーバーに画像をアップロードできませんでした。",
-  "@couldNotUploadPictureToServer": {}
+  "@couldNotUploadPictureToServer": {},
+  "couldNotLoadSubfieldGeometry": "サブフィールドのジオメトリをロードできませんでした。",
+  "@couldNotLoadSubfieldGeometry": {},
+  "accountCreationRequestSentCheckYourEmail": "アカウント作成リクエストを送信しました、詳細はEメールをご確認ください。",
+  "@accountCreationRequestSentCheckYourEmail": {}
 }
