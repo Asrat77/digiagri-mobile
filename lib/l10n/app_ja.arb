@@ -1,1 +1,10 @@
-{}
+{
+  "address": "宛先",
+  "@address": {},
+  "addNew": "新規追加",
+  "@addNew": {},
+  "checkingLocationPermission": "位置情報の許可を確認する",
+  "@checkingLocationPermission": {},
+  "addNewImage": "新しい画像を追加",
+  "@addNewImage": {}
+}
