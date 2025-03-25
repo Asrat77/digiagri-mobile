@@ -46,5 +46,7 @@
   "irrigationUploadError": "灌漑アップロードエラー",
   "@irrigationUploadError": {},
   "materialUploadError": "資料アップロードエラー",
-  "@materialUploadError": {}
+  "@materialUploadError": {},
+  "unableToConnectToTheServer": "サーバーに接続できません",
+  "@unableToConnectToTheServer": {}
 }
