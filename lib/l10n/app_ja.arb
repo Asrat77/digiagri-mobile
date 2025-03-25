@@ -96,5 +96,11 @@
   "showAllInformation": "要素に関連するすべての情報を表示する。",
   "@showAllInformation": {},
   "showFarmInfo": "農場の情報を表示",
-  "@showFarmInfo": {}
+  "@showFarmInfo": {},
+  "plantsSuccessfullyDeleted": "作物はうまく取り除かれました",
+  "@plantsSuccessfullyDeleted": {},
+  "addMultipleMeasurements": "複数の測定結果を加える",
+  "@addMultipleMeasurements": {},
+  "addMultipleObservations": "複数の観察を追加する",
+  "@addMultipleObservations": {}
 }
