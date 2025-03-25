@@ -113,7 +113,7 @@
   "@addMeasurementsToPlant": {},
   "settings": "設定",
   "@settings": {},
-  "about": "約",
+  "about": "について",
   "@about": {},
   "addObservationToPlants": "植物に観察を加える",
   "@addObservationToPlants": {},
@@ -142,5 +142,7 @@
   "addCustomMap": "カスタム地図を追加する",
   "@addCustomMap": {},
   "name": "名前",
-  "@name": {}
+  "@name": {},
+  "aboutDigAgriApp": "DigiAgriAppについて",
+  "@aboutDigAgriApp": {}
 }
