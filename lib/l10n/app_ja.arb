@@ -106,5 +106,15 @@
   "clickOnTheLeafIconToSelectPlants": "植物を選択するには、葉っぱのアイコンをクリックしてください",
   "@clickOnTheLeafIconToSelectPlants": {},
   "clickOnTheLeafIconToReportDeadPlants": "枯れた植物を報告するには、葉っぱのアイコンをクリックしてください",
-  "@clickOnTheLeafIconToReportDeadPlants": {}
+  "@clickOnTheLeafIconToReportDeadPlants": {},
+  "version": "バージョン",
+  "@version": {},
+  "addMeasurementsToPlant": "測定値を植物に追加する",
+  "@addMeasurementsToPlant": {},
+  "settings": "設定",
+  "@settings": {},
+  "about": "約",
+  "@about": {},
+  "addObservationToPlants": "植物に観察を加える",
+  "@addObservationToPlants": {}
 }
