@@ -131,7 +131,7 @@
   "@couldNotTakePictureFromGallery": {},
   "couldNotUploadPictureToServer": "サーバーに画像をアップロードできませんでした。",
   "@couldNotUploadPictureToServer": {},
-  "couldNotLoadSubfieldGeometry": "サブフィールドのジオメトリをロードできませんでした。",
+  "couldNotLoadSubfieldGeometry": "副圃場のジオメトリをロードできませんでした。",
   "@couldNotLoadSubfieldGeometry": {},
   "accountCreationRequestSentCheckYourEmail": "アカウント作成リクエストを送信しました、詳細はEメールをご確認ください。",
   "@accountCreationRequestSentCheckYourEmail": {},
@@ -146,5 +146,9 @@
   "aboutDigAgriApp": "DigiAgriAppについて",
   "@aboutDigAgriApp": {},
   "noDatafunctionAvailableForType": "次のタイプに使用できるデータ関数はありません:",
-  "@noDatafunctionAvailableForType": {}
+  "@noDatafunctionAvailableForType": {},
+  "createAccount": "アカウントを作成",
+  "@createAccount": {},
+  "color": "カラー",
+  "@color": {}
 }
