@@ -34,5 +34,9 @@
   "rowUploadError": "列アップロードエラー",
   "@rowUploadError": {},
   "loadingData": "データをロード中",
-  "@loadingData": {}
+  "@loadingData": {},
+  "pleaseLoginToTheServerInTheSettingsPageToUseTheApp": "アプリを使用するには、設定ページでサーバーにログインしてください。",
+  "@pleaseLoginToTheServerInTheSettingsPageToUseTheApp": {},
+  "goToLogInSettingsPage": "ログイン設定ページに移動する",
+  "@goToLogInSettingsPage": {}
 }
