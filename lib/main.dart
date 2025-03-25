@@ -320,7 +320,8 @@ class WelcomeWidgetState extends State<WelcomeWidget>
       await GpPreferences().initialize();
 
       // also init the cache
-      SmashCache().init(MyCache());
+      await SmashCache().init(MyCache());
+      await SmashCache().clear();
 
       return null;
     } on Exception {
