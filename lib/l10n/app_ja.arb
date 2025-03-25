@@ -184,5 +184,21 @@
   "rows": "複数列",
   "@rows": {},
   "materials": "試料",
-  "@materials": {}
+  "@materials": {},
+  "height": "高さ",
+  "@height": {},
+  "width": "幅",
+  "@width": {},
+  "frame": "枠",
+  "@frame": {},
+  "cameraResolution": "カメラの解像度",
+  "@cameraResolution": {},
+  "resolution": "決議",
+  "@resolution": {},
+  "camera": "カメラ",
+  "@camera": {},
+  "widthNeedsToBeInteger": "幅は整数である必要があります",
+  "@widthNeedsToBeInteger": {},
+  "heightNeedsToBeInteger": "高さは整数である必要があります",
+  "@heightNeedsToBeInteger": {}
 }
