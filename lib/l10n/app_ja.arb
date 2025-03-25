@@ -14,5 +14,11 @@
   "welcome": "ようこそ",
   "@welcome": {},
   "email": "Eメール",
-  "@email": {}
+  "@email": {},
+  "errorWhileEnablingGps": "GPS を有効にする際にエラーが発生しました",
+  "@errorWhileEnablingGps": {},
+  "loadingPreferences": "設定を読み込んでいます",
+  "@loadingPreferences": {},
+  "registerNewUser": "新規ユーザーを登録する",
+  "@registerNewUser": {}
 }
