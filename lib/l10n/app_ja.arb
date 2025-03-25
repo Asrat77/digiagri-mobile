@@ -48,5 +48,19 @@
   "materialUploadError": "資料アップロードエラー",
   "@materialUploadError": {},
   "unableToConnectToTheServer": "サーバーに接続できません",
-  "@unableToConnectToTheServer": {}
+  "@unableToConnectToTheServer": {},
+  "editSubfield": "サブフィールドの編集",
+  "@editSubfield": {},
+  "unableToRetrieveFieldOfId": "ID フィールドを取得できません",
+  "@unableToRetrieveFieldOfId": {},
+  "observationUploadError": "観測アップロードエラー",
+  "@observationUploadError": {},
+  "measureUploadError": "測定のアップロードエラー",
+  "@measureUploadError": {},
+  "note": "注記",
+  "@note": {},
+  "editField": "編集フィールド",
+  "@editField": {},
+  "activeMaterial": "活性物質",
+  "@activeMaterial": {}
 }
