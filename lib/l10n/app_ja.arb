@@ -88,5 +88,13 @@
   "reportPlantDeaths": "作物の枯死の報告",
   "@reportPlantDeaths": {},
   "plantUploadError": "作物アップロードエラー",
-  "@plantUploadError": {}
+  "@plantUploadError": {},
+  "allowMapRotation": "地図の回転を許可する（実験的）",
+  "@allowMapRotation": {},
+  "showAllInformationAlsoDuplicated": "チェックすると、要素に関連するすべての情報が表示され、すでに重複しているものも表示されます（植物の農場や畑など）。",
+  "@showAllInformationAlsoDuplicated": {},
+  "showAllInformation": "要素に関連するすべての情報を表示する。",
+  "@showAllInformation": {},
+  "showFarmInfo": "農場の情報を表示",
+  "@showFarmInfo": {}
 }
