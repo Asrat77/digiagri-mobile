@@ -20,5 +20,9 @@
   "loadingPreferences": "設定を読み込んでいます",
   "@loadingPreferences": {},
   "registerNewUser": "新規ユーザーを登録する",
-  "@registerNewUser": {}
+  "@registerNewUser": {},
+  "locationPermissionHandled": "位置情報の許可の処理",
+  "@locationPermissionHandled": {},
+  "errorWhileReadingPreferences": "環境設定の読み取り中にエラーが発生しました",
+  "@errorWhileReadingPreferences": {}
 }
