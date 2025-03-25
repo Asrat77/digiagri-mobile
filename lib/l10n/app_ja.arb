@@ -6,5 +6,13 @@
   "checkingLocationPermission": "位置情報の許可を確認する",
   "@checkingLocationPermission": {},
   "addNewImage": "新しい画像を追加",
-  "@addNewImage": {}
+  "@addNewImage": {},
+  "setOperations": "集合演算",
+  "@setOperations": {},
+  "website": "ウェブサイト",
+  "@website": {},
+  "welcome": "ようこそ",
+  "@welcome": {},
+  "email": "Eメール",
+  "@email": {}
 }
