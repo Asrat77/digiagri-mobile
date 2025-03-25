@@ -40,5 +40,11 @@
   "goToLogInSettingsPage": "ログイン設定ページに移動する",
   "@goToLogInSettingsPage": {},
   "enablingGps": "GPSを有効にする",
-  "@enablingGps": {}
+  "@enablingGps": {},
+  "treatmentUploadError": "治療アップロードエラー",
+  "@treatmentUploadError": {},
+  "irrigationUploadError": "灌漑アップロードエラー",
+  "@irrigationUploadError": {},
+  "materialUploadError": "資料アップロードエラー",
+  "@materialUploadError": {}
 }
