@@ -1,0 +1,6 @@
+<b>DigiAgriApp</b> は農業者や農作業を行うすべての人を対象とした自由でオープンソースソフトウェアのソリューションです。<b>DigiAgriApp</b> は圃場で行われる作業の記録を可能とし、圃場からここの作物まで、異なる機器（スマートフォン、気象観測機、ドローンや衛星からの遠隔計測）から得られるすべてのデータを広範に記録することが可能です。
+
+ DigiAgriApp について
+ <li><a href="https://digiagriapp.gitlab.io/digiagriapp-website/" target="_blank>私達のWebサイト</a> 
+ <li><a href="https://digiagriapp.gitlab.io/digiagriapp-documentation/" target="_blank">資料</a>
+ <li><a href="https://digiagriapp.gitlab.io/digiagriapp-presentations/" target="_blank">発表資料</a>

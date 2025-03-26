@@ -1,0 +1,4 @@
+*DigiAgriApp serverへ新規ユーザー登録機能の追加
+* 粘着トラップの画像を撮影し、それをサーバに送信、Scaphoideus titanus と Orientus ishidae の検出結果を送信する機能の追加
+* フォームの機能追加と速度向上
+* 未使用コードの削除
