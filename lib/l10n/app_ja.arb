@@ -266,5 +266,15 @@
   "enterValidUsername": "有効なユーザー名を入力してください",
   "@enterValidUsername": {},
   "enterValidPassword": "有効なパスワードを入力して下さい",
-  "@enterValidPassword": {}
+  "@enterValidPassword": {},
+  "pleaseVerifyYourPassword": "パスワードを確認してください",
+  "@pleaseVerifyYourPassword": {},
+  "verifyPassword": "パスワードを確認",
+  "@verifyPassword": {},
+  "logIn": "ログイン",
+  "@logIn": {},
+  "passwordsDoNotMatch": "パスワードが一致しません",
+  "@passwordsDoNotMatch": {},
+  "notConnectedLogIn": "接続されていません。ログインしてください",
+  "@notConnectedLogIn": {}
 }
