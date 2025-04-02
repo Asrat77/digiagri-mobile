@@ -448,6 +448,5 @@
   "allowMapRotation": "Permetti rotazione della mappa (sperimentale)",
   "@allowMapRotation": {},
   "noMessageAvailable": "Nessun messaggio disponibile",
-  "@noMessageAvailable": {},
-  "noFormAvailable": "Nessun module disponibile per il nome "
+  "@noMessageAvailable": {}
 }
