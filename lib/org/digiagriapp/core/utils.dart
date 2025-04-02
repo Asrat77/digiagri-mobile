@@ -910,13 +910,14 @@ class FormUrlItemsSetterHelper {
   static final String subfieldName = "subfield";
   static final String rowName = "row";
   static final String plantName = "plant";
+  static final String experimentName = "experiment";
 
-  static void setFarm(BuildContext context, dynamic fieldId) {
-    setFormUrlItem(context, farmName, fieldId);
+  static void setFarm(BuildContext context, dynamic farmId) {
+    setFormUrlItem(context, farmName, farmId);
   }
 
-  static void setFarmSilently(BuildContext context, dynamic fieldId) {
-    setFormUrlItemSilently(context, farmName, fieldId);
+  static void setFarmSilently(BuildContext context, dynamic farmId) {
+    setFormUrlItemSilently(context, farmName, farmId);
   }
 
   static void removeFarm(BuildContext context) {
@@ -991,6 +992,23 @@ class FormUrlItemsSetterHelper {
     removeFormUrlItemSilently(context, plantName);
   }
 
+  static void setExperiment(BuildContext context, dynamic experimentId) {
+    setFormUrlItem(context, experimentName, experimentId);
+  }
+
+  static void setExperimentSilently(
+      BuildContext context, dynamic experimentId) {
+    setFormUrlItemSilently(context, experimentName, experimentId);
+  }
+
+  static void removeExperiment(BuildContext context) {
+    removeFormUrlItem(context, experimentName);
+  }
+
+  static void removeExperimentSilently(BuildContext context) {
+    removeFormUrlItemSilently(context, experimentName);
+  }
+
   static void reset(BuildContext context) {
     FormUrlItemsState formUrlItemsState =
         Provider.of<FormUrlItemsState>(context, listen: false);
@@ -1009,6 +1027,7 @@ class FormUrlItemsSetterHelper {
       formUrlItemsState.removeFormUrlItemSilently(subfieldName);
       formUrlItemsState.removeFormUrlItemSilently(rowName);
       formUrlItemsState.removeFormUrlItemSilently(plantName);
+      formUrlItemsState.removeFormUrlItemSilently(experimentName);
     } else if (variableName == fieldName) {
       formUrlItemsState.removeFormUrlItemSilently(subfieldName);
       formUrlItemsState.removeFormUrlItemSilently(rowName);
@@ -1033,6 +1052,7 @@ class FormUrlItemsSetterHelper {
       formUrlItemsState.removeFormUrlItemSilently(subfieldName);
       formUrlItemsState.removeFormUrlItemSilently(rowName);
       formUrlItemsState.removeFormUrlItemSilently(plantName);
+      formUrlItemsState.removeFormUrlItemSilently(experimentName);
     } else if (variableName == fieldName) {
       formUrlItemsState.removeFormUrlItemSilently(subfieldName);
       formUrlItemsState.removeFormUrlItemSilently(rowName);
@@ -1058,6 +1078,7 @@ class FormUrlItemsSetterHelper {
       formUrlItemsState.removeFormUrlItemSilently(subfieldName);
       formUrlItemsState.removeFormUrlItemSilently(rowName);
       formUrlItemsState.removeFormUrlItemSilently(plantName);
+      formUrlItemsState.removeFormUrlItemSilently(experimentName);
     } else if (variableName == fieldName) {
       formUrlItemsState.removeFormUrlItemSilently(subfieldName);
       formUrlItemsState.removeFormUrlItemSilently(rowName);
@@ -1083,6 +1104,7 @@ class FormUrlItemsSetterHelper {
       formUrlItemsState.removeFormUrlItemSilently(subfieldName);
       formUrlItemsState.removeFormUrlItemSilently(rowName);
       formUrlItemsState.removeFormUrlItemSilently(plantName);
+      formUrlItemsState.removeFormUrlItemSilently(experimentName);
     } else if (variableName == fieldName) {
       formUrlItemsState.removeFormUrlItemSilently(subfieldName);
       formUrlItemsState.removeFormUrlItemSilently(rowName);

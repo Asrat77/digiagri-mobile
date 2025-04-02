@@ -70,8 +70,12 @@ abstract class AbstractToolbarAction {
     if (selectionState.plant != null) {
       initialData["plant"] = selectionState.plant!.id;
     }
+    if (selectionState.experiment != null) {
+      initialData["experiment"] = selectionState.experiment!.id;
+    }
     var timeformatter = DateFormat('yyyy-MM-dd HH:mm');
     var dateformatter = DateFormat('yyyy-MM-dd');
+    initialData["farm"] = selectionState.farm.id;
     initialData["time"] = timeformatter.format(DateTime.now());
     initialData["start_date"] = dateformatter.format(DateTime.now());
     initialData["date"] = dateformatter.format(DateTime.now());

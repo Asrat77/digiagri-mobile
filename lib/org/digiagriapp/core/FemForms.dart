@@ -51,7 +51,7 @@ Map FEM_ICONS = {
   FemFormNames.TREATMENT: MdiIcons.spray,
   FemFormNames.EXPERIMENT: MdiIcons.microscope,
   FemFormNames.THESIS: MdiIcons.group,
-  FemFormNames.THESISPLANT: MdiIcons.numeric,
+  FemFormNames.THESISPLANT: MdiIcons.tree,
   FemFormNames.OBSERVATION: MdiIcons.binoculars,
   FemFormNames.MEASURE: MdiIcons.rulerSquareCompass,
 };
@@ -128,6 +128,7 @@ class FemForm {
       var formJson = GpPreferences().getStringSync(fullPrefsName);
       return formJson;
     }
+    // TODO using translation
     throw Exception("No form for name '${name}' available.");
   }
 }
@@ -232,6 +233,7 @@ class FemFormHelper extends AFormhelper {
     var forms = section.getForms();
     List combos = [
       "intcombo",
+      "stringcombo",
       "multiintcombo",
       "multistringcombo",
     ];
@@ -240,7 +242,7 @@ class FemFormHelper extends AFormhelper {
       for (SmashFormItem formItem in formItems) {
         if (exclude) {
           if (combos.contains(formItem.type)) {
-            if (formItem.value.toString() != "-1") {
+            if (formItem.value.toString() != "-1" && formItem.value != "") {
               output.add(formItem.key);
             }
           } else {

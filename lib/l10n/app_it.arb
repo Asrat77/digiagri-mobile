@@ -293,6 +293,8 @@
   "@editRow": {},
   "editPlant": "Modifica pianta",
   "@editPlant": {},
+  "editExperiment": "Modifica esperimento",
+  "@editExperiment": {},
   "itIsNotYetPossibleToUploadImagesFromDesktop": "Non è possibile caricare immagini da desktop",
   "@itIsNotYetPossibleToUploadImagesFromDesktop": {},
   "aSensorForThisDeviceCouldNotBeCreatedOnTheServer": "Un sensore per questo device non può essere creato sul server",
@@ -437,6 +439,8 @@
   "@couldNotLoadSubfieldGeometry": {},
   "showFarmInfo": "Mostra informazioni dell'azienda",
   "@showFarmInfo": {},
+  "noFormAvailable": "Nessun module disponibile per il nome ",
+  "@noFormAvailable": {},
   "showAllInformation": "Mostra tutte le informazioni relative agli elementi.",
   "@showAllInformation": {},
   "showAllInformationAlsoDuplicated": "Seleziona per mostrare tutte le informazioni relative agli elementi, anche quelle già duplicate (per esempio azienda o campo per una pianta).",
@@ -444,5 +448,6 @@
   "allowMapRotation": "Permetti rotazione della mappa (sperimentale)",
   "@allowMapRotation": {},
   "noMessageAvailable": "Nessun messaggio disponibile",
-  "@noMessageAvailable": {}
+  "@noMessageAvailable": {},
+  "noFormAvailable": "Nessun module disponibile per il nome "
 }
