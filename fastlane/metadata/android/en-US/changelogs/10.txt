@@ -1,0 +1,4 @@
+- improved experiment section
+- fixed cache problem
+- fixed loader visualization problem
+- added Japanese language

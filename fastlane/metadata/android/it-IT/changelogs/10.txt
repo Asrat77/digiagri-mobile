@@ -1,0 +1,4 @@
+- migliorata la sezione sugli esperimenti
+- risolto problema con la cache
+- risolto problema con la visualizzazione del loader
+- aggiunta lingue giapponese
