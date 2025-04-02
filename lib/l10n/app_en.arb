@@ -146,6 +146,7 @@
   "editSubfield": "Edit subfield",
   "editRow": "Edit row",
   "editPlant": "Edit plant",
+  "editExperiment": "Edit experiment",
   "itIsNotYetPossibleToUploadImagesFromDesktop": "It is not yet possible to upload images from desktop",
   "aSensorForThisDeviceCouldNotBeCreatedOnTheServer": "A sensor for this device could not be created on the server.",
   "pleaseSetTheBandBata": "Please set the band data",
@@ -218,9 +219,10 @@
   "createAccount": "Create Account",
   "accountCreationRequestSentCheckYourEmail": "Account creation request sent, please check your email for further instructions.",
   "couldNotLoadSubfieldGeometry": "Could not load subfield geometry.",
-  "editSubfield": "Edit subfield.",
   "showFarmInfo": "Show Farm Info",
+  "noFormAvailable": "No form available for name ",
   "showAllInformation": "Show all the information related to elements.",
   "showAllInformationAlsoDuplicated": "Checked show all the information related to elements, also the already duplicated ones (like farm or field for a plant).",
-  "allowMapRotation": "Allow map rotation (experimental)"
+  "allowMapRotation": "Allow map rotation (experimental)",
+  "noFormAvailable": "No form available for name "
 }

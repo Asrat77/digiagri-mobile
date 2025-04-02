@@ -204,6 +204,7 @@ class FemSelectionState extends ChangeNotifier {
   SubField? _subField;
   FieldRow? _row;
   FieldPlant? _plant;
+  Experiment? _experiment;
 
   Farm get farm => _farm;
 
@@ -214,6 +215,8 @@ class FemSelectionState extends ChangeNotifier {
   FieldRow? get row => _row;
 
   FieldPlant? get plant => _plant;
+
+  Experiment? get experiment => _experiment;
 
   void onFarmSelection(Farm farm) {
     this._farm = farm;
@@ -274,6 +277,15 @@ class FemSelectionState extends ChangeNotifier {
     this._plant = plant;
 
     // reset other items
+  }
+
+  void onExperimentSelection(Experiment? experiment) {
+    onExperimentSelectionSilently(experiment);
+    notifyListeners();
+  }
+
+  void onExperimentSelectionSilently(Experiment? experiment) {
+    this._experiment = experiment;
   }
 }
 

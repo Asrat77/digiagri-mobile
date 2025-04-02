@@ -1038,7 +1038,10 @@ class Experiment extends SerializableObj<Experiment> {
   List<dynamic>? user;
   String? year_type;
   List<dynamic>? typee;
+  List<String>? typee_name;
   List<dynamic>? thesis;
+  List<String>? thesis_name;
+  Map statsMap = {};
   List<dynamic>? field;
 
   String getLabel() {
@@ -1062,6 +1065,15 @@ class Experiment extends SerializableObj<Experiment> {
     farmId = map["farm"];
     field = map["field"] ?? [];
 
+    for (var key in map["stats"].keys) {
+      statsMap[key] = map["stats"][key];
+    }
+    for (var key in map["typee_name"]) {
+      typee_name?.add(key);
+    }
+    for (var key in map["thesis_name"]) {
+      thesis_name?.add(key);
+    }
     return this;
   }
 
@@ -1069,14 +1081,19 @@ class Experiment extends SerializableObj<Experiment> {
   Map<String, dynamic> toMap() {
     return {
       "id": id,
+      "name": name,
       "start_date": start_date,
       "end_date": end_date,
       "user": user,
       "typee": typee,
+      "typee_name": typee_name,
       "year_type": year_type,
       "thesis": thesis,
+      "thesis_name": thesis_name,
       "farm": farmId,
+      "stats": statsMap,
       "field": field,
+      "stats": statsMap
     };
   }
 

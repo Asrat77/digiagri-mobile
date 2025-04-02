@@ -17,6 +17,8 @@ final _baseUrl = 'api/{}';
 final _farmsUrl = _baseUrl + '/farms/{}';
 final _farmUsersUrl = _baseUrl + '/farms/{}/users';
 final _experimentsUrl = _farmsUrl + '/experiments/{}';
+final _thesisexperimentUrl = _experimentsUrl + '/thesis/{}';
+final _thesisplantexperimentUrl = _experimentsUrl + '/thesisplants/{}';
 final _thesisPlantUrl = _farmsUrl + '/thesisplants/{}';
 final _poleUrl = _farmsUrl + '/poles/{}';
 final _fieldsUrl = _farmsUrl + '/fields/{}';
@@ -1843,6 +1845,68 @@ class FemApi extends ApiUtils {
       return fieldsList.map((e) => ThesisPlant()..populateFromMap(e)).toList();
     } else {
       return [ThesisPlant()..populateFromMap(fieldsList)];
+    }
+  }
+
+  Future<List<Thesis>> getThesisExperiment(farmId, experimentId,
+      {thesisId, Map<String, dynamic>? error}) async {
+    String url;
+    url = _thesisexperimentUrl
+        .format([apiVersion, farmId.toString(), experimentId.toString(), '']);
+    if (thesisId != null) {
+      url = url + thesisId.toString() + "/";
+    }
+    dynamic thesisList = await doGet(url, error: error);
+    if (thesisList == null || (error != null && error.isNotEmpty)) {
+      return <Thesis>[];
+    }
+    if (thesisList is List) {
+      return thesisList.map((e) => Thesis()..populateFromMap(e)).toList();
+    } else {
+      return [Thesis()..populateFromMap(thesisList)];
+    }
+  }
+
+  Future<void> postThesis(farmId, experimentId, dataMap,
+      {Map<String, dynamic>? error}) async {
+    var url = _thesisexperimentUrl
+        .format([apiVersion, farmId.toString(), experimentId.toString(), ""]);
+    if (!url.endsWith("/")) {
+      url = url + "/";
+    }
+    await doPost(url, dataMap, error: error);
+  }
+
+  Future<void> putThesis(farmId, experimentId, thesisId, dataMap,
+      {Map<String, dynamic>? error}) async {
+    var url = _thesisPlantUrl.format([
+      apiVersion,
+      farmId.toString(),
+      experimentId.toString(),
+      thesisId.toString()
+    ]);
+    if (!url.endsWith("/")) {
+      url = url + "/";
+    }
+    await doPut(url, dataMap, error: error);
+  }
+
+  Future<List<ThesisPlant>> getThesisPlantExperiment(farmId, experimentId,
+      {thesisPlantId, Map<String, dynamic>? error}) async {
+    String url;
+    url = _thesisplantexperimentUrl
+        .format([apiVersion, farmId.toString(), experimentId.toString(), '']);
+    if (thesisPlantId != null) {
+      url = url + thesisPlantId.toString() + "/";
+    }
+    dynamic thesisList = await doGet(url, error: error);
+    if (thesisList == null || (error != null && error.isNotEmpty)) {
+      return <ThesisPlant>[];
+    }
+    if (thesisList is List) {
+      return thesisList.map((e) => ThesisPlant()..populateFromMap(e)).toList();
+    } else {
+      return [ThesisPlant()..populateFromMap(thesisList)];
     }
   }
 
