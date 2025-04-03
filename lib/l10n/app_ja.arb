@@ -444,5 +444,9 @@
   "showPlantsSubfieldSubtitle": "チェックすると副圃場マップ内のすべての植物が表示されます。植物が数千ある場合は時間がかかる可能性があります。",
   "@showPlantsSubfieldSubtitle": {},
   "fieldName": "圃場名",
-  "@fieldName": {}
+  "@fieldName": {},
+  "editExperiment": "試験の編集",
+  "@editExperiment": {},
+  "noFormAvailable": "名前に有効なフォームがありません ",
+  "@noFormAvailable": {}
 }
