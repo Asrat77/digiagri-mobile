@@ -79,8 +79,9 @@ abstract class AbstractToolbarAction {
     initialData["time"] = timeformatter.format(DateTime.now());
     initialData["start_date"] = dateformatter.format(DateTime.now());
     initialData["date"] = dateformatter.format(DateTime.now());
-    initialData["operator"] = user;
+    initialData["observer"] = user;
     initialData["user"] = user;
+    initialData["integrity"] = "true";
 
     await Navigator.push(
         context,
