@@ -632,19 +632,20 @@ class _FemHomePageState extends State<FemHomePage> {
       widgets.add(row);
     }
 
-    if (widgets.length == 1) {
-      // schedule to enter directly into that farm
-      // this is triggered once build has done
-      FemSelectionState selectionState =
-          Provider.of<FemSelectionState>(context, listen: false);
-      selectionState.onFarmSelection(farmsList[0]);
+    // TODO try to fix now it give a problem if there is only one farm
+    // if (widgets.length == 1) {
+    //   // schedule to enter directly into that farm
+    //   // this is triggered once build has done
+    //   FemSelectionState selectionState =
+    //       Provider.of<FemSelectionState>(context, listen: false);
+    //   selectionState.onFarmSelection(farmsList[0]);
 
-      FormUrlItemsSetterHelper.setFarmSilently(context, farmsList[0].id);
-      Future.microtask(() => Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) => FieldsListPage()),
-          ));
-    }
+    //   FormUrlItemsSetterHelper.setFarmSilently(context, farmsList[0].id);
+    //   Future.microtask(() => Navigator.push(
+    //         context,
+    //         MaterialPageRoute(builder: (context) => FieldsListPage()),
+    //       ));
+    // }
     return widgets;
   }
 }
