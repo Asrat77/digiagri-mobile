@@ -448,5 +448,9 @@
   "allowMapRotation": "Permetti rotazione della mappa (sperimentale)",
   "@allowMapRotation": {},
   "noMessageAvailable": "Nessun messaggio disponibile",
-  "@noMessageAvailable": {}
+  "@noMessageAvailable": {},
+  "imageSuccessfullyUploaded": "Immagine caricata con successo",
+  "@imageSuccessfullyUploaded": {},
+  "savedSuccessfully": "Dati salvati con successo.",
+  "@savedSuccessfully": {}
 }

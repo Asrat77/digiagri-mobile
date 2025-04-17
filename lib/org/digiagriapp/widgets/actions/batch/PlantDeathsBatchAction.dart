@@ -12,6 +12,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
+import 'package:smashlibs/generated/l10n.dart';
 import 'package:smashlibs/smashlibs.dart';
 
 class PlantDeathsBatchAction extends StatefulWidget {
@@ -363,14 +364,28 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction> {
                           setState(() {
                             deadPlants.clear();
                           });
-
-                          SmashDialogs.showToast(
+                          if (response.statusCode == 200) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  AppLocalizations.of(context)!
+                                      .plantsSuccessfullyDeleted,
+                                ),
+                              ),
+                            );
+                          } else {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(AppLocalizations.of(context)!
+                                    .anErrorOccurred),
+                                backgroundColor: Colors.red,
+                              ),
+                            );
+                            SmashDialogs.showToast(
                               context,
-                              response.statusCode == 200
-                                  ? AppLocalizations.of(context)!
-                                      .plantsSuccessfullyDeleted
-                                  : jsonDecode(response.body)["errors"]
-                                      .join("\n"));
+                              AppLocalizations.of(context)!.anErrorOccurred,
+                            );
+                          }
                         });
                       },
                       icon: Icon(MdiIcons.leafOff)))

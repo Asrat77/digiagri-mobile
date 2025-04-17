@@ -126,7 +126,19 @@ class _GenericFormViewState extends State<GenericFormView> {
 
             if (error != null) {
               SmashDialogs.showErrorDialog(context, error);
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(error),
+                  backgroundColor: Colors.red,
+                ),
+              );
             } else {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content:
+                      Text(AppLocalizations.of(context)!.savedSuccessfully),
+                ),
+              );
               // trigger list reload
               GenericReloader provider =
                   Provider.of<GenericReloader>(context, listen: false);

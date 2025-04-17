@@ -80,7 +80,30 @@ class _ImageUploadButtonState extends State<ImageUploadButton> {
 
             try {
               await femApi!
-                  .postFieldImage(dataMap, widget.farmId, widget.field.id);
+                  .postFieldImage(dataMap, widget.farmId, widget.field.id)
+                  .then((response) {
+                if (response.statusCode == 200) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        AppLocalizations.of(context)!.imageSuccessfullyUploaded,
+                      ),
+                    ),
+                  );
+                } else {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content:
+                          Text(AppLocalizations.of(context)!.anErrorOccurred),
+                      backgroundColor: Colors.red,
+                    ),
+                  );
+                  SmashDialogs.showToast(
+                    context,
+                    AppLocalizations.of(context)!.anErrorOccurred,
+                  );
+                }
+              });
               _isUploading = false;
             } catch (e) {
               if (!mounted) return;

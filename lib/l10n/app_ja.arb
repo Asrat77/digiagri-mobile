@@ -448,5 +448,9 @@
   "editExperiment": "試験の編集",
   "@editExperiment": {},
   "noFormAvailable": "名前に有効なフォームがありません ",
-  "@noFormAvailable": {}
+  "@noFormAvailable": {},
+  "imageSuccessfullyUploaded": "画像が正常にアップロードされました。",
+  "@imageSuccessfullyUploaded": {},
+  "savedSuccessfully": "データが正常に保存されました。",
+  "@savedSuccessfully": {}
 }
