@@ -249,7 +249,7 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction> {
                                                   "${plants.firstWhere((p) => p.id == plantId).getLabel()} (${plants.firstWhere((p) => p.id == plantId).id!}) \n ${plants.firstWhere((p) => p.id == plantId).activeMaterials}"),
                                             ),
                                             Expanded(
-                                              flex: 2,
+                                              flex: 4,
                                               child: FutureBuilder<
                                                       List<MaterialData>>(
                                                   future: materials,
