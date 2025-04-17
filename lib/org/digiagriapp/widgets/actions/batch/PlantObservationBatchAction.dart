@@ -33,6 +33,7 @@ class PlantObservationBatchActionState
   SmashMapWidget? fmap;
   JTS.Envelope? bounds;
   var subfield;
+  bool _isLoading = false;
 
   @override
   void initState() {
@@ -302,22 +303,34 @@ class PlantObservationBatchActionState
               Expanded(
                   child: Text(
                       AppLocalizations.of(context)!.addMultipleObservations)),
-              Visibility(
-                  visible: selectedPlants.isNotEmpty,
-                  child: IconButton(
-                      tooltip:
-                          AppLocalizations.of(context)!.addObservationToPlants,
-                      onPressed: () async {
-                        Future.wait([
-                          DataFunctions.getSubfieldsFunction(context),
-                          DataFunctions.getRowsFunction(context),
-                          DataFunctions.getPlantsFunction(context),
-                          femApi.getUsers(selectionState.farm.id),
-                          GpPreferences().getString('username')
-                        ]).then((value) => Navigator.push(
+              if (selectedPlants.isNotEmpty)
+                _isLoading
+                    ? Padding(
+                        padding: const EdgeInsets.all(8.0),
+                        child: SizedBox(
+                          width: 24,
+                          height: 24,
+                          child: CircularProgressIndicator(
+                              strokeWidth: 2, color: Colors.white),
+                        ),
+                      )
+                    : IconButton(
+                        tooltip: AppLocalizations.of(context)!
+                            .addObservationToPlants,
+                        onPressed: () async {
+                          setState(() => _isLoading = true);
+                          var values = await Future.wait([
+                            DataFunctions.getSubfieldsFunction(context),
+                            DataFunctions.getRowsFunction(context),
+                            DataFunctions.getPlantsFunction(context),
+                            femApi.getUsers(selectionState.farm.id),
+                            GpPreferences().getString('username'),
+                          ]);
+                          if (mounted) setState(() => _isLoading = false);
+                          Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => GenericFormView(
+                              builder: (_) => GenericFormView(
                                 "Observation",
                                 -1,
                                 canEdit: true,
@@ -327,10 +340,10 @@ class PlantObservationBatchActionState
                                   "row": selectedRows,
                                   "field": [selectionState.field!.id],
                                   "subfield": [selectionState.subfield?.id],
-                                  "observer": value[4] != null
-                                      ? value[3]
+                                  "observer": values[4] != null
+                                      ? values[3]
                                           .firstWhere((user) =>
-                                              user.username == value[4])
+                                              user.username == values[4])
                                           .id
                                       : null
                                 }),
@@ -343,9 +356,10 @@ class PlantObservationBatchActionState
                                   "observer"
                                 ],
                               ),
-                            )));
-                      },
-                      icon: Icon(MdiIcons.pageNext)))
+                            ),
+                          );
+                        },
+                        icon: Icon(MdiIcons.pageNext))
             ],
           ),
         ),
