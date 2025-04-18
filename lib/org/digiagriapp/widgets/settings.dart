@@ -369,7 +369,7 @@ class ServerSettingsState extends State<ServerSettings> with AfterLayoutMixin {
                     padding: const EdgeInsets.all(15.0),
                     child: Center(
                       child: serverError != null
-                          ? SmashUI.titleText(serverError!,
+                          ? SmashUI.errorWidget(serverError!,
                               bold: true, color: FemColors.mainDanger)
                           : projectState.getToken() == null
                               ? SmashUI.titleText(
