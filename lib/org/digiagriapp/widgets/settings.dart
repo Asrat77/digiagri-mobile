@@ -904,6 +904,54 @@ class VisualizationSettingsState extends State<VisualizationSettings>
         body: SingleChildScrollView(
             child: Column(children: <Widget>[
           SizedBox(
+              width: double.infinity,
+              child: Card(
+                  margin: SmashUI.defaultMargin(),
+                  color: FemColors.mainBackground,
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: <Widget>[
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Padding(
+                                padding: const EdgeInsets.only(left: 20.0),
+                                child: SmashUI.normalText(
+                                    AppLocalizations.of(context)!.language,
+                                    bold: true)),
+                            Padding(
+                                padding: const EdgeInsets.only(left: 20.0),
+                                child: DropdownButton<Locale>(
+                                    value: Localizations.localeOf(context),
+                                    icon: const Icon(Icons.arrow_downward),
+                                    elevation: 16,
+                                    style: const TextStyle(
+                                        color: Colors.lightGreen),
+                                    underline: Container(
+                                      height: 2,
+                                      color: Colors.lightGreen,
+                                    ),
+                                    onChanged: (Locale? value) async {
+                                      if (value != null) {
+                                        localeNotifier.setLocale(value);
+                                        await GpPreferences().setString(
+                                            FemApi.USER_LANG, value.toString());
+                                        setState(() {
+                                          _selectedLanguage = value;
+                                        });
+                                      }
+                                    },
+                                    items: AppLocalizations.supportedLocales
+                                        .map((Locale locale) {
+                                      return DropdownMenuItem<Locale>(
+                                        value: locale,
+                                        child: Text(locale.languageCode),
+                                      );
+                                    }).toList()))
+                          ],
+                        )
+                      ]))),
+          SizedBox(
             width: double.infinity,
             child: Card(
               margin: SmashUI.defaultMargin(),
@@ -1101,54 +1149,6 @@ class VisualizationSettingsState extends State<VisualizationSettings>
               ),
             ),
           ),
-          SizedBox(
-              width: double.infinity,
-              child: Card(
-                  margin: SmashUI.defaultMargin(),
-                  color: FemColors.mainBackground,
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: <Widget>[
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Padding(
-                                padding: const EdgeInsets.only(left: 20.0),
-                                child: SmashUI.normalText(
-                                    AppLocalizations.of(context)!.language,
-                                    bold: true)),
-                            Padding(
-                                padding: const EdgeInsets.only(left: 20.0),
-                                child: DropdownButton<Locale>(
-                                    value: Localizations.localeOf(context),
-                                    icon: const Icon(Icons.arrow_downward),
-                                    elevation: 16,
-                                    style: const TextStyle(
-                                        color: Colors.lightGreen),
-                                    underline: Container(
-                                      height: 2,
-                                      color: Colors.lightGreen,
-                                    ),
-                                    onChanged: (Locale? value) async {
-                                      if (value != null) {
-                                        localeNotifier.setLocale(value);
-                                        await GpPreferences().setString(
-                                            FemApi.USER_LANG, value.toString());
-                                        setState(() {
-                                          _selectedLanguage = value;
-                                        });
-                                      }
-                                    },
-                                    items: AppLocalizations.supportedLocales
-                                        .map((Locale locale) {
-                                      return DropdownMenuItem<Locale>(
-                                        value: locale,
-                                        child: Text(locale.languageCode),
-                                      );
-                                    }).toList()))
-                          ],
-                        )
-                      ]))),
         ])));
   }
 }
