@@ -1,0 +1,3 @@
+- fixed problem with singolar farm
+- improved some sentences
+- fixed initial data for forms

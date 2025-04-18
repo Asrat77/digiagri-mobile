@@ -1,0 +1,3 @@
+- risolto problema con un singola azienda
+- migliorato alcune frasi
+- risolto problema con alcuni dati iniziali nel form
