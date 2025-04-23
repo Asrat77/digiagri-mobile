@@ -3,6 +3,7 @@ import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/DataFunctions.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/FemForms.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/GenericFormView.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/PlantNavigationUtils.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:dart_jts/dart_jts.dart' as JTS;
@@ -32,6 +33,8 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
   int? selectedPlant = null;
   int? selectedRow = null;
   late Future<List> futuresList;
+  late Future<List<FieldRow>> rows;
+  var subfield;
 
   @override
   void initState() {
@@ -55,13 +58,20 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
       fieldId: selectionState.field?.id,
       subfieldId: selectionState.subfield?.id,
     );
+    rows = femApi.getRows(
+      selectionState.farm.id,
+      selectionState.field?.id,
+      subfieldId: selectionState.subfield?.id,
+    );
     futuresList = Future.wait([
       DataFunctions.getSubfieldsFunction(context),
       DataFunctions.getRowsFunction(context),
       DataFunctions.getPlantsFunction(context),
       femApi.getUsers(selectionState.farm.id),
-      GpPreferences().getString('username')
+      GpPreferences().getString('username'),
+      rows
     ]);
+    subfield = selectionState.subfield;
   }
 
   Future<Widget> _getFieldData(
@@ -257,38 +267,66 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
                             "Create new measure\nfor plant id: $selectedPlant",
                             softWrap: true,
                           );
-                          return GenericFormView(
-                            key: Key(selectedPlant.toString()),
-                            FemFormNames.MEASURE,
-                            -1,
-                            title: title.data!,
-                            canEdit: true,
-                            hideBackButton: true,
-                            returnPop: false,
-                            initialData: Map<String, dynamic>.from({
-                              "time": formatter.format(DateTime.now()),
-                              "plant": [selectedPlant],
-                              "row": [selectedRow],
-                              "field": [selectionState.field!.id],
-                              "subfield": selectionState.subfield != null
-                                  ? [selectionState.subfield!.id]
-                                  : null,
-                              "integrity": true,
-                              "observer": snapshot.data![4] != null
-                                  ? snapshot.data![3]
-                                      .firstWhere((user) =>
-                                          user.username == snapshot.data![4])
-                                      .id
-                                  : null
-                            }),
-                            excludeKeys: [
-                              "time",
-                              "plant",
-                              "row",
-                              "field",
-                              "subfield",
-                              "integrity",
-                              "observer"
+
+                          final List<FieldRow> rowsList = snapshot.data![5];
+                          final prevId = findAdjacentPlantId(
+                              selectedPlant!, plants, rowsList, false);
+                          final nextId = findAdjacentPlantId(
+                              selectedPlant!, plants, rowsList, true);
+
+                          return Row(
+                            children: [
+                              IconButton(
+                                icon: Icon(Icons.arrow_back),
+                                onPressed: prevId != null
+                                    ? () =>
+                                        setState(() => selectedPlant = prevId)
+                                    : null,
+                              ),
+                              Expanded(
+                                child: GenericFormView(
+                                  key: Key(selectedPlant.toString()),
+                                  FemFormNames.MEASURE,
+                                  -1,
+                                  title: title.data!,
+                                  canEdit: true,
+                                  hideBackButton: true,
+                                  returnPop: false,
+                                  initialData: Map<String, dynamic>.from({
+                                    "time": formatter.format(DateTime.now()),
+                                    "plant": [selectedPlant],
+                                    "row": [selectedRow],
+                                    "field": [selectionState.field!.id],
+                                    "subfield": selectionState.subfield != null
+                                        ? [selectionState.subfield!.id]
+                                        : null,
+                                    "integrity": true,
+                                    "observer": snapshot.data![4] != null
+                                        ? snapshot.data![3]
+                                            .firstWhere((user) =>
+                                                user.username ==
+                                                snapshot.data![4])
+                                            .id
+                                        : null
+                                  }),
+                                  excludeKeys: [
+                                    "time",
+                                    "plant",
+                                    "row",
+                                    "field",
+                                    "subfield",
+                                    "integrity",
+                                    "observer"
+                                  ],
+                                ),
+                              ),
+                              IconButton(
+                                icon: Icon(Icons.arrow_forward),
+                                onPressed: nextId != null
+                                    ? () =>
+                                        setState(() => selectedPlant = nextId)
+                                    : null,
+                              ),
                             ],
                           );
                         })
