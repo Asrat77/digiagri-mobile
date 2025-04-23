@@ -452,5 +452,13 @@
   "imageSuccessfullyUploaded": "画像が正常にアップロードされました。",
   "@imageSuccessfullyUploaded": {},
   "savedSuccessfully": "データが正常に保存されました。",
-  "@savedSuccessfully": {}
+  "@savedSuccessfully": {},
+  "couldNotGetCurrentLocation": "現在の位置を取得できませんでした。",
+  "@couldNotGetCurrentLocation": {},
+  "locationServicesDisabled": "位置情報サービスが無効になっています。",
+  "@locationServicesDisabled": {},
+  "locationPermissionsDenied": "位置情報の権限が拒否されました。",
+  "@locationPermissionsDenied": {},
+  "locationPermissionsPermanentlyDenied": "位置情報の権限が永久に拒否されました。",
+  "@locationPermissionsPermanentlyDenied": {}
 }

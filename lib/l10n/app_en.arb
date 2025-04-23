@@ -225,5 +225,9 @@
   "showAllInformationAlsoDuplicated": "Checked show all the information related to elements, also the already duplicated ones (like farm or field for a plant).",
   "allowMapRotation": "Allow map rotation (experimental)",
   "imageSuccessfullyUploaded": "Image successfully uploaded.",
-  "savedSuccessfully": "Data saved successfully."
+  "savedSuccessfully": "Data saved successfully.",
+  "couldNotGetCurrentLocation": "Could not get current location.",
+  "locationServicesDisabled": "Location services are disabled.",
+  "locationPermissionsDenied": "Location permissions denied.",
+  "locationPermissionsPermanentlyDenied": "Location permissions permanently denied."
 }

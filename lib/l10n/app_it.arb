@@ -452,5 +452,13 @@
   "imageSuccessfullyUploaded": "Immagine caricata con successo",
   "@imageSuccessfullyUploaded": {},
   "savedSuccessfully": "Dati salvati con successo.",
-  "@savedSuccessfully": {}
+  "@savedSuccessfully": {},
+  "couldNotGetCurrentLocation": "Impossibile ottenere la posizione attuale.",
+  "@couldNotGetCurrentLocation": {},
+  "locationServicesDisabled": "I servizi di localizzazione sono disabilitati.",
+  "@locationServicesDisabled": {},
+  "locationPermissionsDenied": "Permessi di localizzazione negati.",
+  "@locationPermissionsDenied": {},
+  "locationPermissionsPermanentlyDenied": "Permessi di localizzazione permanentemente negati.",
+  "@locationPermissionsPermanentlyDenied": {}
 }

@@ -4,6 +4,7 @@ import 'package:DigiAgriApp/org/digiagriapp/core/FemForms.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/GenericFormView.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/CenterableMap.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/toolbaractions.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/fields/SubfieldPage.dart';
 import 'package:dart_jts/dart_jts.dart' as JTS;
@@ -126,7 +127,7 @@ class FieldInfoViewAction extends AbstractToolbarAction {
     bool? mapRotation = await GpPreferences()
         .getBoolean(FemApi.MAP_ROTATION, FemDefaultConfig.mapRotation);
 
-    var fmap = SmashMapWidget();
+    var fmap = CenterableMap();
     fmap.setInitParameters(
       maxZoom: 25,
       initBounds: JTS.Envelope.fromCoordinates(
