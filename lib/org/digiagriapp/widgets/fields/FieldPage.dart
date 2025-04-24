@@ -115,7 +115,7 @@ class _FieldPageState extends State<FieldPage> {
             ],
           )
         ],
-        leadingWidth: 125,
+        leadingWidth: 150,
         leading: Builder(
           builder: (BuildContext context) {
             return Row(

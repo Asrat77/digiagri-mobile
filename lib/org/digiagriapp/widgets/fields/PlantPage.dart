@@ -106,7 +106,7 @@ class _PlantPageState extends State<PlantPage> {
                 tooltip: AppLocalizations.of(context)!.addNew,
                 icon: Icon(MdiIcons.plus))
         ],
-        leadingWidth: 125,
+        leadingWidth: 150,
         leading: Builder(
           builder: (BuildContext context) {
             return Row(

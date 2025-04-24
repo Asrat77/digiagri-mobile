@@ -1,0 +1,2 @@
+- fixed problem running digiagriapp in a subfolder
+- added homepage button in the upper toolbar

@@ -79,7 +79,7 @@ class SettingsWidgetState extends State<SettingsWidget> {
     return Scaffold(
       appBar: AppBar(
         title: Text(AppLocalizations.of(context)!.settings),
-        leadingWidth: 125,
+        leadingWidth: 100,
         leading: Builder(
           builder: (BuildContext context) {
             return Row(
@@ -195,7 +195,7 @@ class ServerSettingsState extends State<ServerSettings> with AfterLayoutMixin {
             Text(AppLocalizations.of(context)!.digiAgriAppServerLogin),
           ],
         ),
-        leadingWidth: 125,
+        leadingWidth: 100,
         leading: Builder(
           builder: (BuildContext context) {
             return Row(
@@ -958,7 +958,7 @@ class VisualizationSettingsState extends State<VisualizationSettings>
               Text(AppLocalizations.of(context)!.visualizationSettings),
             ],
           ),
-          leadingWidth: 125,
+          leadingWidth: 100,
           leading: Builder(
             builder: (BuildContext context) {
               return Row(
@@ -1346,7 +1346,7 @@ class CameraSettingState extends State<CameraSetting> {
             Text(AppLocalizations.of(context)!.camera),
           ],
         ),
-        leadingWidth: 125,
+        leadingWidth: 100,
         leading: Builder(
           builder: (BuildContext context) {
             return Row(
