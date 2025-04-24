@@ -448,5 +448,9 @@
   "allowMapRotation": "Permetti rotazione della mappa (sperimentale)",
   "@allowMapRotation": {},
   "noMessageAvailable": "Nessun messaggio disponibile",
-  "@noMessageAvailable": {}
+  "@noMessageAvailable": {},
+  "goHome": "Vai alla lista delle aziende",
+  "@goHome": {},
+  "goBack": "Torna alla pagina precedente",
+  "@goBack": {}
 }

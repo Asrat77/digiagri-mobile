@@ -79,6 +79,35 @@ class SettingsWidgetState extends State<SettingsWidget> {
     return Scaffold(
       appBar: AppBar(
         title: Text(AppLocalizations.of(context)!.settings),
+        leadingWidth: 125,
+        leading: Builder(
+          builder: (BuildContext context) {
+            return Row(
+              children: [
+                IconButton(
+                  onPressed: () async {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const FemHomePage(
+                            title: APP_NAME,
+                          ),
+                        ));
+                  },
+                  icon: const Icon(Icons.home),
+                  tooltip: AppLocalizations.of(context)!.goHome,
+                ),
+                IconButton(
+                  icon: const Icon(Icons.arrow_back),
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                  },
+                  tooltip: AppLocalizations.of(context)!.goBack,
+                ),
+              ],
+            );
+          },
+        ),
       ),
       body: ListView(children: <Widget>[
         deviceSettingTile,
@@ -165,6 +194,35 @@ class ServerSettingsState extends State<ServerSettings> with AfterLayoutMixin {
             ),
             Text(AppLocalizations.of(context)!.digiAgriAppServerLogin),
           ],
+        ),
+        leadingWidth: 125,
+        leading: Builder(
+          builder: (BuildContext context) {
+            return Row(
+              children: [
+                IconButton(
+                  onPressed: () async {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const FemHomePage(
+                            title: APP_NAME,
+                          ),
+                        ));
+                  },
+                  icon: const Icon(Icons.home),
+                  tooltip: AppLocalizations.of(context)!.goHome,
+                ),
+                IconButton(
+                  icon: const Icon(Icons.arrow_back),
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                  },
+                  tooltip: AppLocalizations.of(context)!.goBack,
+                ),
+              ],
+            );
+          },
         ),
       ),
       body: _serverUrl == null
@@ -900,6 +958,35 @@ class VisualizationSettingsState extends State<VisualizationSettings>
               Text(AppLocalizations.of(context)!.visualizationSettings),
             ],
           ),
+          leadingWidth: 125,
+          leading: Builder(
+            builder: (BuildContext context) {
+              return Row(
+                children: [
+                  IconButton(
+                    onPressed: () async {
+                      Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const FemHomePage(
+                              title: APP_NAME,
+                            ),
+                          ));
+                    },
+                    icon: const Icon(Icons.home),
+                    tooltip: AppLocalizations.of(context)!.goHome,
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.arrow_back),
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                    },
+                    tooltip: AppLocalizations.of(context)!.goBack,
+                  ),
+                ],
+              );
+            },
+          ),
         ),
         body: SingleChildScrollView(
             child: Column(children: <Widget>[
@@ -1258,6 +1345,35 @@ class CameraSettingState extends State<CameraSetting> {
             ),
             Text(AppLocalizations.of(context)!.camera),
           ],
+        ),
+        leadingWidth: 125,
+        leading: Builder(
+          builder: (BuildContext context) {
+            return Row(
+              children: [
+                IconButton(
+                  onPressed: () async {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const FemHomePage(
+                            title: APP_NAME,
+                          ),
+                        ));
+                  },
+                  icon: const Icon(Icons.home),
+                  tooltip: AppLocalizations.of(context)!.goHome,
+                ),
+                IconButton(
+                  icon: const Icon(Icons.arrow_back),
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                  },
+                  tooltip: AppLocalizations.of(context)!.goBack,
+                ),
+              ],
+            );
+          },
         ),
       ),
       body: Column(

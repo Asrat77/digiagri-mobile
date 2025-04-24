@@ -5,6 +5,7 @@ import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/GenericListViewAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/RowInfoViewAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/toolbaractions.dart';
+import 'package:DigiAgriApp/main.dart';
 import 'package:flutter/material.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
@@ -110,7 +111,7 @@ class _RowPageState extends State<RowPage> {
                 tooltip: AppLocalizations.of(context)!.addNew,
                 icon: Icon(MdiIcons.plus))
         ],
-        leadingWidth: 100,
+        leadingWidth: 125,
         leading: Builder(
           builder: (BuildContext context) {
             return Row(
@@ -124,11 +125,25 @@ class _RowPageState extends State<RowPage> {
                       MaterialLocalizations.of(context).openAppDrawerTooltip,
                 ),
                 IconButton(
+                  onPressed: () async {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const FemHomePage(
+                            title: APP_NAME,
+                          ),
+                        ));
+                  },
+                  icon: const Icon(Icons.home),
+                  tooltip: AppLocalizations.of(context)!.goHome,
+                ),
+                IconButton(
                   icon: const Icon(Icons.arrow_back),
                   onPressed: () {
                     Navigator.of(context).pop();
                     selectionState.onRowSelection(null);
                   },
+                  tooltip: AppLocalizations.of(context)!.goBack,
                 ),
               ],
             );
