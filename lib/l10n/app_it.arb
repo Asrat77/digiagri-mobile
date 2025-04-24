@@ -464,5 +464,9 @@
   "goHome": "Vai alla lista delle aziende",
   "@goHome": {},
   "goBack": "Torna alla pagina precedente",
-  "@goBack": {}
+  "@goBack": {},
+  "navigationAllPlants": "Tutte le piante",
+  "@navigationAllPlants": {},
+  "navigationNamedPlants": "Piante con nome",
+  "@navigationNamedPlants": {}
 }

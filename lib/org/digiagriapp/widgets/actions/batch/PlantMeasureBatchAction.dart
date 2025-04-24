@@ -36,6 +36,9 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
   late Future<List<FieldRow>> rows;
   var subfield;
 
+  // State for navigation mode
+  String _navigationMode = 'all'; // Default mode
+
   @override
   void initState() {
     super.initState();
@@ -269,20 +272,40 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
                           );
 
                           final List<FieldRow> rowsList = snapshot.data![5];
-                          final prevId = findAdjacentPlantId(
-                              selectedPlant!, plants, rowsList, false);
-                          final nextId = findAdjacentPlantId(
-                              selectedPlant!, plants, rowsList, true);
 
-                          return Row(
+                          // Filter plants based on navigation mode
+                          final List<FieldPlant> navigablePlants;
+                          if (_navigationMode == 'named') {
+                            navigablePlants = plants
+                                .where((p) => p.getLabel().isNotEmpty)
+                                .toList();
+                          } else {
+                            navigablePlants = plants;
+                          }
+
+                          // Find adjacent plants within the filtered list
+                          final prevId = findAdjacentPlantId(
+                              selectedPlant!, navigablePlants, rowsList, false);
+                          final nextId = findAdjacentPlantId(
+                              selectedPlant!, navigablePlants, rowsList, true);
+
+                          // Define navigation options dynamically using translations
+                          final List<Map<String, String>> navigationOptions = [
+                            {
+                              'value': 'all',
+                              'label': AppLocalizations.of(context)!
+                                  .navigationAllPlants
+                            },
+                            {
+                              'value': 'named',
+                              'label': AppLocalizations.of(context)!
+                                  .navigationNamedPlants
+                            }
+                          ];
+
+                          return Column(
+                            // Changed from Row to Column
                             children: [
-                              IconButton(
-                                icon: Icon(Icons.arrow_back),
-                                onPressed: prevId != null
-                                    ? () =>
-                                        setState(() => selectedPlant = prevId)
-                                    : null,
-                              ),
                               Expanded(
                                 child: GenericFormView(
                                   key: Key(selectedPlant.toString()),
@@ -320,12 +343,51 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
                                   ],
                                 ),
                               ),
-                              IconButton(
-                                icon: Icon(Icons.arrow_forward),
-                                onPressed: nextId != null
-                                    ? () =>
-                                        setState(() => selectedPlant = nextId)
-                                    : null,
+                              // New Row for the buttons below the form
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment
+                                    .center, // Center the buttons and dropdown
+                                children: [
+                                  IconButton(
+                                    icon: Icon(Icons.arrow_back),
+                                    onPressed: prevId != null
+                                        ? () => setState(
+                                            () => selectedPlant = prevId)
+                                        : null,
+                                  ),
+                                  SizedBox(width: 10), // Spacing
+                                  // Dropdown for navigation mode
+                                  DropdownButton<String>(
+                                    value: _navigationMode,
+                                    onChanged: (String? newValue) {
+                                      if (newValue != null) {
+                                        setState(() {
+                                          _navigationMode = newValue;
+                                          // Optional: You might want to re-evaluate next/prev
+                                          // if the current plant is not in the new filtered list,
+                                          // but for now, just changing the mode is sufficient.
+                                        });
+                                      }
+                                    },
+                                    // Build items dynamically
+                                    items: navigationOptions
+                                        .map<DropdownMenuItem<String>>(
+                                            (Map<String, String> option) {
+                                      return DropdownMenuItem<String>(
+                                        value: option['value'],
+                                        child: Text(option['label']!),
+                                      );
+                                    }).toList(),
+                                  ),
+                                  SizedBox(width: 10), // Spacing
+                                  IconButton(
+                                    icon: Icon(Icons.arrow_forward),
+                                    onPressed: nextId != null
+                                        ? () => setState(
+                                            () => selectedPlant = nextId)
+                                        : null,
+                                  ),
+                                ],
                               ),
                             ],
                           );

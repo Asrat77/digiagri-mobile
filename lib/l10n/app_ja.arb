@@ -460,5 +460,9 @@
   "locationPermissionsDenied": "位置情報の権限が拒否されました。",
   "@locationPermissionsDenied": {},
   "locationPermissionsPermanentlyDenied": "位置情報の権限が永久に拒否されました。",
-  "@locationPermissionsPermanentlyDenied": {}
+  "@locationPermissionsPermanentlyDenied": {},
+  "navigationAllPlants": "すべての植物",
+  "@navigationAllPlants": {},
+  "navigationNamedPlants": "名前付き植物",
+  "@navigationNamedPlants": {}
 }

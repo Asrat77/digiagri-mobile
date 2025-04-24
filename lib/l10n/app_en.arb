@@ -231,5 +231,9 @@
   "locationPermissionsDenied": "Location permissions denied.",
   "locationPermissionsPermanentlyDenied": "Location permissions permanently denied.",
   "goHome": "Go to farms' list",
-  "goBack": "Go to previous page"
+  "goBack": "Go to previous page",
+  "navigationAllPlants": "All plants",
+  "@navigationAllPlants": {},
+  "navigationNamedPlants": "Named plants",
+  "@navigationNamedPlants": {}
 }
