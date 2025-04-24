@@ -224,5 +224,7 @@
   "showAllInformation": "Show all the information related to elements.",
   "showAllInformationAlsoDuplicated": "Checked show all the information related to elements, also the already duplicated ones (like farm or field for a plant).",
   "allowMapRotation": "Allow map rotation (experimental)",
-  "noFormAvailable": "No form available for name "
+  "noFormAvailable": "No form available for name ",
+  "goHome": "Go to farms' list",
+  "goBack": "Go to previous page"
 }

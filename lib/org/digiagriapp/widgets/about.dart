@@ -1,4 +1,5 @@
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
+import 'package:DigiAgriApp/main.dart';
 import 'package:flutter/material.dart';
 import 'package:smashlibs/smashlibs.dart';
 import 'package:url_launcher/url_launcher_string.dart';
@@ -27,6 +28,35 @@ class AboutPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(AppLocalizations.of(context)!.aboutDigAgriApp),
+        leadingWidth: 125,
+        leading: Builder(
+          builder: (BuildContext context) {
+            return Row(
+              children: [
+                IconButton(
+                  onPressed: () async {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const FemHomePage(
+                            title: APP_NAME,
+                          ),
+                        ));
+                  },
+                  icon: const Icon(Icons.home),
+                  tooltip: AppLocalizations.of(context)!.goHome,
+                ),
+                IconButton(
+                  icon: const Icon(Icons.arrow_back),
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                  },
+                  tooltip: AppLocalizations.of(context)!.goBack,
+                ),
+              ],
+            );
+          },
+        ),
       ),
       body: Container(
         padding: SmashUI.defaultPadding(),
