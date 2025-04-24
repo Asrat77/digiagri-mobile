@@ -43,9 +43,9 @@
   "unableToRetrieveEvidenceOfId": "Unable to retrieve experiment of id",
   "unableToRetrieveObservationOfId": "Unable to retrieve observation of id",
   "unableToRetrieveMeasureOfId": "Unable to retrieve measure of id",
-  "clickOnTheLeafIconToReportDeadPlants": "Click on the leaf icon to report dead plants",
+  "clickOnTheLeafIconToReportDeadPlants": "Click on the leaf icon to change material or assign death",
   "clickOnTheLeafIconToSelectPlants": "Click on the leaf icon to select plants",
-  "reportPlantDeaths": "Report plant deaths",
+  "reportPlantDeaths": "Change material or assign death to plants",
   "plantsSuccessfullyDeleted": "Plants successfully deleted",
   "addMultipleMeasurements": "Add multiple measurements",
   "addMultipleObservations": "Add multiple observations",
@@ -229,5 +229,7 @@
   "couldNotGetCurrentLocation": "Could not get current location.",
   "locationServicesDisabled": "Location services are disabled.",
   "locationPermissionsDenied": "Location permissions denied.",
-  "locationPermissionsPermanentlyDenied": "Location permissions permanently denied."
+  "locationPermissionsPermanentlyDenied": "Location permissions permanently denied.",
+  "goHome": "Go to farms' list",
+  "goBack": "Go to previous page"
 }

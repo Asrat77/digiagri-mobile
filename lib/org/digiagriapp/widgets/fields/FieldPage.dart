@@ -7,6 +7,7 @@ import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/FieldImagesViewActio
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/FieldInfoViewAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/GenericListViewAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/toolbaractions.dart';
+import 'package:DigiAgriApp/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
@@ -114,7 +115,7 @@ class _FieldPageState extends State<FieldPage> {
             ],
           )
         ],
-        leadingWidth: 100,
+        leadingWidth: 125,
         leading: Builder(
           builder: (BuildContext context) {
             return Row(
@@ -128,11 +129,25 @@ class _FieldPageState extends State<FieldPage> {
                       MaterialLocalizations.of(context).openAppDrawerTooltip,
                 ),
                 IconButton(
+                  onPressed: () async {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const FemHomePage(
+                            title: APP_NAME,
+                          ),
+                        ));
+                  },
+                  icon: const Icon(Icons.home),
+                  tooltip: AppLocalizations.of(context)!.goHome,
+                ),
+                IconButton(
                   icon: const Icon(Icons.arrow_back),
                   onPressed: () {
                     Navigator.of(context).pop();
                     selectionState.onFieldSelection(null);
                   },
+                  tooltip: AppLocalizations.of(context)!.goBack,
                 ),
               ],
             );

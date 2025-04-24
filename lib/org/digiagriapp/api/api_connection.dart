@@ -2277,9 +2277,9 @@ class TokenAuthentication {
       body: jsonEncode(map),
     );
 
-    var body = response.body;
-    var tokenMap = jsonDecode(body);
     if (response.statusCode == 200) {
+      var body = response.body;
+      var tokenMap = jsonDecode(body);
       var token = tokenMap["token"];
       if (token == null) {
         token = tokenMap["key"];
@@ -2288,8 +2288,13 @@ class TokenAuthentication {
       await GpPreferences().setString('username', username);
       return token;
     } else {
-      if (tokenMap.containsKey("non_field_errors")) {
-        var errMsg = tokenMap["non_field_errors"].toString();
+      var body = response.body;
+      if (body.toLowerCase().contains("html")) {
+        throw StateError(body);
+      }
+      var bodyJson = jsonDecode(body);
+      if (bodyJson.containsKey("non_field_errors")) {
+        var errMsg = bodyJson["non_field_errors"].toString();
         if (errMsg.startsWith("[")) {
           errMsg = errMsg.substring(1, errMsg.length - 1);
         }

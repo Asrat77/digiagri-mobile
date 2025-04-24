@@ -79,6 +79,35 @@ class SettingsWidgetState extends State<SettingsWidget> {
     return Scaffold(
       appBar: AppBar(
         title: Text(AppLocalizations.of(context)!.settings),
+        leadingWidth: 125,
+        leading: Builder(
+          builder: (BuildContext context) {
+            return Row(
+              children: [
+                IconButton(
+                  onPressed: () async {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const FemHomePage(
+                            title: APP_NAME,
+                          ),
+                        ));
+                  },
+                  icon: const Icon(Icons.home),
+                  tooltip: AppLocalizations.of(context)!.goHome,
+                ),
+                IconButton(
+                  icon: const Icon(Icons.arrow_back),
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                  },
+                  tooltip: AppLocalizations.of(context)!.goBack,
+                ),
+              ],
+            );
+          },
+        ),
       ),
       body: ListView(children: <Widget>[
         deviceSettingTile,
@@ -165,6 +194,35 @@ class ServerSettingsState extends State<ServerSettings> with AfterLayoutMixin {
             ),
             Text(AppLocalizations.of(context)!.digiAgriAppServerLogin),
           ],
+        ),
+        leadingWidth: 125,
+        leading: Builder(
+          builder: (BuildContext context) {
+            return Row(
+              children: [
+                IconButton(
+                  onPressed: () async {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const FemHomePage(
+                            title: APP_NAME,
+                          ),
+                        ));
+                  },
+                  icon: const Icon(Icons.home),
+                  tooltip: AppLocalizations.of(context)!.goHome,
+                ),
+                IconButton(
+                  icon: const Icon(Icons.arrow_back),
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                  },
+                  tooltip: AppLocalizations.of(context)!.goBack,
+                ),
+              ],
+            );
+          },
         ),
       ),
       body: _serverUrl == null
@@ -369,7 +427,7 @@ class ServerSettingsState extends State<ServerSettings> with AfterLayoutMixin {
                     padding: const EdgeInsets.all(15.0),
                     child: Center(
                       child: serverError != null
-                          ? SmashUI.titleText(serverError!,
+                          ? SmashUI.errorWidget(serverError!,
                               bold: true, color: FemColors.mainDanger)
                           : projectState.getToken() == null
                               ? SmashUI.titleText(
@@ -900,9 +958,86 @@ class VisualizationSettingsState extends State<VisualizationSettings>
               Text(AppLocalizations.of(context)!.visualizationSettings),
             ],
           ),
+          leadingWidth: 125,
+          leading: Builder(
+            builder: (BuildContext context) {
+              return Row(
+                children: [
+                  IconButton(
+                    onPressed: () async {
+                      Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const FemHomePage(
+                              title: APP_NAME,
+                            ),
+                          ));
+                    },
+                    icon: const Icon(Icons.home),
+                    tooltip: AppLocalizations.of(context)!.goHome,
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.arrow_back),
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                    },
+                    tooltip: AppLocalizations.of(context)!.goBack,
+                  ),
+                ],
+              );
+            },
+          ),
         ),
         body: SingleChildScrollView(
             child: Column(children: <Widget>[
+          SizedBox(
+              width: double.infinity,
+              child: Card(
+                  margin: SmashUI.defaultMargin(),
+                  color: FemColors.mainBackground,
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: <Widget>[
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Padding(
+                                padding: const EdgeInsets.only(left: 20.0),
+                                child: SmashUI.normalText(
+                                    AppLocalizations.of(context)!.language,
+                                    bold: true)),
+                            Padding(
+                                padding: const EdgeInsets.only(left: 20.0),
+                                child: DropdownButton<Locale>(
+                                    value: Localizations.localeOf(context),
+                                    icon: const Icon(Icons.arrow_downward),
+                                    elevation: 16,
+                                    style: const TextStyle(
+                                        color: Colors.lightGreen),
+                                    underline: Container(
+                                      height: 2,
+                                      color: Colors.lightGreen,
+                                    ),
+                                    onChanged: (Locale? value) async {
+                                      if (value != null) {
+                                        localeNotifier.setLocale(value);
+                                        await GpPreferences().setString(
+                                            FemApi.USER_LANG, value.toString());
+                                        setState(() {
+                                          _selectedLanguage = value;
+                                        });
+                                      }
+                                    },
+                                    items: AppLocalizations.supportedLocales
+                                        .map((Locale locale) {
+                                      return DropdownMenuItem<Locale>(
+                                        value: locale,
+                                        child: Text(locale.languageCode),
+                                      );
+                                    }).toList()))
+                          ],
+                        )
+                      ]))),
           SizedBox(
             width: double.infinity,
             child: Card(
@@ -1101,54 +1236,6 @@ class VisualizationSettingsState extends State<VisualizationSettings>
               ),
             ),
           ),
-          SizedBox(
-              width: double.infinity,
-              child: Card(
-                  margin: SmashUI.defaultMargin(),
-                  color: FemColors.mainBackground,
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: <Widget>[
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Padding(
-                                padding: const EdgeInsets.only(left: 20.0),
-                                child: SmashUI.normalText(
-                                    AppLocalizations.of(context)!.language,
-                                    bold: true)),
-                            Padding(
-                                padding: const EdgeInsets.only(left: 20.0),
-                                child: DropdownButton<Locale>(
-                                    value: Localizations.localeOf(context),
-                                    icon: const Icon(Icons.arrow_downward),
-                                    elevation: 16,
-                                    style: const TextStyle(
-                                        color: Colors.lightGreen),
-                                    underline: Container(
-                                      height: 2,
-                                      color: Colors.lightGreen,
-                                    ),
-                                    onChanged: (Locale? value) async {
-                                      if (value != null) {
-                                        localeNotifier.setLocale(value);
-                                        await GpPreferences().setString(
-                                            FemApi.USER_LANG, value.toString());
-                                        setState(() {
-                                          _selectedLanguage = value;
-                                        });
-                                      }
-                                    },
-                                    items: AppLocalizations.supportedLocales
-                                        .map((Locale locale) {
-                                      return DropdownMenuItem<Locale>(
-                                        value: locale,
-                                        child: Text(locale.languageCode),
-                                      );
-                                    }).toList()))
-                          ],
-                        )
-                      ]))),
         ])));
   }
 }
@@ -1258,6 +1345,35 @@ class CameraSettingState extends State<CameraSetting> {
             ),
             Text(AppLocalizations.of(context)!.camera),
           ],
+        ),
+        leadingWidth: 125,
+        leading: Builder(
+          builder: (BuildContext context) {
+            return Row(
+              children: [
+                IconButton(
+                  onPressed: () async {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const FemHomePage(
+                            title: APP_NAME,
+                          ),
+                        ));
+                  },
+                  icon: const Icon(Icons.home),
+                  tooltip: AppLocalizations.of(context)!.goHome,
+                ),
+                IconButton(
+                  icon: const Icon(Icons.arrow_back),
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                  },
+                  tooltip: AppLocalizations.of(context)!.goBack,
+                ),
+              ],
+            );
+          },
         ),
       ),
       body: Column(
