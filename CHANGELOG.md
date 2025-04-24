@@ -1,6 +1,40 @@
 # DigiAgriApp multiplatform app changelog
 
 <!-- insertion marker -->
+## [v0.3.8](https://gitlab.com/digiagriapp/digiagriapp-mobile/tags/v0.3.8) - 2025-04-24
+
+<small>[Compare with v0.3.7](https://gitlab.com/digiagriapp/digiagriapp-mobile/compare/v0.3.7...v0.3.8)</small>
+
+### Added
+
+- added home page button, and tooltip to go back button ([583122c](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/583122ce0870bd1ce47d076aa6427a8ff1cc593e) by Luca Delucchi).
+
+### Fixed
+
+- fixed home page button spaces ([6ffccd2](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/6ffccd2e8d2f8d2364d6c96facbf17df2e155474) by Luca Delucchi).
+- fixed problem with subfolder ([266417b](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/266417bfe30299e875776b5dc26d8b69a5d3da56) by Luca Delucchi).
+
+## [v0.3.7](https://gitlab.com/digiagriapp/digiagriapp-mobile/tags/v0.3.7) - 2025-04-18
+
+<small>[Compare with v0.3.6](https://gitlab.com/digiagriapp/digiagriapp-mobile/compare/v0.3.6...v0.3.7)</small>
+
+### Fixed
+
+- fixed some form initial data ([6a9e680](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/6a9e6809916777055c5a741eefeea2c3e88ac7a2) by Luca Delucchi).
+
+## [v0.3.6](https://gitlab.com/digiagriapp/digiagriapp-mobile/tags/v0.3.6) - 2025-04-03
+
+<small>[Compare with v0.3.5](https://gitlab.com/digiagriapp/digiagriapp-mobile/compare/v0.3.5...v0.3.6)</small>
+
+### Added
+
+- Added translation using Weblate (Japanese) ([f4a2c7f](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/f4a2c7f108f2df051c903f00798daf48ceef0be0) by Languages add-on).
+- added connectionstate waiting to show circular progress ([da54b6a](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/da54b6a58e02bb0e1066aec26d78dc7ba9bb1bdc) by Luca Delucchi).
+
+### Fixed
+
+- fixed cache on startup ([10ccf45](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/10ccf456b08e5589c8d0c94a05c0c77c8f6ec88b) by Luca Delucchi).
+
 ## [v0.3.5](https://gitlab.com/digiagriapp/digiagriapp-mobile/tags/v0.3.5) - 2025-03-19
 
 <small>[Compare with v0.3.4](https://gitlab.com/digiagriapp/digiagriapp-mobile/compare/v0.3.4...v0.3.5)</small>
