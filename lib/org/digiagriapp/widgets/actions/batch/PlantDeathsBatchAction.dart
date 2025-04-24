@@ -1,7 +1,5 @@
-import 'dart:convert';
-
-import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
+import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:dart_jts/dart_jts.dart' as JTS;
@@ -12,7 +10,6 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
-import 'package:smashlibs/generated/l10n.dart';
 import 'package:smashlibs/smashlibs.dart';
 
 class PlantDeathsBatchAction extends StatefulWidget {
@@ -32,6 +29,7 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction> {
   SmashMapWidget? fmap;
   JTS.Envelope? bounds;
   var subfield;
+  final MenuController _menuController = MenuController();
 
   @override
   void initState() {
@@ -242,67 +240,137 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction> {
                                   Column(
                                     children: [
                                       ListTile(
-                                        title: Row(
+                                        title: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
                                           children: [
-                                            Expanded(
-                                              flex: 2,
-                                              child: Text(
-                                                  "${plants.firstWhere((p) => p.id == plantId).getLabel()} (${plants.firstWhere((p) => p.id == plantId).id!}) \n ${plants.firstWhere((p) => p.id == plantId).activeMaterials}"),
-                                            ),
-                                            Expanded(
-                                              flex: 4,
-                                              child: FutureBuilder<
-                                                      List<MaterialData>>(
-                                                  future: materials,
-                                                  builder: (context, snapshot) {
-                                                    if (!snapshot.hasData) {
-                                                      return SmashCircularProgress();
-                                                    }
+                                            Text(
+                                                "${plants.firstWhere((p) => p.id == plantId).getLabel()} (${plants.firstWhere((p) => p.id == plantId).id!}) \n ${plants.firstWhere((p) => p.id == plantId).activeMaterials}"),
+                                            SizedBox(height: 8.0),
+                                            FutureBuilder<List<MaterialData>>(
+                                                future: materials,
+                                                builder: (context, snapshot) {
+                                                  if (!snapshot.hasData) {
+                                                    return SmashCircularProgress();
+                                                  }
 
-                                                    return DropdownButton<int>(
-                                                        itemHeight: 100.0,
-                                                        isExpanded: true,
-                                                        value: plantMaterialMap[
-                                                            plantId],
-                                                        items: [
-                                                              DropdownMenuItem<
-                                                                      int>(
-                                                                  value: null,
-                                                                  child: Text(AppLocalizations.of(
+                                                  return MenuAnchor(
+                                                    controller: _menuController,
+                                                    builder: (context,
+                                                        controller, child) {
+                                                      return InkWell(
+                                                        onTap: () {
+                                                          if (controller
+                                                              .isOpen) {
+                                                            controller.close();
+                                                          } else {
+                                                            controller.open();
+                                                          }
+                                                        },
+                                                        child: Container(
+                                                          padding: EdgeInsets
+                                                              .symmetric(
+                                                                  horizontal:
+                                                                      12.0,
+                                                                  vertical:
+                                                                      8.0),
+                                                          decoration:
+                                                              BoxDecoration(
+                                                            border: Border.all(
+                                                                color: Colors
+                                                                    .grey
+                                                                    .shade400),
+                                                            borderRadius:
+                                                                BorderRadius
+                                                                    .circular(
+                                                                        4.0),
+                                                          ),
+                                                          child: Row(
+                                                            mainAxisAlignment:
+                                                                MainAxisAlignment
+                                                                    .spaceBetween,
+                                                            children: [
+                                                              Text(
+                                                                plantMaterialMap[
+                                                                            plantId] !=
+                                                                        null
+                                                                    ? snapshot
+                                                                        .data!
+                                                                        .firstWhere(
+                                                                          (m) =>
+                                                                              m.id ==
+                                                                              plantMaterialMap[plantId],
+                                                                          orElse: () => MaterialData()
+                                                                            ..id =
+                                                                                0,
+                                                                        )
+                                                                        .getLabel()
+                                                                    : AppLocalizations.of(
+                                                                            context)!
+                                                                        .noMaterial,
+                                                                overflow:
+                                                                    TextOverflow
+                                                                        .ellipsis,
+                                                              ),
+                                                              Icon(Icons
+                                                                  .arrow_drop_down),
+                                                            ],
+                                                          ),
+                                                        ),
+                                                      );
+                                                    },
+                                                    menuChildren: [
+                                                      Container(
+                                                        width: MediaQuery.of(
+                                                                    context)
+                                                                .size
+                                                                .width *
+                                                            .8,
+                                                        child: Column(
+                                                          mainAxisSize:
+                                                              MainAxisSize.min,
+                                                          children: [
+                                                            ListTile(
+                                                              title: Text(
+                                                                  AppLocalizations.of(
                                                                           context)!
-                                                                      .noMaterial))
-                                                            ] +
-                                                            snapshot.data!.map<
-                                                                    DropdownMenuItem<
-                                                                        int>>(
-                                                                (material) {
-                                                              return DropdownMenuItem<
-                                                                      int>(
-                                                                  value: material
-                                                                      .id,
-                                                                  child: Padding(
-                                                                      padding: EdgeInsets.symmetric(
-                                                                          vertical:
-                                                                              5.0),
-                                                                      child: Text(
-                                                                          material
-                                                                              .getLabel())));
+                                                                      .noMaterial),
+                                                              onTap: () {
+                                                                setState(() {
+                                                                  plantMaterialMap
+                                                                      .remove(
+                                                                          plantId);
+                                                                });
+
+                                                                _menuController
+                                                                    .close();
+                                                              },
+                                                            ),
+                                                            ...snapshot.data!
+                                                                .map(
+                                                                    (material) {
+                                                              return ListTile(
+                                                                title: Text(material
+                                                                    .getLabel()),
+                                                                onTap: () {
+                                                                  setState(() {
+                                                                    plantMaterialMap[
+                                                                            plantId] =
+                                                                        material
+                                                                            .id!;
+                                                                  });
+
+                                                                  _menuController
+                                                                      .close();
+                                                                },
+                                                              );
                                                             }).toList(),
-                                                        onChanged: (value) {
-                                                          setState(() {
-                                                            if (value == null) {
-                                                              plantMaterialMap
-                                                                  .remove(
-                                                                      plantId);
-                                                            } else {
-                                                              plantMaterialMap[
-                                                                      plantId] =
-                                                                  value;
-                                                            }
-                                                          });
-                                                        });
-                                                  }),
-                                            ),
+                                                          ],
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  );
+                                                }),
                                           ],
                                         ),
                                         trailing: IconButton(
