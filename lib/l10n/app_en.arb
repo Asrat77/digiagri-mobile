@@ -18,8 +18,59 @@
   "registerNewUser": "Register a new user",
   "enablingGps": "Enabling GPS",
   "gpsEnabled": "GPS enabled",
-  "loadingData": "Loading data",
+  "loadingData": "Loading data...",
   "unableToConnectToTheServer": "Unable to connect to the server",
+  "clickOnTheLeafIconToSelectPlants": "Click on the leaf icon to select plants",
+  "addMultipleObservations": "Add Multiple Observations",
+  "addObservationToPlants": "Add Observation to Selected Plants",
+  "loadingData": "Loading data...",
+  "noDataFound": "No data found",
+  "loadingMapData": "Loading map data...",
+  "savingData": "Saving data...",
+  "errorLoadingFieldPlantPoleData": "Error loading field/plant/pole data: {error}",
+  "@errorLoadingFieldPlantPoleData": {
+    "description": "Error message when field, plant, or pole data fails to load",
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "Network error"
+      }
+    }
+  },
+  "errorBuildingMapView": "Error building map view: {error}",
+  "@errorBuildingMapView": {
+    "description": "Error message when the map view fails to build",
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "Rendering failed"
+      }
+    }
+  },
+  "errorLoadingData": "Error loading data: {error}",
+  "@errorLoadingData": {
+    "description": "Generic error message when data loading fails",
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "Timeout"
+      }
+    }
+  },
+  "observerUserNotFound": "Observer user not found: {username}",
+  "@observerUserNotFound": {
+    "description": "Log message when the specified observer user cannot be found",
+    "placeholders": {
+      "username": {
+        "type": "String",
+        "example": "john.doe"
+      }
+    }
+  },
+  "addingObservation": "Adding observation...",
+  "@addingObservation": {
+    "description": "Text shown while an observation is being added/saved."
+  },
   "plantUploadError": "Plant upload error",
   "rowUploadError": "Row upload error",
   "machineryUploadError": "Machinery upload error",
@@ -44,11 +95,9 @@
   "unableToRetrieveObservationOfId": "Unable to retrieve observation of id",
   "unableToRetrieveMeasureOfId": "Unable to retrieve measure of id",
   "clickOnTheLeafIconToReportDeadPlants": "Click on the leaf icon to change material or assign death",
-  "clickOnTheLeafIconToSelectPlants": "Click on the leaf icon to select plants",
   "reportPlantDeaths": "Change material or assign death to plants",
   "plantsSuccessfullyDeleted": "Plants successfully deleted",
   "addMultipleMeasurements": "Add multiple measurements",
-  "addMultipleObservations": "Add multiple observations",
   "chooseYourBackgroundMaps": "Choose your background maps",
   "addCustomMap": "Add custom map",
   "name": "Name",
@@ -59,7 +108,6 @@
   "layersHelper": "Enter the layers separated by commas",
   "format": "Format",
   "version": "Version",
-  "addObservationToPlants": "Add observation to plants",
   "addMeasurementsToPlant": "Add measurements to plant",
   "settings": "Settings",
   "about": "About",

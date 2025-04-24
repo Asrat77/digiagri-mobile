@@ -464,5 +464,55 @@
   "navigationAllPlants": "すべての植物",
   "@navigationAllPlants": {},
   "navigationNamedPlants": "名前付き植物",
-  "@navigationNamedPlants": {}
+  "@navigationNamedPlants": {},
+  "noDataFound": "データが見つかりません",
+  "@noDataFound": {},
+  "loadingMapData": "地図データを読み込み中...",
+  "@loadingMapData": {},
+  "savingData": "データを保存中...",
+  "@savingData": {},
+  "errorLoadingFieldPlantPoleData": "圃場/植物/支柱データの読み込みエラー: {error}",
+  "@errorLoadingFieldPlantPoleData": {
+    "description": "圃場、植物、または支柱データの読み込みに失敗した場合のエラーメッセージ",
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "ネットワークエラー"
+      }
+    }
+  },
+  "errorBuildingMapView": "地図ビューの構築エラー: {error}",
+  "@errorBuildingMapView": {
+    "description": "地図ビューの構築に失敗した場合のエラーメッセージ",
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "レンダリング失敗"
+      }
+    }
+  },
+  "errorLoadingData": "データ読み込みエラー: {error}",
+  "@errorLoadingData": {
+    "description": "データ読み込みに失敗した場合の一般的なエラーメッセージ",
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "タイムアウト"
+      }
+    }
+  },
+  "observerUserNotFound": "観測者ユーザーが見つかりません: {username}",
+  "@observerUserNotFound": {
+    "description": "指定された観測者ユーザーが見つからない場合のログメッセージ",
+    "placeholders": {
+      "username": {
+        "type": "String",
+        "example": "tanaka.ichiro"
+      }
+    }
+  },
+  "addingObservation": "観察を追加中...",
+  "@addingObservation": {
+    "description": "観察が追加/保存されている間に表示されるテキスト。"
+  }
 }

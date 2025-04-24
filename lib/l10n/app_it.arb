@@ -468,5 +468,55 @@
   "navigationAllPlants": "Tutte le piante",
   "@navigationAllPlants": {},
   "navigationNamedPlants": "Piante con nome",
-  "@navigationNamedPlants": {}
+  "@navigationNamedPlants": {},
+  "noDataFound": "Nessun dato trovato",
+  "@noDataFound": {},
+  "loadingMapData": "Caricamento dati mappa...",
+  "@loadingMapData": {},
+  "savingData": "Salvataggio dati...",
+  "@savingData": {},
+  "errorLoadingFieldPlantPoleData": "Errore nel caricamento dei dati di campo/pianta/palo: {error}",
+  "@errorLoadingFieldPlantPoleData": {
+    "description": "Messaggio di errore quando il caricamento dei dati di campo, pianta o palo fallisce",
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "Errore di rete"
+      }
+    }
+  },
+  "errorBuildingMapView": "Errore nella costruzione della vista mappa: {error}",
+  "@errorBuildingMapView": {
+    "description": "Messaggio di errore quando la costruzione della vista mappa fallisce",
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "Rendering fallito"
+      }
+    }
+  },
+  "errorLoadingData": "Errore nel caricamento dei dati: {error}",
+  "@errorLoadingData": {
+    "description": "Messaggio di errore generico quando il caricamento dei dati fallisce",
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "Timeout"
+      }
+    }
+  },
+  "observerUserNotFound": "Utente osservatore non trovato: {username}",
+  "@observerUserNotFound": {
+    "description": "Messaggio di log quando l'utente osservatore specificato non può essere trovato",
+    "placeholders": {
+      "username": {
+        "type": "String",
+        "example": "mario.rossi"
+      }
+    }
+  },
+  "addingObservation": "Sto creando l'osservazione",
+  "@addingObservation": {
+    "description": "Testo mostrato durante l'aggiunta/salvataggio di un'osservazione."
+  }
 }
