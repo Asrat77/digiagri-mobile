@@ -1,0 +1,2 @@
+- risolto problema eseguendo digiagriapp in una sottocartella
+- aggiunto bottone per la homepage nella barra degli strumenti in alto
