@@ -826,21 +826,36 @@ bool isDesktop() {
   return Platform.isWindows || Platform.isLinux || Platform.isMacOS;
 }
 
+List<String> checkUrl(base) {
+  var splitBase = base.split("/");
+  if (splitBase.length == 1) {
+    return [splitBase[0], ""];
+  } else {
+    return [splitBase[0], splitBase.sublist(1).join("/")];
+  }
+}
+
 // Function to return a correct https URL
 Uri urlHttps(base, url, parameters) {
+  // TODO with dart 3.0 it is possible to get two different variables
+  var subdomain = checkUrl(base);
+  var newurl = [subdomain[1], url].join("/");
   if (parameters != null) {
-    return Uri.https(base!, url, parameters);
+    return Uri.https(subdomain[0]!, newurl, parameters);
   } else {
-    return Uri.https(base!, url);
+    return Uri.https(subdomain[0]!, newurl);
   }
 }
 
 // Function to return a correct http URL
 Uri urlHttp(base, url, parameters) {
+  // TODO with dart 3.0 it is possible to get two different variables
+  var subdomain = checkUrl(base);
+  var newurl = [subdomain[1], url].join("/");
   if (parameters != null) {
-    return Uri.http(base!, url, parameters);
+    return Uri.http(subdomain[0]!, newurl, parameters);
   } else {
-    return Uri.http(base!, url);
+    return Uri.http(subdomain[0]!, newurl);
   }
 }
 
