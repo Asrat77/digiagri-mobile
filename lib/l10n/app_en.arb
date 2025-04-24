@@ -283,5 +283,9 @@
   "navigationAllPlants": "All plants",
   "@navigationAllPlants": {},
   "navigationNamedPlants": "Named plants",
-  "@navigationNamedPlants": {}
+  "@navigationNamedPlants": {},
+  "legend": "Legend",
+  "@legend": {},
+  "colorBy": "Color by",
+  "@colorBy": {}
 }

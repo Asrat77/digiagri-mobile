@@ -57,8 +57,6 @@ class FieldInfoViewAction extends AbstractToolbarAction {
     );
   }
 
-  /// Get the data from the server for a given [farmId] and [field] and generate
-  /// all widgets from these.
   Future<Widget> _getFieldData(BuildContext context,
       FemProjectState projectState, FemSelectionState selectionState) async {
     var _isLandscape = ScreenUtilities.isLandscape(context);
@@ -73,10 +71,6 @@ class FieldInfoViewAction extends AbstractToolbarAction {
           AppLocalizations.of(context)!.unableToConnectToTheServer);
     }
 
-    // widgets.add(Padding(
-    //   padding: const EdgeInsets.all(15.0),
-    //   child: FemUI.getTitle("Field: ${field.name} (${field.id})"),
-    // ));
     List<Field> fields = await femApi.getFields(farm.id, fieldId: infield.id);
     Field field = fields[0];
     List<Polygon> polygons = [];
@@ -96,7 +90,6 @@ class FieldInfoViewAction extends AbstractToolbarAction {
     }
 
     Map<String, dynamic> errorMap = {};
-    // get all subfield for the field
     List<SubField> subfields =
         await femApi.getSubfield(farm.id, field.id, error: errorMap);
     List<Polygon> subfield_polygons = [];
@@ -122,7 +115,6 @@ class FieldInfoViewAction extends AbstractToolbarAction {
       }
     }
 
-    // get images
     var backgroundMap = await FemMaps.getMapFromPreferences();
     bool? mapRotation = await GpPreferences()
         .getBoolean(FemApi.MAP_ROTATION, FemDefaultConfig.mapRotation);
@@ -145,7 +137,6 @@ class FieldInfoViewAction extends AbstractToolbarAction {
     ));
     fmap.addPostLayer(GpsPositionLayer());
 
-    // get all rows for the field
     bool? allRows =
         await GpPreferences().getBoolean(FemApi.APP_ALL_ROWS, false);
 
@@ -175,96 +166,233 @@ class FieldInfoViewAction extends AbstractToolbarAction {
           PolylineLayer(key: ValueKey("FEM_ROWS_LAYER"), polylines: polylines));
     }
 
+    Widget map = Expanded(child: fmap);
+
     bool? allPlants =
         await GpPreferences().getBoolean(FemApi.APP_ALL_PLANTS, false);
     if (allPlants!) {
-      // get all plants for the field
-      Map<String, dynamic> errorMap = {};
+      Map<String, dynamic> errorMapPlants = {};
       List<FieldPlant> plants =
-          await femApi.getPlants(farm.id, field.id, error: errorMap);
-      List<Marker> points = [];
-      for (FieldPlant plant in plants) {
-        var plantgeom = plant.geom;
-        var color;
-        if (plant.uneven_aged != null && plant.uneven_aged!) {
-          color = FemColors.mainDanger;
-        } else {
-          color = FemColors.mainDecorations;
-        }
-        final LatLng location =
-            LatLng(plantgeom!.coordinates[1], plantgeom.coordinates[0]);
-        final marker = Marker(
-          width: 100.0,
-          height: 40.0,
-          point: location,
-          child: ConstrainedBox(
-              constraints: BoxConstraints.tight(const Size(1, 1)),
-              child: MouseRegion(
-                  cursor: SystemMouseCursors.click,
-                  child: GestureDetector(
-                      // onTap: () async {
-                      //   selectionState.onPlantSelection(plant);
-                      //   var view = await PlantPage();
-                      //   Navigator.push(context,
-                      //       MaterialPageRoute(builder: (context) => view));
-                      // },
-                      child: Row(children: [
-                    Container(
-                        decoration: new BoxDecoration(
-                          color: Colors.white,
-                          shape: BoxShape.circle,
-                        ),
-                        width: 38,
-                        height: 38,
-                        child: plant.icon != null
-                            ? SvgPicture.asset(
-                                'assets/plant_icons/${plant.icon}',
-                                colorFilter:
-                                    ColorFilter.mode(color, BlendMode.srcIn),
-                              )
-                            : Icon(MdiIcons.leaf, color: color)),
-                    Container(
-                      width: 5,
-                    ),
-                    Text(
-                      plant.getLabel(),
-                      style: TextStyle(
-                          color: FemColors.mainDecorations,
-                          backgroundColor: FemColors.mainBackground),
-                    )
-                  ])))),
-        );
-        points.add(marker);
-      }
-      fmap.addPostLayer(
-          MarkerLayer(key: ValueKey("FEM_PLANTS_LAYER"), markers: points));
+          await femApi.getPlants(farm.id, field.id, error: errorMapPlants);
 
-      errorMap = {};
-      List<FieldPole> poles =
-          await femApi.getPoles(farm.id, fieldId: field.id, error: errorMap);
-      List<Marker> pole_points = [];
-      for (FieldPole pole in poles) {
-        var polegeom = pole.geom;
-        final LatLng location =
-            LatLng(polegeom!.coordinates[1], polegeom.coordinates[0]);
-        final marker = Marker(
-            width: 100.0,
-            height: 40.0,
-            point: location,
-            child: ConstrainedBox(
-                constraints: BoxConstraints.tight(const Size(1, 1)),
-                child: Container(
-                    // decoration: new BoxDecoration(
-                    //   color: Colors.white,
-                    //   shape: BoxShape.circle,
-                    // ),
-                    width: 50,
-                    height: 50,
-                    child: Icon(MdiIcons.minusThick, color: Colors.grey))));
-        pole_points.add(marker);
+      Map<String, dynamic> errorMapPoles = {};
+      List<FieldPole> poles = await femApi.getPoles(farm.id,
+          fieldId: field.id, error: errorMapPoles);
+
+      final plantData = plants;
+      final poleData = poles;
+
+      final Map<String, Color> _criteriaColorMap = {};
+      Color _getColorForCriteria(String criteriaValue) {
+        if (!_criteriaColorMap.containsKey(criteriaValue)) {
+          final hash = criteriaValue.hashCode;
+          _criteriaColorMap[criteriaValue] =
+              Color((hash & 0x00FFFFFF) | 0xFF000000).withOpacity(1.0);
+        }
+        return _criteriaColorMap[criteriaValue]!;
       }
-      fmap.addPostLayer(
-          MarkerLayer(key: ValueKey("FEM_POLES_LAYER"), markers: pole_points));
+
+      String _selectedColoringCriteria = "None";
+      List<String> _coloringOptions = ["None", "Thesis", "Material"];
+
+      var mapAndDropdownSection = StatefulBuilder(
+        builder: (BuildContext context, StateSetter setState) {
+          List<Marker> plantMarkers = [];
+          if (allPlants) {
+            for (FieldPlant plant in plantData) {
+              var plantgeom = plant.geom;
+              Color color;
+
+              switch (_selectedColoringCriteria) {
+                case "Thesis":
+                  String thesisName = plant.thesisName ?? "Unknown Thesis";
+                  color = _getColorForCriteria(thesisName);
+                  break;
+                case "Material":
+                  String materialName =
+                      plant.activeMaterials?.isNotEmpty ?? false
+                          ? plant.activeMaterials!.first
+                          : "Unknown Material";
+                  color = _getColorForCriteria(materialName);
+                  break;
+                case "None":
+                default:
+                  if (plant.uneven_aged != null && plant.uneven_aged!) {
+                    color = FemColors.mainDanger;
+                  } else {
+                    color = FemColors.mainDecorations;
+                  }
+                  break;
+              }
+
+              final LatLng location =
+                  LatLng(plantgeom!.coordinates[1], plantgeom.coordinates[0]);
+              final marker = Marker(
+                width: 100.0,
+                height: 40.0,
+                point: location,
+                child: ConstrainedBox(
+                    constraints: BoxConstraints.tight(const Size(1, 1)),
+                    child: MouseRegion(
+                        cursor: SystemMouseCursors.click,
+                        child: GestureDetector(
+                            child: Row(children: [
+                          Container(
+                              decoration: new BoxDecoration(
+                                color: Colors.white,
+                                shape: BoxShape.circle,
+                              ),
+                              width: 38,
+                              height: 38,
+                              child: plant.icon != null
+                                  ? SvgPicture.asset(
+                                      'assets/plant_icons/${plant.icon}',
+                                      colorFilter: ColorFilter.mode(
+                                          color, BlendMode.srcIn),
+                                    )
+                                  : Icon(MdiIcons.leaf, color: color)),
+                          Container(
+                            width: 5,
+                          ),
+                          Text(
+                            plant.getLabel(),
+                            style: TextStyle(
+                                color: FemColors.mainDecorations,
+                                backgroundColor: FemColors.mainBackground),
+                          )
+                        ])))),
+              );
+              plantMarkers.add(marker);
+            }
+          }
+
+          List<Marker> poleMarkers = [];
+          if (allPlants) {
+            for (FieldPole pole in poleData) {
+              var polegeom = pole.geom;
+              final LatLng location =
+                  LatLng(polegeom!.coordinates[1], polegeom.coordinates[0]);
+              final marker = Marker(
+                  width: 100.0,
+                  height: 40.0,
+                  point: location,
+                  child: ConstrainedBox(
+                      constraints: BoxConstraints.tight(const Size(1, 1)),
+                      child: Container(
+                          width: 50,
+                          height: 50,
+                          child:
+                              Icon(MdiIcons.minusThick, color: Colors.grey))));
+              poleMarkers.add(marker);
+            }
+          }
+
+          if (allPlants) {
+            fmap.addPostLayer(MarkerLayer(
+                key: ValueKey("FEM_PLANTS_LAYER"), markers: plantMarkers));
+            fmap.addPostLayer(MarkerLayer(
+                key: ValueKey("FEM_POLES_LAYER"), markers: poleMarkers));
+          }
+
+          return Column(
+            children: [
+              Padding(
+                padding:
+                    const EdgeInsets.symmetric(vertical: 4.0, horizontal: 8.0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Text(AppLocalizations.of(context)!
+                          .clickOnASubfieldToOpenIt),
+                    ),
+                    SizedBox(width: 10),
+                    Row(
+                      children: [
+                        Text(AppLocalizations.of(context)!.colorBy),
+                        SizedBox(width: 4),
+                        DropdownButton<String>(
+                          value: _selectedColoringCriteria,
+                          items: _coloringOptions.map((String value) {
+                            return DropdownMenuItem<String>(
+                              value: value,
+                              child: Text(value),
+                            );
+                          }).toList(),
+                          onChanged: (String? newValue) {
+                            if (newValue != null) {
+                              setState(() {
+                                _selectedColoringCriteria = newValue;
+                                _criteriaColorMap.clear();
+                              });
+                              fmap.triggerRebuild(context);
+                            }
+                          },
+                        ),
+                      ],
+                    )
+                  ],
+                ),
+              ),
+              Expanded(child: fmap),
+              if (_selectedColoringCriteria != "None" &&
+                  _criteriaColorMap.isNotEmpty)
+                Container(
+                  constraints: BoxConstraints(maxHeight: 120),
+                  padding:
+                      EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.9),
+                    borderRadius: BorderRadius.circular(8),
+                    border:
+                        Border.all(color: FemColors.mainDecorations, width: 1),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${_selectedColoringCriteria} ${AppLocalizations.of(context)!.legend}:',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      SizedBox(height: 4),
+                      Expanded(
+                        child: SingleChildScrollView(
+                          child: Wrap(
+                            spacing: 12.0,
+                            runSpacing: 8.0,
+                            children: _criteriaColorMap.entries.map((entry) {
+                              return Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Container(
+                                    width: 20,
+                                    height: 20,
+                                    decoration: BoxDecoration(
+                                      color: entry.value,
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                  SizedBox(width: 6),
+                                  Text(
+                                    entry.key.length > 20
+                                        ? '${entry.key.substring(0, 17)}...'
+                                        : entry.key,
+                                  ),
+                                ],
+                              );
+                            }).toList(),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          );
+        },
+      );
+
+      map = mapAndDropdownSection;
     }
 
     fmap.setTapHandlers(handleTap: (latLng, doublePoint) async {
@@ -295,15 +423,6 @@ class FieldInfoViewAction extends AbstractToolbarAction {
         FormUrlItemsSetterHelper.removeSubFieldSilently(context);
       }
     });
-
-    var map = Column(
-      children: [
-        Container(
-            child:
-                Text(AppLocalizations.of(context)!.clickOnASubfieldToOpenIt)),
-        Expanded(child: fmap),
-      ],
-    );
 
     String fieldview = field.name;
     if (farm.short_code != null) {
@@ -363,97 +482,6 @@ class FieldInfoViewAction extends AbstractToolbarAction {
         field.note,
         MdiIcons.information
       ]);
-    // if (field.material.isNotEmpty) {
-    //   if (field.material is String) {
-    //     material = ListTile(
-    //       leading:
-    //           Icon(MdiIcons.tree, size: 50, color: FemColors.mainDecorations),
-    //       title: FemUI.getListTileTitle(field.material as String),
-    //     );
-    //   } else {
-    //     List<Widget> widgets = field.material.map((d) {
-    //       var id = d['id'];
-    //       var name = d['text'];
-    //       if (d['active'] == true) {
-    //         if (_isLargeScreen) {
-    //           name = name.toString().split(',')[0];
-    //         }
-    //         return Row(
-    //           children: <Widget>[
-    //             Expanded(
-    //               flex: 5,
-    //               child: FemUI.getListTileText(name),
-    //             ),
-    //             IconButton(
-    //                 onPressed: () async {
-    //                   Navigator.push(
-    //                       context,
-    //                       MaterialPageRoute(
-    //                           builder: (context) =>
-    //                               MaterialDataPage(farm.id, field, id)));
-    //                 },
-    //                 icon: Icon(MdiIcons.play))
-    //           ],
-    //         );
-    //       } else {
-    //         return Row();
-    //       }
-    //     }).toList();
-
-    //     material = ListTile(
-    //       leading:
-    //           Icon(MdiIcons.tree, size: 50, color: FemColors.mainDecorations),
-    //       title: FemUI.getListTileTitle('Active cultivars'),
-    //       subtitle: Column(
-    //         mainAxisSize: MainAxisSize.min,
-    //         children: widgets,
-    //       ),
-    //     );
-    //   }
-    // }
-
-    // if (field.irrigation.isNotEmpty) {
-    //   List<Widget> widgets = field.irrigation.map((d) {
-    //     var id = d['id'];
-    //     var name = d['text'];
-    //     if (d['active'] == true) {
-    //       if (_isLargeScreen) {
-    //         name = name.toString().split(',')[0];
-    //       }
-    //       return Row(
-    //         children: <Widget>[
-    //           Expanded(
-    //             flex: 5,
-    //             child: FemUI.getListTileText(name),
-    //           ),
-    //           IconButton(
-    //               onPressed: () async {
-    //                 Navigator.push(
-    //                     context,
-    //                     MaterialPageRoute(
-    //                         builder: (context) =>
-    //                             IrrigationDataPage(farm.id, field, id)));
-    //               },
-    //               icon: Icon(MdiIcons.play))
-    //         ],
-    //       );
-    //     } else {
-    //       return Row();
-    //     }
-    //   }).toList();
-
-    //   if (widgets.length > 0) {
-    //     irrigation = ListTile(
-    //       leading: Icon(MdiIcons.waterPump,
-    //           size: 50, color: FemColors.mainDecorations),
-    //       title: FemUI.getListTileTitle('Active irrigations'),
-    //       subtitle: Column(
-    //         mainAxisSize: MainAxisSize.min,
-    //         children: widgets,
-    //       ),
-    //     );
-    //   }
-    // }
 
     var infoTiles = infoList
         .map((e) => e[0] == "Active materials"
@@ -473,12 +501,6 @@ class FieldInfoViewAction extends AbstractToolbarAction {
                 visualDensity: VisualDensity(horizontal: 0, vertical: 2),
               ))
         .toList();
-    // if (material != null) {
-    //   infoTiles.add(material);
-    // }
-    // if (irrigation != null) {
-    //   infoTiles.add(irrigation);
-    // }
 
     var infoCard = Container(
       decoration: BoxDecoration(

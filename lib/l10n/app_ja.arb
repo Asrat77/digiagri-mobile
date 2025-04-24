@@ -514,5 +514,9 @@
   "addingObservation": "観察を追加中...",
   "@addingObservation": {
     "description": "観察が追加/保存されている間に表示されるテキスト。"
-  }
+  },
+  "legenda": "レジェンダ",
+  "@legend": {},
+  "colorBy": "色による",
+  "@colorBy": {}
 }

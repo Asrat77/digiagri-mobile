@@ -518,5 +518,9 @@
   "addingObservation": "Sto creando l'osservazione",
   "@addingObservation": {
     "description": "Testo mostrato durante l'aggiunta/salvataggio di un'osservazione."
-  }
+  },
+  "legend": "Legenda",
+  "@legend": {},
+  "colorBy": "Colora per",
+  "@colorBy": {}
 }
