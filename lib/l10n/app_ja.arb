@@ -518,5 +518,17 @@
   "legenda": "レジェンダ",
   "@legend": {},
   "colorBy": "色による",
-  "@colorBy": {}
+  "@colorBy": {},
+  "selectAPlantFromTheListToAssignMaterial": "リストから植物を選択して材料を割り当てます",
+  "@selectAPlantFromTheListToAssignMaterial": {},
+  "assignMaterialTo": "材料を割り当てる",
+  "@assignMaterialTo": {},
+  "remove": "削除",
+  "@remove": {},
+  "selectAPlantOnTheMapToAssignMaterial": "リストから植物を選択して材料を割り当てます",
+  "@selectAPlantOnTheMapToAssignMaterial": {},
+  "assignMaterialToAllSelected": "選択したすべてに材料を割り当てる",
+  "@assignMaterialToAllSelected": {},
+  "materialsSuccessfullyAssigned": "材料が正常に割り当てられました。",
+  "@materialsSuccessfullyAssigned": {}
 }

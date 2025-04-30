@@ -522,5 +522,21 @@
   "legend": "Legenda",
   "@legend": {},
   "colorBy": "Colora per",
-  "@colorBy": {}
+  "@colorBy": {},
+  "labelClassic": "Visualizzazione classica",
+  "@labelClassic": {},
+  "labelMaterials": "Assegnazione materiali",
+  "@labelMaterials": {},
+  "selectAPlantFromTheListToAssignMaterial": "Seleziona una pianta dall'elenco per assegnare materiale",
+  "@selectAPlantFromTheListToAssignMaterial": {},
+  "assignMaterialTo": "Assegna materiale",
+  "@assignMaterialTo": {},
+  "remove": "Rimuovi",
+  "@remove": {},
+  "selectAPlantOnTheMapToAssignMaterial": "Seleziona una pianta sulla mappa per assegnare materiale",
+  "@selectAPlantOnTheMapToAssignMaterial": {},
+  "assignMaterialToAllSelected": "Assegna materiale a tutte le selezionate",
+  "@assignMaterialToAllSelected": {},
+  "materialsSuccessfullyAssigned": "Materiali assegnati con successo.",
+  "@materialsSuccessfullyAssigned": {}
 }

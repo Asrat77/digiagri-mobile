@@ -295,5 +295,15 @@
   "loadingMap": "Loading map...",
   "@loadingMap": {},
   "errorBuildingView": "Error building view",
-  "@errorBuildingView": {}
+  "@errorBuildingView": {},
+  "assignMaterialTo": "Assign material to",
+  "@assignMaterialTo": {},
+  "remove": "Remove",
+  "@remove": {},
+  "selectAPlantOnTheMapToAssignMaterial": "Select a plant on the map to assign material",
+  "@selectAPlantOnTheMapToAssignMaterial": {},
+  "assignMaterialToAllSelected": "Assign material to all selected",
+  "@assignMaterialToAllSelected": {},
+  "materialsSuccessfullyAssigned": "Materials assigned successfully.",
+  "@materialsSuccessfullyAssigned": {}
 }
