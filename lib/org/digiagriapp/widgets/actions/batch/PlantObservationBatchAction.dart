@@ -289,163 +289,155 @@ class PlantObservationBatchActionState
           AppLocalizations.of(context)!.unableToConnectToTheServer);
     }
 
-    return Stack(
-      children: [
-        Scaffold(
-            appBar: AppBar(
-              title: Row(
-                children: <Widget>[
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8.0),
-                    child: Icon(
-                      MdiIcons.playlistRemove,
-                      color: FemColors.mainBackground,
-                    ),
-                  ),
-                  Expanded(
-                      child: Text(AppLocalizations.of(context)!
-                          .addMultipleObservations)),
-                  if (selectedPlants.isNotEmpty)
-                    IconButton(
-                        tooltip: AppLocalizations.of(context)!
-                            .addObservationToPlants,
-                        onPressed: _isLoading
-                            ? null // Disable button while loading
-                            : () async {
-                                setState(() => _isLoading = true);
-                                try {
-                                  var values = await Future.wait([
-                                    DataFunctions.getSubfieldsFunction(context),
-                                    DataFunctions.getRowsFunction(context),
-                                    DataFunctions.getPlantsFunction(context),
-                                    femApi.getUsers(selectionState.farm.id),
-                                    GpPreferences().getString('username'),
-                                  ]);
-                                  if (!mounted)
-                                    return; // Check if still mounted
-
-                                  // Ensure values are not null and cast safely
-                                  List<User>? users = values[3] as List<User>?;
-                                  String? username = values[4] as String?;
-                                  int? observerId;
-                                  if (users != null && username != null) {
-                                    try {
-                                      observerId = users
-                                          .firstWhere((user) =>
-                                              user.username == username)
-                                          .id;
-                                    } catch (e) {
-                                      // Handle case where user is not found
-                                      print(
-                                          "Observer user not found: $username");
-                                    }
-                                  }
-
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (_) => GenericFormView(
-                                        "Observation",
-                                        -1,
-                                        canEdit: true,
-                                        initialData: Map<String, dynamic>.from({
-                                          "time":
-                                              formatter.format(DateTime.now()),
-                                          "plant": selectedPlants,
-                                          "row": selectedRows,
-                                          "field": [selectionState.field!.id],
-                                          "subfield": [
-                                            selectionState.subfield?.id
-                                          ],
-                                          "observer": observerId,
-                                        }),
-                                        excludeKeys: [
-                                          "time",
-                                          "plant",
-                                          "row",
-                                          "field",
-                                          "subfield",
-                                          "observer"
-                                        ],
-                                      ),
-                                    ),
-                                  );
-                                } catch (e) {
-                                  // Handle potential errors during async operations
-                                  if (mounted) {
-                                    SmashDialogs.showErrorDialog(context,
-                                        "Error loading data: ${e.toString()}");
-                                  }
-                                } finally {
-                                  // Ensure loading state is reset even if errors occur
-                                  if (mounted)
-                                    setState(() => _isLoading = false);
-                                }
-                              },
-                        icon: Icon(MdiIcons.pageNext))
-                ],
+    return Scaffold(
+        appBar: AppBar(
+          title: Row(
+            children: <Widget>[
+              Padding(
+                padding: const EdgeInsets.only(right: 8.0),
+                child: Icon(
+                  MdiIcons.playlistRemove,
+                  color: FemColors.mainBackground,
+                ),
               ),
-            ),
-            body: FutureBuilder<List>(
-              future: Future.wait([fields, plants, poles]),
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return SmashCircularProgress(
-                      label: AppLocalizations.of(context)!.loadingData);
-                }
-                if (snapshot.hasError) {
-                  return SmashUI.errorWidget(
-                      "Error loading field/plant/pole data: ${snapshot.error}");
-                }
-                if (!snapshot.hasData || snapshot.data == null) {
-                  return SmashUI.errorWidget(
-                      AppLocalizations.of(context)!.noDataFound);
-                }
+              Expanded(
+                  child: Text(
+                      AppLocalizations.of(context)!.addMultipleObservations)),
+              if (selectedPlants.isNotEmpty)
+                IconButton(
+                    tooltip:
+                        AppLocalizations.of(context)!.addObservationToPlants,
+                    onPressed: () async {
+                      setState(() => _isLoading = true);
+                      try {
+                        var values = await Future.wait([
+                          DataFunctions.getSubfieldsFunction(context),
+                          DataFunctions.getRowsFunction(context),
+                          DataFunctions.getPlantsFunction(context),
+                          femApi.getUsers(selectionState.farm.id),
+                          GpPreferences().getString('username'),
+                        ]);
+                        if (!mounted) return; // Check if still mounted
 
-                // Safely access data after checks
-                List<Field> fieldData = snapshot.data![0] as List<Field>;
-                List<FieldPlant> plantData =
-                    snapshot.data![1] as List<FieldPlant>;
-                List<FieldPole> poleData = snapshot.data![2] as List<FieldPole>;
+                        // Ensure values are not null and cast safely
+                        List<User>? users = values[3] as List<User>?;
+                        String? username = values[4] as String?;
+                        int? observerId;
+                        if (users != null && username != null) {
+                          try {
+                            observerId = users
+                                .firstWhere((user) => user.username == username)
+                                .id;
+                          } catch (e) {
+                            // Handle case where user is not found
+                            print("Observer user not found: $username");
+                          }
+                        }
 
-                return FutureBuilder<Widget>(
-                  builder: (context, projectSnap) {
-                    if (projectSnap.connectionState ==
-                        ConnectionState.waiting) {
-                      return SmashCircularProgress(
-                          label: AppLocalizations.of(context)!.loadingMapData);
-                    }
-                    if (projectSnap.hasError) {
-                      return SmashUI.errorWidget(
-                          "Error building map view: ${projectSnap.error}");
-                    }
-                    if (!projectSnap.hasData || projectSnap.data == null) {
-                      return SmashCircularProgress(
-                          label: AppLocalizations.of(context)!.loadingMapData);
-                    }
-
-                    Widget widget = projectSnap.data!;
-                    return widget;
-                  },
-                  future: _getFieldData(
-                      context,
-                      projectState,
-                      selectionState.farm,
-                      selectionState.field!,
-                      fieldData,
-                      plantData,
-                      poleData),
-                );
-              },
-            )),
-        if (_isLoading)
-          Container(
-            color: Colors.black.withOpacity(0.5),
-            child: SmashCircularProgress(
-              label: AppLocalizations.of(context)!.addingObservation,
-            ),
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => GenericFormView(
+                              "Observation",
+                              -1,
+                              canEdit: true,
+                              initialData: Map<String, dynamic>.from({
+                                "time": formatter.format(DateTime.now()),
+                                "plant": selectedPlants,
+                                "row": selectedRows,
+                                "field": [selectionState.field!.id],
+                                "subfield": [selectionState.subfield?.id],
+                                "observer": observerId,
+                              }),
+                              excludeKeys: [
+                                "time",
+                                "plant",
+                                "row",
+                                "field",
+                                "subfield",
+                                "observer"
+                              ],
+                            ),
+                          ),
+                        );
+                      } catch (e) {
+                        // Handle potential errors during async operations
+                        if (mounted) {
+                          SmashDialogs.showErrorDialog(
+                              context, "Error loading data: ${e.toString()}");
+                        }
+                      } finally {
+                        // Ensure loading state is reset even if errors occur
+                        if (mounted) setState(() => _isLoading = false);
+                      }
+                    },
+                    icon: Icon(MdiIcons.pageNext))
+            ],
           ),
-      ],
-    );
+        ),
+        body: _isLoading
+            ? Container(
+                color: Colors.white,
+                child: Center(
+                  child: SmashCircularProgress(
+                    label: AppLocalizations.of(context)!.loadingData,
+                  ),
+                ),
+              )
+            : FutureBuilder<List>(
+                future: Future.wait([fields, plants, poles]),
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return SmashCircularProgress(
+                        label: AppLocalizations.of(context)!.loadingData);
+                  }
+                  if (snapshot.hasError) {
+                    return SmashUI.errorWidget(
+                        "Error loading field/plant/pole data: ${snapshot.error}");
+                  }
+                  if (!snapshot.hasData || snapshot.data == null) {
+                    return SmashUI.errorWidget(
+                        AppLocalizations.of(context)!.noDataFound);
+                  }
+
+                  // Safely access data after checks
+                  List<Field> fieldData = snapshot.data![0] as List<Field>;
+                  List<FieldPlant> plantData =
+                      snapshot.data![1] as List<FieldPlant>;
+                  List<FieldPole> poleData =
+                      snapshot.data![2] as List<FieldPole>;
+
+                  return FutureBuilder<Widget>(
+                    builder: (context, projectSnap) {
+                      if (projectSnap.connectionState ==
+                          ConnectionState.waiting) {
+                        return SmashCircularProgress(
+                            label:
+                                AppLocalizations.of(context)!.loadingMapData);
+                      }
+                      if (projectSnap.hasError) {
+                        return SmashUI.errorWidget(
+                            "Error building map view: ${projectSnap.error}");
+                      }
+                      if (!projectSnap.hasData || projectSnap.data == null) {
+                        return SmashCircularProgress(
+                            label:
+                                AppLocalizations.of(context)!.loadingMapData);
+                      }
+
+                      Widget widget = projectSnap.data!;
+                      return widget;
+                    },
+                    future: _getFieldData(
+                        context,
+                        projectState,
+                        selectionState.farm,
+                        selectionState.field!,
+                        fieldData,
+                        plantData,
+                        poleData),
+                  );
+                },
+              ));
   }
 }
