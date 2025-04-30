@@ -58,8 +58,6 @@ class CenterableMap extends SmashMapWidget {
     if (permission == LocationPermission.denied) {
       permission = await Geolocator.requestPermission();
 
-      print(permission == LocationPermission.denied);
-
       if (permission == LocationPermission.denied) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
