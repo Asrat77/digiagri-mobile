@@ -287,5 +287,13 @@
   "legend": "Legend",
   "@legend": {},
   "colorBy": "Color by",
-  "@colorBy": {}
+  "@colorBy": {},
+  "labelClassic": "Classic",
+  "@labelClassic": {},
+  "labelMaterials": "Materials",
+  "@labelMaterials": {},
+  "loadingMap": "Loading map...",
+  "@loadingMap": {},
+  "errorBuildingView": "Error building view",
+  "@errorBuildingView": {}
 }
