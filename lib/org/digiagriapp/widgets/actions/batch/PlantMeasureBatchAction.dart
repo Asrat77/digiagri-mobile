@@ -345,47 +345,76 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
                               ),
                               // New Row for the buttons below the form
                               Row(
-                                mainAxisAlignment: MainAxisAlignment
-                                    .center, // Center the buttons and dropdown
+                                mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  IconButton(
-                                    icon: Icon(Icons.arrow_back),
+                                  FloatingActionButton(
+                                    heroTag: "prevPlantBtn",
+                                    mini: true,
+                                    backgroundColor: prevId != null
+                                        ? Color.alphaBlend(
+                                            Theme.of(context)
+                                                .colorScheme
+                                                .primary
+                                                .withAlpha(112),
+                                            Colors.white,
+                                          )
+                                        : Colors.grey,
                                     onPressed: prevId != null
                                         ? () => setState(
                                             () => selectedPlant = prevId)
                                         : null,
+                                    child: Icon(Icons.arrow_back,
+                                        color: Colors.black),
                                   ),
-                                  SizedBox(width: 10), // Spacing
+                                  SizedBox(width: 10),
                                   // Dropdown for navigation mode
-                                  DropdownButton<String>(
-                                    value: _navigationMode,
-                                    onChanged: (String? newValue) {
-                                      if (newValue != null) {
-                                        setState(() {
-                                          _navigationMode = newValue;
-                                          // Optional: You might want to re-evaluate next/prev
-                                          // if the current plant is not in the new filtered list,
-                                          // but for now, just changing the mode is sufficient.
-                                        });
-                                      }
-                                    },
-                                    // Build items dynamically
-                                    items: navigationOptions
-                                        .map<DropdownMenuItem<String>>(
-                                            (Map<String, String> option) {
-                                      return DropdownMenuItem<String>(
-                                        value: option['value'],
-                                        child: Text(option['label']!),
-                                      );
-                                    }).toList(),
+                                  Container(
+                                    decoration: BoxDecoration(
+                                      border: Border.all(
+                                          color:
+                                              FemColors.mainDecorationsDarker,
+                                          width: 1),
+                                    ),
+                                    padding:
+                                        EdgeInsets.symmetric(horizontal: 8),
+                                    child: DropdownButton<String>(
+                                      value: _navigationMode,
+                                      onChanged: (String? newValue) {
+                                        if (newValue != null) {
+                                          setState(() {
+                                            _navigationMode = newValue;
+                                          });
+                                        }
+                                      },
+                                      items: navigationOptions
+                                          .map<DropdownMenuItem<String>>(
+                                              (Map<String, String> option) {
+                                        return DropdownMenuItem<String>(
+                                          value: option['value'],
+                                          child: Text(option['label']!),
+                                        );
+                                      }).toList(),
+                                    ),
                                   ),
-                                  SizedBox(width: 10), // Spacing
-                                  IconButton(
-                                    icon: Icon(Icons.arrow_forward),
+                                  SizedBox(width: 10),
+                                  FloatingActionButton(
+                                    heroTag: "nextPlantBtn",
+                                    mini: true,
+                                    backgroundColor: nextId != null
+                                        ? Color.alphaBlend(
+                                            Theme.of(context)
+                                                .colorScheme
+                                                .primary
+                                                .withAlpha(112),
+                                            Colors.white,
+                                          )
+                                        : Colors.grey,
                                     onPressed: nextId != null
                                         ? () => setState(
                                             () => selectedPlant = nextId)
                                         : null,
+                                    child: Icon(Icons.arrow_forward,
+                                        color: Colors.black),
                                   ),
                                 ],
                               ),
