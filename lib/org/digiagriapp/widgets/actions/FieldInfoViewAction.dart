@@ -186,14 +186,42 @@ class FieldInfoViewAction extends AbstractToolbarAction {
       Color _getColorForCriteria(String criteriaValue) {
         if (!_criteriaColorMap.containsKey(criteriaValue)) {
           final hash = criteriaValue.hashCode;
-          _criteriaColorMap[criteriaValue] =
-              Color((hash & 0x00FFFFFF) | 0xFF000000).withOpacity(1.0);
+          Color color =
+              Color((hash & 0x00FFFFFF) | 0xFF000000); // Base color from hash
+
+          int r = color.red;
+          int g = color.green;
+          int b = color.blue;
+
+          // Check if the color is "too red" (high R, low G, low B)
+          bool isTooRed = r > 200 && g < 100 && b < 100;
+          // Check if the color is "too green" (high G, low R, low B)
+          bool isTooGreen = g > 200 && r < 100 && b < 100;
+
+          if (isTooRed) {
+            // Remap to a bluish/purplish color
+            // Ensure low red and green, high blue
+            int newR = (hash % 100); // 0-99
+            int newG = ((hash >> 4) % 100); // 0-99
+            int newB = 155 + ((hash >> 8) % 100); // 155-254
+            color = Color.fromARGB(255, newR, newG, newB);
+          } else if (isTooGreen) {
+            // Remap to an orangish/yellowish color
+            // Ensure high red, mid green, low blue
+            int newR = 155 + ((hash >> 8) % 100); // 155-254
+            int newG = 100 + (hash % 100); // 100-199
+            int newB = ((hash >> 4) % 100); // 0-99
+            color = Color.fromARGB(255, newR, newG, newB);
+          }
+          _criteriaColorMap[criteriaValue] = color.withOpacity(1.0);
         }
         return _criteriaColorMap[criteriaValue]!;
       }
 
       String _selectedColoringCriteria = "None";
       List<String> _coloringOptions = ["None", "Thesis", "Material"];
+      bool _isLegendVisible =
+          false; // Initialize legend visibility state, start hidden
 
       var mapAndDropdownSection = StatefulBuilder(
         builder: (BuildContext context, StateSetter setState) {
@@ -201,27 +229,32 @@ class FieldInfoViewAction extends AbstractToolbarAction {
           if (allPlants) {
             for (FieldPlant plant in plantData) {
               var plantgeom = plant.geom;
-              Color color;
+              Color backgroundColor;
+              Color foregroundColor;
+
+              // Determine foregroundColor based on uneven_aged status
+              if (plant.uneven_aged != null && plant.uneven_aged!) {
+                foregroundColor = FemColors.mainDanger;
+              } else {
+                foregroundColor = FemColors.mainDecorations;
+              }
 
               switch (_selectedColoringCriteria) {
                 case "Thesis":
                   String thesisName = plant.thesisName ?? "Unknown Thesis";
-                  color = _getColorForCriteria(thesisName);
+                  backgroundColor = _getColorForCriteria(thesisName);
                   break;
                 case "Material":
                   String materialName =
                       plant.activeMaterials?.isNotEmpty ?? false
                           ? plant.activeMaterials!.first
                           : "Unknown Material";
-                  color = _getColorForCriteria(materialName);
+                  backgroundColor = _getColorForCriteria(materialName);
                   break;
                 case "None":
                 default:
-                  if (plant.uneven_aged != null && plant.uneven_aged!) {
-                    color = FemColors.mainDanger;
-                  } else {
-                    color = FemColors.mainDecorations;
-                  }
+                  backgroundColor = Colors.white; // Default background
+                  // foregroundColor is already set based on uneven_aged
                   break;
               }
 
@@ -239,7 +272,7 @@ class FieldInfoViewAction extends AbstractToolbarAction {
                             child: Row(children: [
                           Container(
                               decoration: new BoxDecoration(
-                                color: Colors.white,
+                                color: backgroundColor,
                                 shape: BoxShape.circle,
                               ),
                               width: 38,
@@ -248,9 +281,10 @@ class FieldInfoViewAction extends AbstractToolbarAction {
                                   ? SvgPicture.asset(
                                       'assets/plant_icons/${plant.icon}',
                                       colorFilter: ColorFilter.mode(
-                                          color, BlendMode.srcIn),
+                                          foregroundColor, BlendMode.srcIn),
                                     )
-                                  : Icon(MdiIcons.leaf, color: color)),
+                                  : Icon(MdiIcons.leaf,
+                                      color: foregroundColor)),
                           Container(
                             width: 5,
                           ),
@@ -294,48 +328,41 @@ class FieldInfoViewAction extends AbstractToolbarAction {
                 key: ValueKey("FEM_POLES_LAYER"), markers: poleMarkers));
           }
 
+          // Pass coloring options and handlers to CenterableMap
+          fmap.setExternalControls(
+            coloringOptions: _coloringOptions,
+            selectedColoringCriteria: _selectedColoringCriteria,
+            colorByText: AppLocalizations.of(context)!.colorBy,
+            clickToOpenText:
+                AppLocalizations.of(context)!.clickOnASubfieldToOpenIt,
+            onColoringCriteriaChanged: (String? newValue) {
+              if (newValue != null) {
+                setState(() {
+                  _selectedColoringCriteria = newValue;
+                  _criteriaColorMap.clear();
+                  if (newValue == "None") {
+                    _isLegendVisible = false; // Hide legend if "None"
+                  } else {
+                    _isLegendVisible = true; // Show legend for other criteria
+                  }
+                });
+                fmap.triggerRebuild(
+                    context); // Trigger map rebuild to update layers
+              }
+            },
+            currentLegendVisibility: _isLegendVisible,
+            onToggleLegend: () {
+              setState(() {
+                _isLegendVisible = !_isLegendVisible;
+              });
+            },
+          );
+
           return Column(
             children: [
-              Padding(
-                padding:
-                    const EdgeInsets.symmetric(vertical: 4.0, horizontal: 8.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(
-                      child: Text(AppLocalizations.of(context)!
-                          .clickOnASubfieldToOpenIt),
-                    ),
-                    SizedBox(width: 10),
-                    Row(
-                      children: [
-                        Text(AppLocalizations.of(context)!.colorBy),
-                        SizedBox(width: 4),
-                        DropdownButton<String>(
-                          value: _selectedColoringCriteria,
-                          items: _coloringOptions.map((String value) {
-                            return DropdownMenuItem<String>(
-                              value: value,
-                              child: Text(value),
-                            );
-                          }).toList(),
-                          onChanged: (String? newValue) {
-                            if (newValue != null) {
-                              setState(() {
-                                _selectedColoringCriteria = newValue;
-                                _criteriaColorMap.clear();
-                              });
-                              fmap.triggerRebuild(context);
-                            }
-                          },
-                        ),
-                      ],
-                    )
-                  ],
-                ),
-              ),
               Expanded(child: fmap),
-              if (_selectedColoringCriteria != "None" &&
+              if (_isLegendVisible && // Check visibility state
+                  _selectedColoringCriteria != "None" &&
                   _criteriaColorMap.isNotEmpty)
                 Container(
                   constraints: BoxConstraints(maxHeight: 120),

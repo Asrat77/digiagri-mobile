@@ -8,21 +8,46 @@ import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 class CenterableMap extends SmashMapWidget {
   final bool showCenterButton;
 
+  List<String>? _coloringOptions;
+  String? _selectedColoringCriteria;
+  ValueChanged<String?>? _onColoringCriteriaChanged;
+  String? _colorByText;
+  String? _clickToOpenText;
+  // New members for legend visibility
+  bool? _currentLegendVisibility;
+  VoidCallback? _onToggleLegend;
+
   CenterableMap({Key? key, this.showCenterButton = true}) : super(key: key);
+
+  void setExternalControls({
+    List<String>? coloringOptions,
+    String? selectedColoringCriteria,
+    ValueChanged<String?>? onColoringCriteriaChanged,
+    String? colorByText,
+    String? clickToOpenText,
+    bool? currentLegendVisibility,
+    VoidCallback? onToggleLegend,
+  }) {
+    _coloringOptions = coloringOptions;
+    _selectedColoringCriteria = selectedColoringCriteria;
+    _onColoringCriteriaChanged = onColoringCriteriaChanged;
+    _colorByText = colorByText;
+    _clickToOpenText = clickToOpenText;
+    _currentLegendVisibility = currentLegendVisibility;
+    _onToggleLegend = onToggleLegend;
+  }
 
   @override
   Widget consumeBuild(SmashMapBuilder mapBuilder) {
     Widget mapWidget = super.consumeBuild(mapBuilder);
 
-    if (!showCenterButton) {
-      return mapWidget;
-    }
+    List<Widget> stackChildren = [mapWidget];
+    double currentLeftOffset = 16.0;
 
-    return Stack(
-      children: [
-        mapWidget,
+    if (showCenterButton) {
+      stackChildren.add(
         Positioned(
-          left: 16.0,
+          left: currentLeftOffset,
           bottom: 16.0,
           child: FloatingActionButton(
             mini: true,
@@ -34,8 +59,81 @@ class CenterableMap extends SmashMapWidget {
             ),
           ),
         ),
-      ],
-    );
+      );
+      currentLeftOffset += 40.0 + 16.0;
+    }
+
+    bool showColoringRelatedControls = _coloringOptions != null &&
+        _onColoringCriteriaChanged != null &&
+        _selectedColoringCriteria != null;
+
+    bool shouldShowLegendToggleButton = _onToggleLegend != null &&
+        _selectedColoringCriteria != null &&
+        _selectedColoringCriteria != "None";
+
+    if (showColoringRelatedControls) {
+      if (shouldShowLegendToggleButton) {
+        stackChildren.add(
+          Positioned(
+            left: currentLeftOffset,
+            bottom: 16.0,
+            child: FloatingActionButton(
+              mini: true,
+              backgroundColor: Colors.white,
+              onPressed: _onToggleLegend,
+              child: Icon(
+                MdiIcons.mapLegend,
+                color: SmashColors.mainDecorations,
+              ),
+            ),
+          ),
+        );
+        currentLeftOffset += 40.0 + 16.0;
+      }
+
+      stackChildren.add(
+        Positioned(
+          left: currentLeftOffset,
+          bottom: 16.0,
+          child: Container(
+            height: 40.0,
+            padding: EdgeInsets.symmetric(horizontal: 12.0),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20.0),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black26,
+                  blurRadius: 4.0,
+                  offset: Offset(0, 2),
+                ),
+              ],
+            ),
+            child: DropdownButtonHideUnderline(
+              child: DropdownButton<String>(
+                isDense: true,
+                value: _selectedColoringCriteria,
+                items: _coloringOptions!.map((String value) {
+                  return DropdownMenuItem<String>(
+                    value: value,
+                    child: Text(value,
+                        style: TextStyle(
+                            color: SmashColors.mainDecorations, fontSize: 14)),
+                  );
+                }).toList(),
+                onChanged: _onColoringCriteriaChanged,
+                icon: Icon(MdiIcons.palette,
+                    color: SmashColors.mainDecorations, size: 20),
+                dropdownColor: Colors.white,
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Stack(children: stackChildren);
   }
 
   Future<void> _centerOnUserLocation(BuildContext context) async {
