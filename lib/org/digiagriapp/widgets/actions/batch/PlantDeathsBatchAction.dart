@@ -32,8 +32,11 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction>
   JTS.Envelope? bounds;
   var subfield;
   late TabController _tabController;
-  int? _selectedPlantIdForMaterial;
+  int? _selectedPlantIdForMaterial; // Primarily for Classic tab
   final MenuController _classicPanelMenuController = MenuController();
+
+  // New state variable for material assignments in the "Materials" tab
+  List<Map<String, dynamic>> materialAssignments = [];
 
   @override
   void initState() {
@@ -229,125 +232,142 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction>
 
   Widget _buildMaterialsPanel(
       List<FieldPlant> allPlants, Future<List<MaterialData>>? materialsFuture) {
-    // Updated signature
-    FieldPlant? selectedPlant;
-    if (_selectedPlantIdForMaterial != null) {
-      try {
-        selectedPlant =
-            allPlants.firstWhere((p) => p.id == _selectedPlantIdForMaterial);
-      } catch (e) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) {
-            setState(() {
-              _selectedPlantIdForMaterial = null;
-            });
-          }
-        });
-      }
-    }
-
-    if (deadPlants.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: SmashUI.titleText(
-            AppLocalizations.of(context)!.selectAPlantOnTheMapToAssignMaterial,
-            textAlign: TextAlign.center,
-          ),
-        ),
-      );
-    }
-
     String titleText;
-    if (_selectedPlantIdForMaterial != null && selectedPlant != null) {
+    if (deadPlants.isNotEmpty) {
       titleText =
-          "${AppLocalizations.of(context)!.assignMaterialToAllSelected} (${deadPlants.length})";
-    } else if (deadPlants.isNotEmpty) {
-      titleText =
-          "${AppLocalizations.of(context)!.assignMaterialToAllSelected} (${deadPlants.length})";
+          "${deadPlants.length} ${AppLocalizations.of(context)!.plantsSelectedLowercase}. ${AppLocalizations.of(context)!.chooseAMaterial}";
+    } else if (materialAssignments.isNotEmpty) {
+      titleText = AppLocalizations.of(context)!
+          .reviewPendingAssignmentsBelowOrSelectMorePlantsOnMap;
     } else {
       titleText =
-          AppLocalizations.of(context)!.selectAPlantOnTheMapToAssignMaterial;
+          AppLocalizations.of(context)!.selectPlantsOnMapToAssignMaterial;
     }
 
     if (materialsFuture == null) {
       return Center(child: SmashCircularProgress());
     }
 
-    return FutureBuilder<List<MaterialData>>(
-      future: materialsFuture,
-      builder: (context, snapshot) {
-        if (!snapshot.hasData) {
-          return Center(child: SmashCircularProgress());
-        }
-        if (snapshot.hasError) {
-          return Center(child: SmashUI.errorWidget(snapshot.error.toString()));
-        }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(12.0),
+          child: Text(
+            titleText,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+        ),
+        Divider(height: 1),
+        Expanded(
+          child: FutureBuilder<List<MaterialData>>(
+            future: materialsFuture,
+            builder: (context, snapshot) {
+              if (!snapshot.hasData) {
+                return Center(child: SmashCircularProgress());
+              }
+              if (snapshot.hasError) {
+                return Center(
+                    child: SmashUI.errorWidget(snapshot.error.toString()));
+              }
 
-        final materials = snapshot.data!;
+              final materials = snapshot.data!;
 
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(12.0),
-              child: Text(
-                titleText,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-            ),
-            Divider(height: 1),
-            Expanded(
-              child: ListView.separated(
+              return ListView.separated(
                 itemCount: materials.length + 1, // +1 for "No material" item
                 separatorBuilder: (context, index) => Divider(height: 1),
                 itemBuilder: (context, index) {
-                  bool isSelected = false;
-                  String title;
-                  VoidCallback onTap;
+                  String itemTitle;
+                  int? materialId;
+                  String materialLabel;
 
                   if (index == 0) {
-                    title = AppLocalizations.of(context)!.noMaterial;
-                    isSelected = deadPlants.every(
-                        (plantId) => !plantMaterialMap.containsKey(plantId));
-                    onTap = () {
-                      setState(() {
-                        for (var plantId in deadPlants) {
-                          plantMaterialMap.remove(plantId);
-                        }
-                      });
-                    };
+                    itemTitle = AppLocalizations.of(context)!.noMaterial;
+                    materialId = null;
+                    materialLabel = AppLocalizations.of(context)!.noMaterial;
                   } else {
                     final material = materials[index - 1];
-                    title = material.getLabel();
-                    isSelected = deadPlants.every((plantId) =>
-                        plantMaterialMap.containsKey(plantId) &&
-                        plantMaterialMap[plantId] == material.id);
-                    onTap = () {
-                      setState(() {
-                        for (var plantId in deadPlants) {
-                          plantMaterialMap[plantId] = material.id!;
-                        }
-                      });
-                    };
+                    itemTitle = material.getLabel();
+                    materialId = material.id;
+                    materialLabel = material.getLabel();
                   }
 
                   return ListTile(
-                    title: Text(title),
-                    selected: isSelected,
-                    selectedTileColor:
-                        FemColors.mainDecorations.withOpacity(0.1),
-                    trailing: isSelected
-                        ? Icon(Icons.check, color: FemColors.mainDecorations)
-                        : null,
-                    onTap: onTap,
+                    title: Text(itemTitle),
+                    onTap: () {
+                      if (deadPlants.isNotEmpty) {
+                        List<FieldPlant> currentSelectedPlantObjects = allPlants
+                            .where((p) => deadPlants.contains(p.id))
+                            .toList();
+                        setState(() {
+                          materialAssignments.add({
+                            'plantIds': List<int>.from(deadPlants),
+                            'plantObjects': currentSelectedPlantObjects,
+                            'materialId': materialId,
+                            'materialLabel': materialLabel,
+                          });
+                          deadPlants.clear();
+                          // _selectedPlantIdForMaterial = null; // Clear focus after assignment
+                        });
+                      } else {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(AppLocalizations.of(context)!
+                                .pleaseSelectPlantsOnTheMapFirst),
+                            duration: Duration(seconds: 2),
+                          ),
+                        );
+                      }
+                    },
                   );
                 },
-              ),
+              );
+            },
+          ),
+        ),
+        if (materialAssignments.isNotEmpty) ...[
+          Divider(height: 1),
+          Padding(
+            padding: const EdgeInsets.all(12.0),
+            child: Text(
+              AppLocalizations.of(context)!.pendingAssignments,
+              style: Theme.of(context).textTheme.titleSmall,
             ),
-          ],
-        );
-      },
+          ),
+          Expanded(
+            child: ListView.builder(
+              itemCount: materialAssignments.length,
+              itemBuilder: (context, index) {
+                final assignment = materialAssignments[index];
+                List<FieldPlant> assignedPlants =
+                    assignment['plantObjects'] as List<FieldPlant>;
+                String plantsLabel =
+                    assignedPlants.map((p) => p.getLabel()).join(', ');
+                if (plantsLabel.length > 50) {
+                  // Truncate if too long
+                  plantsLabel = plantsLabel.substring(0, 47) + "...";
+                }
+
+                return ListTile(
+                  title: Text(
+                      "${AppLocalizations.of(context)!.plants}: $plantsLabel"),
+                  subtitle: Text(
+                      "${AppLocalizations.of(context)!.material}: ${assignment['materialLabel']}"),
+                  trailing: IconButton(
+                    icon: Icon(Icons.delete_outline, color: Colors.redAccent),
+                    tooltip: AppLocalizations.of(context)!.removeAssignment,
+                    onPressed: () {
+                      setState(() {
+                        materialAssignments.removeAt(index);
+                      });
+                    },
+                  ),
+                );
+              },
+            ),
+          ),
+        ]
+      ],
     );
   }
 
@@ -397,19 +417,23 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction>
                 setState(() {
                   if (deadPlants.contains(plant.id)) {
                     deadPlants.remove(plant.id);
-                    plantMaterialMap.remove(plant.id);
-                    if (_selectedPlantIdForMaterial == plant.id) {
+                    plantMaterialMap
+                        .remove(plant.id); // Keep for classic panel consistency
+                    if (_tabController.index == 0 &&
+                        _selectedPlantIdForMaterial == plant.id) {
+                      // Only manage _selectedPlantIdForMaterial for classic tab focus
                       _selectedPlantIdForMaterial =
                           deadPlants.isNotEmpty ? deadPlants.first : null;
                     }
                   } else {
                     deadPlants.add(plant.id!);
-                    _selectedPlantIdForMaterial = plant.id;
+                    if (_tabController.index == 0) {
+                      // Only manage _selectedPlantIdForMaterial for classic tab focus
+                      _selectedPlantIdForMaterial = plant.id;
+                    }
                   }
-                  if (deadPlants.isNotEmpty && _tabController.index == 0) {
-                  } else if (deadPlants.isEmpty) {
-                    _selectedPlantIdForMaterial = null;
-                  }
+                  // No automatic tab switching or complex _selectedPlantIdForMaterial logic for materials tab here
+                  // The materials tab will use the deadPlants list directly.
                 });
               },
               child: Row(
@@ -524,8 +548,7 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction>
                   animation: _tabController,
                   builder: (context, child) {
                     if (_tabController.index == 0) {
-                      return _buildClassicPanel(
-                          allPlants, materialsFuture); // Pass materialsFuture
+                      return _buildClassicPanel(allPlants, materialsFuture);
                     } else {
                       return _buildMaterialsPanel(allPlants, materialsFuture);
                     }
@@ -555,7 +578,8 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction>
               Padding(
                 padding: const EdgeInsets.only(right: 8.0),
                 child: Icon(
-                  MdiIcons.playlistRemove,
+                  MdiIcons
+                      .playlistRemove, // General icon, specific one in action
                   color: FemColors.mainBackground,
                 ),
               ),
@@ -565,46 +589,102 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction>
                 animation: _tabController,
                 builder: (context, child) {
                   bool isMaterialTab = _tabController.index == 1;
-                  IconData actionIcon = isMaterialTab
-                      ? MdiIcons.packageVariantClosed
-                      : MdiIcons.leafOff;
-                  String actionTooltip = isMaterialTab
-                      ? AppLocalizations.of(context)!
-                          .assignMaterialToAllSelected
-                      : AppLocalizations.of(context)!.reportPlantDeaths;
+                  IconData actionIcon;
+                  String actionTooltip;
                   VoidCallback? currentActionOnPressed;
+                  bool actionVisible;
 
-                  if (deadPlants.isNotEmpty && femApi != null) {
-                    currentActionOnPressed = () {
-                      if (isMaterialTab) {
-                        plantMaterialMap.entries.forEach(
-                          (entry) {
-                            femApi.putPlant(selectionState.farm.id!,
-                                selectionState.field!.id, entry.key, {
-                              "active_materials": [entry.value]
+                  if (isMaterialTab) {
+                    actionIcon = MdiIcons.leafOff;
+                    actionTooltip = AppLocalizations.of(context)!
+                        .reportDeathsAndAssignMaterials;
+                    actionVisible = materialAssignments.isNotEmpty;
+                    if (actionVisible && femApi != null) {
+                      currentActionOnPressed = () async {
+                        List<Future<dynamic>> futures = [];
+                        for (var assignment in materialAssignments) {
+                          List<int> plantIds =
+                              assignment['plantIds'] as List<int>;
+                          int? materialId = assignment['materialId'] as int?;
+                          Map<int, int> currentPlantMaterialMap = {};
+                          if (materialId != null) {
+                            for (var plantId in plantIds) {
+                              currentPlantMaterialMap[plantId] = materialId;
+                            }
+                          }
+                          futures.add(femApi.deletePlants(
+                              selectionState.farm.id!,
+                              plantIds,
+                              currentPlantMaterialMap));
+                        }
+                        try {
+                          var responses = await Future.wait(futures);
+                          bool allSuccess = responses.every((response) =>
+                              response.statusCode == 200 ||
+                              response.statusCode == 204);
+
+                          if (allSuccess) {
+                            setState(() {
+                              materialAssignments.clear();
+                              deadPlants.clear();
+                              plants = femApi.getPlants(
+                                selectionState.farm.id,
+                                selectionState.field?.id,
+                                subfieldId: selectionState.subfield?.id,
+                              );
+                              _fetchMaterials();
                             });
-                          },
-                        );
-
-                        setState(() {
-                          deadPlants.clear();
-                          plantMaterialMap.clear();
-                          _selectedPlantIdForMaterial = null;
-                        });
-                      } else {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                  content: Text(AppLocalizations.of(context)!
+                                      .plantsReportedDeadAndMaterialsAssignedSuccessfully)),
+                            );
+                          } else {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(AppLocalizations.of(context)!
+                                    .errorProcessingSomeAssignments),
+                                backgroundColor: Colors.red,
+                              ),
+                            );
+                          }
+                        } catch (error) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                  "${AppLocalizations.of(context)!.anErrorOccurred}: $error"),
+                              backgroundColor: Colors.red,
+                            ),
+                          );
+                        }
+                      };
+                    }
+                  } else {
+                    // Classic Tab
+                    actionIcon = MdiIcons.leafOff;
+                    actionTooltip =
+                        AppLocalizations.of(context)!.reportPlantDeaths;
+                    actionVisible = deadPlants.isNotEmpty;
+                    if (actionVisible && femApi != null) {
+                      currentActionOnPressed = () {
                         femApi
                             .deletePlants(selectionState.farm.id!, deadPlants,
                                 plantMaterialMap)
                             .then((response) {
-                          // Check response before clearing state
                           if (response.statusCode == 200 ||
                               response.statusCode == 204) {
-                            // 204 No Content is also success for DELETE
                             setState(() {
                               deadPlants.clear();
                               plantMaterialMap.clear();
                               _selectedPlantIdForMaterial = null;
-                              _fetchMaterials(); // Refresh materials list
+                              // Important: Refresh plant data after deletion
+                              // This will trigger FutureBuilders to get fresh plant list
+                              plants = femApi.getPlants(
+                                selectionState.farm.id,
+                                selectionState.field?.id,
+                                subfieldId: selectionState.subfield?.id,
+                              );
+                              _fetchMaterials();
                             });
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
@@ -615,7 +695,6 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction>
                               ),
                             );
                           } else {
-                            // Handle API error without clearing local state immediately
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
                                 content: Text(
@@ -625,7 +704,6 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction>
                             );
                           }
                         }).catchError((error) {
-                          // Handle potential errors during the API call (network etc.)
                           print("Error deleting plants: $error");
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
@@ -635,12 +713,12 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction>
                             ),
                           );
                         });
-                      }
-                    };
+                      };
+                    }
                   }
 
                   return Visibility(
-                    visible: deadPlants.isNotEmpty,
+                    visible: actionVisible,
                     child: IconButton(
                       tooltip: actionTooltip,
                       onPressed: currentActionOnPressed,
@@ -653,7 +731,7 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction>
           ),
           bottom: TabBar(
             controller: _tabController,
-            onTap: (_) => setState(() {}),
+            onTap: (index) => setState(() {}),
             tabs: [
               Tab(text: AppLocalizations.of(context)!.labelClassic),
               Tab(text: AppLocalizations.of(context)!.labelMaterials),
