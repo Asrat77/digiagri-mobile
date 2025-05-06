@@ -16,6 +16,7 @@ import 'package:material_design_icons_flutter/material_design_icons_flutter.dart
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
 import 'package:intl/intl.dart';
+import 'PlantNavigationControls.dart'; // Import the new widget
 
 class PlantMeasureBatchAction extends StatefulWidget {
   const PlantMeasureBatchAction({Key? key}) : super(key: key);
@@ -72,7 +73,8 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
       DataFunctions.getPlantsFunction(context),
       femApi.getUsers(selectionState.farm.id),
       GpPreferences().getString('username'),
-      rows
+      rows, // Ensure rows future is included
+      plants // Ensure plants future is included for the navigation widget
     ]);
     subfield = selectionState.subfield;
   }
@@ -272,36 +274,7 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
                           );
 
                           final List<FieldRow> rowsList = snapshot.data![5];
-
-                          // Filter plants based on navigation mode
-                          final List<FieldPlant> navigablePlants;
-                          if (_navigationMode == 'named') {
-                            navigablePlants = plants
-                                .where((p) => p.getLabel().isNotEmpty)
-                                .toList();
-                          } else {
-                            navigablePlants = plants;
-                          }
-
-                          // Find adjacent plants within the filtered list
-                          final prevId = findAdjacentPlantId(
-                              selectedPlant!, navigablePlants, rowsList, false);
-                          final nextId = findAdjacentPlantId(
-                              selectedPlant!, navigablePlants, rowsList, true);
-
-                          // Define navigation options dynamically using translations
-                          final List<Map<String, String>> navigationOptions = [
-                            {
-                              'value': 'all',
-                              'label': AppLocalizations.of(context)!
-                                  .navigationAllPlants
-                            },
-                            {
-                              'value': 'named',
-                              'label': AppLocalizations.of(context)!
-                                  .navigationNamedPlants
-                            }
-                          ];
+                          final List<FieldPlant> plantsList = snapshot.data![6];
 
                           return Column(
                             // Changed from Row to Column
@@ -343,80 +316,30 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
                                   ],
                                 ),
                               ),
-                              // New Row for the buttons below the form
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  FloatingActionButton(
-                                    heroTag: "prevPlantBtn",
-                                    mini: true,
-                                    backgroundColor: prevId != null
-                                        ? Color.alphaBlend(
-                                            Theme.of(context)
-                                                .colorScheme
-                                                .primary
-                                                .withAlpha(112),
-                                            Colors.white,
-                                          )
-                                        : Colors.grey,
-                                    onPressed: prevId != null
-                                        ? () => setState(
-                                            () => selectedPlant = prevId)
-                                        : null,
-                                    child: Icon(Icons.arrow_back,
-                                        color: Colors.black),
-                                  ),
-                                  SizedBox(width: 10),
-                                  // Dropdown for navigation mode
-                                  Container(
-                                    decoration: BoxDecoration(
-                                      border: Border.all(
-                                          color:
-                                              FemColors.mainDecorationsDarker,
-                                          width: 1),
-                                    ),
-                                    padding:
-                                        EdgeInsets.symmetric(horizontal: 8),
-                                    child: DropdownButton<String>(
-                                      value: _navigationMode,
-                                      onChanged: (String? newValue) {
-                                        if (newValue != null) {
-                                          setState(() {
-                                            _navigationMode = newValue;
-                                          });
-                                        }
-                                      },
-                                      items: navigationOptions
-                                          .map<DropdownMenuItem<String>>(
-                                              (Map<String, String> option) {
-                                        return DropdownMenuItem<String>(
-                                          value: option['value'],
-                                          child: Text(option['label']!),
-                                        );
-                                      }).toList(),
-                                    ),
-                                  ),
-                                  SizedBox(width: 10),
-                                  FloatingActionButton(
-                                    heroTag: "nextPlantBtn",
-                                    mini: true,
-                                    backgroundColor: nextId != null
-                                        ? Color.alphaBlend(
-                                            Theme.of(context)
-                                                .colorScheme
-                                                .primary
-                                                .withAlpha(112),
-                                            Colors.white,
-                                          )
-                                        : Colors.grey,
-                                    onPressed: nextId != null
-                                        ? () => setState(
-                                            () => selectedPlant = nextId)
-                                        : null,
-                                    child: Icon(Icons.arrow_forward,
-                                        color: Colors.black),
-                                  ),
-                                ],
+                              // Use the new PlantNavigationControls widget
+                              PlantNavigationControls(
+                                selectedPlantId: selectedPlant!,
+                                plants: plantsList,
+                                rows: rowsList,
+                                navigationMode: _navigationMode,
+                                onPlantSelected: (newPlantId) {
+                                  if (newPlantId != null) {
+                                    final newSelectedPlant = plantsList
+                                        .firstWhere((p) => p.id == newPlantId);
+                                    setState(() {
+                                      selectedPlant = newPlantId;
+                                      selectedRow =
+                                          newSelectedPlant.parentRowName;
+                                    });
+                                  }
+                                },
+                                onNavigationModeChanged: (newMode) {
+                                  setState(() {
+                                    _navigationMode = newMode;
+                                    // Potentially re-evaluate selectedPlant if it's no longer valid in the new mode
+                                    // For now, just updating the mode.
+                                  });
+                                },
                               ),
                             ],
                           );

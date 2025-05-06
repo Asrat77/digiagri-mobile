@@ -16,6 +16,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
+import 'PlantNavigationControls.dart'; // Import the new widget
 
 class PlantLabelBatchAction extends StatefulWidget {
   const PlantLabelBatchAction({Key? key}) : super(key: key);
@@ -34,6 +35,7 @@ class PlantLabelBatchActionState extends State<PlantLabelBatchAction> {
   JTS.Envelope? bounds;
   late Future<List> futuresList;
   var subfield;
+  String _navigationMode = 'all'; // Default mode
 
   @override
   void initState() {
@@ -63,8 +65,16 @@ class PlantLabelBatchActionState extends State<PlantLabelBatchAction> {
     );
     futuresList = Future.wait([
       DataFunctions.getSubfieldsFunction(context),
-      DataFunctions.getRowsFunction(context),
-      DataFunctions.getPlantsFunction(context)
+      DataFunctions.getRowsFunction(
+          context), // This will be rowsList for PlantNavigationControls
+      DataFunctions.getPlantsFunction(
+          context), // This will be plantsList for PlantNavigationControls
+      // Keep original futures if they were different, otherwise, these are now duplicated.
+      // Assuming getRowsFunction and getPlantsFunction return List<FieldRow> and List<FieldPlant> respectively.
+      // If they return something else, adjust accordingly or use the direct 'rows' and 'plants' futures.
+      // For clarity and direct use, let's use the direct futures:
+      rows,
+      plants
     ]);
     subfield = selectionState.subfield;
   }
@@ -249,15 +259,19 @@ class PlantLabelBatchActionState extends State<PlantLabelBatchAction> {
               Expanded(
                 flex: 1,
                 child: selectedPlant != null
-                    ? FutureBuilder(
-                        future: futuresList,
+                    ? FutureBuilder<List>(
+                        // Ensure this future resolves `rows` and `plants`
+                        future:
+                            futuresList, // This should contain resolved plants and rows lists
                         builder: (context, snapshot) {
                           if (snapshot.hasError) {
                             return SmashUI.errorWidget(
                                 snapshot.error.toString());
                           } else if (snapshot.connectionState ==
                                   ConnectionState.none ||
-                              snapshot.data == null) {
+                              snapshot.data == null ||
+                              snapshot.data!.length < 5) {
+                            // check length for safety
                             return SmashCircularProgress(
                                 label:
                                     AppLocalizations.of(context)!.loadingData);
@@ -266,19 +280,14 @@ class PlantLabelBatchActionState extends State<PlantLabelBatchAction> {
                             "Create new thesis label\nfor plant id: $selectedPlant",
                             softWrap: true,
                           );
-                          final prevId = findAdjacentPlantId(
-                              selectedPlant!, plants, rows, false);
-                          final nextId = findAdjacentPlantId(
-                              selectedPlant!, plants, rows, true);
-                          return Row(
+
+                          final List<FieldRow> rowsList =
+                              snapshot.data![3] as List<FieldRow>;
+                          final List<FieldPlant> plantsList =
+                              snapshot.data![4] as List<FieldPlant>;
+
+                          return Column(
                             children: [
-                              IconButton(
-                                icon: Icon(Icons.arrow_back),
-                                onPressed: prevId != null
-                                    ? () =>
-                                        setState(() => selectedPlant = prevId)
-                                    : null,
-                              ),
                               Expanded(
                                 child: GenericFormView(
                                   key: Key(selectedPlant.toString()),
@@ -287,6 +296,7 @@ class PlantLabelBatchActionState extends State<PlantLabelBatchAction> {
                                   title: title.data!,
                                   canEdit: true,
                                   hideBackButton: true,
+                                  returnPop: false,
                                   initialData: {
                                     "start_date":
                                         formatter.format(DateTime.now()),
@@ -295,12 +305,23 @@ class PlantLabelBatchActionState extends State<PlantLabelBatchAction> {
                                   excludeKeys: ["plant"],
                                 ),
                               ),
-                              IconButton(
-                                icon: Icon(Icons.arrow_forward),
-                                onPressed: nextId != null
-                                    ? () =>
-                                        setState(() => selectedPlant = nextId)
-                                    : null,
+                              PlantNavigationControls(
+                                selectedPlantId: selectedPlant!,
+                                plants: plantsList,
+                                rows: rowsList,
+                                navigationMode: _navigationMode,
+                                onPlantSelected: (newPlantId) {
+                                  if (newPlantId != null) {
+                                    setState(() {
+                                      selectedPlant = newPlantId;
+                                    });
+                                  }
+                                },
+                                onNavigationModeChanged: (newMode) {
+                                  setState(() {
+                                    _navigationMode = newMode;
+                                  });
+                                },
                               ),
                             ],
                           );
