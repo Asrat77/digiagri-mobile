@@ -538,5 +538,9 @@
   "assignMaterialToAllSelected": "Assegna materiale a tutte le selezionate",
   "@assignMaterialToAllSelected": {},
   "materialsSuccessfullyAssigned": "Materiali assegnati con successo.",
-  "@materialsSuccessfullyAssigned": {}
+  "@materialsSuccessfullyAssigned": {},
+  "loadingMaterials": "Caricamento materiali...",
+  "@loadingMaterials": {},
+  "errorLoadingMaterials": "Errore nel caricamento dei materiali",
+  "@errorLoadingMaterials": {}
 }

@@ -530,5 +530,7 @@
   "assignMaterialToAllSelected": "選択したすべてに材料を割り当てる",
   "@assignMaterialToAllSelected": {},
   "materialsSuccessfullyAssigned": "材料が正常に割り当てられました。",
-  "@materialsSuccessfullyAssigned": {}
+  "@materialsSuccessfullyAssigned": {},
+  "errorLoadingMaterials": "材料の読み込みエラー",
+  "@errorLoadingMaterials": {}
 }

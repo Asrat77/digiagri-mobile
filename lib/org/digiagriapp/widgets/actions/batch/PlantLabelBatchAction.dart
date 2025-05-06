@@ -16,7 +16,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
-import 'PlantNavigationControls.dart'; // Import the new widget
+import 'PlantNavigationControls.dart';
 
 class PlantLabelBatchAction extends StatefulWidget {
   const PlantLabelBatchAction({Key? key}) : super(key: key);
@@ -35,7 +35,7 @@ class PlantLabelBatchActionState extends State<PlantLabelBatchAction> {
   JTS.Envelope? bounds;
   late Future<List> futuresList;
   var subfield;
-  String _navigationMode = 'all'; // Default mode
+  String _navigationMode = 'all';
 
   @override
   void initState() {
@@ -65,14 +65,8 @@ class PlantLabelBatchActionState extends State<PlantLabelBatchAction> {
     );
     futuresList = Future.wait([
       DataFunctions.getSubfieldsFunction(context),
-      DataFunctions.getRowsFunction(
-          context), // This will be rowsList for PlantNavigationControls
-      DataFunctions.getPlantsFunction(
-          context), // This will be plantsList for PlantNavigationControls
-      // Keep original futures if they were different, otherwise, these are now duplicated.
-      // Assuming getRowsFunction and getPlantsFunction return List<FieldRow> and List<FieldPlant> respectively.
-      // If they return something else, adjust accordingly or use the direct 'rows' and 'plants' futures.
-      // For clarity and direct use, let's use the direct futures:
+      DataFunctions.getRowsFunction(context),
+      DataFunctions.getPlantsFunction(context),
       rows,
       plants
     ]);
@@ -185,10 +179,6 @@ class PlantLabelBatchActionState extends State<PlantLabelBatchAction> {
         child: ConstrainedBox(
             constraints: BoxConstraints.tight(const Size(1, 1)),
             child: Container(
-                // decoration: new BoxDecoration(
-                //   color: Colors.white,
-                //   shape: BoxShape.circle,
-                // ),
                 width: 50,
                 height: 50,
                 child: Icon(MdiIcons.minusThick, color: Colors.grey))),
@@ -260,9 +250,7 @@ class PlantLabelBatchActionState extends State<PlantLabelBatchAction> {
                 flex: 1,
                 child: selectedPlant != null
                     ? FutureBuilder<List>(
-                        // Ensure this future resolves `rows` and `plants`
-                        future:
-                            futuresList, // This should contain resolved plants and rows lists
+                        future: futuresList,
                         builder: (context, snapshot) {
                           if (snapshot.hasError) {
                             return SmashUI.errorWidget(
@@ -271,7 +259,6 @@ class PlantLabelBatchActionState extends State<PlantLabelBatchAction> {
                                   ConnectionState.none ||
                               snapshot.data == null ||
                               snapshot.data!.length < 5) {
-                            // check length for safety
                             return SmashCircularProgress(
                                 label:
                                     AppLocalizations.of(context)!.loadingData);

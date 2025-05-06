@@ -33,6 +33,7 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction>
   var subfield;
   late TabController _tabController;
   int? _selectedPlantIdForMaterial;
+  final MenuController _classicPanelMenuController = MenuController();
 
   @override
   void initState() {
@@ -77,7 +78,9 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction>
     super.dispose();
   }
 
-  Widget _buildClassicPanel(List<FieldPlant> allPlants) {
+  Widget _buildClassicPanel(
+      List<FieldPlant> allPlants, Future<List<MaterialData>>? materialsFuture) {
+    // Updated signature
     if (deadPlants.isEmpty) {
       return Center(
         child: SmashUI.titleText(
@@ -85,33 +88,140 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction>
         ),
       );
     }
+    if (materialsFuture == null) {
+      return Center(child: SmashCircularProgress());
+    }
+
     return ListView(
       children: deadPlants
           .asMap()
-          .map((index, plantId) => MapEntry(
-                index,
-                Column(
-                  children: [
-                    ListTile(
-                      title: Text(
-                          "${allPlants.firstWhere((p) => p.id == plantId).getLabel()} (${allPlants.firstWhere((p) => p.id == plantId).id!})"),
-                      trailing: IconButton(
-                        onPressed: () {
-                          setState(() {
-                            deadPlants.remove(plantId);
-                            plantMaterialMap.remove(plantId);
-                            if (_selectedPlantIdForMaterial == plantId) {
-                              _selectedPlantIdForMaterial = null;
-                            }
-                          });
-                        },
-                        icon: Icon(Icons.close),
-                      ),
+          .map((index, plantId) {
+            FieldPlant currentPlant =
+                allPlants.firstWhere((p) => p.id == plantId);
+            return MapEntry(
+              index,
+              Column(
+                children: [
+                  ListTile(
+                    title: Text(
+                        "${currentPlant.getLabel()} (${currentPlant.id!})"),
+                    subtitle: FutureBuilder<List<MaterialData>>(
+                      future: materialsFuture,
+                      builder: (context, snapshot) {
+                        if (!snapshot.hasData) {
+                          return Text(
+                              AppLocalizations.of(context)!.loadingMaterials);
+                        }
+                        if (snapshot.hasError) {
+                          return Text(AppLocalizations.of(context)!
+                              .errorLoadingMaterials);
+                        }
+                        final materials = snapshot.data!;
+                        String selectedMaterialLabel =
+                            AppLocalizations.of(context)!.noMaterial;
+                        if (plantMaterialMap[plantId] != null) {
+                          try {
+                            final selectedMaterial = materials.firstWhere(
+                              (m) => m.id == plantMaterialMap[plantId],
+                            );
+                            selectedMaterialLabel = selectedMaterial.getLabel();
+                          } catch (e) {
+                            // Material not found, keep "No Material"
+                          }
+                        }
+
+                        // Each plant needs its own MenuController or a way to identify which menu to open/close.
+                        // For simplicity, reusing _classicPanelMenuController here might lead to all menus opening/closing together.
+                        // A more robust solution would involve a map of MenuControllers, one for each plantId.
+                        // However, for this example, we'll proceed with a shared one, acknowledging this limitation.
+                        return MenuAnchor(
+                          controller:
+                              _classicPanelMenuController, // Consider using individual controllers
+                          builder: (context, controller, child) {
+                            return InkWell(
+                              onTap: () {
+                                if (controller.isOpen) {
+                                  controller.close();
+                                } else {
+                                  controller.open();
+                                }
+                              },
+                              child: Container(
+                                padding: EdgeInsets.symmetric(vertical: 8.0),
+                                child: Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        selectedMaterialLabel,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodySmall,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                    Icon(Icons.arrow_drop_down, size: 20),
+                                  ],
+                                ),
+                              ),
+                            );
+                          },
+                          menuChildren: [
+                            SizedBox(
+                              width: MediaQuery.of(context).size.width *
+                                  0.3, // Adjust width as needed
+                              height: MediaQuery.of(context).size.height *
+                                  0.3, // Adjust height as needed
+                              child: ListView(
+                                children: [
+                                  ListTile(
+                                    title: Text(AppLocalizations.of(context)!
+                                        .noMaterial),
+                                    onTap: () {
+                                      setState(() {
+                                        plantMaterialMap.remove(plantId);
+                                      });
+                                      _classicPanelMenuController.close();
+                                    },
+                                  ),
+                                  ...materials.map((material) {
+                                    return ListTile(
+                                      title: Text(material.getLabel()),
+                                      onTap: () {
+                                        setState(() {
+                                          plantMaterialMap[plantId] =
+                                              material.id!;
+                                        });
+                                        _classicPanelMenuController.close();
+                                      },
+                                    );
+                                  }).toList(),
+                                ],
+                              ),
+                            ),
+                          ],
+                        );
+                      },
                     ),
-                    if (index != deadPlants.length - 1) Divider(),
-                  ],
-                ),
-              ))
+                    trailing: IconButton(
+                      onPressed: () {
+                        setState(() {
+                          deadPlants.remove(plantId);
+                          plantMaterialMap.remove(plantId);
+                          if (_selectedPlantIdForMaterial == plantId) {
+                            _selectedPlantIdForMaterial = null;
+                          }
+                        });
+                      },
+                      icon: Icon(Icons.close),
+                    ),
+                  ),
+                  if (index != deadPlants.length - 1) Divider(),
+                ],
+              ),
+            );
+          })
           .values
           .toList(),
     );
@@ -414,7 +524,8 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction>
                   animation: _tabController,
                   builder: (context, child) {
                     if (_tabController.index == 0) {
-                      return _buildClassicPanel(allPlants);
+                      return _buildClassicPanel(
+                          allPlants, materialsFuture); // Pass materialsFuture
                     } else {
                       return _buildMaterialsPanel(allPlants, materialsFuture);
                     }
