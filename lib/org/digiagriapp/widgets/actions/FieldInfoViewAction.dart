@@ -330,32 +330,38 @@ class FieldInfoViewAction extends AbstractToolbarAction {
 
           // Pass coloring options and handlers to CenterableMap
           fmap.setExternalControls(
-            coloringOptions: _coloringOptions,
-            selectedColoringCriteria: _selectedColoringCriteria,
+            coloringOptions: allPlants ? _coloringOptions : null,
+            selectedColoringCriteria:
+                allPlants ? _selectedColoringCriteria : null,
             colorByText: AppLocalizations.of(context)!.colorBy,
             clickToOpenText:
                 AppLocalizations.of(context)!.clickOnASubfieldToOpenIt,
-            onColoringCriteriaChanged: (String? newValue) {
-              if (newValue != null) {
-                setState(() {
-                  _selectedColoringCriteria = newValue;
-                  _criteriaColorMap.clear();
-                  if (newValue == "None") {
-                    _isLegendVisible = false; // Hide legend if "None"
-                  } else {
-                    _isLegendVisible = true; // Show legend for other criteria
+            onColoringCriteriaChanged: allPlants
+                ? (String? newValue) {
+                    if (newValue != null) {
+                      setState(() {
+                        _selectedColoringCriteria = newValue;
+                        _criteriaColorMap.clear();
+                        if (newValue == "None") {
+                          _isLegendVisible = false; // Hide legend if "None"
+                        } else {
+                          _isLegendVisible =
+                              true; // Show legend for other criteria
+                        }
+                      });
+                      fmap.triggerRebuild(
+                          context); // Trigger map rebuild to update layers
+                    }
                   }
-                });
-                fmap.triggerRebuild(
-                    context); // Trigger map rebuild to update layers
-              }
-            },
-            currentLegendVisibility: _isLegendVisible,
-            onToggleLegend: () {
-              setState(() {
-                _isLegendVisible = !_isLegendVisible;
-              });
-            },
+                : null,
+            currentLegendVisibility: allPlants ? _isLegendVisible : false,
+            onToggleLegend: allPlants
+                ? () {
+                    setState(() {
+                      _isLegendVisible = !_isLegendVisible;
+                    });
+                  }
+                : null,
           );
 
           return Column(
@@ -384,30 +390,92 @@ class FieldInfoViewAction extends AbstractToolbarAction {
                       SizedBox(height: 4),
                       Expanded(
                         child: SingleChildScrollView(
-                          child: Wrap(
-                            spacing: 12.0,
-                            runSpacing: 8.0,
-                            children: _criteriaColorMap.entries.map((entry) {
+                          child: LayoutBuilder(
+                            builder: (context, constraints) {
+                              final entries =
+                                  _criteriaColorMap.entries.toList();
+                              final int totalItems = entries.length;
+                              final int itemsPerColumn =
+                                  (totalItems / 2).ceil();
+
                               return Row(
-                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Container(
-                                    width: 20,
-                                    height: 20,
-                                    decoration: BoxDecoration(
-                                      color: entry.value,
-                                      shape: BoxShape.circle,
+                                  // First column
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: entries
+                                          .take(itemsPerColumn)
+                                          .map((entry) {
+                                        return Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                              vertical: 2.0),
+                                          child: Row(
+                                            children: [
+                                              Container(
+                                                width: 20,
+                                                height: 20,
+                                                decoration: BoxDecoration(
+                                                  color: entry.value,
+                                                  shape: BoxShape.circle,
+                                                ),
+                                              ),
+                                              SizedBox(width: 6),
+                                              Expanded(
+                                                flex: 1,
+                                                child: Text(
+                                                  entry.key,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        );
+                                      }).toList(),
                                     ),
                                   ),
-                                  SizedBox(width: 6),
-                                  Text(
-                                    entry.key.length > 20
-                                        ? '${entry.key.substring(0, 17)}...'
-                                        : entry.key,
+                                  // Second column
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: entries
+                                          .skip(itemsPerColumn)
+                                          .map((entry) {
+                                        return Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                              vertical: 2.0),
+                                          child: Row(
+                                            children: [
+                                              Container(
+                                                width: 20,
+                                                height: 20,
+                                                decoration: BoxDecoration(
+                                                  color: entry.value,
+                                                  shape: BoxShape.circle,
+                                                ),
+                                              ),
+                                              SizedBox(width: 6),
+                                              Expanded(
+                                                flex: 1,
+                                                child: Text(
+                                                  entry.key,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        );
+                                      }).toList(),
+                                    ),
                                   ),
                                 ],
                               );
-                            }).toList(),
+                            },
                           ),
                         ),
                       ),

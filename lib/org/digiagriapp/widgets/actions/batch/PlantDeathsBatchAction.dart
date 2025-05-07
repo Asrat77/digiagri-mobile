@@ -341,8 +341,9 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction>
                 final assignment = materialAssignments[index];
                 List<FieldPlant> assignedPlants =
                     assignment['plantObjects'] as List<FieldPlant>;
-                String plantsLabel =
-                    assignedPlants.map((p) => p.getLabel()).join(', ');
+                String plantsLabel = assignedPlants
+                    .map((p) => "${p.getLabel()} (${p.id})")
+                    .join(', ');
                 if (plantsLabel.length > 50) {
                   // Truncate if too long
                   plantsLabel = plantsLabel.substring(0, 47) + "...";
