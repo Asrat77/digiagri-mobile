@@ -8,6 +8,7 @@ import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
 import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/about.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/batch/LabelFromFileAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/batch/PlantDeathsBatchAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/batch/PlantMeasureBatchAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/batch/PlantObservationBatchAction.dart';
@@ -311,6 +312,25 @@ class FemUI {
                     context,
                     MaterialPageRoute(
                         builder: (context) => PlantLabelBatchAction()));
+              },
+            ),
+            ListTile(
+              leading: Icon(
+                MdiIcons.file,
+                color: c,
+                size: iconSize,
+              ),
+              title: SmashUI.normalText(
+                AppLocalizations.of(context)!.assignLabelFromFile,
+                bold: true,
+                color: c,
+              ),
+              onTap: () async {
+                Navigator.of(context).pop();
+                await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (context) => LabelFromFileAction()));
               },
             ),
             Container(

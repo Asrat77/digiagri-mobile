@@ -336,5 +336,61 @@
   "plantsReportedDeadAndMaterialsAssignedSuccessfully": "Plants reported dead and materials assigned successfully.",
   "@plantsReportedDeadAndMaterialsAssignedSuccessfully": {},
   "reportDeathsAndAssignMaterials": "Report deaths and assign materials",
-  "@reportDeathsAndAssignMaterials": {}
+  "@reportDeathsAndAssignMaterials": {},
+  "assignLabelPlant": "Assign label to plant",
+  "@assignLabelPlant": {},
+  "assignLabelFromFile": "Assign Labels from File",
+  "@assignLabelFromFile": {},
+  "uploadCSV": "Upload CSV File",
+  "@uploadCSV": {},
+  "processLabels": "Process Labels",
+  "@processLabels": {},
+  "fileSelectedPrefix": "File:",
+  "@fileSelectedPrefix": {},
+  "rowsFoundInCSV": "rows found.",
+  "@rowsFoundInCSV": {},
+  "noFileSelectedPrompt": "Select a CSV file to begin.",
+  "@noFileSelectedPrompt": {},
+  "parsingCSV": "Parsing CSV...",
+  "@parsingCSV": {},
+  "processingLabelsMessage": "Processing labels...",
+  "@processingLabelsMessage": {},
+  "labelsAssignedSuccessfullyFromFile": "Labels assigned successfully from file.",
+  "@labelsAssignedSuccessfullyFromFile": {},
+  "errorAssigningLabelsFromFile": "Error assigning labels from file.",
+  "@errorAssigningLabelsFromFile": {},
+  "errorParsingCSVFile": "Error parsing CSV file.",
+  "@errorParsingCSVFile": {},
+  "invalidCSVFormat": "Invalid CSV format. Expected columns: label, thesis, experiment.",
+  "@invalidCSVFormat": {},
+  "noDataToProcess": "No data to process.",
+  "@noDataToProcess": {},
+  "selectAPlantFirst": "Please select a plant first.",
+  "@selectAPlantFirst": {
+    "description": "Message telling the user to select a plant before proceeding."
+  },
+  "farmNotSelected": "Farm not selected.",
+  "@farmNotSelected": {
+    "description": "Error message when an operation requires a farm to be selected, but it's not."
+  },
+  "errorFetchingExperimentsList": "Could not fetch experiments list.",
+  "@errorFetchingExperimentsList": {
+    "description": "Error message when fetching the list of experiments fails."
+  },
+  "experimentNotFound": "Experiment not found: {experimentName}",
+  "@experimentNotFound": {
+    "description": "Error message when a specific experiment cannot be found.",
+    "placeholders": {
+      "experimentName": {
+        "type": "String",
+        "example": "My Experiment 2023"
+      }
+    }
+  },
+  "thesisPlantsForPrefix": "Thesis Plants for",
+  "@thesisPlantsForPrefix": {
+    "description": "Prefix for the title indicating the list of thesis plants related to a specific CSV item."
+  },
+  "assignmentRemoved": "Assignment removed successfully.",
+  "@assignmentRemoved": {}
 }
