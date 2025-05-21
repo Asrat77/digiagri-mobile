@@ -280,7 +280,7 @@ class LabelFromFileActionState extends State<LabelFromFileAction> {
                     final Map<String, dynamic> csvItem =
                         assignment['csvItem'] as Map<String, dynamic>;
                     return ListTile(
-                      title: Text("Plant: ${plant.getLabel()}"),
+                      title: Text("Plant: ${plant.getLabel()} (${plant.id})"),
                       subtitle: Text(
                           "Assigned: Label: ${csvItem['label']}, Thesis: ${csvItem['thesis']}, Experiment: ${csvItem['experiment']}"),
                       trailing: IconButton(

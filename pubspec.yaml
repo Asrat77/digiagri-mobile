@@ -38,8 +38,7 @@ dependencies:
     ^0.8.1
     # path: ../dart_hydrologis_utils/
 
-  dart_jts:
-    ^0.2.3
+  dart_jts: ^0.3.0+1
     # path: ../dart_jts/
 
   #######################################

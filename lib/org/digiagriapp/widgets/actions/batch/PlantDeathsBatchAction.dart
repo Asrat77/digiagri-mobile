@@ -248,127 +248,142 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction>
       return Center(child: SmashCircularProgress());
     }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.all(12.0),
-          child: Text(
+    return Padding(
+      padding: const EdgeInsets.all(16.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
             titleText,
             style: Theme.of(context).textTheme.titleMedium,
           ),
-        ),
-        Divider(height: 1),
-        Expanded(
-          child: FutureBuilder<List<MaterialData>>(
-            future: materialsFuture,
-            builder: (context, snapshot) {
-              if (!snapshot.hasData) {
-                return Center(child: SmashCircularProgress());
-              }
-              if (snapshot.hasError) {
-                return Center(
-                    child: SmashUI.errorWidget(snapshot.error.toString()));
-              }
-
-              final materials = snapshot.data!;
-
-              return ListView.separated(
-                itemCount: materials.length + 1, // +1 for "No material" item
-                separatorBuilder: (context, index) => Divider(height: 1),
-                itemBuilder: (context, index) {
-                  String itemTitle;
-                  int? materialId;
-                  String materialLabel;
-
-                  if (index == 0) {
-                    itemTitle = AppLocalizations.of(context)!.noMaterial;
-                    materialId = null;
-                    materialLabel = AppLocalizations.of(context)!.noMaterial;
-                  } else {
-                    final material = materials[index - 1];
-                    itemTitle = material.getLabel();
-                    materialId = material.id;
-                    materialLabel = material.getLabel();
-                  }
-
-                  return ListTile(
-                    title: Text(itemTitle),
-                    onTap: () {
-                      if (deadPlants.isNotEmpty) {
-                        List<FieldPlant> currentSelectedPlantObjects = allPlants
-                            .where((p) => deadPlants.contains(p.id))
-                            .toList();
-                        setState(() {
-                          materialAssignments.add({
-                            'plantIds': List<int>.from(deadPlants),
-                            'plantObjects': currentSelectedPlantObjects,
-                            'materialId': materialId,
-                            'materialLabel': materialLabel,
-                          });
-                          deadPlants.clear();
-                          // _selectedPlantIdForMaterial = null; // Clear focus after assignment
-                        });
-                      } else {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(AppLocalizations.of(context)!
-                                .pleaseSelectPlantsOnTheMapFirst),
-                            duration: Duration(seconds: 2),
-                          ),
-                        );
-                      }
-                    },
-                  );
-                },
-              );
-            },
-          ),
-        ),
-        if (materialAssignments.isNotEmpty) ...[
-          Divider(height: 1),
-          Padding(
-            padding: const EdgeInsets.all(12.0),
-            child: Text(
-              AppLocalizations.of(context)!.pendingAssignments,
-              style: Theme.of(context).textTheme.titleSmall,
-            ),
-          ),
+          SizedBox(height: 16),
           Expanded(
-            child: ListView.builder(
-              itemCount: materialAssignments.length,
-              itemBuilder: (context, index) {
-                final assignment = materialAssignments[index];
-                List<FieldPlant> assignedPlants =
-                    assignment['plantObjects'] as List<FieldPlant>;
-                String plantsLabel = assignedPlants
-                    .map((p) => "${p.getLabel()} (${p.id})")
-                    .join(', ');
-                if (plantsLabel.length > 50) {
-                  // Truncate if too long
-                  plantsLabel = plantsLabel.substring(0, 47) + "...";
+            flex: 2,
+            child: FutureBuilder<List<MaterialData>>(
+              future: materialsFuture,
+              builder: (context, snapshot) {
+                if (!snapshot.hasData) {
+                  return Center(child: SmashCircularProgress());
+                }
+                if (snapshot.hasError) {
+                  return Center(
+                      child: SmashUI.errorWidget(snapshot.error.toString()));
                 }
 
-                return ListTile(
-                  title: Text(
-                      "${AppLocalizations.of(context)!.plants}: $plantsLabel"),
-                  subtitle: Text(
-                      "${AppLocalizations.of(context)!.material}: ${assignment['materialLabel']}"),
-                  trailing: IconButton(
-                    icon: Icon(Icons.delete_outline, color: Colors.redAccent),
-                    tooltip: AppLocalizations.of(context)!.removeAssignment,
-                    onPressed: () {
-                      setState(() {
-                        materialAssignments.removeAt(index);
-                      });
+                final materials = snapshot.data!;
+
+                return Container(
+                  decoration: BoxDecoration(
+                      border: Border.all(color: Colors.grey),
+                      borderRadius: BorderRadius.circular(4.0)),
+                  child: ListView.separated(
+                    itemCount:
+                        materials.length + 1, // +1 for "No material" item
+                    separatorBuilder: (context, index) => Divider(height: 1),
+                    itemBuilder: (context, index) {
+                      String itemTitle;
+                      int? materialId;
+                      String materialLabel;
+
+                      if (index == 0) {
+                        itemTitle = AppLocalizations.of(context)!.noMaterial;
+                        materialId = null;
+                        materialLabel =
+                            AppLocalizations.of(context)!.noMaterial;
+                      } else {
+                        final material = materials[index - 1];
+                        itemTitle = material.getLabel();
+                        materialId = material.id;
+                        materialLabel = material.getLabel();
+                      }
+
+                      return ListTile(
+                        title: Text(itemTitle),
+                        onTap: () {
+                          if (deadPlants.isNotEmpty) {
+                            List<FieldPlant> currentSelectedPlantObjects =
+                                allPlants
+                                    .where((p) => deadPlants.contains(p.id))
+                                    .toList();
+                            setState(() {
+                              materialAssignments.add({
+                                'plantIds': List<int>.from(deadPlants),
+                                'plantObjects': currentSelectedPlantObjects,
+                                'materialId': materialId,
+                                'materialLabel': materialLabel,
+                              });
+                              deadPlants.clear();
+                              // _selectedPlantIdForMaterial = null; // Clear focus after assignment
+                            });
+                          } else {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(AppLocalizations.of(context)!
+                                    .pleaseSelectPlantsOnTheMapFirst),
+                                duration: Duration(seconds: 2),
+                              ),
+                            );
+                          }
+                        },
+                      );
                     },
                   ),
                 );
               },
             ),
           ),
-        ]
-      ],
+          if (materialAssignments.isNotEmpty) ...[
+            SizedBox(height: 16),
+            Text(
+              AppLocalizations.of(context)!.pendingAssignments,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            SizedBox(height: 8),
+            Expanded(
+              flex: 1,
+              child: Container(
+                decoration: BoxDecoration(
+                    border: Border.all(color: Colors.blueGrey),
+                    borderRadius: BorderRadius.circular(4.0)),
+                child: ListView.separated(
+                  itemCount: materialAssignments.length,
+                  separatorBuilder: (context, index) => Divider(height: 1),
+                  itemBuilder: (context, index) {
+                    final assignment = materialAssignments[index];
+                    List<FieldPlant> assignedPlants =
+                        assignment['plantObjects'] as List<FieldPlant>;
+                    String plantsLabel = assignedPlants
+                        .map((p) => "${p.getLabel()} (${p.id})")
+                        .join(', ');
+                    if (plantsLabel.length > 50) {
+                      // Truncate if too long
+                      plantsLabel = plantsLabel.substring(0, 47) + "...";
+                    }
+
+                    return ListTile(
+                      title: Text(
+                          "${AppLocalizations.of(context)!.plants}: $plantsLabel"),
+                      subtitle: Text(
+                          "${AppLocalizations.of(context)!.material}: ${assignment['materialLabel']}"),
+                      trailing: IconButton(
+                        icon:
+                            Icon(Icons.delete_outline, color: Colors.redAccent),
+                        tooltip: AppLocalizations.of(context)!.removeAssignment,
+                        onPressed: () {
+                          setState(() {
+                            materialAssignments.removeAt(index);
+                          });
+                        },
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+          ]
+        ],
+      ),
     );
   }
 
