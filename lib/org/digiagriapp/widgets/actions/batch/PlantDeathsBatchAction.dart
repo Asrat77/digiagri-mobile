@@ -81,6 +81,23 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction>
     super.dispose();
   }
 
+  // Helper method to check if a plant has been assigned a material
+  bool _isPlantAssigned(int plantId) {
+    // Check classic panel material assignments
+    if (plantMaterialMap.containsKey(plantId)) {
+      return true;
+    }
+
+    // Check material tab assignments
+    for (var assignment in materialAssignments) {
+      if ((assignment['plantIds'] as List<int>).contains(plantId)) {
+        return true;
+      }
+    }
+
+    return false;
+  }
+
   Widget _buildClassicPanel(
       List<FieldPlant> allPlants, Future<List<MaterialData>>? materialsFuture) {
     // Updated signature
@@ -459,6 +476,11 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction>
                       color:
                           deadPlants.contains(plant.id) ? color : Colors.white,
                       shape: BoxShape.circle,
+                      border: _isPlantAssigned(plant.id!)
+                          ? Border.all(color: Colors.grey, width: 4)
+                          : deadPlants.contains(plant.id)
+                              ? null
+                              : Border.all(color: color, width: 1),
                     ),
                     width: 38,
                     height: 38,

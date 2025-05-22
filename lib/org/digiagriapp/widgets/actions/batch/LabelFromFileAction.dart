@@ -254,6 +254,12 @@ class LabelFromFileActionState extends State<LabelFromFileAction> {
     }
   }
 
+  // Helper method to check if a plant is in the assignments list
+  bool _isPlantAssigned(FieldPlant plant) {
+    return _assignments.any(
+        (assignment) => (assignment['plant'] as FieldPlant).id == plant.id);
+  }
+
   Widget _buildControlsPanel(BuildContext context) {
     List<Map<String, dynamic>>? displayableCsvData =
         _parsedCsvData?.where((csvItem) {
@@ -423,6 +429,7 @@ class LabelFromFileActionState extends State<LabelFromFileAction> {
           : FemColors.mainDecorations;
       bool isSelected =
           _selectedPlant != null && _selectedPlant!.id == plant.id;
+      bool isAssigned = _isPlantAssigned(plant);
 
       Color containerColor = isSelected ? baseColor : Colors.white;
       Color iconColor = isSelected ? FemColors.mainBackground : baseColor;
@@ -453,7 +460,9 @@ class LabelFromFileActionState extends State<LabelFromFileAction> {
                   color: containerColor,
                   shape: BoxShape.circle,
                   border: !isSelected
-                      ? Border.all(color: baseColor, width: 1)
+                      ? Border.all(
+                          color: isAssigned ? Colors.grey : baseColor,
+                          width: isAssigned ? 4 : 1)
                       : null,
                 ),
                 width: 38,
