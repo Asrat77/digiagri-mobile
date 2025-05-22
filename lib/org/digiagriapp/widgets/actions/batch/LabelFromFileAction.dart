@@ -173,6 +173,85 @@ class LabelFromFileActionState extends State<LabelFromFileAction> {
       });
       return;
     }
+
+    // Check if field is selected
+    if (selectionState.field == null) {
+      setState(() {
+        _errorMessage = AppLocalizations.of(context)?.farmNotSelected ??
+            "Field not selected";
+        _isLoading = false;
+      });
+      return;
+    }
+
+    try {
+      // Create a list of ThesisPlant objects from the assignments
+      List<ThesisPlant> thesisPlants = [];
+
+      for (var assignment in _assignments) {
+        FieldPlant plant = assignment['plant'] as FieldPlant;
+        Map<String, dynamic> csvItem =
+            assignment['csvItem'] as Map<String, dynamic>;
+
+        // Create a new ThesisPlant object
+        ThesisPlant thesisPlant = ThesisPlant()
+          ..label = csvItem['label']
+          ..plant = plant.id
+          ..plant_name = plant.getLabel()
+          ..thesis_name = csvItem['thesis']
+          ..experiment_name = csvItem['experiment']
+          ..start_date = DateTime.now()
+              .toIso8601String()
+              .split('T')[0]; // Current date in YYYY-MM-DD format
+
+        thesisPlants.add(thesisPlant);
+      }
+
+      if (thesisPlants.isEmpty) {
+        setState(() {
+          _errorMessage = AppLocalizations.of(context)!.noDataToProcess;
+          _isLoading = false;
+        });
+        return;
+      }
+
+      // Convert the list to JSON
+      List<Map<String, dynamic>> thesisPlantMaps =
+          thesisPlants.map((tp) => tp.toMap()).toList();
+
+      // Use the thesisPlant API endpoint
+      await femApi.doPost(
+          'api/1/farms/${selectionState.farm.id}/fields/${selectionState.field!.id}/thesisplants/',
+          thesisPlantMaps);
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+              AppLocalizations.of(context)!.labelsAssignedSuccessfullyFromFile),
+          backgroundColor: Colors.green,
+        ),
+      );
+
+      // Clear assignments after successful upload
+      setState(() {
+        _assignments = [];
+        _isLoading = false;
+      });
+    } catch (e) {
+      setState(() {
+        _errorMessage =
+            "${AppLocalizations.of(context)!.errorAssigningLabelsFromFile}: $e";
+        _isLoading = false;
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content:
+              Text(AppLocalizations.of(context)!.errorAssigningLabelsFromFile),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
   }
 
   Widget _buildControlsPanel(BuildContext context) {
@@ -479,6 +558,34 @@ class LabelFromFileActionState extends State<LabelFromFileAction> {
     FemSelectionState selectionState =
         Provider.of<FemSelectionState>(context, listen: false);
 
+    // Check if a field is selected
+    if (selectionState.field == null) {
+      return Scaffold(
+        appBar: AppBar(
+          title: Row(
+            children: <Widget>[
+              Padding(
+                padding: const EdgeInsets.only(right: 8.0),
+                child: Icon(
+                  MdiIcons.fileDocumentOutline,
+                  color: FemColors.mainBackground,
+                ),
+              ),
+              Expanded(
+                  child:
+                      Text(AppLocalizations.of(context)!.assignLabelFromFile)),
+            ],
+          ),
+        ),
+        body: Center(
+          child: SmashUI.errorWidget(
+            AppLocalizations.of(context)?.farmNotSelected ??
+                "Please select a field first",
+          ),
+        ),
+      );
+    }
+
     return Scaffold(
         appBar: AppBar(
           title: Row(
@@ -523,12 +630,14 @@ class LabelFromFileActionState extends State<LabelFromFileAction> {
                 snapshot.data![1] as List<FieldPlant>;
             List<FieldPole> fetchedPoles = snapshot.data![2] as List<FieldPole>;
 
+            // We already checked selectionState.field != null earlier, so this assertion is safe
             return FutureBuilder<Widget>(
               future: _getFieldData(
                   context,
                   projectState,
                   selectionState.farm,
-                  selectionState.field!,
+                  selectionState
+                      .field!, // This is safe because we checked earlier
                   fetchedFields,
                   fetchedPlants,
                   fetchedPoles),
