@@ -4,6 +4,7 @@ import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/toolbaractions.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/fields/FieldPage.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/CenterableMap.dart';
 import 'package:dart_jts/dart_jts.dart' as JTS;
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -97,7 +98,7 @@ class MapViewAction extends AbstractToolbarAction {
     bool? mapRotation = await GpPreferences()
         .getBoolean(FemApi.MAP_ROTATION, FemDefaultConfig.mapRotation);
 
-    var fmap = SmashMapWidget();
+    var fmap = CenterableMap();
     fmap.setInitParameters(
       initBounds: JTS.Envelope.fromCoordinates(
         JTS.Coordinate(env.getMinX() - diff_lat, env.getMinY() - diff_long),

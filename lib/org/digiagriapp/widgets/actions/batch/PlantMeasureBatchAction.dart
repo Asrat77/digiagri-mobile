@@ -6,6 +6,7 @@ import 'package:DigiAgriApp/org/digiagriapp/core/GenericFormView.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/PlantNavigationUtils.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/CenterableMap.dart';
 import 'package:dart_jts/dart_jts.dart' as JTS;
 import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
@@ -29,7 +30,7 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
   late Future<List<Field>> fields;
   late Future<List<FieldPlant>> plants;
   late Future<List<FieldPole>> poles;
-  SmashMapWidget? fmap;
+  CenterableMap? fmap;
   JTS.Envelope? bounds;
   int? selectedPlant = null;
   int? selectedRow = null;
@@ -202,7 +203,7 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
 
     // if (fmap == null) {
     // ! TODO check the refresh engine better
-    fmap = SmashMapWidget(key: UniqueKey());
+    fmap = CenterableMap(key: UniqueKey());
     // }
     if (bounds != null) {
       fmap!.setInitParameters(
