@@ -241,15 +241,25 @@ class FieldInfoViewAction extends AbstractToolbarAction {
 
               switch (_selectedColoringCriteria) {
                 case "Thesis":
-                  String thesisName = plant.thesisName ?? "Unknown Thesis";
-                  backgroundColor = _getColorForCriteria(thesisName);
+                  String? thesisName = plant.thesisName;
+
+                  if (thesisName == null || thesisName.isEmpty) {
+                    backgroundColor = Colors.white;
+                  } else {
+                    backgroundColor = _getColorForCriteria(thesisName);
+                  }
                   break;
                 case "Material":
                   String materialName =
                       plant.activeMaterials?.isNotEmpty ?? false
                           ? plant.activeMaterials!.first
                           : "Unknown Material";
-                  backgroundColor = _getColorForCriteria(materialName);
+
+                  if (materialName == "Unknown Material") {
+                    backgroundColor = Colors.white;
+                  } else {
+                    backgroundColor = _getColorForCriteria(materialName);
+                  }
                   break;
                 case "None":
                 default:
