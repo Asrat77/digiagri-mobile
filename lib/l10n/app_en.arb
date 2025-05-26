@@ -18,8 +18,58 @@
   "registerNewUser": "Register a new user",
   "enablingGps": "Enabling GPS",
   "gpsEnabled": "GPS enabled",
-  "loadingData": "Loading data",
+  "loadingData": "Loading data...",
   "unableToConnectToTheServer": "Unable to connect to the server",
+  "clickOnTheLeafIconToSelectPlants": "Click on the leaf icon to select plants",
+  "addMultipleObservations": "Add Multiple Observations",
+  "addObservationToPlants": "Add Observation to Selected Plants",
+  "noDataFound": "No data found",
+  "loadingMapData": "Loading map data...",
+  "savingData": "Saving data...",
+  "errorLoadingFieldPlantPoleData": "Error loading field/plant/pole data: {error}",
+  "@errorLoadingFieldPlantPoleData": {
+    "description": "Error message when field, plant, or pole data fails to load",
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "Network error"
+      }
+    }
+  },
+  "errorBuildingMapView": "Error building map view: {error}",
+  "@errorBuildingMapView": {
+    "description": "Error message when the map view fails to build",
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "Rendering failed"
+      }
+    }
+  },
+  "errorLoadingData": "Error loading data: {error}",
+  "@errorLoadingData": {
+    "description": "Generic error message when data loading fails",
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "Timeout"
+      }
+    }
+  },
+  "observerUserNotFound": "Observer user not found: {username}",
+  "@observerUserNotFound": {
+    "description": "Log message when the specified observer user cannot be found",
+    "placeholders": {
+      "username": {
+        "type": "String",
+        "example": "john.doe"
+      }
+    }
+  },
+  "addingObservation": "Adding observation...",
+  "@addingObservation": {
+    "description": "Text shown while an observation is being added/saved."
+  },
   "plantUploadError": "Plant upload error",
   "rowUploadError": "Row upload error",
   "machineryUploadError": "Machinery upload error",
@@ -44,11 +94,9 @@
   "unableToRetrieveObservationOfId": "Unable to retrieve observation of id",
   "unableToRetrieveMeasureOfId": "Unable to retrieve measure of id",
   "clickOnTheLeafIconToReportDeadPlants": "Click on the leaf icon to change material or assign death",
-  "clickOnTheLeafIconToSelectPlants": "Click on the leaf icon to select plants",
   "reportPlantDeaths": "Change material or assign death to plants",
   "plantsSuccessfullyDeleted": "Plants successfully deleted",
   "addMultipleMeasurements": "Add multiple measurements",
-  "addMultipleObservations": "Add multiple observations",
   "chooseYourBackgroundMaps": "Choose your background maps",
   "addCustomMap": "Add custom map",
   "name": "Name",
@@ -59,7 +107,6 @@
   "layersHelper": "Enter the layers separated by commas",
   "format": "Format",
   "version": "Version",
-  "addObservationToPlants": "Add observation to plants",
   "addMeasurementsToPlant": "Add measurements to plant",
   "settings": "Settings",
   "about": "About",
@@ -224,7 +271,125 @@
   "showAllInformation": "Show all the information related to elements.",
   "showAllInformationAlsoDuplicated": "Checked show all the information related to elements, also the already duplicated ones (like farm or field for a plant).",
   "allowMapRotation": "Allow map rotation (experimental)",
-  "noFormAvailable": "No form available for name ",
+  "imageSuccessfullyUploaded": "Image successfully uploaded.",
+  "savedSuccessfully": "Data saved successfully.",
+  "couldNotGetCurrentLocation": "Could not get current location.",
+  "locationServicesDisabled": "Location services are disabled.",
+  "locationPermissionsDenied": "Location permissions denied.",
+  "locationPermissionsPermanentlyDenied": "Location permissions permanently denied.",
   "goHome": "Go to farms' list",
-  "goBack": "Go to previous page"
+  "goBack": "Go to previous page",
+  "navigationAllPlants": "All plants",
+  "@navigationAllPlants": {},
+  "navigationNamedPlants": "Named plants",
+  "@navigationNamedPlants": {},
+  "legend": "Legend",
+  "@legend": {},
+  "colorBy": "Color by",
+  "@colorBy": {},
+  "labelClassic": "Classic",
+  "@labelClassic": {},
+  "labelMaterials": "Materials",
+  "@labelMaterials": {},
+  "loadingMap": "Loading map...",
+  "@loadingMap": {},
+  "errorBuildingView": "Error building view",
+  "@errorBuildingView": {},
+  "assignMaterialTo": "Assign material to",
+  "@assignMaterialTo": {},
+  "remove": "Remove",
+  "@remove": {},
+  "selectAPlantOnTheMapToAssignMaterial": "Select a plant on the map to assign material",
+  "@selectAPlantOnTheMapToAssignMaterial": {},
+  "assignMaterialToAllSelected": "Assign material to all selected",
+  "@assignMaterialToAllSelected": {},
+  "materialsSuccessfullyAssigned": "Materials assigned successfully.",
+  "@materialsSuccessfullyAssigned": {},
+  "loadingMaterials": "Loading materials...",
+  "@loadingMaterials": {},
+  "errorLoadingMaterials": "Error loading materials",
+  "@errorLoadingMaterials": {},
+  "plantsSelectedLowercase": "plants selected",
+  "@plantsSelectedLowercase": {},
+  "reviewPendingAssignmentsBelowOrSelectMorePlantsOnMap": "Review pending assignments below or select more plants on the map.",
+  "@reviewPendingAssignmentsBelowOrSelectMorePlantsOnMap": {},
+  "selectPlantsOnMapToAssignMaterial": "Select plants on the map to assign material",
+  "@selectPlantsOnMapToAssignMaterial": {},
+  "pleaseSelectPlantsOnTheMapFirst": "Please select plants on the map first.",
+  "assignMaterialToNSelectedPlants": "Assign material to {count} selected plants.",
+  "@assignMaterialToNSelectedPlants": {},
+  "pendingAssignments": "Pending assignments",
+  "@pendingAssignments": {},
+  "removeAssignment": "Remove assignment",
+  "@removeAssignment": {},
+  "saveMaterialAssignments": "Save material assignments",
+  "@saveMaterialAssignments": {},
+  "materialAssignmentsSavedSuccessfully": "Material assignments saved successfully.",
+  "@materialAssignmentsSavedSuccessfully": {},
+  "errorSavingSomeMaterialAssignments": "Error saving some material assignments.",
+  "@errorSavingSomeMaterialAssignments": {},
+  "chooseAMaterial": "Choose a material",
+  "@chooseAMaterial": {},
+  "errorProcessingSomeAssignments": "Error processing some assignments.",
+  "@errorProcessingSomeAssignments": {},
+  "plantsReportedDeadAndMaterialsAssignedSuccessfully": "Plants reported dead and materials assigned successfully.",
+  "@plantsReportedDeadAndMaterialsAssignedSuccessfully": {},
+  "reportDeathsAndAssignMaterials": "Report deaths and assign materials",
+  "@reportDeathsAndAssignMaterials": {},
+  "assignLabelPlant": "Assign label to plant",
+  "@assignLabelPlant": {},
+  "assignLabelFromFile": "Assign Labels from File",
+  "@assignLabelFromFile": {},
+  "uploadCSV": "Upload CSV File",
+  "@uploadCSV": {},
+  "processLabels": "Process Labels",
+  "@processLabels": {},
+  "fileSelectedPrefix": "File:",
+  "@fileSelectedPrefix": {},
+  "rowsFoundInCSV": "rows found.",
+  "@rowsFoundInCSV": {},
+  "noFileSelectedPrompt": "Select a CSV file to begin.",
+  "@noFileSelectedPrompt": {},
+  "parsingCSV": "Parsing CSV...",
+  "@parsingCSV": {},
+  "processingLabelsMessage": "Processing labels...",
+  "@processingLabelsMessage": {},
+  "labelsAssignedSuccessfullyFromFile": "Labels assigned successfully from file.",
+  "@labelsAssignedSuccessfullyFromFile": {},
+  "errorAssigningLabelsFromFile": "Error assigning labels from file.",
+  "@errorAssigningLabelsFromFile": {},
+  "errorParsingCSVFile": "Error parsing CSV file.",
+  "@errorParsingCSVFile": {},
+  "invalidCSVFormat": "Invalid CSV format. Expected columns: label, thesis, experiment.",
+  "@invalidCSVFormat": {},
+  "noDataToProcess": "No data to process.",
+  "@noDataToProcess": {},
+  "selectAPlantFirst": "Please select a plant first.",
+  "@selectAPlantFirst": {
+    "description": "Message telling the user to select a plant before proceeding."
+  },
+  "farmNotSelected": "Farm not selected.",
+  "@farmNotSelected": {
+    "description": "Error message when an operation requires a farm to be selected, but it's not."
+  },
+  "errorFetchingExperimentsList": "Could not fetch experiments list.",
+  "@errorFetchingExperimentsList": {
+    "description": "Error message when fetching the list of experiments fails."
+  },
+  "experimentNotFound": "Experiment not found: {experimentName}",
+  "@experimentNotFound": {
+    "description": "Error message when a specific experiment cannot be found.",
+    "placeholders": {
+      "experimentName": {
+        "type": "String",
+        "example": "My Experiment 2023"
+      }
+    }
+  },
+  "thesisPlantsForPrefix": "Thesis Plants for",
+  "@thesisPlantsForPrefix": {
+    "description": "Prefix for the title indicating the list of thesis plants related to a specific CSV item."
+  },
+  "assignmentRemoved": "Assignment removed successfully.",
+  "@assignmentRemoved": {}
 }

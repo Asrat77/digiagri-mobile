@@ -448,5 +448,117 @@
   "editExperiment": "試験の編集",
   "@editExperiment": {},
   "noFormAvailable": "名前に有効なフォームがありません ",
-  "@noFormAvailable": {}
+  "@noFormAvailable": {},
+  "imageSuccessfullyUploaded": "画像が正常にアップロードされました。",
+  "@imageSuccessfullyUploaded": {},
+  "savedSuccessfully": "データが正常に保存されました。",
+  "@savedSuccessfully": {},
+  "couldNotGetCurrentLocation": "現在の位置を取得できませんでした。",
+  "@couldNotGetCurrentLocation": {},
+  "locationServicesDisabled": "位置情報サービスが無効になっています。",
+  "@locationServicesDisabled": {},
+  "locationPermissionsDenied": "位置情報の権限が拒否されました。",
+  "@locationPermissionsDenied": {},
+  "locationPermissionsPermanentlyDenied": "位置情報の権限が永久に拒否されました。",
+  "@locationPermissionsPermanentlyDenied": {},
+  "navigationAllPlants": "すべての植物",
+  "@navigationAllPlants": {},
+  "navigationNamedPlants": "名前付き植物",
+  "@navigationNamedPlants": {},
+  "noDataFound": "データが見つかりません",
+  "@noDataFound": {},
+  "loadingMapData": "地図データを読み込み中...",
+  "@loadingMapData": {},
+  "savingData": "データを保存中...",
+  "@savingData": {},
+  "errorLoadingFieldPlantPoleData": "圃場/植物/支柱データの読み込みエラー: {error}",
+  "@errorLoadingFieldPlantPoleData": {
+    "description": "圃場、植物、または支柱データの読み込みに失敗した場合のエラーメッセージ",
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "ネットワークエラー"
+      }
+    }
+  },
+  "errorBuildingMapView": "地図ビューの構築エラー: {error}",
+  "@errorBuildingMapView": {
+    "description": "地図ビューの構築に失敗した場合のエラーメッセージ",
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "レンダリング失敗"
+      }
+    }
+  },
+  "errorLoadingData": "データ読み込みエラー: {error}",
+  "@errorLoadingData": {
+    "description": "データ読み込みに失敗した場合の一般的なエラーメッセージ",
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "タイムアウト"
+      }
+    }
+  },
+  "observerUserNotFound": "観測者ユーザーが見つかりません: {username}",
+  "@observerUserNotFound": {
+    "description": "指定された観測者ユーザーが見つからない場合のログメッセージ",
+    "placeholders": {
+      "username": {
+        "type": "String",
+        "example": "tanaka.ichiro"
+      }
+    }
+  },
+  "addingObservation": "観察を追加中...",
+  "@addingObservation": {
+    "description": "観察が追加/保存されている間に表示されるテキスト。"
+  },
+  "legenda": "レジェンダ",
+  "@legend": {},
+  "colorBy": "色による",
+  "@colorBy": {},
+  "selectAPlantFromTheListToAssignMaterial": "リストから植物を選択して材料を割り当てます",
+  "@selectAPlantFromTheListToAssignMaterial": {},
+  "assignMaterialTo": "材料を割り当てる",
+  "@assignMaterialTo": {},
+  "remove": "削除",
+  "@remove": {},
+  "selectAPlantOnTheMapToAssignMaterial": "リストから植物を選択して材料を割り当てます",
+  "@selectAPlantOnTheMapToAssignMaterial": {},
+  "assignMaterialToAllSelected": "選択したすべてに材料を割り当てる",
+  "@assignMaterialToAllSelected": {},
+  "materialsSuccessfullyAssigned": "材料が正常に割り当てられました。",
+  "@materialsSuccessfullyAssigned": {},
+  "errorLoadingMaterials": "材料の読み込みエラー",
+  "@errorLoadingMaterials": {},
+  "plantsSelectedLowercase": "植物が選択されました",
+  "@plantsSelectedLowercase": {},
+  "reviewPendingAssignmentsBelowOrSelectMorePlantsOnMap": "以下の保留中の割り当てを確認するか、マップでさらに植物を選択してください。",
+  "@reviewPendingAssignmentsBelowOrSelectMorePlantsOnMap": {},
+  "selectPlantsOnMapToAssignMaterial": "マップ上の植物を選択して材料を割り当てます",
+  "@selectPlantsOnMapToAssignMaterial": {},
+  "pleaseSelectPlantsOnTheMapFirst": "最初にマップ上の植物を選択してください。",
+  "@pleaseSelectPlantsOnTheMapFirst": {},
+  "assignMaterialToNSelectedPlants": "{count}個の選択された植物に材料を割り当てます。",
+  "@assignMaterialToNSelectedPlants": {},
+  "pendingAssignments": "保留中の割り当て",
+  "@pendingAssignments": {},
+  "removeAssignment": "割り当てを削除",
+  "@removeAssignment": {},
+  "saveMaterialAssignments": "材料の割り当てを保存",
+  "@saveMaterialAssignments": {},
+  "materialAssignmentsSavedSuccessfully": "材料の割り当てが正常に保存されました。",
+  "@materialAssignmentsSavedSuccessfully": {},
+  "errorSavingSomeMaterialAssignments": "一部の材料の割り当ての保存中にエラーが発生しました。",
+  "@errorSavingSomeMaterialAssignments": {},
+  "errorProcessingSomeAssignments": "一部の割り当ての処理中にエラーが発生しました。",
+  "@errorProcessingSomeAssignments": {},
+  "plantsReportedDeadAndMaterialsAssignedSuccessfully": "植物の枯死が報告され、材料が正常に割り当てられました。",
+  "@plantsReportedDeadAndMaterialsAssignedSuccessfully": {},
+  "reportDeathsAndAssignMaterials": "枯死を報告し、材料を割り当てる",
+  "@reportDeathsAndAssignMaterials": {},
+  "assignLabelFromFile": "ファイルからラベルを割り当てる",
+  "@assignLabelFromFile": {}
 }

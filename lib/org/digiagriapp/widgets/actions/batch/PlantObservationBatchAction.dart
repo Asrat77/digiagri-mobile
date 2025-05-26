@@ -33,6 +33,7 @@ class PlantObservationBatchActionState
   SmashMapWidget? fmap;
   JTS.Envelope? bounds;
   var subfield;
+  bool _isLoading = false;
 
   @override
   void initState() {
@@ -302,86 +303,141 @@ class PlantObservationBatchActionState
               Expanded(
                   child: Text(
                       AppLocalizations.of(context)!.addMultipleObservations)),
-              Visibility(
-                  visible: selectedPlants.isNotEmpty,
-                  child: IconButton(
-                      tooltip:
-                          AppLocalizations.of(context)!.addObservationToPlants,
-                      onPressed: () async {
-                        Future.wait([
+              if (selectedPlants.isNotEmpty)
+                IconButton(
+                    tooltip:
+                        AppLocalizations.of(context)!.addObservationToPlants,
+                    onPressed: () async {
+                      setState(() => _isLoading = true);
+                      try {
+                        var values = await Future.wait([
                           DataFunctions.getSubfieldsFunction(context),
                           DataFunctions.getRowsFunction(context),
                           DataFunctions.getPlantsFunction(context),
                           femApi.getUsers(selectionState.farm.id),
-                          GpPreferences().getString('username')
-                        ]).then((value) => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => GenericFormView(
-                                "Observation",
-                                -1,
-                                canEdit: true,
-                                initialData: Map<String, dynamic>.from({
-                                  "time": formatter.format(DateTime.now()),
-                                  "plant": selectedPlants,
-                                  "row": selectedRows,
-                                  "field": [selectionState.field!.id],
-                                  "subfield": [selectionState.subfield?.id],
-                                  "observer": value[4] != null
-                                      ? value[3]
-                                          .firstWhere((user) =>
-                                              user.username == value[4])
-                                          .id
-                                      : null
-                                }),
-                                excludeKeys: [
-                                  "time",
-                                  "plant",
-                                  "row",
-                                  "field",
-                                  "subfield",
-                                  "observer"
-                                ],
-                              ),
-                            )));
-                      },
-                      icon: Icon(MdiIcons.pageNext)))
+                          GpPreferences().getString('username'),
+                        ]);
+                        if (!mounted) return; // Check if still mounted
+
+                        // Ensure values are not null and cast safely
+                        List<User>? users = values[3] as List<User>?;
+                        String? username = values[4] as String?;
+                        int? observerId;
+                        if (users != null && username != null) {
+                          try {
+                            observerId = users
+                                .firstWhere((user) => user.username == username)
+                                .id;
+                          } catch (e) {
+                            // Handle case where user is not found
+                            print("Observer user not found: $username");
+                          }
+                        }
+
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => GenericFormView(
+                              "Observation",
+                              -1,
+                              canEdit: true,
+                              initialData: Map<String, dynamic>.from({
+                                "time": formatter.format(DateTime.now()),
+                                "plant": selectedPlants,
+                                "row": selectedRows,
+                                "field": [selectionState.field!.id],
+                                "subfield": [selectionState.subfield?.id],
+                                "observer": observerId,
+                              }),
+                              excludeKeys: [
+                                "time",
+                                "plant",
+                                "row",
+                                "field",
+                                "subfield",
+                                "observer"
+                              ],
+                            ),
+                          ),
+                        );
+                      } catch (e) {
+                        // Handle potential errors during async operations
+                        if (mounted) {
+                          SmashDialogs.showErrorDialog(
+                              context, "Error loading data: ${e.toString()}");
+                        }
+                      } finally {
+                        // Ensure loading state is reset even if errors occur
+                        if (mounted) setState(() => _isLoading = false);
+                      }
+                    },
+                    icon: Icon(MdiIcons.pageNext))
             ],
           ),
         ),
-        body: FutureBuilder<List>(
-          future: Future.wait([fields, plants, poles]),
-          builder: (context, snapshot) {
-            if (!snapshot.hasData) {
-              return SmashCircularProgress(
-                  label: AppLocalizations.of(context)!.loadingData);
-            }
+        body: _isLoading
+            ? Container(
+                color: Colors.white,
+                child: Center(
+                  child: SmashCircularProgress(
+                    label: AppLocalizations.of(context)!.loadingData,
+                  ),
+                ),
+              )
+            : FutureBuilder<List>(
+                future: Future.wait([fields, plants, poles]),
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return SmashCircularProgress(
+                        label: AppLocalizations.of(context)!.loadingData);
+                  }
+                  if (snapshot.hasError) {
+                    return SmashUI.errorWidget(
+                        "Error loading field/plant/pole data: ${snapshot.error}");
+                  }
+                  if (!snapshot.hasData || snapshot.data == null) {
+                    return SmashUI.errorWidget(
+                        AppLocalizations.of(context)!.noDataFound);
+                  }
 
-            return FutureBuilder(
-              builder: (context, projectSnap) {
-                if (projectSnap.hasError) {
-                  return SmashUI.errorWidget(projectSnap.error.toString());
-                } else if (projectSnap.connectionState ==
-                        ConnectionState.none ||
-                    projectSnap.data == null) {
-                  return SmashCircularProgress(
-                      label: AppLocalizations.of(context)!.loadingData);
-                }
+                  // Safely access data after checks
+                  List<Field> fieldData = snapshot.data![0] as List<Field>;
+                  List<FieldPlant> plantData =
+                      snapshot.data![1] as List<FieldPlant>;
+                  List<FieldPole> poleData =
+                      snapshot.data![2] as List<FieldPole>;
 
-                Widget widget = projectSnap.data! as Widget;
+                  return FutureBuilder<Widget>(
+                    builder: (context, projectSnap) {
+                      if (projectSnap.connectionState ==
+                          ConnectionState.waiting) {
+                        return SmashCircularProgress(
+                            label:
+                                AppLocalizations.of(context)!.loadingMapData);
+                      }
+                      if (projectSnap.hasError) {
+                        return SmashUI.errorWidget(
+                            "Error building map view: ${projectSnap.error}");
+                      }
+                      if (!projectSnap.hasData || projectSnap.data == null) {
+                        return SmashCircularProgress(
+                            label:
+                                AppLocalizations.of(context)!.loadingMapData);
+                      }
 
-                return widget;
-              },
-              future: _getFieldData(
-                  context,
-                  projectState,
-                  selectionState.farm,
-                  selectionState.field!,
-                  snapshot.data![0],
-                  snapshot.data![1],
-                  snapshot.data![2]),
-            );
-          },
-        ));
+                      Widget widget = projectSnap.data!;
+                      return widget;
+                    },
+                    future: _getFieldData(
+                        context,
+                        projectState,
+                        selectionState.farm,
+                        selectionState.field!,
+                        fieldData,
+                        plantData,
+                        poleData),
+                  );
+                },
+              ));
   }
 }

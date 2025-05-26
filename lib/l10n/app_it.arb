@@ -449,8 +449,128 @@
   "@allowMapRotation": {},
   "noMessageAvailable": "Nessun messaggio disponibile",
   "@noMessageAvailable": {},
+  "imageSuccessfullyUploaded": "Immagine caricata con successo",
+  "@imageSuccessfullyUploaded": {},
+  "savedSuccessfully": "Dati salvati con successo.",
+  "@savedSuccessfully": {},
+  "couldNotGetCurrentLocation": "Impossibile ottenere la posizione attuale.",
+  "@couldNotGetCurrentLocation": {},
+  "locationServicesDisabled": "I servizi di localizzazione sono disabilitati.",
+  "@locationServicesDisabled": {},
+  "locationPermissionsDenied": "Permessi di localizzazione negati.",
+  "@locationPermissionsDenied": {},
+  "locationPermissionsPermanentlyDenied": "Permessi di localizzazione permanentemente negati.",
+  "@locationPermissionsPermanentlyDenied": {},
   "goHome": "Vai alla lista delle aziende",
   "@goHome": {},
   "goBack": "Torna alla pagina precedente",
-  "@goBack": {}
+  "@goBack": {},
+  "navigationAllPlants": "Tutte le piante",
+  "@navigationAllPlants": {},
+  "navigationNamedPlants": "Piante con nome",
+  "@navigationNamedPlants": {},
+  "noDataFound": "Nessun dato trovato",
+  "@noDataFound": {},
+  "loadingMapData": "Caricamento dati mappa...",
+  "@loadingMapData": {},
+  "savingData": "Salvataggio dati...",
+  "@savingData": {},
+  "errorLoadingFieldPlantPoleData": "Errore nel caricamento dei dati di campo/pianta/palo: {error}",
+  "@errorLoadingFieldPlantPoleData": {
+    "description": "Messaggio di errore quando il caricamento dei dati di campo, pianta o palo fallisce",
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "Errore di rete"
+      }
+    }
+  },
+  "errorBuildingMapView": "Errore nella costruzione della vista mappa: {error}",
+  "@errorBuildingMapView": {
+    "description": "Messaggio di errore quando la costruzione della vista mappa fallisce",
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "Rendering fallito"
+      }
+    }
+  },
+  "errorLoadingData": "Errore nel caricamento dei dati: {error}",
+  "@errorLoadingData": {
+    "description": "Messaggio di errore generico quando il caricamento dei dati fallisce",
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "Timeout"
+      }
+    }
+  },
+  "observerUserNotFound": "Utente osservatore non trovato: {username}",
+  "@observerUserNotFound": {
+    "description": "Messaggio di log quando l'utente osservatore specificato non può essere trovato",
+    "placeholders": {
+      "username": {
+        "type": "String",
+        "example": "mario.rossi"
+      }
+    }
+  },
+  "addingObservation": "Sto creando l'osservazione",
+  "@addingObservation": {
+    "description": "Testo mostrato durante l'aggiunta/salvataggio di un'osservazione."
+  },
+  "legend": "Legenda",
+  "@legend": {},
+  "colorBy": "Colora per",
+  "@colorBy": {},
+  "labelClassic": "Visualizzazione classica",
+  "@labelClassic": {},
+  "labelMaterials": "Assegnazione materiali",
+  "@labelMaterials": {},
+  "selectAPlantFromTheListToAssignMaterial": "Seleziona una pianta dall'elenco per assegnare materiale",
+  "@selectAPlantFromTheListToAssignMaterial": {},
+  "assignMaterialTo": "Assegna materiale",
+  "@assignMaterialTo": {},
+  "remove": "Rimuovi",
+  "@remove": {},
+  "selectAPlantOnTheMapToAssignMaterial": "Seleziona una pianta sulla mappa per assegnare materiale",
+  "@selectAPlantOnTheMapToAssignMaterial": {},
+  "assignMaterialToAllSelected": "Assegna materiale a tutte le selezionate",
+  "@assignMaterialToAllSelected": {},
+  "materialsSuccessfullyAssigned": "Materiali assegnati con successo.",
+  "@materialsSuccessfullyAssigned": {},
+  "loadingMaterials": "Caricamento materiali...",
+  "@loadingMaterials": {},
+  "errorLoadingMaterials": "Errore nel caricamento dei materiali",
+  "@errorLoadingMaterials": {},
+  "plantsSelectedLowercase": "piante selezionate",
+  "@plantsSelectedLowercase": {},
+  "reviewPendingAssignmentsBelowOrSelectMorePlantsOnMap": "Rivedi le assegnazioni in sospeso qui sotto o seleziona più piante sulla mappa.",
+  "@reviewPendingAssignmentsBelowOrSelectMorePlantsOnMap": {},
+  "selectPlantsOnMapToAssignMaterial": "Seleziona le piante sulla mappa per assegnare il materiale",
+  "@selectPlantsOnMapToAssignMaterial": {},
+  "pleaseSelectPlantsOnTheMapFirst": "Per favore, seleziona prima le piante sulla mappa.",
+  "@pleaseSelectPlantsOnTheMapFirst": {},
+  "assignMaterialToNSelectedPlants": "Assegna materiale a {count} piante selezionate.",
+  "@assignMaterialToNSelectedPlants": {},
+  "pendingAssignments": "Assegnazioni in sospeso",
+  "@pendingAssignments": {},
+  "removeAssignment": "Rimuovi assegnazione",
+  "@removeAssignment": {},
+  "saveMaterialAssignments": "Salva assegnazioni materiali",
+  "@saveMaterialAssignments": {},
+  "materialAssignmentsSavedSuccessfully": "Assegnazioni materiali salvate con successo.",
+  "@materialAssignmentsSavedSuccessfully": {},
+  "errorSavingSomeMaterialAssignments": "Errore nel salvataggio di alcune assegnazioni materiali.",
+  "@errorSavingSomeMaterialAssignments": {},
+  "chooseAMaterial": "Scegli un materiale",
+  "@chooseAMaterial": {},
+  "errorProcessingSomeAssignments": "Errore durante l'elaborazione di alcune assegnazioni.",
+  "@errorProcessingSomeAssignments": {},
+  "plantsReportedDeadAndMaterialsAssignedSuccessfully": "Piante segnalate come morte e materiali assegnati con successo.",
+  "@plantsReportedDeadAndMaterialsAssignedSuccessfully": {},
+  "reportDeathsAndAssignMaterials": "Segnala decessi e assegna materiali",
+  "@reportDeathsAndAssignMaterials": {},
+  "assignLabelFromFile": "Assegna etichetta da file",
+  "@assignLabelFromFile": {}
 }

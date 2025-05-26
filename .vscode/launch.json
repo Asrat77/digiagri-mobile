@@ -1,16 +1,28 @@
 {
-    // Use IntelliSense to learn about possible attributes.
-    // Hover to view descriptions of existing attributes.
-    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
-    "version": "0.2.0",
-    "configurations": [
-        {
-            "name": "digiagriapp-mobile",
-            "request": "launch",
-            "type": "dart",
-            "args": [
-                "--verbose"
-            ]
-        }
-    ]
+  // Use IntelliSense to learn about possible attributes.
+  // Hover to view descriptions of existing attributes.
+  // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "digiagriapp-mobile",
+      "request": "launch",
+      "type": "dart",
+      "args": ["--verbose"]
+    },
+    {
+      "name": "smashlibs_mapexample",
+      "request": "launch",
+      "type": "dart",
+      "program": "smashlibs/example/smashlibs_mapexample/lib/main.dart",
+      "args": ["--verbose"]
+    },
+    {
+      "name": "smashlibs_webexample",
+      "request": "launch",
+      "type": "dart",
+      "program": "smashlibs/example/smashlibs_webexample/lib/main.dart",
+      "args": ["--web-renderer", "html", "--web-port", "8000"]
+    }
+  ]
 }

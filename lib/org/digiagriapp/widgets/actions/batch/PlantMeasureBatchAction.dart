@@ -3,6 +3,7 @@ import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/DataFunctions.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/FemForms.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/GenericFormView.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/PlantNavigationUtils.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:dart_jts/dart_jts.dart' as JTS;
@@ -15,6 +16,7 @@ import 'package:material_design_icons_flutter/material_design_icons_flutter.dart
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
 import 'package:intl/intl.dart';
+import 'PlantNavigationControls.dart'; // Import the new widget
 
 class PlantMeasureBatchAction extends StatefulWidget {
   const PlantMeasureBatchAction({Key? key}) : super(key: key);
@@ -32,6 +34,11 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
   int? selectedPlant = null;
   int? selectedRow = null;
   late Future<List> futuresList;
+  late Future<List<FieldRow>> rows;
+  var subfield;
+
+  // State for navigation mode
+  String _navigationMode = 'all'; // Default mode
 
   @override
   void initState() {
@@ -55,13 +62,21 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
       fieldId: selectionState.field?.id,
       subfieldId: selectionState.subfield?.id,
     );
+    rows = femApi.getRows(
+      selectionState.farm.id,
+      selectionState.field?.id,
+      subfieldId: selectionState.subfield?.id,
+    );
     futuresList = Future.wait([
       DataFunctions.getSubfieldsFunction(context),
       DataFunctions.getRowsFunction(context),
       DataFunctions.getPlantsFunction(context),
       femApi.getUsers(selectionState.farm.id),
-      GpPreferences().getString('username')
+      GpPreferences().getString('username'),
+      rows, // Ensure rows future is included
+      plants // Ensure plants future is included for the navigation widget
     ]);
+    subfield = selectionState.subfield;
   }
 
   Future<Widget> _getFieldData(
@@ -257,38 +272,75 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
                             "Create new measure\nfor plant id: $selectedPlant",
                             softWrap: true,
                           );
-                          return GenericFormView(
-                            key: Key(selectedPlant.toString()),
-                            FemFormNames.MEASURE,
-                            -1,
-                            title: title.data!,
-                            canEdit: true,
-                            hideBackButton: true,
-                            returnPop: false,
-                            initialData: Map<String, dynamic>.from({
-                              "time": formatter.format(DateTime.now()),
-                              "plant": [selectedPlant],
-                              "row": [selectedRow],
-                              "field": [selectionState.field!.id],
-                              "subfield": selectionState.subfield != null
-                                  ? [selectionState.subfield!.id]
-                                  : null,
-                              "integrity": true,
-                              "observer": snapshot.data![4] != null
-                                  ? snapshot.data![3]
-                                      .firstWhere((user) =>
-                                          user.username == snapshot.data![4])
-                                      .id
-                                  : null
-                            }),
-                            excludeKeys: [
-                              "time",
-                              "plant",
-                              "row",
-                              "field",
-                              "subfield",
-                              "integrity",
-                              "observer"
+
+                          final List<FieldRow> rowsList = snapshot.data![5];
+                          final List<FieldPlant> plantsList = snapshot.data![6];
+
+                          return Column(
+                            // Changed from Row to Column
+                            children: [
+                              Expanded(
+                                child: GenericFormView(
+                                  key: Key(selectedPlant.toString()),
+                                  FemFormNames.MEASURE,
+                                  -1,
+                                  title: title.data!,
+                                  canEdit: true,
+                                  hideBackButton: true,
+                                  returnPop: false,
+                                  initialData: Map<String, dynamic>.from({
+                                    "time": formatter.format(DateTime.now()),
+                                    "plant": [selectedPlant],
+                                    "row": [selectedRow],
+                                    "field": [selectionState.field!.id],
+                                    "subfield": selectionState.subfield != null
+                                        ? [selectionState.subfield!.id]
+                                        : null,
+                                    "integrity": true,
+                                    "observer": snapshot.data![4] != null
+                                        ? snapshot.data![3]
+                                            .firstWhere((user) =>
+                                                user.username ==
+                                                snapshot.data![4])
+                                            .id
+                                        : null
+                                  }),
+                                  excludeKeys: [
+                                    "time",
+                                    "plant",
+                                    "row",
+                                    "field",
+                                    "subfield",
+                                    "integrity",
+                                    "observer"
+                                  ],
+                                ),
+                              ),
+                              // Use the new PlantNavigationControls widget
+                              PlantNavigationControls(
+                                selectedPlantId: selectedPlant!,
+                                plants: plantsList,
+                                rows: rowsList,
+                                navigationMode: _navigationMode,
+                                onPlantSelected: (newPlantId) {
+                                  if (newPlantId != null) {
+                                    final newSelectedPlant = plantsList
+                                        .firstWhere((p) => p.id == newPlantId);
+                                    setState(() {
+                                      selectedPlant = newPlantId;
+                                      selectedRow =
+                                          newSelectedPlant.parentRowName;
+                                    });
+                                  }
+                                },
+                                onNavigationModeChanged: (newMode) {
+                                  setState(() {
+                                    _navigationMode = newMode;
+                                    // Potentially re-evaluate selectedPlant if it's no longer valid in the new mode
+                                    // For now, just updating the mode.
+                                  });
+                                },
+                              ),
                             ],
                           );
                         })

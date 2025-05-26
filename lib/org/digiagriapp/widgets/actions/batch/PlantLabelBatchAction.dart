@@ -1,8 +1,9 @@
-import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
+import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/DataFunctions.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/FemForms.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/GenericFormView.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/PlantNavigationUtils.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:dart_jts/dart_jts.dart' as JTS;
@@ -10,11 +11,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:intl/intl.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
-import 'package:intl/intl.dart';
+import 'PlantNavigationControls.dart';
 
 class PlantLabelBatchAction extends StatefulWidget {
   const PlantLabelBatchAction({Key? key}) : super(key: key);
@@ -27,11 +29,13 @@ class PlantLabelBatchActionState extends State<PlantLabelBatchAction> {
   late Future<List<Field>> fields;
   late Future<List<FieldPlant>> plants;
   late Future<List<FieldPole>> poles;
+  late Future<List<FieldRow>> rows;
   int? selectedPlant = null;
   SmashMapWidget? fmap;
   JTS.Envelope? bounds;
   late Future<List> futuresList;
   var subfield;
+  String _navigationMode = 'all';
 
   @override
   void initState() {
@@ -54,10 +58,17 @@ class PlantLabelBatchActionState extends State<PlantLabelBatchAction> {
       fieldId: selectionState.field?.id,
       subfieldId: selectionState.subfield?.id,
     );
+    rows = femApi.getRows(
+      selectionState.farm.id,
+      selectionState.field?.id,
+      subfieldId: selectionState.subfield?.id,
+    );
     futuresList = Future.wait([
       DataFunctions.getSubfieldsFunction(context),
       DataFunctions.getRowsFunction(context),
-      DataFunctions.getPlantsFunction(context)
+      DataFunctions.getPlantsFunction(context),
+      rows,
+      plants
     ]);
     subfield = selectionState.subfield;
   }
@@ -69,7 +80,8 @@ class PlantLabelBatchActionState extends State<PlantLabelBatchAction> {
       Field infield,
       List<Field> fields,
       List<FieldPlant> plants,
-      List<FieldPole> poles) async {
+      List<FieldPole> poles,
+      List<FieldRow> rows) async {
     var femApi = projectState.getFemApi();
     if (femApi == null) {
       return SmashUI.errorWidget(
@@ -167,13 +179,20 @@ class PlantLabelBatchActionState extends State<PlantLabelBatchAction> {
         child: ConstrainedBox(
             constraints: BoxConstraints.tight(const Size(1, 1)),
             child: Container(
-                // decoration: new BoxDecoration(
-                //   color: Colors.white,
-                //   shape: BoxShape.circle,
-                // ),
                 width: 50,
                 height: 50,
                 child: Icon(MdiIcons.minusThick, color: Colors.grey))),
+      );
+    }).toList();
+
+    final rowPolylines = rows.map((r) {
+      final pts = (r.geom!.coordinates as List)
+          .map<LatLng>((c) => LatLng(c[1], c[0]))
+          .toList();
+      return Polyline(
+        points: pts,
+        color: FemColors.mainDecorations,
+        strokeWidth: 2.0,
       );
     }).toList();
 
@@ -200,6 +219,10 @@ class PlantLabelBatchActionState extends State<PlantLabelBatchAction> {
         MarkerLayer(key: ValueKey("FEM_PLANTS_LAYER"), markers: markers));
     fmap!.addPostLayer(
         MarkerLayer(key: ValueKey("FEM_POLE_LAYER"), markers: pole_markers));
+    fmap!.addPostLayer(PolylineLayer(
+      key: ValueKey("FEM_ROW_LAYER"),
+      polylines: rowPolylines,
+    ));
 
     return Padding(
       padding: const EdgeInsets.all(8.0),
@@ -226,7 +249,7 @@ class PlantLabelBatchActionState extends State<PlantLabelBatchAction> {
               Expanded(
                 flex: 1,
                 child: selectedPlant != null
-                    ? FutureBuilder(
+                    ? FutureBuilder<List>(
                         future: futuresList,
                         builder: (context, snapshot) {
                           if (snapshot.hasError) {
@@ -234,7 +257,8 @@ class PlantLabelBatchActionState extends State<PlantLabelBatchAction> {
                                 snapshot.error.toString());
                           } else if (snapshot.connectionState ==
                                   ConnectionState.none ||
-                              snapshot.data == null) {
+                              snapshot.data == null ||
+                              snapshot.data!.length < 5) {
                             return SmashCircularProgress(
                                 label:
                                     AppLocalizations.of(context)!.loadingData);
@@ -243,19 +267,49 @@ class PlantLabelBatchActionState extends State<PlantLabelBatchAction> {
                             "Create new thesis label\nfor plant id: $selectedPlant",
                             softWrap: true,
                           );
-                          return GenericFormView(
-                            key: Key(selectedPlant.toString()),
-                            FemFormNames.THESISPLANT,
-                            -1,
-                            title: title.data!,
-                            canEdit: true,
-                            hideBackButton: true,
-                            initialData: Map<String, dynamic>.from({
-                              "start_date": formatter.format(DateTime.now()),
-                              "plant": selectedPlant,
-                            }),
-                            excludeKeys: [
-                              "plant",
+
+                          final List<FieldRow> rowsList =
+                              snapshot.data![3] as List<FieldRow>;
+                          final List<FieldPlant> plantsList =
+                              snapshot.data![4] as List<FieldPlant>;
+
+                          return Column(
+                            children: [
+                              Expanded(
+                                child: GenericFormView(
+                                  key: Key(selectedPlant.toString()),
+                                  FemFormNames.THESISPLANT,
+                                  -1,
+                                  title: title.data!,
+                                  canEdit: true,
+                                  hideBackButton: true,
+                                  returnPop: false,
+                                  initialData: {
+                                    "start_date":
+                                        formatter.format(DateTime.now()),
+                                    "plant": selectedPlant,
+                                  },
+                                  excludeKeys: ["plant"],
+                                ),
+                              ),
+                              PlantNavigationControls(
+                                selectedPlantId: selectedPlant!,
+                                plants: plantsList,
+                                rows: rowsList,
+                                navigationMode: _navigationMode,
+                                onPlantSelected: (newPlantId) {
+                                  if (newPlantId != null) {
+                                    setState(() {
+                                      selectedPlant = newPlantId;
+                                    });
+                                  }
+                                },
+                                onNavigationModeChanged: (newMode) {
+                                  setState(() {
+                                    _navigationMode = newMode;
+                                  });
+                                },
+                              ),
                             ],
                           );
                         })
@@ -295,7 +349,7 @@ class PlantLabelBatchActionState extends State<PlantLabelBatchAction> {
           ),
         ),
         body: FutureBuilder<List>(
-          future: Future.wait([fields, plants, poles]),
+          future: Future.wait([fields, plants, poles, rows]),
           builder: (context, snapshot) {
             if (!snapshot.hasData) {
               return SmashCircularProgress(
@@ -324,7 +378,8 @@ class PlantLabelBatchActionState extends State<PlantLabelBatchAction> {
                   selectionState.field!,
                   snapshot.data![0],
                   snapshot.data![1],
-                  snapshot.data![2]),
+                  snapshot.data![2],
+                  snapshot.data![3]),
             );
           },
         ));
