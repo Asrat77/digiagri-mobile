@@ -2,6 +2,7 @@ import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
 import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/CenterableMap.dart';
 import 'package:dart_jts/dart_jts.dart' as JTS;
 import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
@@ -28,7 +29,7 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction>
   late Future<List<FieldPole>> poles;
   Future<List<MaterialData>>? materialsFuture;
   late FemSelectionState selectionState;
-  SmashMapWidget? fmap;
+  CenterableMap? fmap;
   JTS.Envelope? bounds;
   var subfield;
   late TabController _tabController;
@@ -537,7 +538,7 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction>
     bool? mapRotation = await GpPreferences()
         .getBoolean(FemApi.MAP_ROTATION, FemDefaultConfig.mapRotation);
 
-    fmap = SmashMapWidget(key: UniqueKey());
+    fmap = CenterableMap(key: UniqueKey());
     if (bounds != null) {
       fmap!.setInitParameters(
         maxZoom: 25,
