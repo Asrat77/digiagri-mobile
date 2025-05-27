@@ -1,4 +1,5 @@
 import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
+import 'package:DigiAgriApp/org/digiagriapp/api/functions.dart';
 import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/FemForms.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/GenericFormView.dart';
@@ -161,40 +162,6 @@ class SubFieldInfoViewAction extends AbstractToolbarAction {
       final poleData = poles;
 
       final Map<String, Color> _criteriaColorMap = {};
-      Color _getColorForCriteria(String criteriaValue) {
-        if (!_criteriaColorMap.containsKey(criteriaValue)) {
-          final hash = criteriaValue.hashCode;
-          Color color =
-              Color((hash & 0x00FFFFFF) | 0xFF000000); // Base color from hash
-
-          int r = color.red;
-          int g = color.green;
-          int b = color.blue;
-
-          // Check if the color is "too red" (high R, low G, low B)
-          bool isTooRed = r > 200 && g < 100 && b < 100;
-          // Check if the color is "too green" (high G, low R, low B)
-          bool isTooGreen = g > 200 && r < 100 && b < 100;
-
-          if (isTooRed) {
-            // Remap to a bluish/purplish color
-            // Ensure low red and green, high blue
-            int newR = (hash % 100); // 0-99
-            int newG = ((hash >> 4) % 100); // 0-99
-            int newB = 155 + ((hash >> 8) % 100); // 155-254
-            color = Color.fromARGB(255, newR, newG, newB);
-          } else if (isTooGreen) {
-            // Remap to an orangish/yellowish color
-            // Ensure high red, mid green, low blue
-            int newR = 155 + ((hash >> 8) % 100); // 155-254
-            int newG = 100 + (hash % 100); // 100-199
-            int newB = ((hash >> 4) % 100); // 0-99
-            color = Color.fromARGB(255, newR, newG, newB);
-          }
-          _criteriaColorMap[criteriaValue] = color.withOpacity(1.0);
-        }
-        return _criteriaColorMap[criteriaValue]!;
-      }
 
       String _selectedColoringCriteria = "None";
       List<String> _coloringOptions = ["None", "Thesis", "Material"];
@@ -224,7 +191,8 @@ class SubFieldInfoViewAction extends AbstractToolbarAction {
                   if (thesisName == null || thesisName.isEmpty) {
                     backgroundColor = Colors.white;
                   } else {
-                    backgroundColor = _getColorForCriteria(thesisName);
+                    backgroundColor =
+                        getColorForCriteria(thesisName, _criteriaColorMap);
                   }
                   break;
                 case "Material":
@@ -236,7 +204,8 @@ class SubFieldInfoViewAction extends AbstractToolbarAction {
                   if (materialName == "Unknown Material") {
                     backgroundColor = Colors.white;
                   } else {
-                    backgroundColor = _getColorForCriteria(materialName);
+                    backgroundColor =
+                        getColorForCriteria(materialName, _criteriaColorMap);
                   }
                   break;
                 case "None":

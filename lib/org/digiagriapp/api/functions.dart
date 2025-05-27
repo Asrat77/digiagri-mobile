@@ -1,3 +1,22 @@
+import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
+import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/FemForms.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/GenericFormView.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/CenterableMap.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/toolbaractions.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/fields/SubfieldPage.dart';
+import 'package:dart_jts/dart_jts.dart' as JTS;
+import 'package:flutter/material.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
+import 'package:provider/provider.dart';
+import 'package:smashlibs/smashlibs.dart';
+
 void checkNull(Map<String, dynamic> dataMap, dynamic field) {
   List<String> fieldList;
   if (field is List) {
@@ -157,4 +176,40 @@ void convertMeasure(Map<String, dynamic> dataMap) {
   convertToIntList(dataMap, "subfield");
   convertToIntList(dataMap, "row");
   convertToIntList(dataMap, "plant");
+}
+
+Color getColorForCriteria(
+    String criteriaValue, Map<String, Color> criteriaColorMap) {
+  if (!criteriaColorMap.containsKey(criteriaValue)) {
+    final hash = criteriaValue.hashCode;
+    Color color =
+        Color((hash & 0x00FFFFFF) | 0xFF000000); // Base color from hash
+
+    int r = color.red;
+    int g = color.green;
+    int b = color.blue;
+
+    // Check if the color is "too red" (high R, low G, low B)
+    bool isTooRed = r > 200 && g < 100 && b < 100;
+    // Check if the color is "too green" (high G, low R, low B)
+    bool isTooGreen = g > 200 && r < 100 && b < 100;
+
+    if (isTooRed) {
+      // Remap to a bluish/purplish color
+      // Ensure low red and green, high blue
+      int newR = (hash % 100); // 0-99
+      int newG = ((hash >> 4) % 100); // 0-99
+      int newB = 155 + ((hash >> 8) % 100); // 155-254
+      color = Color.fromARGB(255, newR, newG, newB);
+    } else if (isTooGreen) {
+      // Remap to an orangish/yellowish color
+      // Ensure high red, mid green, low blue
+      int newR = 155 + ((hash >> 8) % 100); // 155-254
+      int newG = 100 + (hash % 100); // 100-199
+      int newB = ((hash >> 4) % 100); // 0-99
+      color = Color.fromARGB(255, newR, newG, newB);
+    }
+    criteriaColorMap[criteriaValue] = color.withOpacity(1.0);
+  }
+  return criteriaColorMap[criteriaValue]!;
 }
