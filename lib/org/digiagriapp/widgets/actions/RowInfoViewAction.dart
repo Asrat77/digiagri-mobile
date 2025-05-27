@@ -323,7 +323,7 @@ class RowInfoViewAction extends AbstractToolbarAction {
                   _selectedColoringCriteria != "None" &&
                   _criteriaColorMap.isNotEmpty)
                 Container(
-                  constraints: BoxConstraints(maxHeight: 120),
+                  constraints: BoxConstraints(maxHeight: 180),
                   padding:
                       EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0),
                   decoration: BoxDecoration(
@@ -379,8 +379,10 @@ class RowInfoViewAction extends AbstractToolbarAction {
                                                 flex: 1,
                                                 child: Text(
                                                   entry.key,
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
+                                                  maxLines: null,
+                                                  softWrap: true,
+                                                  style:
+                                                      TextStyle(fontSize: 12),
                                                 ),
                                               ),
                                             ],
@@ -415,8 +417,10 @@ class RowInfoViewAction extends AbstractToolbarAction {
                                                 flex: 1,
                                                 child: Text(
                                                   entry.key,
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
+                                                  maxLines: null,
+                                                  softWrap: true,
+                                                  style:
+                                                      TextStyle(fontSize: 12),
                                                 ),
                                               ),
                                             ],
