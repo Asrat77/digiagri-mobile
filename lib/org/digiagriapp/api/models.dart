@@ -1104,6 +1104,76 @@ class Experiment extends SerializableObj<Experiment> {
   int get hashCode => id.hashCode;
 }
 
+class MeasureType extends SerializableObj<MeasureType> {
+  int? id;
+  String? name;
+  String? description;
+  // String? shortname" -> "BBCH"
+  // String? natural_name" -> "BBCH"
+  // double? min" -> "0.0000"
+  // double? max" -> "99.0000"
+  // String? color" -> null
+  // String? unit_name" -> "Non-Standard Units"
+  // int unit" -> 5
+
+  String getLabel() {
+    return name ?? "no label";
+  }
+
+  @override
+  MeasureType populateFromMap(map) {
+    id = map["id"];
+    name = map["name"];
+    description = map["description"];
+    return this;
+  }
+
+  @override
+  Map<String, dynamic> toMap() {
+    return {
+      "id": id,
+      "name": name,
+      "description": description,
+    };
+  }
+
+  @override
+  bool operator ==(other) => other is Experiment && other.id == id;
+
+  @override
+  int get hashCode => id.hashCode;
+}
+
+class Adversity extends SerializableObj<Adversity> {
+  int? id;
+  String? name;
+
+  String getLabel() {
+    return name ?? "no label";
+  }
+
+  @override
+  Adversity populateFromMap(map) {
+    id = map["id"];
+    name = map["name"];
+    return this;
+  }
+
+  @override
+  Map<String, dynamic> toMap() {
+    return {
+      "id": id,
+      "name": name,
+    };
+  }
+
+  @override
+  bool operator ==(other) => other is Experiment && other.id == id;
+
+  @override
+  int get hashCode => id.hashCode;
+}
+
 class Thesis extends SerializableObj<Thesis> {
   int? id;
   String? name;

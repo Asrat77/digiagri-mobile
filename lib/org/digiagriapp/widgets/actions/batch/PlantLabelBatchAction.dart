@@ -20,7 +20,10 @@ import 'package:smashlibs/smashlibs.dart';
 import 'PlantNavigationControls.dart';
 
 class PlantLabelBatchAction extends StatefulWidget {
-  const PlantLabelBatchAction({Key? key}) : super(key: key);
+  final Experiment experiment;
+  final Thesis thesis;
+  PlantLabelBatchAction(this.experiment, this.thesis, {Key? key})
+      : super(key: key);
 
   @override
   PlantLabelBatchActionState createState() => PlantLabelBatchActionState();
@@ -289,6 +292,8 @@ class PlantLabelBatchActionState extends State<PlantLabelBatchAction> {
                                     "start_date":
                                         formatter.format(DateTime.now()),
                                     "plant": selectedPlant,
+                                    "experiment": widget.experiment.id,
+                                    "thesis": widget.thesis.id,
                                   },
                                   excludeKeys: ["plant"],
                                 ),

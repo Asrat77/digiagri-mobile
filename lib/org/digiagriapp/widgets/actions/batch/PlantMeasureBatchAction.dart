@@ -3,6 +3,7 @@ import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/DataFunctions.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/FemForms.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/GenericFormView.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/form_consts.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/PlantNavigationUtils.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
@@ -20,7 +21,8 @@ import 'package:intl/intl.dart';
 import 'PlantNavigationControls.dart'; // Import the new widget
 
 class PlantMeasureBatchAction extends StatefulWidget {
-  const PlantMeasureBatchAction({Key? key}) : super(key: key);
+  MeasureType measureType;
+  PlantMeasureBatchAction(this.measureType, {Key? key}) : super(key: key);
 
   @override
   PlantMeasureBatchActionState createState() => PlantMeasureBatchActionState();
@@ -274,6 +276,9 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
                             softWrap: true,
                           );
 
+                          List<FormItemTypeConverter> converters =
+                              getFormItemTypeConverters();
+
                           final List<FieldRow> rowsList = snapshot.data![5];
                           final List<FieldPlant> plantsList = snapshot.data![6];
 
@@ -304,7 +309,8 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
                                                 user.username ==
                                                 snapshot.data![4])
                                             .id
-                                        : null
+                                        : null,
+                                    "valuetype": widget.measureType.id,
                                   }),
                                   excludeKeys: [
                                     "time",
@@ -315,6 +321,7 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
                                     "integrity",
                                     "observer"
                                   ],
+                                  formItemTypeConverters: converters,
                                 ),
                               ),
                               // Use the new PlantNavigationControls widget
@@ -415,5 +422,18 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
             );
           },
         ));
+  }
+
+  List<FormItemTypeConverter> getFormItemTypeConverters() {
+    var converters = <FormItemTypeConverter>[
+      FormItemTypeConverter(
+          "valuetype", 11, "value", BBCH_WHEEL_STATE_ITEMS, "intwheelslider"),
+      FormItemTypeConverter("valuetype", 7, "value", null, "tapcounter"),
+      FormItemTypeConverter("valuetype", 12, "value", null, "tapcounter"),
+      FormItemTypeConverter("valuetype", 13, "value", null, "tapcounter"),
+      FormItemTypeConverter("valuetype", 14, "value", null, "tapcounter"),
+    ];
+
+    return converters;
   }
 }
