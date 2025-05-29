@@ -90,9 +90,9 @@ class CurrentGpsPositionPainter extends CustomPainter {
       var pixelOrigin = map.pixelOrigin;
       var radius = markerSize / 2;
 
-      var mainPosPixel = map.project(mainPosLL);
-      double mainCenterX = (mainPosPixel.x - pixelOrigin.x).toDouble();
-      double mainCenterY = (mainPosPixel.y - pixelOrigin.y).toDouble();
+      var mainPosPixel = map.projectAtZoom(mainPosLL);
+      double mainCenterX = mainPosPixel.dx - pixelOrigin.dx;
+      double mainCenterY = mainPosPixel.dy - pixelOrigin.dy;
 
       canvas.drawCircle(
           Offset(mainCenterX, mainCenterY), radius * 0.7, paintStroke);

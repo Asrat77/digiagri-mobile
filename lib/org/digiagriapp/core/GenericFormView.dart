@@ -23,6 +23,7 @@ class GenericFormView extends StatefulWidget {
   final bool excludeFields;
   List<String>? excludeKeys;
   PresentationMode? presentationMode;
+  List<FormItemTypeConverter>? formItemTypeConverters;
 
   GenericFormView(this.dataTypeName, this.id,
       {Key? key,
@@ -36,13 +37,15 @@ class GenericFormView extends StatefulWidget {
       this.presentationMode,
       this.returnPop = true,
       this.excludeFields = false,
-      this.excludeKeys})
+      this.excludeKeys,
+      this.formItemTypeConverters})
       : super(key: key);
 
   @override
   State<GenericFormView> createState() =>
       _GenericFormViewState(dataTypeName, editMode, excludeFields,
-          excludeKeys: excludeKeys);
+          excludeKeys: excludeKeys,
+          formItemTypeConverters: formItemTypeConverters);
 }
 
 class _GenericFormViewState extends State<GenericFormView> {
@@ -52,13 +55,14 @@ class _GenericFormViewState extends State<GenericFormView> {
   Key _refreshKey = UniqueKey();
   int sequentialPlantIndex = 0;
   List<String>? excludeKeys;
+  List<FormItemTypeConverter>? formItemTypeConverters;
 
   late FemFormHelper formHelper;
   var _data;
 
   _GenericFormViewState(
       this._dataTypeName, this._editMode, this._doExcludeFields,
-      {this.excludeKeys = null}) {
+      {this.excludeKeys = null, this.formItemTypeConverters = null}) {
     formHelper = FemFormHelper(_dataTypeName,
         exclude: _doExcludeFields, excludeKeys: excludeKeys);
   }
@@ -68,8 +72,18 @@ class _GenericFormViewState extends State<GenericFormView> {
       _data = null;
       formHelper = FemFormHelper(_dataTypeName,
           exclude: _doExcludeFields, excludeKeys: excludeKeys);
+      // ! TODO check if here also applyFormItemTypeConverters(formHelper);
       _refreshKey = UniqueKey(); // Generate a new key to refresh the form
     });
+  }
+
+  void applyFormItemTypeConverters(FemFormHelper formHelper) {
+    if (formItemTypeConverters != null && formItemTypeConverters!.isNotEmpty) {
+      var section = formHelper.getSection();
+      for (var converter in formItemTypeConverters!) {
+        converter.applyTo(section);
+      }
+    }
   }
 
   @override
@@ -245,6 +259,7 @@ class _GenericFormViewState extends State<GenericFormView> {
     FormsNetworkSupporter().addHeader("Authorization", "TOKEN ${token}");
 
     formHelper.setData(_data);
+    applyFormItemTypeConverters(formHelper);
 
     if (widget.presentationMode == null) {
       widget.presentationMode = PresentationMode();

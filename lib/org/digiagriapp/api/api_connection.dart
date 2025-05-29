@@ -106,6 +106,8 @@ final _remoteBands = _baseUrl + '/remote-bands/{}';
 final _farmRemoteSensors = _baseUrl + '/remote-sensors/{}';
 final _onlyFarmRemoteSensorsUrl = _farmsUrl + '/remote-sensors/';
 final _formsUrl = _baseUrl + '/forms/';
+final _measureTypesUrl = _baseUrl + '/measuretypes/';
+final _adversitysUrl = _baseUrl + '/adversitys/';
 final _machineryUrl = _farmsUrl + '/machinerys/{}';
 // this url need the GET parameter 'plants' with a list of plants ID like '?plants=1,2,3,4'
 final _plantDead = _baseUrl + '/plant-dead/delete/';
@@ -1571,6 +1573,41 @@ class FemApi extends ApiUtils {
     } else {
       return [RemoteSensor()..populateFromMap(bandsList)];
     }
+  }
+
+  Future<List<MeasureType>?> getMeasureTypes(
+      {Map<String, dynamic>? error}) async {
+    String url = _measureTypesUrl.format([apiVersion]);
+    if (!url.endsWith("/")) {
+      url = url + "/";
+    }
+
+    dynamic measureTypes = await doGet(url, error: error);
+    if (error != null && error.isNotEmpty) {
+      return null;
+    }
+    if (measureTypes is List) {
+      return measureTypes
+          .map((e) => MeasureType()..populateFromMap(e))
+          .toList();
+    }
+    return [MeasureType()..populateFromMap(measureTypes)];
+  }
+
+  Future<List<Adversity>?> getAdversitys({Map<String, dynamic>? error}) async {
+    String url = _adversitysUrl.format([apiVersion]);
+    if (!url.endsWith("/")) {
+      url = url + "/";
+    }
+
+    dynamic adversitys = await doGet(url, error: error);
+    if (error != null && error.isNotEmpty) {
+      return null;
+    }
+    if (adversitys is List) {
+      return adversitys.map((e) => Adversity()..populateFromMap(e)).toList();
+    }
+    return [Adversity()..populateFromMap(adversitys)];
   }
 
   /// Get the list of machinaries for a field from the server.

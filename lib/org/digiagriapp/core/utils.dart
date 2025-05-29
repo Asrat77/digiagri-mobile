@@ -13,6 +13,7 @@ import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/batch/PlantDeathsBat
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/batch/PlantMeasureBatchAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/batch/PlantObservationBatchAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/batch/PlantLabelBatchAction.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/SelectExperimentThesisDialog.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/settings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -249,12 +250,31 @@ class FemUI {
                 color: c,
               ),
               onTap: () async {
+                var errorMap = <String, dynamic>{};
+
+                FemProjectState femProjectState =
+                    Provider.of<FemProjectState>(context, listen: false);
+                var femApi = femProjectState.getFemApi();
+                var adversitys = await femApi!.getAdversitys(error: errorMap);
+
+                Map<String, Adversity> name2TypeMap = adversitys!
+                    .asMap()
+                    .map((index, type) => MapEntry(type.name!, type));
+                List<String> items = name2TypeMap.keys.toList();
+                var selected = await SmashDialogs.showSingleChoiceDialog(
+                    context, "Select adversity", items);
+                if (selected == null) {
+                  return;
+                }
+
+                var adversity = name2TypeMap[selected];
+
                 Navigator.of(context).pop();
                 await Navigator.push(
                     context,
                     MaterialPageRoute(
                         builder: (context) =>
-                            const PlantObservationBatchAction()));
+                            PlantObservationBatchAction(adversity!)));
               },
             ),
             ListTile(
@@ -269,11 +289,31 @@ class FemUI {
                 color: c,
               ),
               onTap: () async {
+                var errorMap = <String, dynamic>{};
+
+                FemProjectState femProjectState =
+                    Provider.of<FemProjectState>(context, listen: false);
+                var femApi = femProjectState.getFemApi();
+                var measureTypes =
+                    await femApi!.getMeasureTypes(error: errorMap);
+
+                Map<String, MeasureType> name2TypeMap = measureTypes!
+                    .asMap()
+                    .map((index, type) => MapEntry(type.name!, type));
+                List<String> items = name2TypeMap.keys.toList();
+                var selected = await SmashDialogs.showSingleChoiceDialog(
+                    context, "Select measuretype", items);
+                if (selected == null) {
+                  return;
+                }
+
+                var measureType = name2TypeMap[selected];
                 Navigator.of(context).pop();
                 await Navigator.push(
                     context,
                     MaterialPageRoute(
-                        builder: (context) => const PlantMeasureBatchAction()));
+                        builder: (context) =>
+                            PlantMeasureBatchAction(measureType!)));
               },
             ),
             ListTile(
@@ -307,11 +347,23 @@ class FemUI {
                 color: c,
               ),
               onTap: () async {
+                final result = await showDialog<List<dynamic>>(
+                  context: context,
+                  builder: (context) => ExperimentThesisSelectionDialog(),
+                );
+                if (result == null || result.length != 2) {
+                  return;
+                }
+
+                var experiment = result[0] as Experiment;
+                var thesis = result[1] as Thesis;
+
                 Navigator.of(context).pop();
                 await Navigator.push(
                     context,
                     MaterialPageRoute(
-                        builder: (context) => PlantLabelBatchAction()));
+                        builder: (context) =>
+                            PlantLabelBatchAction(experiment, thesis)));
               },
             ),
             ListTile(
@@ -891,6 +943,54 @@ class ExtendableList<E> extends ListBase<E> {
   E operator [](int index) => l[index];
   void operator []=(int index, E value) {
     l[index] = value;
+  }
+}
+
+/// A converter class that, given a [SmashFormItem], checks if the item has a specific key and value,
+/// and if so, changes the type of the item to a new type and optionally sets new values.
+/// Setting the values part can be necessary for example when changin from an integer form to
+/// a combo form, in which case possible values need to be set.
+class FormItemTypeConverter {
+  final String checkKey;
+  final dynamic checkValue;
+  final String changeKey;
+  final dynamic values;
+  final String newType;
+  FormItemTypeConverter(this.checkKey, this.checkValue, this.changeKey,
+      this.values, this.newType);
+
+  void applyTo(SmashSection section) {
+    SmashFormItem? checkFormItem = null;
+    SmashFormItem? changeFormItem = null;
+
+    var forms = section.getForms();
+    for (var form in forms) {
+      var formItems = form.getFormItems();
+      for (var formItem in formItems) {
+        var map = formItem.map;
+        if (map.containsKey(TAG_KEY)) {
+          String objKey = map[TAG_KEY].trim();
+          if (objKey == checkKey) {
+            if (map[TAG_VALUE] == checkValue) {
+              checkFormItem = formItem;
+            }
+          }
+          if (objKey == changeKey) {
+            changeFormItem = formItem;
+          }
+        }
+      }
+    }
+    if (checkFormItem == null || changeFormItem == null) {
+      return;
+    }
+
+    var changeMap = changeFormItem.map;
+    changeMap[TAG_TYPE] = newType;
+    changeFormItem.type = newType;
+    if (values != null) {
+      changeMap[TAG_VALUES] = values;
+    }
   }
 }
 

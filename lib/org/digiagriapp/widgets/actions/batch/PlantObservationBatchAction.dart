@@ -17,7 +17,8 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:intl/intl.dart';
 
 class PlantObservationBatchAction extends StatefulWidget {
-  const PlantObservationBatchAction({Key? key}) : super(key: key);
+  Adversity? adversity;
+  PlantObservationBatchAction(this.adversity, {Key? key}) : super(key: key);
 
   @override
   PlantObservationBatchActionState createState() =>
@@ -290,6 +291,11 @@ class PlantObservationBatchActionState
           AppLocalizations.of(context)!.unableToConnectToTheServer);
     }
 
+    int? adversityId;
+    if (widget.adversity != null) {
+      adversityId = widget.adversity!.id;
+    }
+
     return Scaffold(
         appBar: AppBar(
           title: Row(
@@ -349,6 +355,7 @@ class PlantObservationBatchActionState
                                 "field": [selectionState.field!.id],
                                 "subfield": [selectionState.subfield?.id],
                                 "observer": observerId,
+                                "adversity": adversityId,
                               }),
                               excludeKeys: [
                                 "time",
