@@ -1,0 +1,4 @@
+- förbättrad experimentsektion
+- fixat cacheproblem
+- fixat problem med visualisering av laddaren
+- lagt till japanska språket

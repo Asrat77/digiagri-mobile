@@ -1,0 +1,3 @@
+* Korrigeringar för definition av fjärrsensor
+* Förbättrade felmeddelanden vid inloggning
+* Fler baskartor har lagts till

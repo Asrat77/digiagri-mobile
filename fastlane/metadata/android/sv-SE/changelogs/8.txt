@@ -1,0 +1,3 @@
+* Lagt till dialogruta för användarvillkor vid registrering
+* Fixat URL-adresser för växter och stolpar
+* Fixat osatta element

@@ -1,0 +1,3 @@
+- problem med singolar farm åtgärdat
+- vissa meningar förbättrade
+- initialdata för formulär åtgärdade

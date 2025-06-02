@@ -1,0 +1,6 @@
+<b>DigiAgriApp</b> är en gratis och öppen källkodslösning som riktar sig till jordbrukare och alla som har odlingsmark. <b>DigiAgriApp</b> kan spara de åtgärder som utförs på fältet och all data från olika enheter (mobiltelefoner, väderstationer, fjärrkontroller som drönare eller satelliter) på ett kapillärt sätt, från fältet till den enskilda växten.
+
+Läs mer om DigiAgriApp på
+<li><a href="https://digiagriapp.gitlab.io/digiagriapp-website/" target="_blank>vår webbplats</a>
+<li><a href="https://digiagriapp.gitlab.io/digiagriapp-documentation/" target="_blank">dokumentation</a>
+<li><a href="https://digiagriapp.gitlab.io/digiagriapp-presentations/" target="_blank">presentationer</a>

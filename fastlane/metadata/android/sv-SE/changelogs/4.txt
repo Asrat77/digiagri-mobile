@@ -1,0 +1,4 @@
+* Möjlighet att registrera sig som ny användare på en DigiAgriApp-server har lagts till.
+* Möjlighet att ta en bild av en klisterfälla som skickas till servern och få svar om det har upptäckts Scaphoideus titanus och Orientus ishidae har lagts till.
+* Formulärens funktion och hastighet har förbättrats.
+* Oanvänd kod har tagits bort

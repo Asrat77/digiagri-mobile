@@ -1,0 +1,6 @@
+* Stöd för översättning har lagts till
+* Möjlighet att klicka på polygoner har lagts till
+* Funktion för att lägga till observationer, mått och etiketter till växter har lagts till
+* Funktion för att markera döda växter har lagts till
+* Möjlighet att lägga till nya WMS/TMS-tjänster som bakgrundskarta har lagts till
+* Andra mindre förbättringar och korrigeringar

@@ -1,0 +1,4 @@
+* Kartrotation har lagts till
+* Användare har lagts till i initialdata i generisk form
+* Mobil har fixats som sensor
+* Fel vid uppladdning av nya data har åtgärdats

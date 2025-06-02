@@ -1,0 +1,2 @@
+- problem med att köra digiagriapp i en undermapp har åtgärdats
+- knapp till startsidan har lagts till i det övre verktygsfältet
