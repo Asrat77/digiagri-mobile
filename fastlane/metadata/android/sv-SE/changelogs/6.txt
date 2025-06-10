@@ -1,6 +1,6 @@
 * baskartor har lagts till
 * GPS-position har lagts till vid bilduppladdning
-* små förbättringar av växtåtgärder
-* stil har lagts till för ojämnt åldrade växter
+* små förbättringar av grödåtgärder
+* stil har lagts till för ojämnt åldrade grödor
 * vissa förbättringar av former
 * cacheproblem har åtgärdats

@@ -1,0 +1,7 @@
+- Tematisk visualisering för grödor har lagts till
+- En karta i mitten har lagts till på GPS-positionsknappen
+- Nya widgetar (tryckräknare och cirkulär skjutreglage) har lagts till för mätning
+- Ett formulär har lagts till för att välja allmän information innan grödåtgärder
+- Pilar har lagts till i fönstret för grödåtgärder för att flytta mellan grödor
+- Materialvisualiseringen i olika fönster har förbättrats
+- Svenska har lagts till som språk

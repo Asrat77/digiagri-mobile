@@ -1,2 +1,2 @@
 * fast dataöverföring
-* förbättrad kartvisualisering av åtgärder på anläggningen
+* förbättrad kartvisualisering av grödåtgärder
