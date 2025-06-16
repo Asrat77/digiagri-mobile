@@ -626,5 +626,15 @@
   "accountCreationRequestSentCheckYourEmail": "Begäran om att skapa konto har skickats, kontrollera din e-post för ytterligare instruktioner.",
   "@accountCreationRequestSentCheckYourEmail": {},
   "showAllInformationAlsoDuplicated": "Markerade visar all information relaterad till element, även de som redan är duplicerade (som gård eller fält för en gröda).",
-  "@showAllInformationAlsoDuplicated": {}
+  "@showAllInformationAlsoDuplicated": {},
+  "moveLabels": "Flytta etiketter",
+  "@moveLabels": {},
+  "moveLabelDialogTitle": "Flytta etikett",
+  "@moveLabelDialogTitle": {},
+  "moveLabelConfirmationMessage": "Vill du flytta etiketten från \"{sourceLabel}\" till \"{targetLabel}\"?",
+  "@moveLabelConfirmationMessage": {},
+  "labelMoveConfirmed": "Etikett flyttad från \"{sourceLabel}\" till \"{targetLabel}\" bekräftad",
+  "@labelMoveConfirmed": {},
+  "processingLabelsForPlants": "Bearbetar etiketter för {plantCount} växter...",
+  "@processingLabelsForPlants": {}
 }

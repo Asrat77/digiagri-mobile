@@ -560,5 +560,15 @@
   "reportDeathsAndAssignMaterials": "枯死を報告し、材料を割り当てる",
   "@reportDeathsAndAssignMaterials": {},
   "assignLabelFromFile": "ファイルからラベルを割り当てる",
-  "@assignLabelFromFile": {}
+  "@assignLabelFromFile": {},
+  "moveLabels": "ラベルを移動する",
+  "@moveLabels": {},
+  "moveLabelDialogTitle": "ラベルを移動",
+  "@moveLabelDialogTitle": {},
+  "moveLabelConfirmationMessage": "ラベルを\"{sourceLabel}\"から\"{targetLabel}\"に移動しますか？",
+  "@moveLabelConfirmationMessage": {},
+  "labelMoveConfirmed": "ラベルの移動：\"{sourceLabel}\"から\"{targetLabel}\"への移動が確認されました",
+  "@labelMoveConfirmed": {},
+  "processingLabelsForPlants": "{plantCount}個の植物のラベルを処理中...",
+  "@processingLabelsForPlants": {}
 }

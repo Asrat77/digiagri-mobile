@@ -572,5 +572,15 @@
   "reportDeathsAndAssignMaterials": "Segnala decessi e assegna materiali",
   "@reportDeathsAndAssignMaterials": {},
   "assignLabelFromFile": "Assegna etichetta da file",
-  "@assignLabelFromFile": {}
+  "@assignLabelFromFile": {},
+  "moveLabels": "Sposta etichette",
+  "@moveLabels": {},
+  "moveLabelDialogTitle": "Sposta etichetta",
+  "@moveLabelDialogTitle": {},
+  "moveLabelConfirmationMessage": "Vuoi spostare l'etichetta da \"{sourceLabel}\" a \"{targetLabel}\"?",
+  "@moveLabelConfirmationMessage": {},
+  "labelMoveConfirmed": "Spostamento etichetta da \"{sourceLabel}\" a \"{targetLabel}\" confermato",
+  "@labelMoveConfirmed": {},
+  "processingLabelsForPlants": "Elaborazione etichette per {plantCount} piante...",
+  "@processingLabelsForPlants": {}
 }
