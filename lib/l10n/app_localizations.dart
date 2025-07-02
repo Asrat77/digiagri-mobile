@@ -1867,6 +1867,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Processing labels for {plantCount} plants...'**
   String processingLabelsForPlants(int plantCount);
+
+  /// No description provided for @addAndEditLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Add and edit Label'**
+  String get addAndEditLabel;
+
+  /// No description provided for @addLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Label'**
+  String get addLabel;
 }
 
 class _AppLocalizationsDelegate

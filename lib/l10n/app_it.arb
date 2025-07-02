@@ -582,5 +582,9 @@
   "labelMoveConfirmed": "Spostamento etichetta da \"{sourceLabel}\" a \"{targetLabel}\" confermato",
   "@labelMoveConfirmed": {},
   "processingLabelsForPlants": "Elaborazione etichette per {plantCount} piante...",
-  "@processingLabelsForPlants": {}
+  "@processingLabelsForPlants": {},
+  "addAndEditLabel": "Aggiungi e modifica etichetta",
+  "@addAndEditLabel": {},
+  "addLabel": "Aggiungi etichetta",
+  "@addLabel": {}
 }

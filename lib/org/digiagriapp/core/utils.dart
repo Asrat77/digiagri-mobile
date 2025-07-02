@@ -239,44 +239,86 @@ class FemUI {
       Visibility(
           visible: selectionState.field != null,
           child: Column(children: [
-            ListTile(
+            ExpansionTile(
               leading: Icon(
-                MdiIcons.binoculars,
+                MdiIcons.label,
                 color: c,
                 size: iconSize,
               ),
               title: SmashUI.normalText(
-                AppLocalizations.of(context)!.addObservationToPlants,
+                AppLocalizations.of(context)!.addAndEditLabel,
                 bold: true,
                 color: c,
               ),
-              onTap: () async {
-                var errorMap = <String, dynamic>{};
+              children: [
+                ListTile(
+                  leading: Icon(
+                    MdiIcons.label,
+                    color: c,
+                    size: iconSize,
+                  ),
+                  title: SmashUI.normalText(
+                    AppLocalizations.of(context)!.addLabel,
+                    bold: true,
+                    color: c,
+                  ),
+                  onTap: () async {
+                    final result = await showDialog<List<dynamic>>(
+                      context: context,
+                      builder: (context) => ExperimentThesisSelectionDialog(),
+                    );
+                    if (result == null || result.length != 2) {
+                      return;
+                    }
 
-                FemProjectState femProjectState =
-                    Provider.of<FemProjectState>(context, listen: false);
-                var femApi = femProjectState.getFemApi();
-                var adversitys = await femApi!.getAdversitys(error: errorMap);
+                    var experiment = result[0] as Experiment;
+                    var thesis = result[1] as Thesis;
 
-                Map<String, Adversity> name2TypeMap = adversitys!
-                    .asMap()
-                    .map((index, type) => MapEntry(type.name!, type));
-                List<String> items = name2TypeMap.keys.toList();
-                var selected = await SmashDialogs.showSingleChoiceDialog(
-                    context, "Select adversity", items);
-                if (selected == null) {
-                  return;
-                }
-
-                var adversity = name2TypeMap[selected];
-
-                Navigator.of(context).pop();
-                await Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (context) =>
-                            PlantObservationBatchAction(adversity!)));
-              },
+                    Navigator.of(context).pop();
+                    await Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) =>
+                                PlantLabelBatchAction(experiment, thesis)));
+                  },
+                ),
+                ListTile(
+                  leading: Icon(
+                    MdiIcons.fileImport,
+                    color: c,
+                    size: iconSize,
+                  ),
+                  title: SmashUI.normalText(
+                    AppLocalizations.of(context)!.assignLabelFromFile,
+                    bold: true,
+                    color: c,
+                  ),
+                  onTap: () async {
+                    Navigator.of(context).pop();
+                    await Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) => LabelFromFileAction()));
+                  },
+                ),
+                ListTile(
+                  leading: Icon(
+                    MdiIcons.labelMultiple,
+                    color: c,
+                    size: iconSize,
+                  ),
+                  title: SmashUI.normalText(
+                    AppLocalizations.of(context)!.moveLabels,
+                    bold: true,
+                    color: c,
+                  ),
+                  onTap: () async {
+                    Navigator.of(context).pop();
+                    await Navigator.push(context,
+                        MaterialPageRoute(builder: (context) => MoveLabel()));
+                  },
+                ),
+              ],
             ),
             ListTile(
               leading: Icon(
@@ -334,73 +376,6 @@ class FemUI {
                     context,
                     MaterialPageRoute(
                         builder: (context) => PlantDeathsBatchAction()));
-              },
-            ),
-            ListTile(
-              leading: Icon(
-                MdiIcons.numeric,
-                color: c,
-                size: iconSize,
-              ),
-              title: SmashUI.normalText(
-                AppLocalizations.of(context)!.assignLabelPlant,
-                bold: true,
-                color: c,
-              ),
-              onTap: () async {
-                final result = await showDialog<List<dynamic>>(
-                  context: context,
-                  builder: (context) => ExperimentThesisSelectionDialog(),
-                );
-                if (result == null || result.length != 2) {
-                  return;
-                }
-
-                var experiment = result[0] as Experiment;
-                var thesis = result[1] as Thesis;
-
-                Navigator.of(context).pop();
-                await Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (context) =>
-                            PlantLabelBatchAction(experiment, thesis)));
-              },
-            ),
-            ListTile(
-              leading: Icon(
-                MdiIcons.file,
-                color: c,
-                size: iconSize,
-              ),
-              title: SmashUI.normalText(
-                AppLocalizations.of(context)!.assignLabelFromFile,
-                bold: true,
-                color: c,
-              ),
-              onTap: () async {
-                Navigator.of(context).pop();
-                await Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (context) => LabelFromFileAction()));
-              },
-            ),
-            ListTile(
-              leading: Icon(
-                MdiIcons.file,
-                color: c,
-                size: iconSize,
-              ),
-              title: SmashUI.normalText(
-                AppLocalizations.of(context)!.moveLabels,
-                bold: true,
-                color: c,
-              ),
-              onTap: () async {
-                Navigator.of(context).pop();
-                await Navigator.push(context,
-                    MaterialPageRoute(builder: (context) => MoveLabel()));
               },
             ),
             Container(

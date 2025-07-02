@@ -958,4 +958,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String processingLabelsForPlants(int plantCount) {
     return 'Bearbetar etiketter för $plantCount växter...';
   }
+
+  @override
+  String get addAndEditLabel => 'Add and edit Label';
+
+  @override
+  String get addLabel => 'Add Label';
 }

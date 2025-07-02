@@ -5,7 +5,7 @@ import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/CenterableMap.dart';
 import 'package:dart_jts/dart_jts.dart' as JTS;
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:DigiAgriApp/l10n/app_localizations.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:latlong2/latlong.dart';
@@ -62,7 +62,9 @@ class MoveLabelState extends State<MoveLabel> {
       context,
       AppLocalizations.of(context)!.moveLabelDialogTitle,
       AppLocalizations.of(context)!.moveLabelConfirmationMessage(
-          sourcePlant.getLabel(), targetPlant.getLabel()),
+        sourcePlant.getLabel(),
+        targetPlant.getLabel(),
+      ),
     );
 
     if (doMove == true) {
@@ -284,7 +286,7 @@ class MoveLabelState extends State<MoveLabel> {
       }
 
       // Get materials for the plant
-      List<MaterialData> materials = await femApi.getMaterials(
+      List<MaterialData> labels = await femApi.getMaterials(
         selectionState.farm.id,
         selectionState.field?.id,
         plantId: plant.id,
@@ -293,29 +295,29 @@ class MoveLabelState extends State<MoveLabel> {
       );
 
       // Find the active material (material without end_date or with future end_date)
-      MaterialData? activeMaterial;
-      for (var material in materials) {
-        if (material.active == true ||
-            (material.end_date == null || material.end_date!.isEmpty)) {
-          activeMaterial = material;
+      MaterialData? activeLabel;
+      for (var label in labels) {
+        if (label.active == true ||
+            (label.end_date == null || label.end_date!.isEmpty)) {
+          activeLabel = label;
           break;
         }
       }
 
-      if (activeMaterial != null) {
+      if (activeLabel != null) {
         // Format today's date in the expected format (YYYY-MM-DD)
         String todayDate = DateTime.now().toIso8601String().split('T')[0];
 
         // Update the material's end date
-        activeMaterial.end_date = todayDate;
+        activeLabel.end_date = todayDate;
 
         // Send the update to the API
         Map<String, dynamic> error = {};
         await femApi.putMaterial(
           selectionState.farm.id,
           selectionState.field?.id,
-          activeMaterial.id,
-          activeMaterial.toMap(),
+          activeLabel.id,
+          activeLabel.toMap(),
           error: error,
         );
 
@@ -348,7 +350,7 @@ class MoveLabelState extends State<MoveLabel> {
       }
 
       // Get the active material from the source plant
-      List<MaterialData> sourceMaterials = await femApi.getMaterials(
+      List<MaterialData> sourceLabels = await femApi.getMaterials(
         selectionState.farm.id,
         selectionState.field?.id,
         plantId: sourcePlant.id,
@@ -357,18 +359,18 @@ class MoveLabelState extends State<MoveLabel> {
       );
 
       // Find the active material from source plant
-      MaterialData? sourceMaterial;
-      for (var material in sourceMaterials) {
-        if (material.active == true ||
-            (material.end_date == null || material.end_date!.isEmpty)) {
-          sourceMaterial = material;
+      MaterialData? sourceLabel;
+      for (var label in sourceLabels) {
+        if (label.active == true ||
+            (label.end_date == null || label.end_date!.isEmpty)) {
+          sourceLabel = label;
           break;
         }
       }
 
-      if (sourceMaterial != null) {
+      if (sourceLabel != null) {
         // First, check if the target plant already has materials
-        List<MaterialData> targetMaterials = await femApi.getMaterials(
+        List<MaterialData> targetLabels = await femApi.getMaterials(
           selectionState.farm.id,
           selectionState.field?.id,
           plantId: targetPlant.id,
@@ -377,41 +379,41 @@ class MoveLabelState extends State<MoveLabel> {
         );
 
         // Check if target plant already has a similar active material
-        bool hasCompatibleMaterial = false;
-        MaterialData? existingMaterial;
+        bool hasCompatibleLabel = false;
+        MaterialData? existingLabel;
 
-        for (var material in targetMaterials) {
-          if ((material.active == true ||
-                  (material.end_date == null || material.end_date!.isEmpty)) &&
-              material.variety == sourceMaterial.variety &&
-              material.spacing == sourceMaterial.spacing &&
-              material.form == sourceMaterial.form &&
-              material.status == sourceMaterial.status &&
-              material.clone == sourceMaterial.clone &&
-              material.rootstock == sourceMaterial.rootstock &&
-              material.rootstock_clone == sourceMaterial.rootstock_clone &&
-              material.creation_type == sourceMaterial.creation_type &&
-              material.nursery == sourceMaterial.nursery) {
-            hasCompatibleMaterial = true;
-            existingMaterial = material;
+        for (var label in targetLabels) {
+          if ((label.active == true ||
+                  (label.end_date == null || label.end_date!.isEmpty)) &&
+              label.variety == sourceLabel.variety &&
+              label.spacing == sourceLabel.spacing &&
+              label.form == sourceLabel.form &&
+              label.status == sourceLabel.status &&
+              label.clone == sourceLabel.clone &&
+              label.rootstock == sourceLabel.rootstock &&
+              label.rootstock_clone == sourceLabel.rootstock_clone &&
+              label.creation_type == sourceLabel.creation_type &&
+              label.nursery == sourceLabel.nursery) {
+            hasCompatibleLabel = true;
+            existingLabel = label;
             break;
           }
         }
 
-        if (hasCompatibleMaterial && existingMaterial != null) {
+        if (hasCompatibleLabel && existingLabel != null) {
           // Target plant already has compatible material, just update its start date if needed
-          if (existingMaterial.start_date.isEmpty ||
-              DateTime.parse(existingMaterial.start_date)
+          if (existingLabel.start_date.isEmpty ||
+              DateTime.parse(existingLabel.start_date)
                   .isAfter(DateTime.now())) {
-            existingMaterial.start_date =
+            existingLabel.start_date =
                 DateTime.now().toIso8601String().split('T')[0];
 
             Map<String, dynamic> error = {};
             await femApi.putMaterial(
               selectionState.farm.id,
               selectionState.field?.id,
-              existingMaterial.id,
-              existingMaterial.toMap(),
+              existingLabel.id,
+              existingLabel.toMap(),
               error: error,
             );
 
@@ -423,46 +425,46 @@ class MoveLabelState extends State<MoveLabel> {
           // If material is already active and has correct start date, no action needed
         } else {
           // Create a new material for the target plant
-          MaterialData newMaterial = MaterialData();
+          MaterialData newLabel = MaterialData();
 
           // Copy all the information from source material except id and plant assignment
-          newMaterial.start_date =
+          newLabel.start_date =
               DateTime.now().toIso8601String().split('T')[0]; // Today's date
-          newMaterial.end_date = null; // New material is active, no end date
-          newMaterial.variety = sourceMaterial.variety;
-          newMaterial.variety_name = sourceMaterial.variety_name;
-          newMaterial.specie = sourceMaterial.specie;
-          newMaterial.genus = sourceMaterial.genus;
-          newMaterial.family = sourceMaterial.family;
-          newMaterial.active = true;
-          newMaterial.spacing = sourceMaterial.spacing;
-          newMaterial.system = sourceMaterial.system;
-          newMaterial.form = sourceMaterial.form;
-          newMaterial.status = sourceMaterial.status;
-          newMaterial.clone = sourceMaterial.clone;
-          newMaterial.rootstock = sourceMaterial.rootstock;
-          newMaterial.rootstock_clone = sourceMaterial.rootstock_clone;
-          newMaterial.creation_type = sourceMaterial.creation_type;
-          newMaterial.nursery = sourceMaterial.nursery;
-          newMaterial.supplier = sourceMaterial.supplier;
-          newMaterial.full_name = sourceMaterial.full_name;
+          newLabel.end_date = null; // New material is active, no end date
+          newLabel.variety = sourceLabel.variety;
+          newLabel.variety_name = sourceLabel.variety_name;
+          newLabel.specie = sourceLabel.specie;
+          newLabel.genus = sourceLabel.genus;
+          newLabel.family = sourceLabel.family;
+          newLabel.active = true;
+          newLabel.spacing = sourceLabel.spacing;
+          newLabel.system = sourceLabel.system;
+          newLabel.form = sourceLabel.form;
+          newLabel.status = sourceLabel.status;
+          newLabel.clone = sourceLabel.clone;
+          newLabel.rootstock = sourceLabel.rootstock;
+          newLabel.rootstock_clone = sourceLabel.rootstock_clone;
+          newLabel.creation_type = sourceLabel.creation_type;
+          newLabel.nursery = sourceLabel.nursery;
+          newLabel.supplier = sourceLabel.supplier;
+          newLabel.full_name = sourceLabel.full_name;
 
           // Assign to the target plant
-          newMaterial.field = [selectionState.field?.id];
+          newLabel.field = [selectionState.field?.id];
           if (selectionState.subfield != null) {
-            newMaterial.subfield = [selectionState.subfield!.id];
+            newLabel.subfield = [selectionState.subfield!.id];
           }
           if (targetPlant.parentRowName != null) {
-            newMaterial.row = [targetPlant.parentRowName];
+            newLabel.row = [targetPlant.parentRowName];
           }
-          newMaterial.plant = [targetPlant.id];
+          newLabel.plant = [targetPlant.id];
 
           // Send the new material to the API
           Map<String, dynamic> error = {};
           await femApi.postMaterial(
             selectionState.farm.id,
             selectionState.field?.id,
-            newMaterial.toMap(),
+            newLabel.toMap(),
             error: error,
           );
 

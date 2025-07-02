@@ -987,4 +987,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String processingLabelsForPlants(int plantCount) {
     return 'Elaborazione etichette per $plantCount piante...';
   }
+
+  @override
+  String get addAndEditLabel => 'Aggiungi e modifica etichetta';
+
+  @override
+  String get addLabel => 'Aggiungi etichetta';
 }

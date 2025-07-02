@@ -926,4 +926,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String processingLabelsForPlants(int plantCount) {
     return '$plantCount個の植物のラベルを処理中...';
   }
+
+  @override
+  String get addAndEditLabel => 'Add and edit Label';
+
+  @override
+  String get addLabel => 'Add Label';
 }
