@@ -22,7 +22,7 @@ import 'package:material_design_icons_flutter/material_design_icons_flutter.dart
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
 import 'package:geoimage/geoimage.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:DigiAgriApp/l10n/app_localizations.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:dart_hydrologis_utils/dart_hydrologis_utils.dart'
     hide TextStyle;

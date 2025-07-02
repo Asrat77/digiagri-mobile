@@ -1,15 +1,15 @@
+import 'package:DigiAgriApp/l10n/app_localizations.dart';
 import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/DataFunctions.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/GenericFormView.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
-import 'package:DigiAgriApp/org/digiagriapp/core/GenericFormView.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/batch/PlantBatchActionBase.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
-import 'package:intl/intl.dart';
 
 class PlantObservationBatchAction extends PlantBatchActionBase {
   final Adversity? adversity;
