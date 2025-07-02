@@ -6,7 +6,7 @@ import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/FemForms.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:flutter/material.dart' hide Form;
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:DigiAgriApp/l10n/app_localizations.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:smashlibs/smashlibs.dart';
 

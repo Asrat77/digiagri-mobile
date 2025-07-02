@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:smashlibs/smashlibs.dart';
 import 'package:url_launcher/url_launcher_string.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:DigiAgriApp/l10n/app_localizations.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 /// The application information page.

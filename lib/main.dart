@@ -13,7 +13,7 @@ import 'package:DigiAgriApp/org/digiagriapp/widgets/settings.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:DigiAgriApp/l10n/app_localizations.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
@@ -156,10 +156,10 @@ class FemFieldsApp extends StatelessWidget {
           bottomAppBarTheme: BottomAppBarTheme(
             color: FemColors.mainDecorations,
           ),
-          tabBarTheme: TabBarTheme(
+          tabBarTheme: TabBarThemeData(
               labelColor: FemColors.mainBackground,
               unselectedLabelColor: Colors.grey.shade400),
-          cardTheme: CardTheme(
+          cardTheme: CardThemeData(
             surfaceTintColor: FemColors.mainBackground,
             color: FemColors.mainBackground,
           ),
@@ -167,7 +167,7 @@ class FemFieldsApp extends StatelessWidget {
             backgroundColor: FemColors.mainBackground,
             surfaceTintColor: FemColors.mainBackground,
           ),
-          dialogTheme: DialogTheme(
+          dialogTheme: DialogThemeData(
             backgroundColor: FemColors.mainBackground,
             shape: BeveledRectangleBorder(
               borderRadius: BorderRadius.circular(10.0),

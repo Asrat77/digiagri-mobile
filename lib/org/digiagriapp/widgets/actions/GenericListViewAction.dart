@@ -9,7 +9,7 @@ import 'package:DigiAgriApp/org/digiagriapp/widgets/fields/PlantPage.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/fields/RowPage.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/fields/SubfieldPage.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:DigiAgriApp/l10n/app_localizations.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';

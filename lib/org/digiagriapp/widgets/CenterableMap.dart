@@ -3,7 +3,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:dart_jts/dart_jts.dart' as JTS;
 import 'package:smashlibs/smashlibs.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:DigiAgriApp/l10n/app_localizations.dart';
 
 class CenterableMap extends SmashMapWidget {
   final bool showCenterButton;
