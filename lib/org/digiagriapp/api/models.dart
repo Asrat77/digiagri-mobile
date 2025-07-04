@@ -82,7 +82,7 @@ class Farm extends SerializableObj<Farm> {
   String? ref;
   String? region;
   String? postal_code;
-  int? manager;
+  List<dynamic>? manager;
   String? municipality;
   List<int> users = [];
   List<dynamic> type = [];
