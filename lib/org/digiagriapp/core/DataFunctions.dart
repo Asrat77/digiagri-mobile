@@ -469,10 +469,10 @@ class DataFunctions {
       // a new field is uploaded, remove the id, it will be server generated
       dataMap.remove('id');
 
-      await femApi.postTheoryPlant(selectionState.farm.id, dataMap,
+      await femApi.postThesisPlant(selectionState.farm.id, dataMap,
           error: errorMap);
     } else {
-      await femApi.putTheoryPlant(
+      await femApi.putThesisPlant(
           selectionState.farm.id, thesisPlantId, dataMap,
           error: errorMap);
     }

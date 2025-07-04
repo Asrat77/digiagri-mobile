@@ -285,45 +285,23 @@ class MoveLabelState extends State<MoveLabel> {
         throw Exception("Unable to connect to the server");
       }
 
-      // Get materials for the plant
-      List<MaterialData> labels = await femApi.getMaterials(
+      ThesisPlant thesisPlant =
+          await femApi.getThesisPlant(selectionState.farm.id, plant.id);
+
+      // Set the end date to today (ISO format, date only)
+      thesisPlant.end_date = DateTime.now().toIso8601String().split('T')[0];
+
+      // Prepare error map for API call
+      Map<String, dynamic> error = {};
+      await femApi.putThesisPlant(
         selectionState.farm.id,
-        selectionState.field?.id,
-        plantId: plant.id,
-        subfieldId: selectionState.subfield?.id,
-        rowId: plant.parentRowName,
+        thesisPlant.id,
+        thesisPlant.toMap(),
+        error: error,
       );
 
-      // Find the active material (material without end_date or with future end_date)
-      MaterialData? activeLabel;
-      for (var label in labels) {
-        if (label.active == true ||
-            (label.end_date == null || label.end_date!.isEmpty)) {
-          activeLabel = label;
-          break;
-        }
-      }
-
-      if (activeLabel != null) {
-        // Format today's date in the expected format (YYYY-MM-DD)
-        String todayDate = DateTime.now().toIso8601String().split('T')[0];
-
-        // Update the material's end date
-        activeLabel.end_date = todayDate;
-
-        // Send the update to the API
-        Map<String, dynamic> error = {};
-        await femApi.putMaterial(
-          selectionState.farm.id,
-          selectionState.field?.id,
-          activeLabel.id,
-          activeLabel.toMap(),
-          error: error,
-        );
-
-        if (error.isNotEmpty) {
-          throw Exception("Failed to update plant end date: ${error['error']}");
-        }
+      if (error.isNotEmpty) {
+        throw Exception("Failed to update thesis plant: ${error['error']}");
       }
     } catch (e) {
       // Show error message to user
@@ -349,137 +327,46 @@ class MoveLabelState extends State<MoveLabel> {
         throw Exception("Unable to connect to the server");
       }
 
-      // Get the active material from the source plant
-      List<MaterialData> sourceLabels = await femApi.getMaterials(
+      // Get the ThesisPlant for the source plant
+      List<ThesisPlant> thesisPlants = await femApi.getThesisPlants(
         selectionState.farm.id,
-        selectionState.field?.id,
+        fieldId: selectionState.field?.id,
         plantId: sourcePlant.id,
         subfieldId: selectionState.subfield?.id,
         rowId: sourcePlant.parentRowName,
       );
 
-      // Find the active material from source plant
-      MaterialData? sourceLabel;
-      for (var label in sourceLabels) {
-        if (label.active == true ||
-            (label.end_date == null || label.end_date!.isEmpty)) {
-          sourceLabel = label;
-          break;
-        }
-      }
+      if (thesisPlants.isNotEmpty) {
+        ThesisPlant sourceThesis = thesisPlants.first;
 
-      if (sourceLabel != null) {
-        // First, check if the target plant already has materials
-        List<MaterialData> targetLabels = await femApi.getMaterials(
+        // Create a new ThesisPlant for the target plant, copying all fields except id and plant_id
+        ThesisPlant newThesis = ThesisPlant();
+        newThesis.populateFromMap(sourceThesis.toMap());
+        newThesis.id = null; // Let backend assign new id
+        newThesis.plant = targetPlant.id;
+        newThesis.start_date = DateTime.now().toIso8601String().split('T')[0];
+        newThesis.end_date = null;
+
+        // Prepare error map for API call
+        Map<String, dynamic> error = {};
+        await femApi.postThesisPlant(
           selectionState.farm.id,
-          selectionState.field?.id,
-          plantId: targetPlant.id,
-          subfieldId: selectionState.subfield?.id,
-          rowId: targetPlant.parentRowName,
+          newThesis.toMap(),
+          error: error,
         );
 
-        // Check if target plant already has a similar active material
-        bool hasCompatibleLabel = false;
-        MaterialData? existingLabel;
-
-        for (var label in targetLabels) {
-          if ((label.active == true ||
-                  (label.end_date == null || label.end_date!.isEmpty)) &&
-              label.variety == sourceLabel.variety &&
-              label.spacing == sourceLabel.spacing &&
-              label.form == sourceLabel.form &&
-              label.status == sourceLabel.status &&
-              label.clone == sourceLabel.clone &&
-              label.rootstock == sourceLabel.rootstock &&
-              label.rootstock_clone == sourceLabel.rootstock_clone &&
-              label.creation_type == sourceLabel.creation_type &&
-              label.nursery == sourceLabel.nursery) {
-            hasCompatibleLabel = true;
-            existingLabel = label;
-            break;
-          }
-        }
-
-        if (hasCompatibleLabel && existingLabel != null) {
-          // Target plant already has compatible material, just update its start date if needed
-          if (existingLabel.start_date.isEmpty ||
-              DateTime.parse(existingLabel.start_date)
-                  .isAfter(DateTime.now())) {
-            existingLabel.start_date =
-                DateTime.now().toIso8601String().split('T')[0];
-
-            Map<String, dynamic> error = {};
-            await femApi.putMaterial(
-              selectionState.farm.id,
-              selectionState.field?.id,
-              existingLabel.id,
-              existingLabel.toMap(),
-              error: error,
-            );
-
-            if (error.isNotEmpty) {
-              throw Exception(
-                  "Failed to update existing material: ${error['error']}");
-            }
-          }
-          // If material is already active and has correct start date, no action needed
-        } else {
-          // Create a new material for the target plant
-          MaterialData newLabel = MaterialData();
-
-          // Copy all the information from source material except id and plant assignment
-          newLabel.start_date =
-              DateTime.now().toIso8601String().split('T')[0]; // Today's date
-          newLabel.end_date = null; // New material is active, no end date
-          newLabel.variety = sourceLabel.variety;
-          newLabel.variety_name = sourceLabel.variety_name;
-          newLabel.specie = sourceLabel.specie;
-          newLabel.genus = sourceLabel.genus;
-          newLabel.family = sourceLabel.family;
-          newLabel.active = true;
-          newLabel.spacing = sourceLabel.spacing;
-          newLabel.system = sourceLabel.system;
-          newLabel.form = sourceLabel.form;
-          newLabel.status = sourceLabel.status;
-          newLabel.clone = sourceLabel.clone;
-          newLabel.rootstock = sourceLabel.rootstock;
-          newLabel.rootstock_clone = sourceLabel.rootstock_clone;
-          newLabel.creation_type = sourceLabel.creation_type;
-          newLabel.nursery = sourceLabel.nursery;
-          newLabel.supplier = sourceLabel.supplier;
-          newLabel.full_name = sourceLabel.full_name;
-
-          // Assign to the target plant
-          newLabel.field = [selectionState.field?.id];
-          if (selectionState.subfield != null) {
-            newLabel.subfield = [selectionState.subfield!.id];
-          }
-          if (targetPlant.parentRowName != null) {
-            newLabel.row = [targetPlant.parentRowName];
-          }
-          newLabel.plant = [targetPlant.id];
-
-          // Send the new material to the API
-          Map<String, dynamic> error = {};
-          await femApi.postMaterial(
-            selectionState.farm.id,
-            selectionState.field?.id,
-            newLabel.toMap(),
-            error: error,
-          );
-
-          if (error.isNotEmpty) {
-            throw Exception("Failed to create new label: ${error['error']}");
-          }
+        if (error.isNotEmpty) {
+          throw Exception(
+              "Failed to create new thesis plant: ${error['error']}");
         }
       } else {
-        throw Exception("No active material found on source plant");
+        throw Exception("No thesis found on source plant");
       }
     } catch (e) {
       // Show error message to user
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text("Error creating new label: $e"),
+          content: Text("Error creating new thesis: $e"),
           backgroundColor: Colors.red,
         ),
       );

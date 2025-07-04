@@ -239,6 +239,103 @@ class FemUI {
       Visibility(
           visible: selectionState.field != null,
           child: Column(children: [
+            ListTile(
+              leading: Icon(
+                MdiIcons.binoculars,
+                color: c,
+                size: iconSize,
+              ),
+              title: SmashUI.normalText(
+                AppLocalizations.of(context)!.addObservationToPlants,
+                bold: true,
+                color: c,
+              ),
+              onTap: () async {
+                var errorMap = <String, dynamic>{};
+
+                FemProjectState femProjectState =
+                    Provider.of<FemProjectState>(context, listen: false);
+                var femApi = femProjectState.getFemApi();
+                var adversitys = await femApi!.getAdversitys(error: errorMap);
+
+                Map<String, Adversity> name2TypeMap = adversitys!
+                    .asMap()
+                    .map((index, type) => MapEntry(type.name!, type));
+                List<String> items = name2TypeMap.keys.toList();
+                var selected = await SmashDialogs.showSingleChoiceDialog(
+                    context, "Select adversity", items);
+                if (selected == null) {
+                  return;
+                }
+
+                var adversity = name2TypeMap[selected];
+
+                Navigator.of(context).pop();
+                await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (context) =>
+                            PlantObservationBatchAction(adversity!)));
+              },
+            ),
+            ListTile(
+              leading: Icon(
+                MdiIcons.rulerSquareCompass,
+                color: c,
+                size: iconSize,
+              ),
+              title: SmashUI.normalText(
+                AppLocalizations.of(context)!.addMeasurementsToPlant,
+                bold: true,
+                color: c,
+              ),
+              onTap: () async {
+                var errorMap = <String, dynamic>{};
+
+                FemProjectState femProjectState =
+                    Provider.of<FemProjectState>(context, listen: false);
+                var femApi = femProjectState.getFemApi();
+                var measureTypes =
+                    await femApi!.getMeasureTypes(error: errorMap);
+
+                Map<String, MeasureType> name2TypeMap = measureTypes!
+                    .asMap()
+                    .map((index, type) => MapEntry(type.name!, type));
+                List<String> items = name2TypeMap.keys.toList();
+                var selected = await SmashDialogs.showSingleChoiceDialog(
+                    context, "Select measuretype", items);
+                if (selected == null) {
+                  return;
+                }
+
+                var measureType = name2TypeMap[selected];
+                Navigator.of(context).pop();
+                await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (context) =>
+                            PlantMeasureBatchAction(measureType!)));
+              },
+            ),
+            ListTile(
+              leading: Icon(
+                Icons.playlist_remove,
+                color: c,
+                size: iconSize,
+              ),
+              title: SmashUI.normalText(
+                AppLocalizations.of(context)!.reportPlantDeaths,
+                bold: true,
+                color: c,
+              ),
+              onTap: () async {
+                Navigator.of(context).pop();
+                await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (context) => PlantDeathsBatchAction()));
+              },
+            ),
             ExpansionTile(
               leading: Icon(
                 MdiIcons.label,
@@ -319,64 +416,6 @@ class FemUI {
                   },
                 ),
               ],
-            ),
-            ListTile(
-              leading: Icon(
-                MdiIcons.rulerSquareCompass,
-                color: c,
-                size: iconSize,
-              ),
-              title: SmashUI.normalText(
-                AppLocalizations.of(context)!.addMeasurementsToPlant,
-                bold: true,
-                color: c,
-              ),
-              onTap: () async {
-                var errorMap = <String, dynamic>{};
-
-                FemProjectState femProjectState =
-                    Provider.of<FemProjectState>(context, listen: false);
-                var femApi = femProjectState.getFemApi();
-                var measureTypes =
-                    await femApi!.getMeasureTypes(error: errorMap);
-
-                Map<String, MeasureType> name2TypeMap = measureTypes!
-                    .asMap()
-                    .map((index, type) => MapEntry(type.name!, type));
-                List<String> items = name2TypeMap.keys.toList();
-                var selected = await SmashDialogs.showSingleChoiceDialog(
-                    context, "Select measuretype", items);
-                if (selected == null) {
-                  return;
-                }
-
-                var measureType = name2TypeMap[selected];
-                Navigator.of(context).pop();
-                await Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (context) =>
-                            PlantMeasureBatchAction(measureType!)));
-              },
-            ),
-            ListTile(
-              leading: Icon(
-                Icons.playlist_remove,
-                color: c,
-                size: iconSize,
-              ),
-              title: SmashUI.normalText(
-                AppLocalizations.of(context)!.reportPlantDeaths,
-                bold: true,
-                color: c,
-              ),
-              onTap: () async {
-                Navigator.of(context).pop();
-                await Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (context) => PlantDeathsBatchAction()));
-              },
             ),
             Container(
               height: 1,
