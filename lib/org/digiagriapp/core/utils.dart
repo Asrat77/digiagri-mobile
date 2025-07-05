@@ -338,7 +338,7 @@ class FemUI {
             ),
             ExpansionTile(
               leading: Icon(
-                MdiIcons.label,
+                MdiIcons.tag,
                 color: c,
                 size: iconSize,
               ),
@@ -350,7 +350,7 @@ class FemUI {
               children: [
                 ListTile(
                   leading: Icon(
-                    MdiIcons.label,
+                    MdiIcons.tagPlus,
                     color: c,
                     size: iconSize,
                   ),
@@ -381,7 +381,7 @@ class FemUI {
                 ),
                 ListTile(
                   leading: Icon(
-                    MdiIcons.fileImport,
+                    MdiIcons.tagText,
                     color: c,
                     size: iconSize,
                   ),
@@ -400,7 +400,7 @@ class FemUI {
                 ),
                 ListTile(
                   leading: Icon(
-                    MdiIcons.labelMultiple,
+                    MdiIcons.tagMultiple,
                     color: c,
                     size: iconSize,
                   ),
