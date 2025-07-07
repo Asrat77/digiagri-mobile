@@ -945,7 +945,8 @@ class AppLocalizationsSv extends AppLocalizations {
   String get moveLabelDialogTitle => 'Flytta etikett';
 
   @override
-  String moveLabelConfirmationMessage(String sourceLabel, String targetLabel) {
+  String moveLabelConfirmationMessage(String label, String sourcePlantId,
+      String targetPlantId, Object sourceLabel, Object targetLabel) {
     return 'Vill du flytta etiketten från \"$sourceLabel\" till \"$targetLabel\"?';
   }
 

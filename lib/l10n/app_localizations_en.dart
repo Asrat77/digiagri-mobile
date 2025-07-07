@@ -947,8 +947,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moveLabelDialogTitle => 'Move Label';
 
   @override
-  String moveLabelConfirmationMessage(String sourceLabel, String targetLabel) {
-    return 'Do you want to move the label from \"$sourceLabel\" to \"$targetLabel\"?';
+  String moveLabelConfirmationMessage(String label, String sourcePlantId,
+      String targetPlantId, Object sourceLabel, Object targetLabel) {
+    return 'Do you want to move the label \"$label\" from plant with ID \"$sourcePlantId\" to plant with ID \"$targetPlantId\"?';
   }
 
   @override

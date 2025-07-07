@@ -63,25 +63,49 @@ class MoveLabelState extends State<MoveLabel> {
       AppLocalizations.of(context)!.moveLabelDialogTitle,
       AppLocalizations.of(context)!.moveLabelConfirmationMessage(
         sourcePlant.getLabel(),
+        sourcePlant.id.toString(),
+        targetPlant.id.toString(),
+        sourcePlant.getLabel(),
         targetPlant.getLabel(),
       ),
     );
 
     if (doMove == true) {
-      // Update the end date of the source plant to today
-      await _updatePlantEndDate(sourcePlant);
+      setState(() {
+        _isLoading = true;
+      });
 
-      // Create a new label on the target plant with the same information
-      await _createNewLabelOnPlant(sourcePlant, targetPlant);
+      try {
+        // First, update the end date of the source plant to today
+        await _updatePlantEndDate(sourcePlant);
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            AppLocalizations.of(context)!.labelMoveConfirmed(
-                sourcePlant.getLabel(), targetPlant.getLabel()),
+        // Add a small delay to ensure the backend processes the update
+        await Future.delayed(Duration(milliseconds: 500));
+
+        // Then create a new label on the target plant with the same information
+        await _createNewLabelOnPlant(sourcePlant, targetPlant);
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(context)!.labelMoveConfirmed(
+                  sourcePlant.getLabel(), targetPlant.getLabel()),
+            ),
+            backgroundColor: Colors.green,
           ),
-        ),
-      );
+        );
+      } catch (e) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("Error moving label: $e"),
+            backgroundColor: Colors.red,
+          ),
+        );
+      } finally {
+        setState(() {
+          _isLoading = false;
+        });
+      }
     }
 
     // Clear selection after dialog
@@ -274,102 +298,126 @@ class MoveLabelState extends State<MoveLabel> {
   }
 
   Future<void> _updatePlantEndDate(FieldPlant plant) async {
-    try {
-      FemProjectState projectState =
-          Provider.of<FemProjectState>(context, listen: false);
-      FemSelectionState selectionState =
-          Provider.of<FemSelectionState>(context, listen: false);
+    FemProjectState projectState =
+        Provider.of<FemProjectState>(context, listen: false);
+    FemSelectionState selectionState =
+        Provider.of<FemSelectionState>(context, listen: false);
 
-      var femApi = projectState.getFemApi();
-      if (femApi == null) {
-        throw Exception("Unable to connect to the server");
-      }
+    var femApi = projectState.getFemApi();
+    if (femApi == null) {
+      throw Exception("Unable to connect to the server");
+    }
 
-      ThesisPlant thesisPlant =
-          await femApi.getThesisPlant(selectionState.farm.id, plant.id);
+    List<ThesisPlant> thesisPlants = [];
 
-      // Set the end date to today (ISO format, date only)
-      thesisPlant.end_date = DateTime.now().toIso8601String().split('T')[0];
+    // Get the ThesisPlant for the source plant
+    thesisPlants = await femApi.getThesisPlants(
+      selectionState.farm.id,
+      fieldId: selectionState.field?.id,
+      plantId: plant.id,
+      subfieldId: selectionState.subfield?.id,
+      rowId: plant.parentRowName,
+    );
 
-      // Prepare error map for API call
-      Map<String, dynamic> error = {};
-      await femApi.putThesisPlant(
-        selectionState.farm.id,
-        thesisPlant.id,
-        thesisPlant.toMap(),
-        error: error,
-      );
+    if (thesisPlants.isEmpty) {
+      throw Exception("No active thesis found on source plant");
+    }
 
-      if (error.isNotEmpty) {
-        throw Exception("Failed to update thesis plant: ${error['error']}");
-      }
-    } catch (e) {
-      // Show error message to user
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text("Error updating plant end date: $e"),
-          backgroundColor: Colors.red,
-        ),
-      );
+    ThesisPlant thesisPlant = thesisPlants.first;
+
+    // Check if the thesis is already ended
+    if (thesisPlant.end_date != null && thesisPlant.end_date!.isNotEmpty) {
+      throw Exception("Source plant thesis is already ended");
+    }
+
+    // Set the end date to today (ISO format, date only)
+    thesisPlant.end_date = DateTime.now().toIso8601String().split('T')[0];
+
+    // Prepare error map for API call
+    Map<String, dynamic> error = {};
+    await femApi.putThesisPlant(
+      selectionState.farm.id,
+      thesisPlant.id,
+      thesisPlant.toMap(),
+      error: error,
+    );
+
+    if (error.isNotEmpty) {
+      throw Exception(
+          "Failed to update thesis plant: ${error['error'] ?? error.toString()}");
     }
   }
 
   Future<void> _createNewLabelOnPlant(
       FieldPlant sourcePlant, FieldPlant targetPlant) async {
-    try {
-      FemProjectState projectState =
-          Provider.of<FemProjectState>(context, listen: false);
-      FemSelectionState selectionState =
-          Provider.of<FemSelectionState>(context, listen: false);
+    FemProjectState projectState =
+        Provider.of<FemProjectState>(context, listen: false);
+    FemSelectionState selectionState =
+        Provider.of<FemSelectionState>(context, listen: false);
 
-      var femApi = projectState.getFemApi();
-      if (femApi == null) {
-        throw Exception("Unable to connect to the server");
-      }
+    var femApi = projectState.getFemApi();
+    if (femApi == null) {
+      throw Exception("Unable to connect to the server");
+    }
 
-      // Get the ThesisPlant for the source plant
-      List<ThesisPlant> thesisPlants = await femApi.getThesisPlants(
-        selectionState.farm.id,
-        fieldId: selectionState.field?.id,
-        plantId: sourcePlant.id,
-        subfieldId: selectionState.subfield?.id,
-        rowId: sourcePlant.parentRowName,
-      );
+    // Get the ThesisPlant for the source plant
+    List<ThesisPlant> thesisPlants = await femApi.getThesisPlants(
+      selectionState.farm.id,
+      fieldId: selectionState.field?.id,
+      plantId: sourcePlant.id,
+      subfieldId: selectionState.subfield?.id,
+      rowId: sourcePlant.parentRowName,
+    );
 
-      if (thesisPlants.isNotEmpty) {
-        ThesisPlant sourceThesis = thesisPlants.first;
+    if (thesisPlants.isEmpty) {
+      throw Exception("No thesis found on source plant");
+    }
 
-        // Create a new ThesisPlant for the target plant, copying all fields except id and plant_id
-        ThesisPlant newThesis = ThesisPlant();
-        newThesis.populateFromMap(sourceThesis.toMap());
-        newThesis.id = null; // Let backend assign new id
-        newThesis.plant = targetPlant.id;
-        newThesis.start_date = DateTime.now().toIso8601String().split('T')[0];
-        newThesis.end_date = null;
+    // Check if target plant already has an active thesis
+    List<ThesisPlant> targetThesisPlants = await femApi.getThesisPlants(
+      selectionState.farm.id,
+      fieldId: selectionState.field?.id,
+      plantId: targetPlant.id,
+      subfieldId: selectionState.subfield?.id,
+      rowId: targetPlant.parentRowName,
+    );
 
-        // Prepare error map for API call
-        Map<String, dynamic> error = {};
-        await femApi.postThesisPlant(
-          selectionState.farm.id,
-          newThesis.toMap(),
-          error: error,
-        );
+    // Check for active thesis on target plant
+    bool hasActiveThesis = targetThesisPlants
+        .any((thesis) => thesis.end_date == null || thesis.end_date!.isEmpty);
 
-        if (error.isNotEmpty) {
-          throw Exception(
-              "Failed to create new thesis plant: ${error['error']}");
-        }
+    if (hasActiveThesis) {
+      throw Exception("Target plant already has an active thesis");
+    }
+
+    ThesisPlant sourceThesis = thesisPlants.first;
+
+    // Create a new ThesisPlant for the target plant, copying all fields except id and plant_id
+    ThesisPlant newThesis = ThesisPlant();
+    newThesis.populateFromMap(sourceThesis.toMap());
+    newThesis.id = null; // Let backend assign new id
+    newThesis.plant = targetPlant.id;
+    newThesis.start_date = DateTime.now().toIso8601String().split('T')[0];
+    newThesis.end_date = null;
+
+    // Prepare error map for API call
+    Map<String, dynamic> error = {};
+    await femApi.postThesisPlant(
+      selectionState.farm.id,
+      newThesis.toMap(),
+      error: error,
+    );
+
+    if (error.isNotEmpty) {
+      String errorMessage = "Failed to create new thesis plant";
+      if (error['__all__'] != null) {
+        errorMessage += ": ${error['__all__'][0]}";
+      } else if (error['error'] != null) {
+        errorMessage += ": ${error['error']}";
       } else {
-        throw Exception("No thesis found on source plant");
+        errorMessage += ": ${error.toString()}";
       }
-    } catch (e) {
-      // Show error message to user
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text("Error creating new thesis: $e"),
-          backgroundColor: Colors.red,
-        ),
-      );
+      throw Exception(errorMessage);
     }
   }
 

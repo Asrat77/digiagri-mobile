@@ -1850,11 +1850,12 @@ abstract class AppLocalizations {
   /// **'Move Label'**
   String get moveLabelDialogTitle;
 
-  /// Confirmation message asking user to confirm label move operation
+  /// Confirmation message asking user to confirm label move operation, now includes label and both plant IDs.
   ///
   /// In en, this message translates to:
-  /// **'Do you want to move the label from \"{sourceLabel}\" to \"{targetLabel}\"?'**
-  String moveLabelConfirmationMessage(String sourceLabel, String targetLabel);
+  /// **'Do you want to move the label \"{label}\" from plant with ID \"{sourcePlantId}\" to plant with ID \"{targetPlantId}\"?'**
+  String moveLabelConfirmationMessage(String label, String sourcePlantId,
+      String targetPlantId, Object sourceLabel, Object targetLabel);
 
   /// Confirmation message shown after label move is confirmed
   ///

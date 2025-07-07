@@ -974,7 +974,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get moveLabelDialogTitle => 'Sposta etichetta';
 
   @override
-  String moveLabelConfirmationMessage(String sourceLabel, String targetLabel) {
+  String moveLabelConfirmationMessage(String label, String sourcePlantId,
+      String targetPlantId, Object sourceLabel, Object targetLabel) {
     return 'Vuoi spostare l\'etichetta da \"$sourceLabel\" a \"$targetLabel\"?';
   }
 

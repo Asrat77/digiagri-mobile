@@ -913,7 +913,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get moveLabelDialogTitle => 'ラベルを移動';
 
   @override
-  String moveLabelConfirmationMessage(String sourceLabel, String targetLabel) {
+  String moveLabelConfirmationMessage(String label, String sourcePlantId,
+      String targetPlantId, Object sourceLabel, Object targetLabel) {
     return 'ラベルを\"$sourceLabel\"から\"$targetLabel\"に移動しますか？';
   }
 

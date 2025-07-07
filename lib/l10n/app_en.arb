@@ -395,18 +395,13 @@
   "@moveLabels": {},
   "moveLabelDialogTitle": "Move Label",
   "@moveLabelDialogTitle": {},
-  "moveLabelConfirmationMessage": "Do you want to move the label from \"{sourceLabel}\" to \"{targetLabel}\"?",
+  "moveLabelConfirmationMessage": "Do you want to move the label \"{label}\" from plant with ID \"{sourcePlantId}\" to plant with ID \"{targetPlantId}\"?",
   "@moveLabelConfirmationMessage": {
-    "description": "Confirmation message asking user to confirm label move operation",
+    "description": "Confirmation message asking user to confirm label move operation, now includes label and both plant IDs.",
     "placeholders": {
-      "sourceLabel": {
-        "type": "String",
-        "example": "Plant A1"
-      },
-      "targetLabel": {
-        "type": "String",
-        "example": "Plant B2"
-      }
+      "label": { "type": "String", "example": "Label123" },
+      "sourcePlantId": { "type": "String", "example": "101" },
+      "targetPlantId": { "type": "String", "example": "202" }
     }
   },
   "labelMoveConfirmed": "Label move from \"{sourceLabel}\" to \"{targetLabel}\" confirmed",
