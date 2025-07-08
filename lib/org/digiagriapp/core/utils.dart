@@ -9,7 +9,7 @@ import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/about.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/batch/PlantLabelFromFileAction.dart';
-import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/batch/PLantLabelMoveAction.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/batch/PlantLabelMoveAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/batch/PlantDeathsBatchAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/batch/PlantMeasureBatchAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/batch/PlantObservationBatchAction.dart';
