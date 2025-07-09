@@ -398,23 +398,23 @@ class FemUI {
                             builder: (context) => LabelFromFileAction()));
                   },
                 ),
-                ListTile(
-                  leading: Icon(
-                    MdiIcons.tagMultiple,
-                    color: c,
-                    size: iconSize,
-                  ),
-                  title: SmashUI.normalText(
-                    AppLocalizations.of(context)!.moveLabels,
-                    bold: true,
-                    color: c,
-                  ),
-                  onTap: () async {
-                    Navigator.of(context).pop();
-                    await Navigator.push(context,
-                        MaterialPageRoute(builder: (context) => MoveLabel()));
-                  },
-                ),
+                // ListTile(
+                //   leading: Icon(
+                //     MdiIcons.tagMultiple,
+                //     color: c,
+                //     size: iconSize,
+                //   ),
+                //   title: SmashUI.normalText(
+                //     AppLocalizations.of(context)!.moveLabels,
+                //     bold: true,
+                //     color: c,
+                //   ),
+                //   onTap: () async {
+                //     Navigator.of(context).pop();
+                //     await Navigator.push(context,
+                //         MaterialPageRoute(builder: (context) => MoveLabel()));
+                //   },
+                // ),
               ],
             ),
             Container(
