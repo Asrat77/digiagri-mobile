@@ -335,12 +335,12 @@ class MoveLabelState extends State<MoveLabel> {
 
     // Prepare error map for API call
     Map<String, dynamic> error = {};
-    // await femApi.putThesisPlant(
-    //   selectionState.farm.id,
-    //   thesisPlant.id,
-    //   thesisPlant.toMap(),
-    //   error: error,
-    // );
+    await femApi.putThesisPlant(
+      selectionState.farm.id,
+      thesisPlant.id,
+      thesisPlant.toMap(),
+      error: error,
+    );
 
     if (error.isNotEmpty) {
       throw Exception(
