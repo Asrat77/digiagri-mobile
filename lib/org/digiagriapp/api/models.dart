@@ -873,6 +873,46 @@ class Machinery extends SerializableObj<Machinery> {
   int get hashCode => id.hashCode;
 }
 
+class OperationType extends SerializableObj<OperationType> {
+  int? id;
+  String? name;
+  String? description;
+  // String? shortname" -> "BBCH"
+  // String? natural_name" -> "BBCH"
+  // double? min" -> "0.0000"
+  // double? max" -> "99.0000"
+  // String? color" -> null
+  // String? unit_name" -> "Non-Standard Units"
+  // int unit" -> 5
+
+  String getLabel() {
+    return name ?? "";
+  }
+
+  @override
+  OperationType populateFromMap(map) {
+    id = map["id"];
+    name = map["name"];
+    description = map["description"];
+    return this;
+  }
+
+  @override
+  Map<String, dynamic> toMap() {
+    return {
+      "id": id,
+      "name": name,
+      "description": description,
+    };
+  }
+
+  @override
+  bool operator ==(other) => other is OperationType && other.id == id;
+
+  @override
+  int get hashCode => id.hashCode;
+}
+
 class Operation extends SerializableObj<Operation> {
   int? id;
   String? date;

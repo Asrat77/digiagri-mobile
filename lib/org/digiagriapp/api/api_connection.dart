@@ -107,6 +107,7 @@ final _farmRemoteSensors = _baseUrl + '/remote-sensors/{}';
 final _onlyFarmRemoteSensorsUrl = _farmsUrl + '/remote-sensors/';
 final _formsUrl = _baseUrl + '/forms/';
 final _measureTypesUrl = _baseUrl + '/measuretypes/';
+final _operationTypesUrl = _baseUrl + '/operationtypes/';
 final _adversitysUrl = _baseUrl + '/adversitys/';
 final _machineryUrl = _farmsUrl + '/machinerys/{}';
 // this url need the GET parameter 'plants' with a list of plants ID like '?plants=1,2,3,4'
@@ -926,6 +927,26 @@ class FemApi extends ApiUtils {
   ///
   /// If [error] contains something after the call, then something went wrong, and the
   /// key "error" can be used to get a message for the user.
+
+  Future<List<OperationType>?> getOperationTypes(
+      {Map<String, dynamic>? error}) async {
+    String url = _operationTypesUrl.format([apiVersion]);
+    if (!url.endsWith("/")) {
+      url = url + "/";
+    }
+
+    dynamic operationtypes = await doGet(url, error: error);
+    if (error != null && error.isNotEmpty) {
+      return null;
+    }
+    if (operationtypes is List) {
+      return operationtypes
+          .map((e) => OperationType()..populateFromMap(e))
+          .toList();
+    }
+    return [OperationType()..populateFromMap(operationtypes)];
+  }
+
   Future<List<Operation>> getOperation(farmId, fieldId,
       {subfieldId,
       rowId,
