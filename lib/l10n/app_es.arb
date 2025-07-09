@@ -1,1 +1,12 @@
-{}
+{
+  "moveLabels": "Mover etiquetas",
+  "@moveLabels": {},
+  "moveLabelDialogTitle": "Mover etiqueta",
+  "@moveLabelDialogTitle": {},
+  "moveLabelConfirmationMessage": "¿Quieres mover la etiqueta de \"{sourceLabel}\" a \"{targetLabel}\"?",
+  "@moveLabelConfirmationMessage": {},
+  "labelMoveConfirmed": "Movimiento de etiqueta de \"{sourceLabel}\" a \"{targetLabel}\" confirmado",
+  "@labelMoveConfirmed": {},
+  "processingLabelsForPlants": "Procesando etiquetas para {plantCount} plantas...",
+  "@processingLabelsForPlants": {}
+}

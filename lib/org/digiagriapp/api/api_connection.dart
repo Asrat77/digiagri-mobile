@@ -1947,7 +1947,7 @@ class FemApi extends ApiUtils {
     }
   }
 
-  Future<void> postTheoryPlant(farmId, dataMap,
+  Future<void> postThesisPlant(farmId, dataMap,
       {Map<String, dynamic>? error}) async {
     var url = _thesisPlantUrl.format([apiVersion, farmId.toString(), ""]);
     if (!url.endsWith("/")) {
@@ -1957,10 +1957,10 @@ class FemApi extends ApiUtils {
     await doPost(url, dataMap, error: error);
   }
 
-  Future<void> putTheoryPlant(farmId, theoryPlantId, dataMap,
+  Future<void> putThesisPlant(farmId, thesisPlantId, dataMap,
       {Map<String, dynamic>? error}) async {
     var url = _thesisPlantUrl
-        .format([apiVersion, farmId.toString(), theoryPlantId.toString()]);
+        .format([apiVersion, farmId.toString(), thesisPlantId.toString()]);
     if (!url.endsWith("/")) {
       url = url + "/";
     }
@@ -2031,6 +2031,24 @@ class FemApi extends ApiUtils {
       return poleList.map((e) => FieldPole()..populateFromMap(e)).toList();
     } else {
       return [FieldPole()..populateFromMap(poleList)];
+    }
+  }
+
+  Future<ThesisPlant> getThesisPlant(farmId, thesisPlantId,
+      {Map<String, dynamic>? error}) async {
+    String url = _thesisPlantUrl
+        .format([apiVersion, farmId.toString(), thesisPlantId.toString()]);
+    if (!url.endsWith("/")) {
+      url = url + "/";
+    }
+    dynamic thesisPlant = await doGet(url, error: error);
+    if (thesisPlant == null || (error != null && error.isNotEmpty)) {
+      return ThesisPlant();
+    }
+    if (thesisPlant is List) {
+      return ThesisPlant()..populateFromMap(thesisPlant.first);
+    } else {
+      return ThesisPlant()..populateFromMap(thesisPlant);
     }
   }
 }

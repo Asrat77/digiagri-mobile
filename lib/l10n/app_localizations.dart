@@ -1837,6 +1837,49 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Assignment removed successfully.'**
   String get assignmentRemoved;
+
+  /// No description provided for @moveLabels.
+  ///
+  /// In en, this message translates to:
+  /// **'Move Labels'**
+  String get moveLabels;
+
+  /// No description provided for @moveLabelDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Move Label'**
+  String get moveLabelDialogTitle;
+
+  /// Confirmation message asking user to confirm label move operation, now includes label and both plant IDs.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you want to move the label \"{label}\" from plant with ID \"{sourcePlantId}\" to plant with ID \"{targetPlantId}\"?'**
+  String moveLabelConfirmationMessage(String label, String sourcePlantId,
+      String targetPlantId, Object sourceLabel, Object targetLabel);
+
+  /// Confirmation message shown after label move is confirmed
+  ///
+  /// In en, this message translates to:
+  /// **'Label move from \"{sourceLabel}\" to \"{targetLabel}\" confirmed'**
+  String labelMoveConfirmed(String sourceLabel, String targetLabel);
+
+  /// Message shown when processing labels for multiple plants
+  ///
+  /// In en, this message translates to:
+  /// **'Processing labels for {plantCount} plants...'**
+  String processingLabelsForPlants(int plantCount);
+
+  /// No description provided for @addAndEditLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Add and edit Label'**
+  String get addAndEditLabel;
+
+  /// No description provided for @addLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Label'**
+  String get addLabel;
 }
 
 class _AppLocalizationsDelegate

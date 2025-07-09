@@ -905,4 +905,32 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get assignmentRemoved => 'Assignment removed successfully.';
+
+  @override
+  String get moveLabels => 'ラベルを移動する';
+
+  @override
+  String get moveLabelDialogTitle => 'ラベルを移動';
+
+  @override
+  String moveLabelConfirmationMessage(String label, String sourcePlantId,
+      String targetPlantId, Object sourceLabel, Object targetLabel) {
+    return 'ラベルを\"$sourceLabel\"から\"$targetLabel\"に移動しますか？';
+  }
+
+  @override
+  String labelMoveConfirmed(String sourceLabel, String targetLabel) {
+    return 'ラベルの移動：\"$sourceLabel\"から\"$targetLabel\"への移動が確認されました';
+  }
+
+  @override
+  String processingLabelsForPlants(int plantCount) {
+    return '$plantCount個の植物のラベルを処理中...';
+  }
+
+  @override
+  String get addAndEditLabel => 'Add and edit Label';
+
+  @override
+  String get addLabel => 'Add Label';
 }

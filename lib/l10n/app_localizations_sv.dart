@@ -937,4 +937,32 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get assignmentRemoved => 'Tilldelning togs bort.';
+
+  @override
+  String get moveLabels => 'Flytta etiketter';
+
+  @override
+  String get moveLabelDialogTitle => 'Flytta etikett';
+
+  @override
+  String moveLabelConfirmationMessage(String label, String sourcePlantId,
+      String targetPlantId, Object sourceLabel, Object targetLabel) {
+    return 'Vill du flytta etiketten från \"$sourceLabel\" till \"$targetLabel\"?';
+  }
+
+  @override
+  String labelMoveConfirmed(String sourceLabel, String targetLabel) {
+    return 'Etikett flyttad från \"$sourceLabel\" till \"$targetLabel\" bekräftad';
+  }
+
+  @override
+  String processingLabelsForPlants(int plantCount) {
+    return 'Bearbetar etiketter för $plantCount växter...';
+  }
+
+  @override
+  String get addAndEditLabel => 'Add and edit Label';
+
+  @override
+  String get addLabel => 'Add Label';
 }

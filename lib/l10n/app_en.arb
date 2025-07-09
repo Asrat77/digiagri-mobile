@@ -336,7 +336,6 @@
   "@plantsReportedDeadAndMaterialsAssignedSuccessfully": {},
   "reportDeathsAndAssignMaterials": "Report deaths and assign materials",
   "@reportDeathsAndAssignMaterials": {},
-  "assignLabelPlant": "Assign label to plant",
   "@assignLabelPlant": {},
   "assignLabelFromFile": "Assign Labels from File",
   "@assignLabelFromFile": {},
@@ -391,5 +390,46 @@
     "description": "Prefix for the title indicating the list of thesis plants related to a specific CSV item."
   },
   "assignmentRemoved": "Assignment removed successfully.",
-  "@assignmentRemoved": {}
+  "@assignmentRemoved": {},
+  "moveLabels": "Move Labels",
+  "@moveLabels": {},
+  "moveLabelDialogTitle": "Move Label",
+  "@moveLabelDialogTitle": {},
+  "moveLabelConfirmationMessage": "Do you want to move the label \"{label}\" from plant with ID \"{sourcePlantId}\" to plant with ID \"{targetPlantId}\"?",
+  "@moveLabelConfirmationMessage": {
+    "description": "Confirmation message asking user to confirm label move operation, now includes label and both plant IDs.",
+    "placeholders": {
+      "label": { "type": "String", "example": "Label123" },
+      "sourcePlantId": { "type": "String", "example": "101" },
+      "targetPlantId": { "type": "String", "example": "202" }
+    }
+  },
+  "labelMoveConfirmed": "Label move from \"{sourceLabel}\" to \"{targetLabel}\" confirmed",
+  "@labelMoveConfirmed": {
+    "description": "Confirmation message shown after label move is confirmed",
+    "placeholders": {
+      "sourceLabel": {
+        "type": "String",
+        "example": "Plant A1"
+      },
+      "targetLabel": {
+        "type": "String",
+        "example": "Plant B2"
+      }
+    }
+  },
+  "processingLabelsForPlants": "Processing labels for {plantCount} plants...",
+  "@processingLabelsForPlants": {
+    "description": "Message shown when processing labels for multiple plants",
+    "placeholders": {
+      "plantCount": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "addAndEditLabel": "Add and edit Label",
+  "@addAndEditLabel": {},
+  "addLabel": "Add Label",
+  "@addLabel": {}
 }

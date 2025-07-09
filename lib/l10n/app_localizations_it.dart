@@ -966,4 +966,32 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get assignmentRemoved => 'Assignment removed successfully.';
+
+  @override
+  String get moveLabels => 'Sposta etichette';
+
+  @override
+  String get moveLabelDialogTitle => 'Sposta etichetta';
+
+  @override
+  String moveLabelConfirmationMessage(String label, String sourcePlantId,
+      String targetPlantId, Object sourceLabel, Object targetLabel) {
+    return 'Vuoi spostare l\'etichetta da \"$sourceLabel\" a \"$targetLabel\"?';
+  }
+
+  @override
+  String labelMoveConfirmed(String sourceLabel, String targetLabel) {
+    return 'Spostamento etichetta da \"$sourceLabel\" a \"$targetLabel\" confermato';
+  }
+
+  @override
+  String processingLabelsForPlants(int plantCount) {
+    return 'Elaborazione etichette per $plantCount piante...';
+  }
+
+  @override
+  String get addAndEditLabel => 'Aggiungi e modifica etichetta';
+
+  @override
+  String get addLabel => 'Aggiungi etichetta';
 }

@@ -939,4 +939,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assignmentRemoved => 'Assignment removed successfully.';
+
+  @override
+  String get moveLabels => 'Move Labels';
+
+  @override
+  String get moveLabelDialogTitle => 'Move Label';
+
+  @override
+  String moveLabelConfirmationMessage(String label, String sourcePlantId,
+      String targetPlantId, Object sourceLabel, Object targetLabel) {
+    return 'Do you want to move the label \"$label\" from plant with ID \"$sourcePlantId\" to plant with ID \"$targetPlantId\"?';
+  }
+
+  @override
+  String labelMoveConfirmed(String sourceLabel, String targetLabel) {
+    return 'Label move from \"$sourceLabel\" to \"$targetLabel\" confirmed';
+  }
+
+  @override
+  String processingLabelsForPlants(int plantCount) {
+    return 'Processing labels for $plantCount plants...';
+  }
+
+  @override
+  String get addAndEditLabel => 'Add and edit Label';
+
+  @override
+  String get addLabel => 'Add Label';
 }

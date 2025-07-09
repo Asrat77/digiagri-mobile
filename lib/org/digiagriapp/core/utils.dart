@@ -8,7 +8,8 @@ import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
 import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/about.dart';
-import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/batch/LabelFromFileAction.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/batch/PlantLabelFromFileAction.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/batch/PlantLabelMoveAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/batch/PlantDeathsBatchAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/batch/PlantMeasureBatchAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/batch/PlantObservationBatchAction.dart';
@@ -335,55 +336,86 @@ class FemUI {
                         builder: (context) => PlantDeathsBatchAction()));
               },
             ),
-            ListTile(
+            ExpansionTile(
               leading: Icon(
-                MdiIcons.numeric,
+                MdiIcons.tag,
                 color: c,
                 size: iconSize,
               ),
               title: SmashUI.normalText(
-                AppLocalizations.of(context)!.assignLabelPlant,
+                AppLocalizations.of(context)!.addAndEditLabel,
                 bold: true,
                 color: c,
               ),
-              onTap: () async {
-                final result = await showDialog<List<dynamic>>(
-                  context: context,
-                  builder: (context) => ExperimentThesisSelectionDialog(),
-                );
-                if (result == null || result.length != 2) {
-                  return;
-                }
+              children: [
+                ListTile(
+                  leading: Icon(
+                    MdiIcons.tagPlus,
+                    color: c,
+                    size: iconSize,
+                  ),
+                  title: SmashUI.normalText(
+                    AppLocalizations.of(context)!.addLabel,
+                    bold: true,
+                    color: c,
+                  ),
+                  onTap: () async {
+                    final result = await showDialog<List<dynamic>>(
+                      context: context,
+                      builder: (context) => ExperimentThesisSelectionDialog(),
+                    );
+                    if (result == null || result.length != 2) {
+                      return;
+                    }
 
-                var experiment = result[0] as Experiment;
-                var thesis = result[1] as Thesis;
+                    var experiment = result[0] as Experiment;
+                    var thesis = result[1] as Thesis;
 
-                Navigator.of(context).pop();
-                await Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (context) =>
-                            PlantLabelBatchAction(experiment, thesis)));
-              },
-            ),
-            ListTile(
-              leading: Icon(
-                MdiIcons.file,
-                color: c,
-                size: iconSize,
-              ),
-              title: SmashUI.normalText(
-                AppLocalizations.of(context)!.assignLabelFromFile,
-                bold: true,
-                color: c,
-              ),
-              onTap: () async {
-                Navigator.of(context).pop();
-                await Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (context) => LabelFromFileAction()));
-              },
+                    Navigator.of(context).pop();
+                    await Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) =>
+                                PlantLabelBatchAction(experiment, thesis)));
+                  },
+                ),
+                ListTile(
+                  leading: Icon(
+                    MdiIcons.tagText,
+                    color: c,
+                    size: iconSize,
+                  ),
+                  title: SmashUI.normalText(
+                    AppLocalizations.of(context)!.assignLabelFromFile,
+                    bold: true,
+                    color: c,
+                  ),
+                  onTap: () async {
+                    Navigator.of(context).pop();
+                    await Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) => LabelFromFileAction()));
+                  },
+                ),
+                ListTile(
+                  leading: Icon(
+                    MdiIcons.tagMultiple,
+                    color: c,
+                    size: iconSize,
+                  ),
+                  title: SmashUI.normalText(
+                    AppLocalizations.of(context)!.moveLabels,
+                    bold: true,
+                    color: c,
+                  ),
+                  onTap: () async {
+                    Navigator.of(context).pop();
+                    await Navigator.push(context,
+                        MaterialPageRoute(builder: (context) => MoveLabel()));
+                  },
+                ),
+              ],
             ),
             Container(
               height: 1,
