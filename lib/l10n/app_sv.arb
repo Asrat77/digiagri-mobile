@@ -636,5 +636,9 @@
   "labelMoveConfirmed": "Etikett flyttad från \"{sourceLabel}\" till \"{targetLabel}\" bekräftad",
   "@labelMoveConfirmed": {},
   "processingLabelsForPlants": "Bearbetar etiketter för {plantCount} växter...",
-  "@processingLabelsForPlants": {}
+  "@processingLabelsForPlants": {},
+  "addAndEditLabel": "Lägg till och redigera etikett",
+  "@addAndEditLabel": {},
+  "addLabel": "Lägg till etikett",
+  "@addLabel": {}
 }
