@@ -286,7 +286,7 @@ class FemUI {
                 size: iconSize,
               ),
               title: SmashUI.normalText(
-                AppLocalizations.of(context)!.addObservationToPlants,
+                AppLocalizations.of(context)!.addOperationToPlants,
                 bold: true,
                 color: c,
               ),

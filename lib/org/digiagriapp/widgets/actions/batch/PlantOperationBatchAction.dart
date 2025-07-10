@@ -98,22 +98,15 @@ class PlantOperationBatchActionState
             -1,
             canEdit: true,
             initialData: Map<String, dynamic>.from({
-              "time": formatter.format(DateTime.now()),
+              "date": formatter.format(DateTime.now()).split(" ")[0],
               "plant": selectedPlants,
               "row": selectedRows,
               "field": [selectionState.field!.id],
               "subfield": [selectionState.subfield?.id],
-              "observer": observerId,
-              "type": operationTypeId,
+              "user": observerId,
+              "typee": operationTypeId,
             }),
-            excludeKeys: [
-              "time",
-              "plant",
-              "row",
-              "field",
-              "subfield",
-              "observer"
-            ],
+            excludeKeys: ["date", "plant", "row", "field", "subfield", "user"],
           ),
         ),
       );
