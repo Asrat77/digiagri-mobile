@@ -87,6 +87,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get addObservationToPlants => 'Aggiungi osservazione a più piante';
 
   @override
+  String get addMultipleOperations => 'Aggiungi osservazioni a più piante';
+
+  @override
+  String get addOperationToPlants => 'Aggiungi operazione a più piante';
+
+  @override
   String get noDataFound => 'Nessun dato trovato';
 
   @override
