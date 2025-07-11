@@ -1,0 +1,3 @@
+- migliorati gli stile delle piante con legenda
+- aggiunte nuove funzionalità con le azioni sulle piante: aggiungi operazioni, migliore esperienza utente, nuovi widgets
+- migliorate traduzioni

@@ -1,0 +1,3 @@
+- improved plants' style with legend
+- added more capabilities with plants' action: add operations, better user experience, new widgets
+- improved translations
