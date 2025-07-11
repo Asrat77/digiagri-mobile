@@ -1,6 +1,41 @@
 # DigiAgriApp multiplatform app changelog
 
 <!-- insertion marker -->
+## [v0.4.0](https://gitlab.com/digiagriapp/digiagriapp-mobile/tags/v0.4.0) - 2025-07-13
+
+<small>[Compare with latest](https://gitlab.com/digiagriapp/digiagriapp-mobile/compare/v0,3,8...v.0.4.0)</small>
+
+### Added
+
+- added new plant training system's icons ([d6ace0a](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/d6ace0a801354c61ae0350fa9c710a31780fa1d4) by Luca Delucchi).
+- Added translation using Weblate (js (generated) (js)) [skip ci] ([71e6d64](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/71e6d643bf1ed865d456587e3f20391bbb1f1c7b) by Languages add-on).
+- Added translation using Weblate (Swedish) [skip ci] ([0d35079](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/0d350799302b89e5f269e03a684a44389948ed8c) by Languages add-on).
+- Added translation using Weblate (js (generated) (js)) [skip ci] ([76d5006](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/76d5006d3df96b7fa0d0194caeb9608d4f60edb7) by Languages add-on).
+- Added form before plant actions, use of new widgets in measurements ([42a95d4](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/42a95d4f856acf07d3f97caece38396ea0d5a1a9) by Luca Delucchi).
+- added multirow text also to label of subfield and row ([4cab383](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/4cab383cd4ca2a5dbbd28791b9b7d511a810f05e) by Luca Delucchi).
+- Add gray border around assigned plants ([4b436cf](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/4b436cf0da13bee39610befd8126b7eb971363a1) by Samuele Dassatti).
+- Add request to assign labels from file screen ([976635f](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/976635f9d269f6de310c865edaf2bac3a5c19077) by Samuele Dassatti).
+- Add ID to plants in batch label page, update materials tab styling ([f5df246](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/f5df246d73b4409b22322a3929adbcefbed127a3) by Samuele Dassatti).
+- Add missing translations, add tabs to batch deaths screen ([a38b228](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/a38b2288bb88f4266b3021b599189f48aace48d9) by Samuele Dassatti).
+- Add plant selection arrows to measurement page ([80d0078](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/80d007827d038aa0501d64d769a5b30c72192586) by Samuele Dassatti).
+- Add plant selection arrows to batch measurement page ([8f7e642](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/8f7e6423a457780cac7ef5ed18c0b99a02150e3d) by Samuele Dassatti).
+- Add plant selection arrows to batch label and measurement screens ([a1571c9](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/a1571c9d340a8ce7d21e95fb36df1ab870416121) by Samuele Dassatti).
+- Add loader on observation batch creation ([b942d32](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/b942d32d07aa90a73f9be98ef48346da2e8dd778) by Samuele Dassatti).
+
+### Fixed
+
+- fixed strange wrong import ([37bbe0f](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/37bbe0f5177f8340791c075ffff548ae7ee5850d) by Luca Delucchi).
+- fixed problem with new version of the server ([89da4c2](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/89da4c2e1110fc71f55ee296772cf482f62cf1a7) by Luca Delucchi).
+- Fix app build on macOS ([5b0ee09](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/5b0ee09c1c58059fe740366a9b21eb3502d554f0) by Samuele Dassatti).
+
+### Changed
+
+- changed label icons ([1bc3493](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/1bc3493423ade8694e6afdc38f413974097bef10) by Luca Delucchi).
+
+### Removed
+
+- Remove unused imports from functions ([216e109](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/216e109220d95ea75993e1eed0c9c50eba8aa79f) by Samuele Dassatti).
+
 ## [v0.3.8](https://gitlab.com/digiagriapp/digiagriapp-mobile/tags/v0.3.8) - 2025-04-24
 
 <small>[Compare with v0.3.7](https://gitlab.com/digiagriapp/digiagriapp-mobile/compare/v0.3.7...v0.3.8)</small>
