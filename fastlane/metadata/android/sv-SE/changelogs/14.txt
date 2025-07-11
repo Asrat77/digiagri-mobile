@@ -1,0 +1,3 @@
+- förbättrad stil för grödor med förklaringar
+- fler funktioner för grödors åtgärder: lägg till åtgärder, bättre användarupplevelse, nya widgetar
+- förbättrade översättningar
