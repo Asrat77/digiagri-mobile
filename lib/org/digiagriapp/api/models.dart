@@ -111,7 +111,7 @@ class Farm extends SerializableObj<Farm> {
       ref = map["ref"] ?? "";
       region = map["region"] ?? "";
       postal_code = map["postal_code"] ?? "";
-      manager = map["manager"] ?? null;
+      manager = map["manager"] ?? [];
       municipality = map["municipality"] ?? "";
       users = map["users"]?.cast<int>() ?? [];
       type = map["type"] ?? [];
