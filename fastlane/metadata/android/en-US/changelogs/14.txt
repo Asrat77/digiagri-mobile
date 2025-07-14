@@ -1,3 +1,5 @@
 - improved plants' style with legend
 - added more capabilities with plants' action: add operations, better user experience, new widgets
+- fixed farm manager value type according the new server model
+- fixed problem with User-Agent app name for OpenStreetMap layer
 - improved translations

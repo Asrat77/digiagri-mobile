@@ -1,3 +1,5 @@
 - migliorati gli stile delle piante con legenda
 - aggiunte nuove funzionalità con le azioni sulle piante: aggiungi operazioni, migliore esperienza utente, nuovi widgets
+- aggiustato il valore di manager in farm in accordo con il modello del server
+- risolto problema con il nome dell'User-Agent della app per il layer di OpenStreetMap
 - migliorate traduzioni
