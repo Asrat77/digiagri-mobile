@@ -453,7 +453,7 @@ class _FemHomePageState extends State<FemHomePage> {
                                 editMode: true,
                                 doScaffold: true,
                                 initialData: {
-                                  "manager": id,
+                                  "manager": [id],
                                   "users": [id]
                                 },
                                 excludeKeys: [
