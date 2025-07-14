@@ -85,6 +85,12 @@ class AppLocalizationsSv extends AppLocalizations {
       'Lägg till observation till valda grödor';
 
   @override
+  String get addMultipleOperations => 'Add Multiple Operations';
+
+  @override
+  String get addOperationToPlants => 'Add Operation to Selected Plants';
+
+  @override
   String get noDataFound => 'Inget data hittades';
 
   @override

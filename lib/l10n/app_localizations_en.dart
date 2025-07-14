@@ -84,6 +84,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addObservationToPlants => 'Add Observation to Selected Plants';
 
   @override
+  String get addMultipleOperations => 'Add Multiple Operations';
+
+  @override
+  String get addOperationToPlants => 'Add Operation to Selected Plants';
+
+  @override
   String get noDataFound => 'No data found';
 
   @override

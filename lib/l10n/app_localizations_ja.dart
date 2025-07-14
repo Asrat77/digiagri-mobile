@@ -83,6 +83,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get addObservationToPlants => '植物に観察を加える';
 
   @override
+  String get addMultipleOperations => 'Add Multiple Operations';
+
+  @override
+  String get addOperationToPlants => 'Add Operation to Selected Plants';
+
+  @override
   String get noDataFound => 'データが見つかりません';
 
   @override

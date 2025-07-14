@@ -248,6 +248,18 @@ abstract class AppLocalizations {
   /// **'Add Observation to Selected Plants'**
   String get addObservationToPlants;
 
+  /// No description provided for @addMultipleOperations.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Multiple Operations'**
+  String get addMultipleOperations;
+
+  /// No description provided for @addOperationToPlants.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Operation to Selected Plants'**
+  String get addOperationToPlants;
+
   /// No description provided for @noDataFound.
   ///
   /// In en, this message translates to:

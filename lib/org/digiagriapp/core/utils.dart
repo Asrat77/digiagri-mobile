@@ -14,6 +14,7 @@ import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/batch/PlantDeathsBat
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/batch/PlantMeasureBatchAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/batch/PlantObservationBatchAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/batch/PlantLabelBatchAction.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/batch/PlantOperationBatchAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/SelectExperimentThesisDialog.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/settings.dart';
 import 'package:flutter/material.dart';
@@ -276,6 +277,46 @@ class FemUI {
                     MaterialPageRoute(
                         builder: (context) =>
                             PlantObservationBatchAction(adversity!)));
+              },
+            ),
+            ListTile(
+              leading: Icon(
+                MdiIcons.cog,
+                color: c,
+                size: iconSize,
+              ),
+              title: SmashUI.normalText(
+                AppLocalizations.of(context)!.addOperationToPlants,
+                bold: true,
+                color: c,
+              ),
+              onTap: () async {
+                var errorMap = <String, dynamic>{};
+
+                FemProjectState femProjectState =
+                    Provider.of<FemProjectState>(context, listen: false);
+                var femApi = femProjectState.getFemApi();
+                var operationTypes =
+                    await femApi!.getOperationTypes(error: errorMap);
+
+                Map<String, OperationType> name2TypeMap = operationTypes!
+                    .asMap()
+                    .map((index, type) => MapEntry(type.name!, type));
+                List<String> items = name2TypeMap.keys.toList();
+                var selected = await SmashDialogs.showSingleChoiceDialog(
+                    context, "Select operation type", items);
+                if (selected == null) {
+                  return;
+                }
+
+                var operationType = name2TypeMap[selected];
+
+                Navigator.of(context).pop();
+                await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (context) =>
+                            PlantOperationBatchAction(operationType!)));
               },
             ),
             ListTile(
