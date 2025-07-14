@@ -40,7 +40,8 @@ class FemMaps {
         additionalOptions: {'attribution': 'Tiles &copy; Esri &mdash;'}),
     "OpenStreetMap": TileLayer(
         urlTemplate: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-        additionalOptions: {'attribution': '© OpenStreetMap contributors'}),
+        additionalOptions: {'attribution': '© OpenStreetMap contributors'},
+        userAgentPackageName: 'org.digiagriapp'),
     "Sentinel cloudfree": TileLayer(
       wmsOptions: WMSTileLayerOptions(
         baseUrl: 'https://{s}.s2maps-tiles.eu/wms/?',
