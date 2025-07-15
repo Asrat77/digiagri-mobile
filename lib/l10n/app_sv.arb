@@ -640,5 +640,9 @@
   "addAndEditLabel": "Lägg till och redigera etikett",
   "@addAndEditLabel": {},
   "addLabel": "Lägg till etikett",
-  "@addLabel": {}
+  "@addLabel": {},
+  "addMultipleOperations": "Lägg till flera operationer",
+  "@addMultipleOperations": {},
+  "addOperationToPlants": "Lägg till operation till valda grödor",
+  "@addOperationToPlants": {}
 }
