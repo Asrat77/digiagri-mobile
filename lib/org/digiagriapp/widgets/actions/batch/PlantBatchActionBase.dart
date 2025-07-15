@@ -1,5 +1,6 @@
 import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
+import 'package:DigiAgriApp/org/digiagriapp/api/functions.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/CenterableMap.dart';
@@ -31,6 +32,9 @@ abstract class PlantBatchActionBaseState<T extends PlantBatchActionBase>
   JTS.Envelope? bounds;
   var subfield;
   bool _isLoading = false;
+  String _selectedColoringCriteria = "None";
+  final Map<String, Color> _criteriaColorMap = {};
+  bool _isLegendVisible = false;
 
   /// Whether the widget is currently loading
   bool get isLoading => _isLoading;
@@ -106,9 +110,35 @@ abstract class PlantBatchActionBaseState<T extends PlantBatchActionBase>
   /// Create plant markers for the map
   List<Marker> createPlantMarkers(List<FieldPlant> plants) {
     return plants.map((plant) {
-      var color = plant.uneven_aged != null && plant.uneven_aged!
+      Color backgroundColor;
+      final foregroundColor = plant.uneven_aged != null && plant.uneven_aged!
           ? FemColors.mainDanger
           : FemColors.mainDecorations;
+
+      if (selectedPlants.contains(plant.id)) {
+        backgroundColor = foregroundColor;
+      } else {
+        switch (_selectedColoringCriteria) {
+          case "Thesis":
+            final thesisName = plant.thesisName;
+            backgroundColor = (thesisName == null || thesisName.isEmpty)
+                ? Colors.white
+                : getColorForCriteria(thesisName, _criteriaColorMap);
+            break;
+          case "Material":
+            final materialName = plant.activeMaterials?.isNotEmpty ?? false
+                ? plant.activeMaterials!.first
+                : "Unknown Material";
+            backgroundColor = (materialName == "Unknown Material")
+                ? Colors.white
+                : getColorForCriteria(materialName, _criteriaColorMap);
+            break;
+          case "None":
+          default:
+            backgroundColor = Colors.white;
+            break;
+        }
+      }
 
       return Marker(
         key: ValueKey(plant.id),
@@ -123,9 +153,7 @@ abstract class PlantBatchActionBaseState<T extends PlantBatchActionBase>
               children: [
                 Container(
                   decoration: BoxDecoration(
-                    color: selectedPlants.contains(plant.id)
-                        ? color
-                        : Colors.white,
+                    color: backgroundColor,
                     shape: BoxShape.circle,
                   ),
                   width: 38,
@@ -136,14 +164,14 @@ abstract class PlantBatchActionBaseState<T extends PlantBatchActionBase>
                           colorFilter: ColorFilter.mode(
                               selectedPlants.contains(plant.id)
                                   ? FemColors.mainBackground
-                                  : color,
+                                  : foregroundColor,
                               BlendMode.srcIn),
                         )
                       : Icon(
                           MdiIcons.leaf,
                           color: selectedPlants.contains(plant.id)
                               ? FemColors.mainBackground
-                              : color,
+                              : foregroundColor,
                         ),
                 ),
                 const SizedBox(width: 5),
@@ -152,9 +180,9 @@ abstract class PlantBatchActionBaseState<T extends PlantBatchActionBase>
                   style: TextStyle(
                     color: selectedPlants.contains(plant.id)
                         ? FemColors.mainBackground
-                        : color,
+                        : foregroundColor,
                     backgroundColor: selectedPlants.contains(plant.id)
-                        ? color
+                        ? foregroundColor
                         : Colors.white,
                   ),
                 )
@@ -233,6 +261,28 @@ abstract class PlantBatchActionBaseState<T extends PlantBatchActionBase>
     fmap!.addPostLayer(MarkerLayer(key: UniqueKey(), markers: markers));
     fmap!.addPostLayer(MarkerLayer(key: UniqueKey(), markers: poleMarkers));
 
+    fmap!.setExternalControls(
+      coloringOptions: ["None", "Thesis", "Material"],
+      selectedColoringCriteria: _selectedColoringCriteria,
+      colorByText: AppLocalizations.of(context)!.colorBy,
+      clickToOpenText: "",
+      onColoringCriteriaChanged: (newValue) {
+        if (newValue != null) {
+          setState(() {
+            _selectedColoringCriteria = newValue;
+            _criteriaColorMap.clear();
+            _isLegendVisible = (newValue != "None");
+          });
+        }
+      },
+      currentLegendVisibility: _isLegendVisible,
+      onToggleLegend: () {
+        setState(() {
+          _isLegendVisible = !_isLegendVisible;
+        });
+      },
+    );
+
     return buildMapContainer(plants);
   }
 
@@ -258,12 +308,102 @@ abstract class PlantBatchActionBaseState<T extends PlantBatchActionBase>
                         border: Border.all(
                             color: FemColors.mainDecorations, width: 2),
                       ),
-                      child: fmap,
+                      child: Column(
+                        children: [
+                          Expanded(child: fmap!),
+                          if (_isLegendVisible &&
+                              _selectedColoringCriteria != "None" &&
+                              _criteriaColorMap.isNotEmpty)
+                            _buildLegend(context),
+                        ],
+                      ),
                     ),
                   ),
                 ),
                 buildSelectionPanel(plants),
               ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLegend(BuildContext context) {
+    return Container(
+      constraints: BoxConstraints(maxHeight: 180),
+      padding: EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0),
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.9),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: FemColors.mainDecorations, width: 1),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '${_selectedColoringCriteria} ${AppLocalizations.of(context)!.legend}:',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
+          SizedBox(height: 4),
+          Expanded(
+            child: SingleChildScrollView(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final entries = _criteriaColorMap.entries.toList();
+                  final totalItems = entries.length;
+                  final itemsPerColumn = (totalItems / 2).ceil();
+
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: entries
+                              .take(itemsPerColumn)
+                              .map((entry) => _buildLegendEntry(entry))
+                              .toList(),
+                        ),
+                      ),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: entries
+                              .skip(itemsPerColumn)
+                              .map((entry) => _buildLegendEntry(entry))
+                              .toList(),
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLegendEntry(MapEntry<String, Color> entry) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2.0),
+      child: Row(
+        children: [
+          Container(
+            width: 20,
+            height: 20,
+            decoration:
+                BoxDecoration(color: entry.value, shape: BoxShape.circle),
+          ),
+          SizedBox(width: 6),
+          Expanded(
+            child: Text(
+              entry.key,
+              maxLines: null,
+              softWrap: true,
+              style: TextStyle(fontSize: 12),
             ),
           ),
         ],

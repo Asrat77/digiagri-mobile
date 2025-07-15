@@ -1,0 +1,299 @@
+import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
+import 'package:DigiAgriApp/org/digiagriapp/api/functions.dart';
+import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/CenterableMap.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/fields/PlantPage.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
+import 'package:provider/provider.dart';
+import 'package:smashlibs/smashlibs.dart';
+import 'package:DigiAgriApp/l10n/app_localizations.dart';
+
+class PlantsOnMapViewer extends StatefulWidget {
+  final CenterableMap fmap;
+  final FemApi femApi;
+  final Farm farm;
+  final Field field;
+  final SubField? subfield;
+  final FieldRow? row;
+  final bool allPlants;
+
+  const PlantsOnMapViewer({
+    Key? key,
+    required this.fmap,
+    required this.femApi,
+    required this.farm,
+    required this.field,
+    this.subfield,
+    this.row,
+    required this.allPlants,
+  }) : super(key: key);
+
+  @override
+  _PlantsOnMapViewerState createState() => _PlantsOnMapViewerState();
+}
+
+class _PlantsOnMapViewerState extends State<PlantsOnMapViewer> {
+  String _selectedColoringCriteria = "None";
+  bool _isLegendVisible = false;
+  final Map<String, Color> _criteriaColorMap = {};
+  List<FieldPlant> _plantData = [];
+  List<FieldPole> _poleData = [];
+  bool _isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.allPlants) {
+      _fetchData();
+    } else {
+      setState(() {
+        _isLoading = false;
+      });
+    }
+  }
+
+  Future<void> _fetchData() async {
+    final errorMapPlants = <String, dynamic>{};
+    final errorMapPoles = <String, dynamic>{};
+
+    final plants = await widget.femApi.getPlants(
+      widget.farm.id,
+      widget.field.id,
+      subfieldId: widget.subfield?.id,
+      rowId: widget.row?.id,
+      error: errorMapPlants,
+    );
+
+    final poles = await widget.femApi.getPoles(
+      widget.farm.id,
+      fieldId: widget.field.id,
+      subfieldId: widget.subfield?.id,
+      rowId: widget.row?.id,
+      error: errorMapPoles,
+    );
+
+    if (mounted) {
+      setState(() {
+        _plantData = plants;
+        _poleData = poles;
+        _isLoading = false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_isLoading) {
+      return Center(child: SmashCircularProgress(label: AppLocalizations.of(context)!.loadingData));
+    }
+
+    if (!widget.allPlants) {
+      return Expanded(child: widget.fmap);
+    }
+
+    final selectionState = Provider.of<FemSelectionState>(context, listen: false);
+    final List<String> _coloringOptions = ["None", "Thesis", "Material"];
+
+    final plantMarkers = _plantData.map((plant) {
+      final plantgeom = plant.geom;
+      if (plantgeom == null) return null;
+
+      Color backgroundColor;
+      final foregroundColor = (plant.uneven_aged ?? false) ? FemColors.mainDanger : FemColors.mainDecorations;
+
+      switch (_selectedColoringCriteria) {
+        case "Thesis":
+          final thesisName = plant.thesisName;
+          backgroundColor = (thesisName == null || thesisName.isEmpty)
+              ? Colors.white
+              : getColorForCriteria(thesisName, _criteriaColorMap);
+          break;
+        case "Material":
+          final materialName = plant.activeMaterials?.isNotEmpty ?? false ? plant.activeMaterials!.first : "Unknown Material";
+          backgroundColor = (materialName == "Unknown Material")
+              ? Colors.white
+              : getColorForCriteria(materialName, _criteriaColorMap);
+          break;
+        case "None":
+        default:
+          backgroundColor = Colors.white;
+          break;
+      }
+
+      final location = LatLng(plantgeom.coordinates[1], plantgeom.coordinates[0]);
+      return Marker(
+        width: 100.0,
+        height: 40.0,
+        point: location,
+        child: ConstrainedBox(
+          constraints: BoxConstraints.tight(const Size(1, 1)),
+          child: MouseRegion(
+            cursor: SystemMouseCursors.click,
+            child: GestureDetector(
+              onTap: () async {
+                selectionState.onPlantSelection(plant);
+                FormUrlItemsSetterHelper.setPlantSilently(context, plant.id);
+                final view = await PlantPage();
+                Navigator.push(context, MaterialPageRoute(builder: (context) => view));
+              },
+              child: Row(
+                children: [
+                  Container(
+                    decoration: BoxDecoration(color: backgroundColor, shape: BoxShape.circle),
+                    width: 38,
+                    height: 38,
+                    child: plant.icon != null
+                        ? SvgPicture.asset(
+                            'assets/plant_icons/${plant.icon}',
+                            colorFilter: ColorFilter.mode(foregroundColor, BlendMode.srcIn),
+                          )
+                        : Icon(MdiIcons.leaf, color: foregroundColor),
+                  ),
+                  Container(width: 5),
+                  Text(
+                    plant.getLabel(),
+                    style: TextStyle(color: FemColors.mainDecorations, backgroundColor: FemColors.mainBackground),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }).whereType<Marker>().toList();
+
+    final poleMarkers = _poleData.map((pole) {
+      final polegeom = pole.geom;
+      if (polegeom == null) return null;
+      final location = LatLng(polegeom.coordinates[1], polegeom.coordinates[0]);
+      return Marker(
+        width: 100.0,
+        height: 40.0,
+        point: location,
+        child: ConstrainedBox(
+          constraints: BoxConstraints.tight(const Size(1, 1)),
+          child: Container(
+            width: 50,
+            height: 50,
+            child: Icon(MdiIcons.minusThick, color: Colors.grey),
+          ),
+        ),
+      );
+    }).whereType<Marker>().toList();
+
+    widget.fmap.addPostLayer(MarkerLayer(key: ValueKey("FEM_PLANTS_LAYER"), markers: plantMarkers));
+    widget.fmap.addPostLayer(MarkerLayer(key: ValueKey("FEM_POLES_LAYER"), markers: poleMarkers));
+
+    widget.fmap.setExternalControls(
+      coloringOptions: _coloringOptions,
+      selectedColoringCriteria: _selectedColoringCriteria,
+      colorByText: AppLocalizations.of(context)!.colorBy,
+      clickToOpenText: AppLocalizations.of(context)!.clickOnASubfieldToOpenIt,
+      onColoringCriteriaChanged: (newValue) {
+        if (newValue != null) {
+          setState(() {
+            _selectedColoringCriteria = newValue;
+            _criteriaColorMap.clear();
+            _isLegendVisible = (newValue != "None");
+          });
+          widget.fmap.triggerRebuild(context);
+        }
+      },
+      currentLegendVisibility: _isLegendVisible,
+      onToggleLegend: () {
+        setState(() {
+          _isLegendVisible = !_isLegendVisible;
+        });
+      },
+    );
+
+    return Column(
+      children: [
+        Expanded(child: widget.fmap),
+        if (_isLegendVisible && _selectedColoringCriteria != "None" && _criteriaColorMap.isNotEmpty)
+          _buildLegend(context),
+      ],
+    );
+  }
+
+  Widget _buildLegend(BuildContext context) {
+    return Container(
+      constraints: BoxConstraints(maxHeight: 180),
+      padding: EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0),
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.9),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: FemColors.mainDecorations, width: 1),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '${_selectedColoringCriteria} ${AppLocalizations.of(context)!.legend}:',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
+          SizedBox(height: 4),
+          Expanded(
+            child: SingleChildScrollView(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final entries = _criteriaColorMap.entries.toList();
+                  final totalItems = entries.length;
+                  final itemsPerColumn = (totalItems / 2).ceil();
+
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: entries.take(itemsPerColumn).map((entry) => _buildLegendEntry(entry)).toList(),
+                        ),
+                      ),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: entries.skip(itemsPerColumn).map((entry) => _buildLegendEntry(entry)).toList(),
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLegendEntry(MapEntry<String, Color> entry) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2.0),
+      child: Row(
+        children: [
+          Container(
+            width: 20,
+            height: 20,
+            decoration: BoxDecoration(color: entry.value, shape: BoxShape.circle),
+          ),
+          SizedBox(width: 6),
+          Expanded(
+            child: Text(
+              entry.key,
+              maxLines: null,
+              softWrap: true,
+              style: TextStyle(fontSize: 12),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

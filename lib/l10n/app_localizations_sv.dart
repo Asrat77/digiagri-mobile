@@ -85,10 +85,10 @@ class AppLocalizationsSv extends AppLocalizations {
       'Lägg till observation till valda grödor';
 
   @override
-  String get addMultipleOperations => 'Add Multiple Operations';
+  String get addMultipleOperations => 'Lägg till flera operationer';
 
   @override
-  String get addOperationToPlants => 'Add Operation to Selected Plants';
+  String get addOperationToPlants => 'Lägg till operation till valda grödor';
 
   @override
   String get noDataFound => 'Inget data hittades';
@@ -967,8 +967,8 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get addAndEditLabel => 'Add and edit Label';
+  String get addAndEditLabel => 'Lägg till och redigera etikett';
 
   @override
-  String get addLabel => 'Add Label';
+  String get addLabel => 'Lägg till etikett';
 }
