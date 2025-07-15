@@ -582,8 +582,13 @@ class VisualizationSettingsState extends State<VisualizationSettings>
                               ? snapshot.data!.getString("customMaps") ?? "[]"
                               : "[]");
 
-                          if (!localMaps.any(
-                              (map) => map["name"] == _mapsBackgroundName)) {
+                          var allMapNames =
+                              FemMaps.BACKGROUND_MAPS.keys.toList();
+                          allMapNames.addAll(localMaps
+                              .map<String>((m) => m["name"] as String)
+                              .toList());
+
+                          if (!allMapNames.contains(_mapsBackgroundName)) {
                             _mapsBackgroundName =
                                 FemApi.DEFAULT_BACKGROUND_MAP_NAME;
                           }
@@ -1742,11 +1747,11 @@ class CameraSettingState extends State<CameraSetting> {
             //         items: _remoteSensorList
             //             .map<DropdownMenuItem<RemoteSensor>>(
             //                 (RemoteSensor sensor) {
-            //           return DropdownMenuItem<RemoteSensor>(
-            //             value: sensor,
-            //             child: Text(sensor.name),
-            //           );
-            //         }).toList(),
+            //               return DropdownMenuItem<RemoteSensor>(
+            //                 value: sensor,
+            //                 child: Text(sensor.name),
+            //               );
+            //             }).toList(),
             //       ))
           ],
         )
