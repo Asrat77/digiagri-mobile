@@ -77,7 +77,7 @@ MultiProvider getMainWidget() {
 }
 
 class MyCache implements ISmashCache {
-  late Database db;
+  Database? db;
   var storesMap = <String, StoreRef>{};
 
   @override
@@ -96,22 +96,25 @@ class MyCache implements ISmashCache {
 
   @override
   Future<void> clear({String? cacheName}) async {
+    if (db == null) throw Exception('Cache database not initialized');
     var store = _getStore(cacheName ?? "default");
-    await store.drop(db);
+    await store.drop(db!);
     storesMap.remove(cacheName ?? "default");
   }
 
   @override
   Future<dynamic> get(String key, {String? cacheName}) async {
+    if (db == null) throw Exception('Cache database not initialized');
     var store = _getStore(cacheName ?? "default");
-    var object = await store.record(key).get(db);
+    var object = await store.record(key).get(db!);
     return object;
   }
 
   @override
   Future<void> put(String key, dynamic value, {String? cacheName}) async {
+    if (db == null) throw Exception('Cache database not initialized');
     var store = _getStore(cacheName ?? "default");
-    await store.record(key).put(db, value);
+    await store.record(key).put(db!, value);
   }
 }
 
