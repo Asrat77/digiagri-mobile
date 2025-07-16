@@ -111,7 +111,7 @@ final _operationTypesUrl = _baseUrl + '/operationtypes/';
 final _adversitysUrl = _baseUrl + '/adversitys/';
 final _machineryUrl = _farmsUrl + '/machinerys/{}';
 // this url need the GET parameter 'plants' with a list of plants ID like '?plants=1,2,3,4'
-final _plantDead = _baseUrl + '/plant-dead/delete/';
+final _plantDead = _farmsUrl + '/plantdead/delete/';
 final _imagesPredictInsectsUrl = _baseUrl + '/images-predict-insects/';
 final apiVersion = "v1";
 
