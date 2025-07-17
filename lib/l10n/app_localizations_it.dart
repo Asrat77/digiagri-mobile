@@ -974,6 +974,57 @@ class AppLocalizationsIt extends AppLocalizations {
   String get assignmentRemoved => 'Assignment removed successfully.';
 
   @override
+  String get copyMaterial => 'Copia materiale';
+
+  @override
+  String get workWithMaterial => 'Lavora con il materiale';
+
+  @override
+  String get noPlantsFound => 'Nessuna pianta trovata.';
+
+  @override
+  String get pleaseSelectAFieldFirst => 'Seleziona prima un campo.';
+
+  @override
+  String get confirmCopy => 'Conferma copia';
+
+  @override
+  String confirmCopyMaterial(Object fromPlant, Object toPlant) {
+    return 'Sei sicuro di voler copiare il materiale dalla pianta con ID $fromPlant alla pianta con ID $toPlant?';
+  }
+
+  @override
+  String confirmCopyMaterialById(String fromPlant, String toPlant) {
+    return 'Sei sicuro di voler copiare il materiale dalla pianta con ID $fromPlant alla pianta con ID $toPlant?';
+  }
+
+  @override
+  String get cancel => 'Annulla';
+
+  @override
+  String get confirm => 'Conferma';
+
+  @override
+  String get noActiveMaterialsToCopy =>
+      'La pianta selezionata non ha materiali attivi da copiare.';
+
+  @override
+  String errorRetrievingMaterials(Object error) {
+    return 'Errore durante il recupero dei materiali: $error';
+  }
+
+  @override
+  String materialNotFound(Object materialName) {
+    return 'Impossibile trovare il materiale con nome: $materialName';
+  }
+
+  @override
+  String errorCopyingMaterial(Object error) {
+    return 'Errore durante la copia del materiale: $error';
+  }
+
+  @override
+  String get materialCopiedSuccessfully => 'Materiale copiato con successo';
   String get moveLabels => 'Sposta etichette';
 
   @override

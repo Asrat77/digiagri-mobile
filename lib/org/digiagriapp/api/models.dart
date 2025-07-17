@@ -162,6 +162,7 @@ class Field extends SerializableObj<Field> {
   Map lastsMap = {};
   Map statsMap = {};
   List<String>? activeMaterials;
+  List<int>? activeMaterialsId;
 
   String getLabel() {
     return name;
@@ -209,6 +210,10 @@ class Field extends SerializableObj<Field> {
           if (value != null) {
             activeMaterials = value.cast<String>();
           }
+        } else if (key.startsWith("active_") && key.endsWith("_id")) {
+          if (value != null) {
+            activeMaterialsId = value.cast<int>();
+          }
         }
       }
     } else {
@@ -234,7 +239,8 @@ class Field extends SerializableObj<Field> {
       "centroid": centroid?.toJSON(),
       "stats": statsMap,
       "lasts": lastsMap,
-      "active_materials": activeMaterials
+      "active_materials": activeMaterials,
+      "active_materials_id": activeMaterialsId
     };
   }
 }
@@ -253,6 +259,7 @@ class SubField extends SerializableObj<SubField> {
   Map statsMap = {};
   Map lastsMap = {};
   List<String>? activeMaterials;
+  List<int>? activeMaterialsId;
 
   String getLabel() {
     return name;
@@ -297,6 +304,10 @@ class SubField extends SerializableObj<SubField> {
           if (value != null) {
             activeMaterials = value.cast<String>();
           }
+        } else if (key.startsWith("active_") && key.endsWith("_id")) {
+          if (value != null) {
+            activeMaterialsId = value.cast<int>();
+          }
         }
       }
     } else {
@@ -319,7 +330,8 @@ class SubField extends SerializableObj<SubField> {
       "lasts": lastsMap,
       "management": management,
       "management_name": managementName,
-      "active_materials": activeMaterials
+      "active_materials": activeMaterials,
+      "active_materials_id": activeMaterialsId
     };
   }
 }
@@ -336,6 +348,7 @@ class FieldRow extends SerializableObj<FieldRow> {
   Map statsMap = {};
   Map lastsMap = {};
   List<String>? activeMaterials;
+  List<int>? activeMaterialsId;
 
   String getLabel() {
     return name;
@@ -371,6 +384,10 @@ class FieldRow extends SerializableObj<FieldRow> {
           if (value != null) {
             activeMaterials = value.cast<String>();
           }
+        } else if (key.startsWith("active_") && key.endsWith("_id")) {
+          if (value != null) {
+            activeMaterialsId = value.cast<int>();
+          }
         }
       }
     } else {
@@ -391,7 +408,8 @@ class FieldRow extends SerializableObj<FieldRow> {
       "geom": geom?.toJSON(),
       "stats": statsMap,
       "lasts": lastsMap,
-      "active_materials": activeMaterials
+      "active_materials": activeMaterials,
+      "active_materials_id": activeMaterialsId
     };
   }
 }
@@ -412,6 +430,7 @@ class FieldPlant extends SerializableObj<FieldPlant> {
   Map statsMap = {};
   Map lastsMap = {};
   List<String>? activeMaterials;
+  List<int>? activeMaterialsId;
   String? icon;
   String? thesisName;
   String? experimentName;
@@ -464,6 +483,10 @@ class FieldPlant extends SerializableObj<FieldPlant> {
           if (value != null) {
             activeMaterials = value.cast<String>();
           }
+        } else if (key.startsWith("active_") && key.endsWith("_id")) {
+          if (value != null) {
+            activeMaterialsId = value.cast<int>();
+          }
         }
       }
     } else {
@@ -489,6 +512,7 @@ class FieldPlant extends SerializableObj<FieldPlant> {
       "stats": statsMap,
       "lasts": lastsMap,
       "active_materials": activeMaterials,
+      "active_materials_id": activeMaterialsId,
       "thesis_name": thesisName,
       "experiment_name": experimentName,
       "icon": icon,
@@ -563,7 +587,7 @@ class MaterialData extends SerializableObj<MaterialData> {
   MaterialData populateFromMap(map) {
     id = map["id"];
     start_date = map["start_date"] ?? "";
-    end_date = map["end_date"] ?? "";
+    end_date = map["end_date"];
     field = map["field"] ?? [];
     subfield = map["subfield"] ?? [];
     row = map["row"] ?? [];

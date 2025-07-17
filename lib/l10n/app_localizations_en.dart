@@ -947,6 +947,57 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assignmentRemoved => 'Assignment removed successfully.';
 
   @override
+  String get copyMaterial => 'Copy material';
+
+  @override
+  String get workWithMaterial => 'Work with material';
+
+  @override
+  String get noPlantsFound => 'No plants found.';
+
+  @override
+  String get pleaseSelectAFieldFirst => 'Please select a field first.';
+
+  @override
+  String get confirmCopy => 'Confirm Copy';
+
+  @override
+  String confirmCopyMaterial(Object fromPlant, Object toPlant) {
+    return 'Are you sure you want to copy the material from plant with ID $fromPlant to plant with ID $toPlant?';
+  }
+
+  @override
+  String confirmCopyMaterialById(String fromPlant, String toPlant) {
+    return 'Are you sure you want to copy the material from plant with ID $fromPlant to plant with ID $toPlant?';
+  }
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get confirm => 'Confirm';
+
+  @override
+  String get noActiveMaterialsToCopy =>
+      'The selected plant has no active materials to copy.';
+
+  @override
+  String errorRetrievingMaterials(Object error) {
+    return 'Error retrieving materials: $error';
+  }
+
+  @override
+  String materialNotFound(Object materialName) {
+    return 'Could not find material with name: $materialName';
+  }
+
+  @override
+  String errorCopyingMaterial(Object error) {
+    return 'Error copying material: $error';
+  }
+
+  @override
+  String get materialCopiedSuccessfully => 'Material copied successfully';
   String get moveLabels => 'Move Labels';
 
   @override

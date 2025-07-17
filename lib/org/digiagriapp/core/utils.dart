@@ -4,30 +4,30 @@ import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:DigiAgriApp/l10n/app_localizations.dart';
 import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
 import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/SelectExperimentThesisDialog.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/about.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/batch/PlantCopyMaterial.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/batch/PlantLabelFromFileAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/batch/PlantLabelMoveAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/batch/PlantDeathsBatchAction.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/batch/PlantLabelBatchAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/batch/PlantMeasureBatchAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/batch/PlantObservationBatchAction.dart';
-import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/batch/PlantLabelBatchAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/batch/PlantOperationBatchAction.dart';
-import 'package:DigiAgriApp/org/digiagriapp/widgets/SelectExperimentThesisDialog.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/settings.dart';
+import 'package:dart_hydrologis_utils/dart_hydrologis_utils.dart'
+    hide TextStyle;
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:geoimage/geoimage.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
-import 'package:geoimage/geoimage.dart';
-import 'package:DigiAgriApp/l10n/app_localizations.dart';
-import 'package:latlong2/latlong.dart';
-import 'package:dart_hydrologis_utils/dart_hydrologis_utils.dart'
-    hide TextStyle;
-import 'package:win32/win32.dart';
 
 const APP_NAME = "DigiAgriApp";
 
@@ -359,24 +359,57 @@ class FemUI {
                             PlantMeasureBatchAction(measureType!)));
               },
             ),
-            ListTile(
+            ExpansionTile(
               leading: Icon(
-                Icons.playlist_remove,
+                MdiIcons.leaf,
                 color: c,
                 size: iconSize,
               ),
               title: SmashUI.normalText(
-                AppLocalizations.of(context)!.reportPlantDeaths,
+                AppLocalizations.of(context)!.materials,
                 bold: true,
                 color: c,
               ),
-              onTap: () async {
-                Navigator.of(context).pop();
-                await Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (context) => PlantDeathsBatchAction()));
-              },
+              children: [
+                ListTile(
+                  leading: Icon(
+                    MdiIcons.compost,
+                    color: c,
+                    size: iconSize,
+                  ),
+                  title: SmashUI.normalText(
+                    AppLocalizations.of(context)!.reportPlantDeaths,
+                    bold: true,
+                    color: c,
+                  ),
+                  onTap: () async {
+                    Navigator.of(context).pop();
+                    await Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) => PlantDeathsBatchAction()));
+                  },
+                ),
+                ListTile(
+                  leading: Icon(
+                    MdiIcons.leafCircleOutline,
+                    size: iconSize,
+                    color: c,
+                  ),
+                  title: SmashUI.normalText(
+                    AppLocalizations.of(context)!.copyMaterial,
+                    bold: true,
+                    color: c,
+                  ),
+                  onTap: () async {
+                    Navigator.of(context).pop();
+                    await Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) => const CopyMaterialWidget()));
+                  },
+                ),
+              ],
             ),
             ExpansionTile(
               leading: Icon(
@@ -818,7 +851,6 @@ class ProgressTileState extends State<ProgressTile> {
     });
     error = await widget.processFunction(context);
     if (error == null) {
-      // we can move on
       widget.orderNotifier.value = widget.orderNotifier.value + 1;
     }
     setState(() {
