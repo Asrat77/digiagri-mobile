@@ -668,5 +668,7 @@
   "addMultipleOperations": "Lägg till flera operationer",
   "@addMultipleOperations": {},
   "addOperationToPlants": "Lägg till operation till valda grödor",
-  "@addOperationToPlants": {}
+  "@addOperationToPlants": {},
+  "copyMaterial": "Kopiera material",
+  "@copyMaterial": {}
 }
