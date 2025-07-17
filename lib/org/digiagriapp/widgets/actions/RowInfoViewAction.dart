@@ -179,14 +179,33 @@ class RowInfoViewAction extends AbstractToolbarAction {
     ];
 
     for (MapEntry entry in row.lastsMap.entries) {
-      String label = entry.key.replaceAll("_", " ");
-      infoList.add([label.toCapitalized(), entry.value, MdiIcons.information]);
+      if (!entry.key.contains("_id")) {
+        String label = entry.key.replaceAll("_", " ");
+        var icon = MdiIcons.information;
+        if (entry.key.contains("operation")) {
+          icon = MdiIcons.cog;
+        } else if (entry.key.contains("treatment")) {
+          icon = MdiIcons.spray;
+        } else if (entry.key.contains("irrigation")) {
+          icon = MdiIcons.waterPump;
+        } else if (entry.key.contains("observation")) {
+          icon = MdiIcons.binoculars;
+        }
+        infoList.add([label.toCapitalized(), entry.value, icon]);
+      }
     }
     for (MapEntry entry in row.statsMap.entries) {
       if (entry.value != null && entry.value > 0) {
         String label = entry.key.replaceAll("_", " ");
-        infoList
-            .add([label.toCapitalized(), entry.value, MdiIcons.information]);
+        var icon = MdiIcons.information;
+        if (entry.key.contains("plant")) {
+          icon = MdiIcons.tree;
+        } else if (entry.key.contains("row")) {
+          icon = MdiIcons.landRowsHorizontal;
+        } else if (entry.key.contains("subfield")) {
+          icon = MdiIcons.landPlots;
+        }
+        infoList.add([label.toCapitalized(), entry.value, icon]);
       }
     }
     if (row.note != null && row.note != "")
