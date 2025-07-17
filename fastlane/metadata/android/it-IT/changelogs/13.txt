@@ -1,0 +1,7 @@
+- aggiunta visualizzazione tematica per le piante
+- aggiunto bottone per centrare la mappa sul GPS
+- aggiunti nuovi widgets (contatore e cursore circolare) per le misure
+- aggiunto moduli per scegliere informazioni generali prima delle azioni sulle piante
+- aggiunte frecce nelle finestre sulle azioni sulle piante per spostarsi tra le piante
+- miglorata la visualizzazione dei materiali in diverse finestre
+- aggiunto lingua svedese
