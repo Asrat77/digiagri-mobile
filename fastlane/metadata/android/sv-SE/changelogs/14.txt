@@ -1,5 +1,5 @@
 - förbättrad stil för grödor med förklaringar
-- fler funktioner för grödors åtgärder: lägg till åtgärder, bättre användarupplevelse, nya widgetar
+- fler funktioner för grödors åtgärder: lägg till åtgärder, kopiera material, flytta etikett, bättre användarupplevelse, nya widgetar
 - värdetyp för gårdsförvaltare fixad enligt den nya servermodellen
 - problem med appnamnet User-Agent för OpenStreetMap-lagret fixat
 - förbättrade översättningar
