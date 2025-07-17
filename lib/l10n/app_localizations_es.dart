@@ -947,6 +947,58 @@ class AppLocalizationsEs extends AppLocalizations {
   String get assignmentRemoved => 'Assignment removed successfully.';
 
   @override
+  String get copyMaterial => 'Copiar material';
+
+  @override
+  String get workWithMaterial => 'Trabajar con material';
+
+  @override
+  String get noPlantsFound => 'No se encontraron plantas.';
+
+  @override
+  String get pleaseSelectAFieldFirst =>
+      'Por favor, selecciona un campo primero.';
+
+  @override
+  String get confirmCopy => 'Confirmar copia';
+
+  @override
+  String confirmCopyMaterial(Object fromPlant, Object toPlant) {
+    return '¿Estás seguro de que deseas copiar el material de la planta con ID $fromPlant a la planta con ID $toPlant?';
+  }
+
+  @override
+  String confirmCopyMaterialById(String fromPlant, String toPlant) {
+    return '¿Estás seguro de que deseas copiar el material de la planta con ID $fromPlant a la planta con ID $toPlant?';
+  }
+
+  @override
+  String get cancel => 'Cancelar';
+
+  @override
+  String get confirm => 'Confirmar';
+
+  @override
+  String get noActiveMaterialsToCopy =>
+      'La planta seleccionada no tiene materiales activos para copiar.';
+
+  @override
+  String errorRetrievingMaterials(Object error) {
+    return 'Error al recuperar materiales: $error';
+  }
+
+  @override
+  String materialNotFound(Object materialName) {
+    return 'No se pudo encontrar el material con el nombre: $materialName';
+  }
+
+  @override
+  String errorCopyingMaterial(Object error) {
+    return 'Error al copiar el material: $error';
+  }
+
+  @override
+  String get materialCopiedSuccessfully => 'Material copiado con éxito';
   String get moveLabels => 'Mover etiquetas';
 
   @override

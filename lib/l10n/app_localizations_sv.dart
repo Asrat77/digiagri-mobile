@@ -945,6 +945,57 @@ class AppLocalizationsSv extends AppLocalizations {
   String get assignmentRemoved => 'Tilldelning togs bort.';
 
   @override
+  String get copyMaterial => 'Kopiera material';
+
+  @override
+  String get workWithMaterial => 'Arbeta med material';
+
+  @override
+  String get noPlantsFound => 'Inga växter hittades.';
+
+  @override
+  String get pleaseSelectAFieldFirst => 'Vänligen välj ett fält först.';
+
+  @override
+  String get confirmCopy => 'Bekräfta kopiering';
+
+  @override
+  String confirmCopyMaterial(Object fromPlant, Object toPlant) {
+    return 'Är du säker på att du vill kopiera materialet från växt $fromPlant till växt $toPlant?';
+  }
+
+  @override
+  String confirmCopyMaterialById(String fromPlant, String toPlant) {
+    return 'Är du säker på att du vill kopiera materialet från växt med ID $fromPlant till växt med ID $toPlant?';
+  }
+
+  @override
+  String get cancel => 'Avbryt';
+
+  @override
+  String get confirm => 'Bekräfta';
+
+  @override
+  String get noActiveMaterialsToCopy =>
+      'Den valda växten har inga aktiva material att kopiera.';
+
+  @override
+  String errorRetrievingMaterials(Object error) {
+    return 'Fel vid hämtning av material: $error';
+  }
+
+  @override
+  String materialNotFound(Object materialName) {
+    return 'Kunde inte hitta material med namn: $materialName';
+  }
+
+  @override
+  String errorCopyingMaterial(Object error) {
+    return 'Fel vid kopiering av material: $error';
+  }
+
+  @override
+  String get materialCopiedSuccessfully => 'Material kopierat framgångsrikt';
   String get moveLabels => 'Flytta etiketter';
 
   @override

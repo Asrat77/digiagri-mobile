@@ -1850,6 +1850,90 @@ abstract class AppLocalizations {
   /// **'Assignment removed successfully.'**
   String get assignmentRemoved;
 
+  /// No description provided for @copyMaterial.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy material'**
+  String get copyMaterial;
+
+  /// No description provided for @workWithMaterial.
+  ///
+  /// In en, this message translates to:
+  /// **'Work with material'**
+  String get workWithMaterial;
+
+  /// No description provided for @noPlantsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No plants found.'**
+  String get noPlantsFound;
+
+  /// No description provided for @pleaseSelectAFieldFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select a field first.'**
+  String get pleaseSelectAFieldFirst;
+
+  /// No description provided for @confirmCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Copy'**
+  String get confirmCopy;
+
+  /// No description provided for @confirmCopyMaterial.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to copy the material from plant with ID {fromPlant} to plant with ID {toPlant}?'**
+  String confirmCopyMaterial(Object fromPlant, Object toPlant);
+
+  /// Confirmation message for copying material between plants by ID
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to copy the material from plant with ID {fromPlant} to plant with ID {toPlant}?'**
+  String confirmCopyMaterialById(String fromPlant, String toPlant);
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get confirm;
+
+  /// No description provided for @noActiveMaterialsToCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'The selected plant has no active materials to copy.'**
+  String get noActiveMaterialsToCopy;
+
+  /// No description provided for @errorRetrievingMaterials.
+  ///
+  /// In en, this message translates to:
+  /// **'Error retrieving materials: {error}'**
+  String errorRetrievingMaterials(Object error);
+
+  /// No description provided for @materialNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not find material with name: {materialName}'**
+  String materialNotFound(Object materialName);
+
+  /// No description provided for @errorCopyingMaterial.
+  ///
+  /// In en, this message translates to:
+  /// **'Error copying material: {error}'**
+  String errorCopyingMaterial(Object error);
+
+  /// No description provided for @materialCopiedSuccessfully.
+  ///
+  /// In en, this message translates to:
+  /// **'Material copied successfully'**
+  String get materialCopiedSuccessfully;
+
   /// No description provided for @moveLabels.
   ///
   /// In en, this message translates to:

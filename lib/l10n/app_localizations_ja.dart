@@ -913,6 +913,56 @@ class AppLocalizationsJa extends AppLocalizations {
   String get assignmentRemoved => 'Assignment removed successfully.';
 
   @override
+  String get copyMaterial => '材料をコピー';
+
+  @override
+  String get workWithMaterial => '材料を扱う';
+
+  @override
+  String get noPlantsFound => '植物が見つかりません。';
+
+  @override
+  String get pleaseSelectAFieldFirst => 'まずフィールドを選択してください。';
+
+  @override
+  String get confirmCopy => 'コピーの確認';
+
+  @override
+  String confirmCopyMaterial(Object fromPlant, Object toPlant) {
+    return '本当に植物 $fromPlant から植物 $toPlant に資材をコピーしますか？';
+  }
+
+  @override
+  String confirmCopyMaterialById(String fromPlant, String toPlant) {
+    return '本当に植物ID $fromPlant から植物ID $toPlant に資材をコピーしますか？';
+  }
+
+  @override
+  String get cancel => 'キャンセル';
+
+  @override
+  String get confirm => '確認';
+
+  @override
+  String get noActiveMaterialsToCopy => '選択した植物にはコピーできるアクティブな資材がありません。';
+
+  @override
+  String errorRetrievingMaterials(Object error) {
+    return '資材の取得中にエラーが発生しました: $error';
+  }
+
+  @override
+  String materialNotFound(Object materialName) {
+    return '名前が $materialName の資材が見つかりませんでした';
+  }
+
+  @override
+  String errorCopyingMaterial(Object error) {
+    return '資材のコピー中にエラーが発生しました: $error';
+  }
+
+  @override
+  String get materialCopiedSuccessfully => '資材のコピーに成功しました';
   String get moveLabels => 'ラベルを移動する';
 
   @override
