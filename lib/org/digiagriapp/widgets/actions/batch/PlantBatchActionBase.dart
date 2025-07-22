@@ -24,6 +24,7 @@ abstract class PlantBatchActionBase extends StatefulWidget {
 abstract class PlantBatchActionBaseState<T extends PlantBatchActionBase>
     extends State<T> {
   List<int> selectedPlants = [];
+  List<int> allSelectedRows = [];
   List<int> selectedRows = [];
   late Future<List<Field>> fields;
   late Future<List<FieldPlant>> plants;
@@ -87,13 +88,14 @@ abstract class PlantBatchActionBaseState<T extends PlantBatchActionBase>
     setState(() {
       if (selectedPlants.contains(plant.id)) {
         selectedPlants.remove(plant.id);
+        allSelectedRows.remove(plant.parentRowName!);
+        if (!allSelectedRows.contains(plant.parentRowName)) {
+          selectedRows.remove(plant.parentRowName!);
+        }
       } else {
         selectedPlants.add(plant.id!);
-      }
-      if (plant.parentRowName != null) {
-        if (selectedRows.contains(plant.parentRowName)) {
-          selectedRows.remove(plant.parentRowName);
-        } else {
+        allSelectedRows.add(plant.parentRowName!);
+        if (!selectedRows.contains(plant.parentRowName)) {
           selectedRows.add(plant.parentRowName!);
         }
       }
