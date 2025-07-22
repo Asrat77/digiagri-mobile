@@ -85,9 +85,25 @@ class PlantObservationBatchActionState
         }
       }
 
-      int? adversityId;
-      if (widget.adversity != null) {
-        adversityId = widget.adversity!.id;
+      final initialData = <String, dynamic>{
+        "time": formatter.format(DateTime.now()),
+        "plant": selectedPlants,
+        "row": selectedRows,
+        "field": [selectionState.field!.id],
+      };
+
+      if (selectionState.subfield?.id != null) {
+        initialData['subfield'] = [selectionState.subfield!.id];
+      } else {
+        initialData['subfield'] = [];
+      }
+
+      if (observerId != null) {
+        initialData['observer'] = observerId;
+      }
+
+      if (widget.adversity?.id != null) {
+        initialData['adversity'] = widget.adversity!.id;
       }
 
       Navigator.push(
@@ -97,15 +113,7 @@ class PlantObservationBatchActionState
             "Observation",
             -1,
             canEdit: true,
-            initialData: Map<String, dynamic>.from({
-              "time": formatter.format(DateTime.now()),
-              "plant": selectedPlants,
-              "row": selectedRows,
-              "field": [selectionState.field!.id],
-              "subfield": [selectionState.subfield?.id],
-              "observer": observerId,
-              "adversity": adversityId,
-            }),
+            initialData: Map<String, dynamic>.from(initialData),
             excludeKeys: [
               "time",
               "plant",
