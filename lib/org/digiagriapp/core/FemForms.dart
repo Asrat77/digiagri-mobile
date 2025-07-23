@@ -242,7 +242,7 @@ class FemFormHelper extends AFormhelper {
       for (SmashFormItem formItem in formItems) {
         if (exclude) {
           if (combos.contains(formItem.type)) {
-            if (formItem.value.toString() != "-1" && formItem.value != "") {
+            if (formItem.value.toString() != "-99999" && formItem.value != "") {
               output.add(formItem.key);
             }
           } else {

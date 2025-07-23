@@ -10,7 +10,7 @@ void checkNull(Map<String, dynamic> dataMap, dynamic field) {
   for (var field in fieldList) {
     var data = dataMap[field];
     if (data != null) {
-      if (data is int && data == -1) {
+      if (data is int && data == -99999) {
         dataMap[field] = null;
       }
       if (data is String && data == "") {
@@ -29,10 +29,10 @@ void convertToIntList(Map<String, dynamic> dataMap, String field) {
         intList = [];
       } else {
         intList = data.split(";").map((e) => int.parse(e)).toList();
-        intList.removeWhere((e) => e == -1);
+        intList.removeWhere((e) => e == -99999);
       }
       dataMap[field] = intList;
-    } else if (data is int && data == -1) {
+    } else if (data is int && data == -99999) {
       dataMap[field] = [];
     } else if (data is int) {
       dataMap[field] = [data];
