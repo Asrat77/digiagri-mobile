@@ -94,8 +94,6 @@ class PlantObservationBatchActionState
 
       if (selectionState.subfield?.id != null) {
         initialData['subfield'] = [selectionState.subfield!.id];
-      } else {
-        initialData['subfield'] = [];
       }
 
       if (observerId != null) {
