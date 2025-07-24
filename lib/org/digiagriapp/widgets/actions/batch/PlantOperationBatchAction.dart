@@ -85,9 +85,23 @@ class PlantOperationBatchActionState
         }
       }
 
-      int? operationTypeId;
-      if (widget.operationType != null) {
-        operationTypeId = widget.operationType!.id;
+      final initialData = <String, dynamic>{
+        "date": formatter.format(DateTime.now()).split(" ")[0],
+        "plant": selectedPlants,
+        "row": selectedRows,
+        "field": [selectionState.field!.id],
+      };
+
+      if (selectionState.subfield?.id != null) {
+        initialData['subfield'] = [selectionState.subfield!.id];
+      }
+
+      if (observerId != null) {
+        initialData['user'] = observerId;
+      }
+
+      if (widget.operationType?.id != null) {
+        initialData['typee'] = widget.operationType!.id;
       }
 
       Navigator.push(
@@ -97,15 +111,7 @@ class PlantOperationBatchActionState
             "Operation",
             -1,
             canEdit: true,
-            initialData: Map<String, dynamic>.from({
-              "date": formatter.format(DateTime.now()).split(" ")[0],
-              "plant": selectedPlants,
-              "row": selectedRows,
-              "field": [selectionState.field!.id],
-              "subfield": [selectionState.subfield?.id],
-              "user": observerId,
-              "typee": operationTypeId,
-            }),
+            initialData: initialData,
             excludeKeys: ["date", "plant", "row", "field", "subfield", "user"],
           ),
         ),
