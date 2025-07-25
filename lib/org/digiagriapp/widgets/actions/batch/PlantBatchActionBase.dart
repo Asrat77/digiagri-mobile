@@ -36,15 +36,28 @@ abstract class PlantBatchActionBaseState<T extends PlantBatchActionBase>
   String _selectedColoringCriteria = "None";
   final Map<String, Color> _criteriaColorMap = {};
   bool _isLegendVisible = false;
+  bool _isSelectionPanelVisible = true;
 
   /// Whether the widget is currently loading
   bool get isLoading => _isLoading;
+
+  /// Whether the selection panel is visible
+  bool get isSelectionPanelVisible => _isSelectionPanelVisible;
 
   /// Set the loading state
   void setLoading(bool loading) {
     if (mounted) {
       setState(() {
         _isLoading = loading;
+      });
+    }
+  }
+
+  /// Toggle the selection panel visibility
+  void toggleSelectionPanelVisibility() {
+    if (mounted) {
+      setState(() {
+        _isSelectionPanelVisible = !_isSelectionPanelVisible;
       });
     }
   }
@@ -300,9 +313,10 @@ abstract class PlantBatchActionBaseState<T extends PlantBatchActionBase>
               mainAxisSize: MainAxisSize.min,
               children: [
                 Expanded(
-                  flex: 1,
+                  flex: _isSelectionPanelVisible ? 1 : 2,
                   child: Padding(
-                    padding: const EdgeInsets.only(right: 5.0),
+                    padding: EdgeInsets.only(
+                        right: _isSelectionPanelVisible ? 5.0 : 0.0),
                     child: Container(
                       decoration: BoxDecoration(
                         borderRadius:
@@ -322,7 +336,7 @@ abstract class PlantBatchActionBaseState<T extends PlantBatchActionBase>
                     ),
                   ),
                 ),
-                buildSelectionPanel(plants),
+                if (_isSelectionPanelVisible) buildSelectionPanel(plants),
               ],
             ),
           ),
