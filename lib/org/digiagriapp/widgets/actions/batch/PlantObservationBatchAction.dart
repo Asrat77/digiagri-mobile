@@ -42,15 +42,33 @@ class PlantObservationBatchActionState
 
   @override
   List<Widget> buildAppBarActions() {
-    if (selectedPlants.isEmpty) return [];
+    List<Widget> actions = [];
 
-    return [
+    // Add toggle panel button
+    actions.add(
       IconButton(
-        tooltip: AppLocalizations.of(context)!.addObservationToPlants,
-        onPressed: _onAddObservationPressed,
-        icon: Icon(MdiIcons.pageNext),
+        tooltip: isSelectionPanelVisible
+            ? AppLocalizations.of(context)!.toggleSelectionPanel
+            : AppLocalizations.of(context)!.toggleSelectionPanel,
+        onPressed: toggleSelectionPanelVisibility,
+        icon: Icon(isSelectionPanelVisible
+            ? MdiIcons.tableSplitCell
+            : MdiIcons.viewSplitVertical),
       ),
-    ];
+    );
+
+    // Add main action button only if plants are selected
+    if (selectedPlants.isNotEmpty) {
+      actions.add(
+        IconButton(
+          tooltip: AppLocalizations.of(context)!.addObservationToPlants,
+          onPressed: _onAddObservationPressed,
+          icon: Icon(MdiIcons.pageNext),
+        ),
+      );
+    }
+
+    return actions;
   }
 
   Future<void> _onAddObservationPressed() async {

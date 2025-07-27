@@ -913,10 +913,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get assignmentRemoved => 'Assignment removed successfully.';
 
   @override
-  String get copyMaterial => '材料をコピー';
-
-  @override
-  String get workWithMaterial => '材料を扱う';
+  String get copyMaterial => 'Copy material';
 
   @override
   String get noPlantsFound => '植物が見つかりません。';
@@ -933,7 +930,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String confirmCopyMaterialById(String fromPlant, String toPlant) {
+  String confirmCopyMaterialById(Object fromPlant, Object toPlant) {
     return '本当に植物ID $fromPlant から植物ID $toPlant に資材をコピーしますか？';
   }
 
@@ -963,6 +960,8 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get materialCopiedSuccessfully => '資材のコピーに成功しました';
+
+  @override
   String get moveLabels => 'ラベルを移動する';
 
   @override
@@ -989,4 +988,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get addLabel => 'Add Label';
+
+  @override
+  String get toggleSelectionPanel => 'Toggle Selection Panel';
 }

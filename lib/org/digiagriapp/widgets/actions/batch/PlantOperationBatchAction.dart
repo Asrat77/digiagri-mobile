@@ -42,15 +42,31 @@ class PlantOperationBatchActionState
 
   @override
   List<Widget> buildAppBarActions() {
-    if (selectedPlants.isEmpty) return [];
+    List<Widget> actions = [];
 
-    return [
+    // Add toggle panel button
+    actions.add(
       IconButton(
-        tooltip: AppLocalizations.of(context)!.addOperationToPlants,
-        onPressed: _onAddOperationPressed,
-        icon: Icon(MdiIcons.pageNext),
+        tooltip: AppLocalizations.of(context)!.toggleSelectionPanel,
+        onPressed: toggleSelectionPanelVisibility,
+        icon: Icon(isSelectionPanelVisible
+            ? MdiIcons.tableSplitCell
+            : MdiIcons.viewSplitVertical),
       ),
-    ];
+    );
+
+    // Add main action button only if plants are selected
+    if (selectedPlants.isNotEmpty) {
+      actions.add(
+        IconButton(
+          tooltip: AppLocalizations.of(context)!.addOperationToPlants,
+          onPressed: _onAddOperationPressed,
+          icon: Icon(MdiIcons.pageNext),
+        ),
+      );
+    }
+
+    return actions;
   }
 
   Future<void> _onAddOperationPressed() async {
