@@ -1856,12 +1856,6 @@ abstract class AppLocalizations {
   /// **'Copy material'**
   String get copyMaterial;
 
-  /// No description provided for @workWithMaterial.
-  ///
-  /// In en, this message translates to:
-  /// **'Work with material'**
-  String get workWithMaterial;
-
   /// No description provided for @noPlantsFound.
   ///
   /// In en, this message translates to:
@@ -1886,11 +1880,11 @@ abstract class AppLocalizations {
   /// **'Are you sure you want to copy the material from plant with ID {fromPlant} to plant with ID {toPlant}?'**
   String confirmCopyMaterial(Object fromPlant, Object toPlant);
 
-  /// Confirmation message for copying material between plants by ID
+  /// No description provided for @confirmCopyMaterialById.
   ///
   /// In en, this message translates to:
   /// **'Are you sure you want to copy the material from plant with ID {fromPlant} to plant with ID {toPlant}?'**
-  String confirmCopyMaterialById(String fromPlant, String toPlant);
+  String confirmCopyMaterialById(Object fromPlant, Object toPlant);
 
   /// No description provided for @cancel.
   ///
@@ -1976,6 +1970,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add Label'**
   String get addLabel;
+
+  /// No description provided for @toggleSelectionPanel.
+  ///
+  /// In en, this message translates to:
+  /// **'Toggle Selection Panel'**
+  String get toggleSelectionPanel;
 }
 
 class _AppLocalizationsDelegate

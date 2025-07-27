@@ -459,5 +459,7 @@
   "addAndEditLabel": "Add and edit Label",
   "@addAndEditLabel": {},
   "addLabel": "Add Label",
-  "@addLabel": {}
+  "@addLabel": {},
+  "toggleSelectionPanel": "Toggle Selection Panel",
+  "@toggleSelectionPanel": {}
 }

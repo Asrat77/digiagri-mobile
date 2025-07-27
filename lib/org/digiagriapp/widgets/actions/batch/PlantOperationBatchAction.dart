@@ -50,8 +50,8 @@ class PlantOperationBatchActionState
         tooltip: AppLocalizations.of(context)!.toggleSelectionPanel,
         onPressed: toggleSelectionPanelVisibility,
         icon: Icon(isSelectionPanelVisible
-            ? MdiIcons.viewSplitVertical
-            : MdiIcons.viewAgenda),
+            ? MdiIcons.tableSplitCell
+            : MdiIcons.viewSplitVertical),
       ),
     );
 

@@ -950,9 +950,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get copyMaterial => 'Copy material';
 
   @override
-  String get workWithMaterial => 'Work with material';
-
-  @override
   String get noPlantsFound => 'No plants found.';
 
   @override
@@ -967,7 +964,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String confirmCopyMaterialById(String fromPlant, String toPlant) {
+  String confirmCopyMaterialById(Object fromPlant, Object toPlant) {
     return 'Are you sure you want to copy the material from plant with ID $fromPlant to plant with ID $toPlant?';
   }
 
@@ -998,6 +995,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get materialCopiedSuccessfully => 'Material copied successfully';
+
+  @override
   String get moveLabels => 'Move Labels';
 
   @override
@@ -1024,4 +1023,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addLabel => 'Add Label';
+
+  @override
+  String get toggleSelectionPanel => 'Toggle Selection Panel';
 }
