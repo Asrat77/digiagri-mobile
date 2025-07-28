@@ -236,7 +236,16 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
     // ! TODO check the refresh engine better
     fmap = CenterableMap(key: UniqueKey());
     // }
-    if (bounds != null) {
+    if (selectedPlant != null) {
+      final plant = plants.firstWhere((p) => p.id == selectedPlant);
+      fmap!.setInitParameters(
+        maxZoom: 25,
+        centerCoordinate: JTS.Coordinate(
+            plant.geom!.coordinates[0], plant.geom!.coordinates[1]),
+        initZoom: 22,
+        canRotate: mapRotation!,
+      );
+    } else if (bounds != null) {
       fmap!.setInitParameters(
         maxZoom: 25,
         initBounds: bounds,
