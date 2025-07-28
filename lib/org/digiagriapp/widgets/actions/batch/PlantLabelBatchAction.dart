@@ -204,7 +204,16 @@ class PlantLabelBatchActionState extends State<PlantLabelBatchAction> {
         .getBoolean(FemApi.MAP_ROTATION, FemDefaultConfig.mapRotation);
 
     fmap = CenterableMap(key: UniqueKey());
-    if (bounds != null) {
+    if (selectedPlant != null) {
+      final plant = plants.firstWhere((p) => p.id == selectedPlant);
+      fmap!.setInitParameters(
+        maxZoom: 25,
+        centerCoordinate: JTS.Coordinate(
+            plant.geom!.coordinates[0], plant.geom!.coordinates[1]),
+        initZoom: 22,
+        canRotate: mapRotation!,
+      );
+    } else if (bounds != null) {
       fmap!.setInitParameters(
         maxZoom: 25,
         initBounds: bounds,
@@ -215,6 +224,7 @@ class PlantLabelBatchActionState extends State<PlantLabelBatchAction> {
         maxZoom: 25,
         initBounds: JTS.Envelope.fromCoordinates(
             JTS.Coordinate(wsen[0], wsen[1]), JTS.Coordinate(wsen[2], wsen[3])),
+        canRotate: mapRotation!,
       );
     }
     fmap!.addPostLayer(backgroundMap);
