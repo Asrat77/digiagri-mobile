@@ -249,6 +249,7 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
       fmap!.setInitParameters(
         maxZoom: 25,
         initBounds: bounds,
+        canRotate: mapRotation!,
       );
     } else {
       fmap!.setInitParameters(
