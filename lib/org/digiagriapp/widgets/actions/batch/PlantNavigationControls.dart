@@ -3,6 +3,7 @@ import 'package:DigiAgriApp/org/digiagriapp/core/PlantNavigationUtils.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:DigiAgriApp/l10n/app_localizations.dart';
+import 'package:smashlibs/smashlibs.dart';
 
 class PlantNavigationControls extends StatefulWidget {
   final int selectedPlantId;
@@ -73,63 +74,93 @@ class _PlantNavigationControlsState extends State<PlantNavigationControls> {
       }
     ];
 
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        FloatingActionButton(
-          heroTag: "prevPlantBtn_widget",
-          mini: true,
-          backgroundColor: prevId != null
-              ? Color.alphaBlend(
-                  Theme.of(context).colorScheme.primary.withAlpha(112),
-                  Colors.white,
-                )
-              : Colors.grey,
-          onPressed:
-              prevId != null ? () => widget.onPlantSelected(prevId) : null,
-          child: Icon(Icons.arrow_back, color: Colors.black),
-        ),
-        SizedBox(width: 10),
-        Container(
-          decoration: BoxDecoration(
-            border:
-                Border.all(color: FemColors.mainDecorationsDarker, width: 1),
-          ),
-          padding: EdgeInsets.symmetric(horizontal: 8),
-          child: DropdownButton<String>(
-            value: _currentNavigationMode,
-            onChanged: (String? newValue) {
-              if (newValue != null) {
-                setState(() {
-                  _currentNavigationMode = newValue;
-                });
-                widget.onNavigationModeChanged(newValue);
-              }
-            },
-            items: navigationOptions
-                .map<DropdownMenuItem<String>>((Map<String, String> option) {
-              return DropdownMenuItem<String>(
-                value: option['value'],
-                child: Text(option['label']!),
-              );
-            }).toList(),
-          ),
-        ),
-        SizedBox(width: 10),
-        FloatingActionButton(
-          heroTag: "nextPlantBtn_widget",
-          mini: true,
-          backgroundColor: nextId != null
-              ? Color.alphaBlend(
-                  Theme.of(context).colorScheme.primary.withAlpha(112),
-                  Colors.white,
-                )
-              : Colors.grey,
-          onPressed:
-              nextId != null ? () => widget.onPlantSelected(nextId) : null,
-          child: Icon(Icons.arrow_forward, color: Colors.black),
-        ),
-      ],
+    // Check if we should use desktop layout (large screen)
+    final _isLargeScreen = !ScreenUtilities.isLargeScreen(context);
+
+    // Create the navigation arrows
+    final previousButton = FloatingActionButton(
+      heroTag: "prevPlantBtn_widget",
+      mini: true,
+      backgroundColor: prevId != null
+          ? Color.alphaBlend(
+              Theme.of(context).colorScheme.primary.withAlpha(112),
+              Colors.white,
+            )
+          : Colors.grey,
+      onPressed: prevId != null ? () => widget.onPlantSelected(prevId) : null,
+      child: Icon(Icons.arrow_back, color: Colors.black),
     );
+
+    final nextButton = FloatingActionButton(
+      heroTag: "nextPlantBtn_widget",
+      mini: true,
+      backgroundColor: nextId != null
+          ? Color.alphaBlend(
+              Theme.of(context).colorScheme.primary.withAlpha(112),
+              Colors.white,
+            )
+          : Colors.grey,
+      onPressed: nextId != null ? () => widget.onPlantSelected(nextId) : null,
+      child: Icon(Icons.arrow_forward, color: Colors.black),
+    );
+
+    // Create the dropdown
+    final dropdown = Container(
+      decoration: BoxDecoration(
+        border: Border.all(color: FemColors.mainDecorationsDarker, width: 1),
+      ),
+      padding: EdgeInsets.symmetric(horizontal: 8),
+      child: DropdownButton<String>(
+        value: _currentNavigationMode,
+        onChanged: (String? newValue) {
+          if (newValue != null) {
+            setState(() {
+              _currentNavigationMode = newValue;
+            });
+            widget.onNavigationModeChanged(newValue);
+          }
+        },
+        items: navigationOptions
+            .map<DropdownMenuItem<String>>((Map<String, String> option) {
+          return DropdownMenuItem<String>(
+            value: option['value'],
+            child: Text(option['label']!),
+          );
+        }).toList(),
+      ),
+    );
+
+    if (_isLargeScreen) {
+      // Desktop layout: all in one row
+      return Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          previousButton,
+          SizedBox(width: 10),
+          dropdown,
+          SizedBox(width: 10),
+          nextButton,
+        ],
+      );
+    } else {
+      // Mobile layout: arrows and dropdown on separate rows
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // First row: navigation arrows
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              previousButton,
+              SizedBox(width: 20),
+              nextButton,
+            ],
+          ),
+          SizedBox(height: 8),
+          // Second row: dropdown
+          dropdown,
+        ],
+      );
+    }
   }
 }
