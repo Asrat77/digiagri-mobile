@@ -3,6 +3,7 @@ import 'package:DigiAgriApp/org/digiagriapp/core/PlantNavigationUtils.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:DigiAgriApp/l10n/app_localizations.dart';
+import 'package:smashlibs/smashlibs.dart';
 
 class PlantNavigationControls extends StatefulWidget {
   final int selectedPlantId;
@@ -74,7 +75,7 @@ class _PlantNavigationControlsState extends State<PlantNavigationControls> {
     ];
 
     // Check if we should use desktop layout (large screen)
-    final isLargeScreen = MediaQuery.of(context).size.width > 600;
+    final _isLargeScreen = !ScreenUtilities.isLargeScreen(context);
 
     // Create the navigation arrows
     final previousButton = FloatingActionButton(
@@ -129,7 +130,7 @@ class _PlantNavigationControlsState extends State<PlantNavigationControls> {
       ),
     );
 
-    if (isLargeScreen) {
+    if (_isLargeScreen) {
       // Desktop layout: all in one row
       return Row(
         mainAxisAlignment: MainAxisAlignment.center,
