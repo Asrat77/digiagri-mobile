@@ -37,7 +37,7 @@
   "@enablingGps": {},
   "gpsEnabled": "GPS attivato",
   "@gpsEnabled": {},
-  "loadingData": "Caricamento dati",
+  "loadingData": "Caricamento dati...",
   "@loadingData": {},
   "unableToConnectToTheServer": "Impossibile connettersi al server",
   "@unableToConnectToTheServer": {},
@@ -97,7 +97,7 @@
   "@plantsSuccessfullyDeleted": {},
   "addMultipleMeasurements": "Aggiungi misurazioni a più piante",
   "@addMultipleMeasurements": {},
-  "addMultipleObservations": "Aggiungi osservazioni a più piante",
+  "addMultipleObservations": "Aggiungi Osservazioni a più piante",
   "@addMultipleObservations": {},
   "addMultipleOperations": "Aggiungi osservazioni a più piante",
   "@addMultipleOperations": {},
@@ -123,7 +123,7 @@
   "@format": {},
   "version": "Versione",
   "@version": {},
-  "addObservationToPlants": "Aggiungi osservazione a più piante",
+  "addObservationToPlants": "Aggiungi Osservazione alle piante selezionate",
   "@addObservationToPlants": {},
   "addMeasurementsToPlant": "Aggiungi misurazioni ad una pianta",
   "@addMeasurementsToPlant": {},
@@ -616,5 +616,63 @@
   "addAndEditLabel": "Aggiungi e modifica etichetta",
   "@addAndEditLabel": {},
   "addLabel": "Aggiungi etichetta",
-  "@addLabel": {}
+  "@addLabel": {},
+  "toggleSelectionPanel": "Attiva/disattiva pannello di selezione",
+  "@toggleSelectionPanel": {},
+  "fileSelectedPrefix": "File:",
+  "@fileSelectedPrefix": {},
+  "rowsFoundInCSV": "righe trovate.",
+  "@rowsFoundInCSV": {},
+  "noFileSelectedPrompt": "Seleziona un file CSV per iniziare.",
+  "@noFileSelectedPrompt": {},
+  "parsingCSV": "Analisi del file CSV...",
+  "@parsingCSV": {},
+  "processingLabelsMessage": "Processando le etichette...",
+  "@processingLabelsMessage": {},
+  "invalidCSVFormat": "Formato CSV non valido. Colonne previste: label, thesis, experiment.",
+  "@invalidCSVFormat": {},
+  "noDataToProcess": "Nessun dato da processare.",
+  "@noDataToProcess": {},
+  "selectAPlantFirst": "Selezionare prima una pianta.",
+  "@selectAPlantFirst": {
+    "description": "Message telling the user to select a plant before proceeding."
+  },
+  "farmNotSelected": "Azienda non selezionata.",
+  "@farmNotSelected": {
+    "description": "Error message when an operation requires a farm to be selected, but it's not."
+  },
+  "thesisPlantsForPrefix": "Thesis Plants per",
+  "@thesisPlantsForPrefix": {
+    "description": "Prefix for the title indicating the list of thesis plants related to a specific CSV item."
+  },
+  "assignmentRemoved": "Assegnazione rimossa con successo.",
+  "@assignmentRemoved": {},
+  "loadingMap": "Caricando la mappa...",
+  "@loadingMap": {},
+  "experimentNotFound": "Esperimento non trovato: {experimentName}",
+  "@experimentNotFound": {
+    "description": "Error message when a specific experiment cannot be found.",
+    "placeholders": {
+      "experimentName": {
+        "type": "String",
+        "example": "My Experiment 2023"
+      }
+    }
+  },
+  "errorBuildingView": "Error caricando la vista",
+  "@errorBuildingView": {},
+  "uploadCSV": "Carica file CSV",
+  "@uploadCSV": {},
+  "errorFetchingExperimentsList": "Impossibile recuperare l'elenco degli esperimenti.",
+  "@errorFetchingExperimentsList": {
+    "description": "Error message when fetching the list of experiments fails."
+  },
+  "processLabels": "Processa etichette",
+  "@processLabels": {},
+  "labelsAssignedSuccessfullyFromFile": "Etichette assegnate correttamente dal file.",
+  "@labelsAssignedSuccessfullyFromFile": {},
+  "errorAssigningLabelsFromFile": "Errore nell'assegnazione delle etichette dal file.",
+  "@errorAssigningLabelsFromFile": {},
+  "errorParsingCSVFile": "Errore analizzando il file CSV.",
+  "@errorParsingCSVFile": {}
 }
