@@ -670,5 +670,7 @@
   "addOperationToPlants": "Lägg till operation till valda grödor",
   "@addOperationToPlants": {},
   "copyMaterial": "Kopiera material",
-  "@copyMaterial": {}
+  "@copyMaterial": {},
+  "toggleSelectionPanel": "Växla markeringspanel",
+  "@toggleSelectionPanel": {}
 }
