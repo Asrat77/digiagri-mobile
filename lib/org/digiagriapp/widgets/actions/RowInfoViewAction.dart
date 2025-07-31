@@ -108,8 +108,8 @@ class RowInfoViewAction extends AbstractToolbarAction {
     bool? mapRotation = await GpPreferences()
         .getBoolean(FemApi.MAP_ROTATION, FemDefaultConfig.mapRotation);
 
-    bool? allPlants =
-        await GpPreferences().getBoolean(FemApi.APP_SUBFIELD_PLANTS, false);
+    bool? allPlants = true;
+    //     await GpPreferences().getBoolean(FemApi.APP_SUBFIELD_PLANTS, false);
 
     var fmap = CenterableMap();
     fmap.setInitParameters(
