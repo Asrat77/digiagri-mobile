@@ -12,6 +12,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
+import 'dart:convert';
 
 class PlantDeathsBatchAction extends StatefulWidget {
   const PlantDeathsBatchAction({Key? key}) : super(key: key);
@@ -139,7 +140,7 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction>
                         }
                         final materials = snapshot.data!;
                         String selectedMaterialLabel =
-                            AppLocalizations.of(context)!.noMaterial;
+                            AppLocalizations.of(context)!.deadPlant;
                         if (plantMaterialMap[plantId] != null) {
                           try {
                             final selectedMaterial = materials.firstWhere(
@@ -198,7 +199,7 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction>
                                 children: [
                                   ListTile(
                                     title: Text(AppLocalizations.of(context)!
-                                        .noMaterial),
+                                        .deadPlant),
                                     onTap: () {
                                       setState(() {
                                         plantMaterialMap.remove(plantId);
@@ -305,10 +306,9 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction>
                       String materialLabel;
 
                       if (index == 0) {
-                        itemTitle = AppLocalizations.of(context)!.noMaterial;
+                        itemTitle = AppLocalizations.of(context)!.deadPlant;
                         materialId = null;
-                        materialLabel =
-                            AppLocalizations.of(context)!.noMaterial;
+                        materialLabel = AppLocalizations.of(context)!.deadPlant;
                       } else {
                         final material = materials[index - 1];
                         itemTitle = material.getLabel();
@@ -679,10 +679,21 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction>
                                       .plantsReportedDeadAndMaterialsAssignedSuccessfully)),
                             );
                           } else {
+                            String errorMessages = "";
+                            var response;
+                            for (response in responses) {
+                              if (response.statusCode != 200 &&
+                                  response.statusCode != 204 &&
+                                  response.statusCode != 206) {
+                                final body = json.decode(response.body);
+                                errorMessages +=
+                                    "${body["detail"]}: ${body["errors"].join(" ")}\n";
+                              }
+                            }
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
-                                content: Text(AppLocalizations.of(context)!
-                                    .errorProcessingSomeAssignments),
+                                content: Text(
+                                    "${AppLocalizations.of(context)!.anErrorOccurred}: $errorMessages (Code: ${response.statusCode})"),
                                 backgroundColor: Colors.red,
                               ),
                             );
@@ -734,10 +745,11 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction>
                               ),
                             );
                           } else {
+                            final body = json.decode(response.body);
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
                                 content: Text(
-                                    "${AppLocalizations.of(context)!.anErrorOccurred} (Code: ${response.statusCode})"),
+                                    "${AppLocalizations.of(context)!.anErrorOccurred} ${body["detail"]}: ${body["errors"].join(" ")}  (Code: ${response.statusCode})"),
                                 backgroundColor: Colors.red,
                               ),
                             );

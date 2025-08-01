@@ -359,6 +359,8 @@
   "@machines": {},
   "map": "Mappa",
   "@map": {},
+  "deadPlant": "Pianta morta",
+  "@deadPlant": {},
   "noMaterial": "Nessun materiale",
   "@noMaterial": {},
   "experiment": "Esperimento",

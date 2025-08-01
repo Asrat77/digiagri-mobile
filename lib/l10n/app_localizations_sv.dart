@@ -609,6 +609,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get map => 'Karta';
 
   @override
+  String get deadPlant => 'Dead plant';
+
+  @override
   String get noMaterial => 'Inget material';
 
   @override
@@ -1023,5 +1026,5 @@ class AppLocalizationsSv extends AppLocalizations {
   String get addLabel => 'Lägg till etikett';
 
   @override
-  String get toggleSelectionPanel => 'Toggle Selection Panel';
+  String get toggleSelectionPanel => 'Växla markeringspanel';
 }

@@ -1232,6 +1232,12 @@ abstract class AppLocalizations {
   /// **'Map'**
   String get map;
 
+  /// No description provided for @deadPlant.
+  ///
+  /// In en, this message translates to:
+  /// **'Dead plant'**
+  String get deadPlant;
+
   /// No description provided for @noMaterial.
   ///
   /// In en, this message translates to:

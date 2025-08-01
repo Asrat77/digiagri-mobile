@@ -71,7 +71,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get gpsEnabled => 'GPS attivato';
 
   @override
-  String get loadingData => 'Caricamento dati';
+  String get loadingData => 'Caricamento dati...';
 
   @override
   String get unableToConnectToTheServer => 'Impossibile connettersi al server';
@@ -81,10 +81,11 @@ class AppLocalizationsIt extends AppLocalizations {
       'Clicca sull\'icona della foglia per selezionare le piante';
 
   @override
-  String get addMultipleObservations => 'Aggiungi osservazioni a più piante';
+  String get addMultipleObservations => 'Aggiungi Osservazioni a più piante';
 
   @override
-  String get addObservationToPlants => 'Aggiungi osservazione a più piante';
+  String get addObservationToPlants =>
+      'Aggiungi Osservazione alle piante selezionate';
 
   @override
   String get addMultipleOperations => 'Aggiungi osservazioni a più piante';
@@ -633,6 +634,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get map => 'Mappa';
 
   @override
+  String get deadPlant => 'Pianta morta';
+
+  @override
   String get noMaterial => 'Nessun materiale';
 
   @override
@@ -829,10 +833,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get labelMaterials => 'Assegnazione materiali';
 
   @override
-  String get loadingMap => 'Loading map...';
+  String get loadingMap => 'Caricando la mappa...';
 
   @override
-  String get errorBuildingView => 'Error building view';
+  String get errorBuildingView => 'Error caricando la vista';
 
   @override
   String get assignMaterialTo => 'Assegna materiale';
@@ -914,64 +918,64 @@ class AppLocalizationsIt extends AppLocalizations {
   String get assignLabelFromFile => 'Assegna etichetta da file';
 
   @override
-  String get uploadCSV => 'Upload CSV File';
+  String get uploadCSV => 'Carica file CSV';
 
   @override
-  String get processLabels => 'Process Labels';
+  String get processLabels => 'Processa etichette';
 
   @override
   String get fileSelectedPrefix => 'File:';
 
   @override
-  String get rowsFoundInCSV => 'rows found.';
+  String get rowsFoundInCSV => 'righe trovate.';
 
   @override
-  String get noFileSelectedPrompt => 'Select a CSV file to begin.';
+  String get noFileSelectedPrompt => 'Seleziona un file CSV per iniziare.';
 
   @override
-  String get parsingCSV => 'Parsing CSV...';
+  String get parsingCSV => 'Analisi del file CSV...';
 
   @override
-  String get processingLabelsMessage => 'Processing labels...';
+  String get processingLabelsMessage => 'Processando le etichette...';
 
   @override
   String get labelsAssignedSuccessfullyFromFile =>
-      'Labels assigned successfully from file.';
+      'Etichette assegnate correttamente dal file.';
 
   @override
   String get errorAssigningLabelsFromFile =>
-      'Error assigning labels from file.';
+      'Errore nell\'assegnazione delle etichette dal file.';
 
   @override
-  String get errorParsingCSVFile => 'Error parsing CSV file.';
+  String get errorParsingCSVFile => 'Errore analizzando il file CSV.';
 
   @override
   String get invalidCSVFormat =>
-      'Invalid CSV format. Expected columns: label, thesis, experiment.';
+      'Formato CSV non valido. Colonne previste: label, thesis, experiment.';
 
   @override
-  String get noDataToProcess => 'No data to process.';
+  String get noDataToProcess => 'Nessun dato da processare.';
 
   @override
-  String get selectAPlantFirst => 'Please select a plant first.';
+  String get selectAPlantFirst => 'Selezionare prima una pianta.';
 
   @override
-  String get farmNotSelected => 'Farm not selected.';
+  String get farmNotSelected => 'Azienda non selezionata.';
 
   @override
   String get errorFetchingExperimentsList =>
-      'Could not fetch experiments list.';
+      'Impossibile recuperare l\'elenco degli esperimenti.';
 
   @override
   String experimentNotFound(String experimentName) {
-    return 'Experiment not found: $experimentName';
+    return 'Esperimento non trovato: $experimentName';
   }
 
   @override
-  String get thesisPlantsForPrefix => 'Thesis Plants for';
+  String get thesisPlantsForPrefix => 'Thesis Plants per';
 
   @override
-  String get assignmentRemoved => 'Assignment removed successfully.';
+  String get assignmentRemoved => 'Assegnazione rimossa con successo.';
 
   @override
   String get copyMaterial => 'Copia materiale';
@@ -1052,5 +1056,5 @@ class AppLocalizationsIt extends AppLocalizations {
   String get addLabel => 'Aggiungi etichetta';
 
   @override
-  String get toggleSelectionPanel => 'Toggle Selection Panel';
+  String get toggleSelectionPanel => 'Attiva/disattiva pannello di selezione';
 }

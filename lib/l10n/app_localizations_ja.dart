@@ -591,6 +591,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get map => '地図';
 
   @override
+  String get deadPlant => 'Dead plant';
+
+  @override
   String get noMaterial => '資料がありません';
 
   @override

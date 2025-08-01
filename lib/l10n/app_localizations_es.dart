@@ -611,6 +611,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get map => 'Map';
 
   @override
+  String get deadPlant => 'Dead plant';
+
+  @override
   String get noMaterial => 'No material';
 
   @override
