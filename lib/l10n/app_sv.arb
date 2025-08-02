@@ -672,5 +672,7 @@
   "copyMaterial": "Kopiera material",
   "@copyMaterial": {},
   "toggleSelectionPanel": "Växla markeringspanel",
-  "@toggleSelectionPanel": {}
+  "@toggleSelectionPanel": {},
+  "deadPlant": "Död gröda",
+  "@deadPlant": {}
 }
