@@ -119,7 +119,8 @@ void convertFarm(Map<String, dynamic> dataMap) {
     "ref",
     "region",
     "postal_code",
-    "municipality"
+    "municipality",
+    "geom"
   ]);
 
   convertToIntList(dataMap, "users");
