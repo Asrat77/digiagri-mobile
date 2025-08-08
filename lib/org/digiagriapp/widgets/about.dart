@@ -140,11 +140,7 @@ $aboutDescr3
                         shrinkWrap: true,
                         data: headSourceCode),
                     onTap: () async {
-                      if (await canLaunchUrlString(
-                          "https://gitlab.com/digiagriapp/")) {
-                        await launchUrlString(
-                            "https://gitlab.com/digiagriapp/");
-                      }
+                      await launchUrlString("https://gitlab.com/digiagriapp/");
                     },
                   ),
                 ],
