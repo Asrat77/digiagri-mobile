@@ -346,7 +346,7 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
                           );
 
                           List<FormItemTypeConverter> converters =
-                              getFormItemTypeConverters();
+                              getFormItemTypeConvertersMeasures();
 
                           final List<FieldRow> rowsList = snapshot.data![5];
                           final List<FieldPlant> plantsList = snapshot.data![6];
@@ -573,18 +573,5 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
             );
           },
         ));
-  }
-
-  List<FormItemTypeConverter> getFormItemTypeConverters() {
-    var converters = <FormItemTypeConverter>[
-      FormItemTypeConverter(
-          "valuetype", 11, "value", BBCH_WHEEL_STATE_ITEMS, "intwheelslider"),
-      FormItemTypeConverter("valuetype", 7, "value", null, "tapcounter"),
-      FormItemTypeConverter("valuetype", 12, "value", null, "tapcounter"),
-      FormItemTypeConverter("valuetype", 13, "value", null, "tapcounter"),
-      FormItemTypeConverter("valuetype", 14, "value", null, "tapcounter"),
-    ];
-
-    return converters;
   }
 }

@@ -1,3 +1,5 @@
+import 'package:DigiAgriApp/org/digiagriapp/core/form_consts.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:flutter/material.dart';
 
 void checkNull(Map<String, dynamic> dataMap, dynamic field) {
@@ -196,4 +198,17 @@ Color getColorForCriteria(
     criteriaColorMap[criteriaValue] = color.withOpacity(1.0);
   }
   return criteriaColorMap[criteriaValue]!;
+}
+
+List<FormItemTypeConverter> getFormItemTypeConvertersMeasures() {
+  var converters = <FormItemTypeConverter>[
+    FormItemTypeConverter(
+        "valuetype", 11, "value", BBCH_WHEEL_STATE_ITEMS, "intwheelslider"),
+    FormItemTypeConverter("valuetype", 7, "value", null, "tapcounter"),
+    FormItemTypeConverter("valuetype", 12, "value", null, "tapcounter"),
+    FormItemTypeConverter("valuetype", 13, "value", null, "tapcounter"),
+    FormItemTypeConverter("valuetype", 14, "value", null, "tapcounter"),
+  ];
+
+  return converters;
 }

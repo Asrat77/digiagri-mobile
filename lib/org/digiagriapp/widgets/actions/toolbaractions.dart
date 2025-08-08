@@ -1,3 +1,4 @@
+import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/GenericFormView.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/FemForms.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
@@ -6,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import 'package:smashlibs/smashlibs.dart';
+import 'package:DigiAgriApp/org/digiagriapp/api/functions.dart';
 
 abstract class AbstractToolbarAction {
   /// Get the name of the action
@@ -40,18 +42,39 @@ abstract class AbstractToolbarAction {
 
   /// Add a new object using the generic view for this type.
   Future<void> addNewAction(BuildContext context) async {
-    FemSelectionState selectionState =
-        Provider.of<FemSelectionState>(context, listen: false);
     FemProjectState projectState =
         Provider.of<FemProjectState>(context, listen: false);
+    FemSelectionState selectionState =
+        Provider.of<FemSelectionState>(context, listen: false);
+    var initialData = <String, dynamic>{};
+
     var femApi = projectState.getFemApi();
     var users = await femApi?.getUsers(selectionState.farm.id);
     var this_user = await GpPreferences().getString('username');
     var user = users!.firstWhere((user) => user.username == this_user).id;
 
-    List<String> excludeKeys = [];
-    var initialData = <String, dynamic>{};
+    var femTabName = getFemTabName();
+    dynamic selectedType = null;
+    List<FormItemTypeConverter>? converters;
+    if (femTabName == FemFormNames.MEASURE) {
+      var errorMap = <String, dynamic>{};
+      var femApi = projectState.getFemApi();
+      var measureTypes = await femApi!.getMeasureTypes(error: errorMap);
 
+      Map<String, MeasureType> name2TypeMap = measureTypes!
+          .asMap()
+          .map((index, type) => MapEntry(type.name!, type));
+      List<String> items = name2TypeMap.keys.toList();
+      var selected = await SmashDialogs.showSingleChoiceDialog(
+          context, "Select measuretype", items);
+      if (selected != null) {
+        selectedType = name2TypeMap[selected];
+        converters = getFormItemTypeConvertersMeasures();
+        initialData["valuetype"] = selectedType.id;
+      }
+    }
+
+    List<String> excludeKeys = [];
     if (selectionState.row == null) {
       excludeKeys.add("plant");
     } else {
@@ -92,6 +115,7 @@ abstract class AbstractToolbarAction {
             canEdit: true,
             excludeKeys: excludeKeys,
             initialData: initialData,
+            formItemTypeConverters: converters,
           ),
         ));
     GenericReloader provider =
