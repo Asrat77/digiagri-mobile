@@ -264,7 +264,12 @@ class FemApi extends ApiUtils {
     if (!url.endsWith("/")) {
       url = url + "/";
     }
-    dynamic fieldsList = await doGet(url, error: error);
+    dynamic fieldsList = await SmashCache().get(url, cacheName: "MENUES");
+    if (fieldsList == null) {
+      // If cache is empty, fetch from server
+      fieldsList = await doGet(url, error: error);
+      SmashCache().put(url, fieldsList, cacheName: "MENUES");
+    }
     if (fieldsList == null || (error != null && error.isNotEmpty)) {
       return <Field>[];
     }

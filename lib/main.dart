@@ -77,6 +77,10 @@ MultiProvider getMainWidget() {
 }
 
 class MyCache implements ISmashCache {
+  static const String MENU_STORE = 'MENUES';
+  static const String DATA_STORE = 'DATA';
+  static const List<String> STORE_NAMES = [MENU_STORE, DATA_STORE];
+
   Database? db;
   var storesMap = <String, StoreRef>{};
 

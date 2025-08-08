@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:DigiAgriApp/l10n/app_localizations.dart';
+import 'package:DigiAgriApp/main.dart';
 import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
 import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
@@ -540,6 +541,30 @@ class FemUI {
           Navigator.of(context).pop();
           await Navigator.push(context,
               MaterialPageRoute(builder: (context) => const SettingsWidget()));
+        },
+      ),
+      ListTile(
+        leading: Icon(
+          Icons.cached,
+          color: c,
+          size: iconSize,
+        ),
+        title: SmashUI.normalText(
+          "Clear cache",
+          bold: true,
+          color: c,
+        ),
+        onTap: () async {
+          Navigator.of(context).pop();
+          var selection = await SmashDialogs.showMultiSelectionComboDialog(
+              context, "Select caches to clear", MyCache.STORE_NAMES);
+          if (selection != null && selection.isNotEmpty) {
+            for (var storeName in selection) {
+              await SmashCache().clear(cacheName: storeName);
+            }
+            await SmashDialogs.showToast(context, "Cache cleared",
+                durationSeconds: 3);
+          }
         },
       ),
       ListTile(
