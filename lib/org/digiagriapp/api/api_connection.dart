@@ -300,6 +300,8 @@ class FemApi extends ApiUtils {
     }
     convertFarm(dataMap);
     await doPost(url, dataMap, error: error);
+    var forms = await getForms(error: error);
+    await FemForm.saveForms(forms);
   }
 
   Future<void> putFarm(farmId, dataMap, {Map<String, dynamic>? error}) async {
