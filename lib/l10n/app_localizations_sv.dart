@@ -609,7 +609,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get map => 'Karta';
 
   @override
-  String get deadPlant => 'Dead plant';
+  String get deadPlant => 'Död gröda';
 
   @override
   String get noMaterial => 'Inget material';
