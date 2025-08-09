@@ -103,12 +103,8 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
                   if (!url.endsWith('/')) {
                     url += '/';
                   }
-                  String touUrl = url + 'website/termofuse/';
-                  if (await canLaunchUrlString(touUrl)) {
-                    await launchUrlString(touUrl);
-                  } else {
-                    throw 'Could not launch $touUrl';
-                  }
+                  String touUrl = url + 'website/termofuse';
+                  await launchUrlString(touUrl);
                 },
                 child: Text(
                   'DigiAgriApp Terms of Use',
