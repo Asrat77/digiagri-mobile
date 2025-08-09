@@ -1,4 +1,10 @@
-- migliorati gli stile delle piante con legenda
+- aggiunta visualizzazione tematica per le piante
+- aggiunto bottone per centrare la mappa sul GPS
+- aggiunti nuovi widgets (contatore e cursore circolare) per le misure
+- aggiunto moduli per scegliere informazioni generali prima delle azioni sulle piante
+- aggiunte frecce nelle finestre sulle azioni sulle piante per spostarsi tra le piante
+- miglorata la visualizzazione dei materiali in diverse finestre
+- aggiunto lingua svedese
 - aggiunte nuove funzionalità con le azioni sulle piante: aggiungi operazioni, copia materiale, sposta etichette, migliore esperienza utente, nuovi widgets
 - aggiustato il valore di manager in farm in accordo con il modello del server
 - risolto problema con il nome dell'User-Agent della app per il layer di OpenStreetMap

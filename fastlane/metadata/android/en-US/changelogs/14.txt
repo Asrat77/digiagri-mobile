@@ -1,4 +1,10 @@
-- improved plants' style with legend
+- added thematic visualization for plants
+- added center map on GPS position button
+- added new widgets (tap counter and circular slider) for measure
+- added form to choose general information before plants' actions
+- added arrows in the plants' actions window to move between plants
+- improved material visualization in different windows
+- added Swedish language
 - added more capabilities with plants' action: add operations, copy material, move label, better user experience, new widgets
 - fixed farm manager value type according the new server model
 - fixed problem with User-Agent app name for OpenStreetMap layer
