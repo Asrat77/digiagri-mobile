@@ -90,105 +90,146 @@ class _PlantsOnMapViewerState extends State<PlantsOnMapViewer> {
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
-      return Center(child: SmashCircularProgress(label: AppLocalizations.of(context)!.loadingData));
+      return Center(
+          child: SmashCircularProgress(
+              label: AppLocalizations.of(context)!.loadingData));
     }
 
     if (!widget.allPlants) {
       return Expanded(child: widget.fmap);
     }
 
-    final selectionState = Provider.of<FemSelectionState>(context, listen: false);
-    final List<String> _coloringOptions = ["None", "Thesis", "Material"];
+    final selectionState =
+        Provider.of<FemSelectionState>(context, listen: false);
+    final List<String> _coloringOptions = [
+      "None",
+      "Thesis",
+      "Material",
+      "Observation",
+      "Operation"
+    ];
 
-    final plantMarkers = _plantData.map((plant) {
-      final plantgeom = plant.geom;
-      if (plantgeom == null) return null;
+    final plantMarkers = _plantData
+        .map((plant) {
+          final plantgeom = plant.geom;
+          if (plantgeom == null) return null;
 
-      Color backgroundColor;
-      final foregroundColor = (plant.uneven_aged ?? false) ? FemColors.mainDanger : FemColors.mainDecorations;
+          Color backgroundColor;
+          final foregroundColor = (plant.uneven_aged ?? false)
+              ? FemColors.mainDanger
+              : FemColors.mainDecorations;
 
-      switch (_selectedColoringCriteria) {
-        case "Thesis":
-          final thesisName = plant.thesisName;
-          backgroundColor = (thesisName == null || thesisName.isEmpty)
-              ? Colors.white
-              : getColorForCriteria(thesisName, _criteriaColorMap);
-          break;
-        case "Material":
-          final materialName = plant.activeMaterials?.isNotEmpty ?? false ? plant.activeMaterials!.first : "Unknown Material";
-          backgroundColor = (materialName == "Unknown Material")
-              ? Colors.white
-              : getColorForCriteria(materialName, _criteriaColorMap);
-          break;
-        case "None":
-        default:
-          backgroundColor = Colors.white;
-          break;
-      }
+          switch (_selectedColoringCriteria) {
+            case "Thesis":
+              final thesisName = plant.thesisName;
+              backgroundColor = (thesisName == null || thesisName.isEmpty)
+                  ? Colors.white
+                  : getColorForCriteria(thesisName, _criteriaColorMap);
+              break;
+            case "Material":
+              final materialName = plant.activeMaterials?.isNotEmpty ?? false
+                  ? plant.activeMaterials!.first
+                  : "Unknown Material";
+              backgroundColor = (materialName == "Unknown Material")
+                  ? Colors.white
+                  : getColorForCriteria(materialName, _criteriaColorMap);
+              break;
+            case "Observation":
+              final observation = plant.lastsMap["last_observation"];
+              backgroundColor = (observation == null || observation.isEmpty)
+                  ? Colors.white
+                  : getColorForCriteria(observation, _criteriaColorMap);
+              break;
+            case "Operation":
+              final operation = plant.lastsMap["last_operation"];
+              backgroundColor = (operation == null || operation.isEmpty)
+                  ? Colors.white
+                  : getColorForCriteria(operation, _criteriaColorMap);
+              break;
+            case "None":
+            default:
+              backgroundColor = Colors.white;
+              break;
+          }
 
-      final location = LatLng(plantgeom.coordinates[1], plantgeom.coordinates[0]);
-      return Marker(
-        width: 100.0,
-        height: 40.0,
-        point: location,
-        child: ConstrainedBox(
-          constraints: BoxConstraints.tight(const Size(1, 1)),
-          child: MouseRegion(
-            cursor: SystemMouseCursors.click,
-            child: GestureDetector(
-              onTap: () async {
-                selectionState.onPlantSelection(plant);
-                FormUrlItemsSetterHelper.setPlantSilently(context, plant.id);
-                final view = await PlantPage();
-                Navigator.push(context, MaterialPageRoute(builder: (context) => view));
-              },
-              child: Row(
-                children: [
-                  Container(
-                    decoration: BoxDecoration(color: backgroundColor, shape: BoxShape.circle),
-                    width: 38,
-                    height: 38,
-                    child: plant.icon != null
-                        ? SvgPicture.asset(
-                            'assets/plant_icons/${plant.icon}',
-                            colorFilter: ColorFilter.mode(foregroundColor, BlendMode.srcIn),
-                          )
-                        : Icon(MdiIcons.leaf, color: foregroundColor),
+          final location =
+              LatLng(plantgeom.coordinates[1], plantgeom.coordinates[0]);
+          return Marker(
+            width: 100.0,
+            height: 40.0,
+            point: location,
+            child: ConstrainedBox(
+              constraints: BoxConstraints.tight(const Size(1, 1)),
+              child: MouseRegion(
+                cursor: SystemMouseCursors.click,
+                child: GestureDetector(
+                  onTap: () async {
+                    selectionState.onPlantSelection(plant);
+                    FormUrlItemsSetterHelper.setPlantSilently(
+                        context, plant.id);
+                    final view = await PlantPage();
+                    Navigator.push(
+                        context, MaterialPageRoute(builder: (context) => view));
+                  },
+                  child: Row(
+                    children: [
+                      Container(
+                        decoration: BoxDecoration(
+                            color: backgroundColor, shape: BoxShape.circle),
+                        width: 38,
+                        height: 38,
+                        child: plant.icon != null
+                            ? SvgPicture.asset(
+                                'assets/plant_icons/${plant.icon}',
+                                colorFilter: ColorFilter.mode(
+                                    foregroundColor, BlendMode.srcIn),
+                              )
+                            : Icon(MdiIcons.leaf, color: foregroundColor),
+                      ),
+                      Container(width: 5),
+                      Text(
+                        plant.getLabel(),
+                        style: TextStyle(
+                            color: FemColors.mainDecorations,
+                            backgroundColor: FemColors.mainBackground),
+                      ),
+                    ],
                   ),
-                  Container(width: 5),
-                  Text(
-                    plant.getLabel(),
-                    style: TextStyle(color: FemColors.mainDecorations, backgroundColor: FemColors.mainBackground),
-                  ),
-                ],
+                ),
               ),
             ),
-          ),
-        ),
-      );
-    }).whereType<Marker>().toList();
+          );
+        })
+        .whereType<Marker>()
+        .toList();
 
-    final poleMarkers = _poleData.map((pole) {
-      final polegeom = pole.geom;
-      if (polegeom == null) return null;
-      final location = LatLng(polegeom.coordinates[1], polegeom.coordinates[0]);
-      return Marker(
-        width: 100.0,
-        height: 40.0,
-        point: location,
-        child: ConstrainedBox(
-          constraints: BoxConstraints.tight(const Size(1, 1)),
-          child: Container(
-            width: 50,
-            height: 50,
-            child: Icon(MdiIcons.minusThick, color: Colors.grey),
-          ),
-        ),
-      );
-    }).whereType<Marker>().toList();
+    final poleMarkers = _poleData
+        .map((pole) {
+          final polegeom = pole.geom;
+          if (polegeom == null) return null;
+          final location =
+              LatLng(polegeom.coordinates[1], polegeom.coordinates[0]);
+          return Marker(
+            width: 100.0,
+            height: 40.0,
+            point: location,
+            child: ConstrainedBox(
+              constraints: BoxConstraints.tight(const Size(1, 1)),
+              child: Container(
+                width: 50,
+                height: 50,
+                child: Icon(MdiIcons.minusThick, color: Colors.grey),
+              ),
+            ),
+          );
+        })
+        .whereType<Marker>()
+        .toList();
 
-    widget.fmap.addPostLayer(MarkerLayer(key: ValueKey("FEM_PLANTS_LAYER"), markers: plantMarkers));
-    widget.fmap.addPostLayer(MarkerLayer(key: ValueKey("FEM_POLES_LAYER"), markers: poleMarkers));
+    widget.fmap.addPostLayer(
+        MarkerLayer(key: ValueKey("FEM_PLANTS_LAYER"), markers: plantMarkers));
+    widget.fmap.addPostLayer(
+        MarkerLayer(key: ValueKey("FEM_POLES_LAYER"), markers: poleMarkers));
 
     widget.fmap.setExternalControls(
       coloringOptions: _coloringOptions,
@@ -216,7 +257,9 @@ class _PlantsOnMapViewerState extends State<PlantsOnMapViewer> {
     return Column(
       children: [
         Expanded(child: widget.fmap),
-        if (_isLegendVisible && _selectedColoringCriteria != "None" && _criteriaColorMap.isNotEmpty)
+        if (_isLegendVisible &&
+            _selectedColoringCriteria != "None" &&
+            _criteriaColorMap.isNotEmpty)
           _buildLegend(context),
       ],
     );
@@ -253,13 +296,19 @@ class _PlantsOnMapViewerState extends State<PlantsOnMapViewer> {
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
-                          children: entries.take(itemsPerColumn).map((entry) => _buildLegendEntry(entry)).toList(),
+                          children: entries
+                              .take(itemsPerColumn)
+                              .map((entry) => _buildLegendEntry(entry))
+                              .toList(),
                         ),
                       ),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
-                          children: entries.skip(itemsPerColumn).map((entry) => _buildLegendEntry(entry)).toList(),
+                          children: entries
+                              .skip(itemsPerColumn)
+                              .map((entry) => _buildLegendEntry(entry))
+                              .toList(),
                         ),
                       ),
                     ],
@@ -281,7 +330,8 @@ class _PlantsOnMapViewerState extends State<PlantsOnMapViewer> {
           Container(
             width: 20,
             height: 20,
-            decoration: BoxDecoration(color: entry.value, shape: BoxShape.circle),
+            decoration:
+                BoxDecoration(color: entry.value, shape: BoxShape.circle),
           ),
           SizedBox(width: 6),
           Expanded(
