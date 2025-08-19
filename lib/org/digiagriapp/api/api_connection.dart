@@ -2,6 +2,8 @@
 
 import 'dart:async';
 import 'dart:convert';
+import 'package:DigiAgriApp/main.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/CacheHandler.dart';
 import 'package:http/http.dart' as http;
 import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/api/functions.dart';
@@ -264,11 +266,11 @@ class FemApi extends ApiUtils {
     if (!url.endsWith("/")) {
       url = url + "/";
     }
-    dynamic fieldsList = await SmashCache().get(url, cacheName: "MENUES");
+    dynamic fieldsList = await DigiAgriCache.getFarmData(url, farmId);
     if (fieldsList == null) {
       // If cache is empty, fetch from server
       fieldsList = await doGet(url, error: error);
-      SmashCache().put(url, fieldsList, cacheName: "MENUES");
+      await DigiAgriCache.putFarmData(url, farmId, fieldsList);
     }
     if (fieldsList == null || (error != null && error.isNotEmpty)) {
       return <Field>[];
@@ -286,6 +288,8 @@ class FemApi extends ApiUtils {
       url = url + "/";
     }
     await doPost(url, dataMap, error: error);
+
+    await DigiAgriCache.clearFarmCache(farmId);
   }
 
   Future<void> putField(farmId, fieldId, dataMap,
@@ -296,6 +300,8 @@ class FemApi extends ApiUtils {
       url = url + "/";
     }
     await doPut(url, dataMap, error: error);
+
+    await DigiAgriCache.clearFarmCache(farmId);
   }
 
   Future<void> postFarm(dataMap, {Map<String, dynamic>? error}) async {
@@ -333,14 +339,18 @@ class FemApi extends ApiUtils {
     if (!url.endsWith("/")) {
       url = url + "/";
     }
-    dynamic fieldsList = await doGet(url, error: error);
+    dynamic subfieldsList = await DigiAgriCache.getFieldData(url, fieldId);
+    if (subfieldsList == null) {
+      subfieldsList = await doGet(url, error: error);
+      await DigiAgriCache.putFieldData(url, fieldId, subfieldsList);
+    }
     if (error != null && error.isNotEmpty) {
       return <SubField>[];
     }
-    if (fieldsList is List) {
-      return fieldsList.map((e) => SubField()..populateFromMap(e)).toList();
+    if (subfieldsList is List) {
+      return subfieldsList.map((e) => SubField()..populateFromMap(e)).toList();
     } else {
-      return [SubField()..populateFromMap(fieldsList)];
+      return [SubField()..populateFromMap(subfieldsList)];
     }
   }
 
@@ -353,6 +363,8 @@ class FemApi extends ApiUtils {
     }
     convertSubfield(dataMap);
     await doPost(url, dataMap, error: error);
+
+    await DigiAgriCache.clearFieldCache(fieldId);
   }
 
   Future<void> putSubfield(farmId, fieldId, subfieldId, dataMap,
@@ -367,6 +379,8 @@ class FemApi extends ApiUtils {
       url = url + "/";
     }
     await doPut(url, dataMap, error: error);
+
+    await DigiAgriCache.clearFieldCache(fieldId);
   }
 
   /// Get the list of rows for a field from the server.
@@ -409,14 +423,25 @@ class FemApi extends ApiUtils {
     if (!url.endsWith("/")) {
       url = url + "/";
     }
-    dynamic fieldsList = await doGet(url, error: error);
-    if (fieldsList == null || (error != null && error.isNotEmpty)) {
+    dynamic rowsList = subfieldId != null
+        ? await DigiAgriCache.getSubfieldData(url, subfieldId)
+        : await DigiAgriCache.getFieldData(url, fieldId);
+    if (rowsList == null) {
+      rowsList = await doGet(url, error: error);
+      if (subfieldId != null) {
+        await DigiAgriCache.putSubfieldData(url, subfieldId, rowsList);
+      } else {
+        await DigiAgriCache.putFieldData(url, fieldId, rowsList);
+      }
+    }
+
+    if (rowsList == null || (error != null && error.isNotEmpty)) {
       return <FieldRow>[];
     }
-    if (fieldsList is List) {
-      return fieldsList.map((e) => FieldRow()..populateFromMap(e)).toList();
+    if (rowsList is List) {
+      return rowsList.map((e) => FieldRow()..populateFromMap(e)).toList();
     } else {
-      return [FieldRow()..populateFromMap(fieldsList)];
+      return [FieldRow()..populateFromMap(rowsList)];
     }
   }
 
@@ -430,6 +455,12 @@ class FemApi extends ApiUtils {
     }
     convertRow(dataMap);
     await doPost(url, dataMap, error: error);
+
+    if (subfieldId != null) {
+      await DigiAgriCache.clearSubfieldCache(subfieldId);
+    } else {
+      await DigiAgriCache.clearFieldCache(fieldId);
+    }
   }
 
   Future<void> putRow(farmId, fieldId, rowId, dataMap,
@@ -441,6 +472,12 @@ class FemApi extends ApiUtils {
       url = url + "/";
     }
     await doPut(url, dataMap, error: error);
+
+    if (subfieldId != null) {
+      await DigiAgriCache.clearSubfieldCache(subfieldId);
+    } else {
+      await DigiAgriCache.clearFieldCache(fieldId);
+    }
   }
 
   /// Get the list of field chart data from the server.
@@ -454,7 +491,12 @@ class FemApi extends ApiUtils {
     if (!url.endsWith("/")) {
       url = url + "/";
     }
-    dynamic dataMap = await doGet(url, error: error);
+    dynamic dataMap = await DigiAgriCache.getFieldData(url, fieldId);
+    if (dataMap == null) {
+      // If cache is empty, fetch from server
+      dataMap = await doGet(url, error: error);
+      await DigiAgriCache.putFieldData(url, fieldId, dataMap);
+    }
     if (error != null && error.isNotEmpty) {
       return <ChartData>[];
     }
@@ -746,14 +788,20 @@ class FemApi extends ApiUtils {
     if (!url.endsWith("/")) {
       url = url + "/";
     }
-    dynamic fieldsList = await doGet(url, error: error);
-    if (fieldsList == null || (error != null && error.isNotEmpty)) {
+    dynamic plantsList = await DigiAgriCache.getFieldData(url, fieldId);
+    if (plantsList == null) {
+      plantsList = await doGet(url, error: error);
+      if (plantsList != null) {
+        await DigiAgriCache.putFieldData(url, fieldId, plantsList);
+      }
+    }
+    if (plantsList == null || (error != null && error.isNotEmpty)) {
       return <FieldPlant>[];
     }
-    if (fieldsList is List) {
-      return fieldsList.map((e) => FieldPlant()..populateFromMap(e)).toList();
+    if (plantsList is List) {
+      return plantsList.map((e) => FieldPlant()..populateFromMap(e)).toList();
     } else {
-      return [FieldPlant()..populateFromMap(fieldsList)];
+      return [FieldPlant()..populateFromMap(plantsList)];
     }
   }
 
@@ -766,6 +814,8 @@ class FemApi extends ApiUtils {
     }
     convertPlant(dataMap);
     await doPost(url, dataMap, error: error);
+
+    await DigiAgriCache.clearFieldCache(fieldId);
   }
 
   Future<dynamic> deletePlants(
@@ -796,6 +846,8 @@ class FemApi extends ApiUtils {
       url = url + "/";
     }
     await doPut(url, dataMap, error: error);
+
+    await DigiAgriCache.clearFieldCache(fieldId);
   }
 
   /// Get the list of material for a field, row, plant, from the server.
@@ -1043,7 +1095,13 @@ class FemApi extends ApiUtils {
     if (operationId != null) {
       url = url + operationId.toString() + "/";
     }
-    dynamic operationList = await doGet(url, error: error);
+    dynamic operationList = await DigiAgriCache.getFieldData(url, fieldId);
+    if (operationList == null) {
+      operationList = await doGet(url, error: error);
+      if (operationList != null) {
+        await DigiAgriCache.putFieldData(url, fieldId, operationList);
+      }
+    }
     if ((error != null && error.isNotEmpty) || operationList == null) {
       return <Operation>[];
     }
@@ -1063,6 +1121,8 @@ class FemApi extends ApiUtils {
     }
     convertOperation(dataMap);
     await doPost(url, dataMap, error: error);
+
+    await DigiAgriCache.clearFieldCache(fieldId);
   }
 
   Future<void> putOperation(farmId, fieldId, operationId, dataMap,
@@ -1077,6 +1137,8 @@ class FemApi extends ApiUtils {
       url = url + "/";
     }
     await doPut(url, dataMap, error: error);
+
+    await DigiAgriCache.clearFieldCache(fieldId);
   }
 
   /// Get the list of treatment for a field, row, plant, from the server.
@@ -1388,7 +1450,11 @@ class FemApi extends ApiUtils {
     if (observationId != null) {
       url = url + observationId.toString() + "/";
     }
-    dynamic observationList = await doGet(url, error: error);
+    dynamic observationList = await DigiAgriCache.getFieldData(url, fieldId);
+    if (observationList == null) {
+      observationList = await doGet(url, error: error);
+      await DigiAgriCache.putFieldData(url, fieldId, observationList);
+    }
     if ((error != null && error.isNotEmpty) || observationList == null) {
       return <Observation>[];
     }
@@ -1410,6 +1476,8 @@ class FemApi extends ApiUtils {
     }
     convertObservation(dataMap);
     await doPost(url, dataMap, error: error);
+
+    await DigiAgriCache.clearFieldCache(fieldId);
   }
 
   Future<void> putObservation(farmId, fieldId, observationId, dataMap,
@@ -1424,6 +1492,8 @@ class FemApi extends ApiUtils {
       url = url + "/";
     }
     await doPut(url, dataMap, error: error);
+
+    await DigiAgriCache.clearFieldCache(fieldId);
   }
 
   /// Get the list of observation for a field, row, plant, from the server.
@@ -1519,7 +1589,15 @@ class FemApi extends ApiUtils {
     if (measureId != null) {
       url = url + measureId.toString() + "/";
     }
-    dynamic observationList = await doGet(url, error: error);
+
+    // TODO LUCA CHECK: this (get and put in cache) goes directly into field cache, because post and put are only field specific
+    dynamic observationList = await DigiAgriCache.getFieldData(url, fieldId);
+    if (observationList == null) {
+      observationList = await doGet(url, error: error);
+      if (observationList != null) {
+        await DigiAgriCache.putFieldData(url, fieldId, observationList);
+      }
+    }
     if ((error != null && error.isNotEmpty) || observationList == null) {
       return <Measure>[];
     }
@@ -1539,6 +1617,8 @@ class FemApi extends ApiUtils {
     }
     convertMeasure(dataMap);
     await doPost(url, dataMap, error: error);
+
+    await DigiAgriCache.clearFieldCache(fieldId);
   }
 
   Future<void> putMeasure(farmId, fieldId, measureId, dataMap,
@@ -1553,6 +1633,8 @@ class FemApi extends ApiUtils {
       url = url + "/";
     }
     await doPut(url, dataMap, error: error);
+
+    await DigiAgriCache.clearFieldCache(fieldId);
   }
 
   /// Get the list of remote bands from the server.

@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
 import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/CacheHandler.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/FemForms.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/GenericFormView.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
@@ -10,16 +11,15 @@ import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/CreateAccountView.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/fields/FieldsListPage.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/settings.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:DigiAgriApp/l10n/app_localizations.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
+import 'package:sembast/src/type.dart' as SB;
+import 'package:sembast/sembast_io.dart' as SBIO;
 import 'package:smashlibs/generated/l10n.dart';
 import 'package:smashlibs/smashlibs.dart';
-import 'package:sembast/sembast_io.dart';
 import 'package:path/path.dart' hide context;
 import 'package:path_provider/path_provider.dart';
 
@@ -74,52 +74,6 @@ MultiProvider getMainWidget() {
     ],
     child: const FemFieldsApp(),
   );
-}
-
-class MyCache implements ISmashCache {
-  static const String MENU_STORE = 'MENUES';
-  static const String DATA_STORE = 'DATA';
-  static const List<String> STORE_NAMES = [MENU_STORE, DATA_STORE];
-
-  Database? db;
-  var storesMap = <String, StoreRef>{};
-
-  @override
-  Future<void> init() async {
-    final dir = await getApplicationDocumentsDirectory();
-    final dbPath = join(dir.path, 'digiagriapp_cache.db');
-    db = await databaseFactoryIo.openDatabase(dbPath);
-  }
-
-  StoreRef _getStore(String name) {
-    if (!storesMap.containsKey(name)) {
-      storesMap[name] = StoreRef<String, dynamic>.main();
-    }
-    return storesMap[name]!;
-  }
-
-  @override
-  Future<void> clear({String? cacheName}) async {
-    if (db == null) throw Exception('Cache database not initialized');
-    var store = _getStore(cacheName ?? "default");
-    await store.drop(db!);
-    storesMap.remove(cacheName ?? "default");
-  }
-
-  @override
-  Future<dynamic> get(String key, {String? cacheName}) async {
-    if (db == null) throw Exception('Cache database not initialized');
-    var store = _getStore(cacheName ?? "default");
-    var object = await store.record(key).get(db!);
-    return object;
-  }
-
-  @override
-  Future<void> put(String key, dynamic value, {String? cacheName}) async {
-    if (db == null) throw Exception('Cache database not initialized');
-    var store = _getStore(cacheName ?? "default");
-    await store.record(key).put(db!, value);
-  }
 }
 
 /// Main Application entry point.
@@ -327,8 +281,7 @@ class WelcomeWidgetState extends State<WelcomeWidget>
       await GpPreferences().initialize();
 
       // also init the cache
-      await SmashCache().init(MyCache());
-      await SmashCache().clear();
+      await SmashCache().init(DigiAgriCache());
 
       return null;
     } on Exception {
