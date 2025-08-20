@@ -22,6 +22,7 @@ class PlantsOnMapViewer extends StatefulWidget {
   final SubField? subfield;
   final FieldRow? row;
   final bool allPlants;
+  final bool showRowSelector;
 
   const PlantsOnMapViewer({
     Key? key,
@@ -32,6 +33,7 @@ class PlantsOnMapViewer extends StatefulWidget {
     this.subfield,
     this.row,
     required this.allPlants,
+    this.showRowSelector = true,
   }) : super(key: key);
 
   @override
@@ -45,6 +47,8 @@ class _PlantsOnMapViewerState extends State<PlantsOnMapViewer> {
   List<FieldPlant> _plantData = [];
   List<FieldPole> _poleData = [];
   bool _isLoading = true;
+  final Map<String, List<FieldPlant>> _rows2PlantMap = {};
+  String selectedRow = "";
 
   @override
   void initState() {
@@ -69,6 +73,17 @@ class _PlantsOnMapViewerState extends State<PlantsOnMapViewer> {
       rowId: widget.row?.id,
       error: errorMapPlants,
     );
+
+    if (widget.showRowSelector) {
+      _rows2PlantMap.clear();
+      _rows2PlantMap[""] = [];
+      for (FieldPlant plant in plants) {
+        final rowId = plant.parentRowName;
+        if (rowId != null) {
+          _rows2PlantMap.putIfAbsent(rowId.toString(), () => []).add(plant);
+        }
+      }
+    }
 
     final poles = await widget.femApi.getPoles(
       widget.farm.id,
@@ -109,7 +124,12 @@ class _PlantsOnMapViewerState extends State<PlantsOnMapViewer> {
       "Operation"
     ];
 
-    final plantMarkers = _plantData
+    var plantDataToUse = _plantData;
+    if (widget.showRowSelector && selectedRow != "") {
+      plantDataToUse = _rows2PlantMap[selectedRow] ?? [];
+    }
+
+    final plantMarkers = plantDataToUse
         .map((plant) {
           final plantgeom = plant.geom;
           if (plantgeom == null) return null;
@@ -151,7 +171,6 @@ class _PlantsOnMapViewerState extends State<PlantsOnMapViewer> {
               backgroundColor = Colors.white;
               break;
           }
-
           final location =
               LatLng(plantgeom.coordinates[1], plantgeom.coordinates[0]);
           return Marker(
@@ -253,6 +272,17 @@ class _PlantsOnMapViewerState extends State<PlantsOnMapViewer> {
         });
       },
     );
+
+    if (widget.showRowSelector && _rows2PlantMap.isNotEmpty) {
+      widget.fmap.setRowSelectorData((newValue) {
+        if (newValue != null) {
+          setState(() {
+            selectedRow = newValue;
+          });
+          widget.fmap.triggerRebuild(context);
+        }
+      }, _rows2PlantMap.keys.toList());
+    }
 
     return Column(
       children: [
