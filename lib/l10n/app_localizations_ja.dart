@@ -591,6 +591,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get map => '地図';
 
   @override
+  String get list => 'リスト';
+
+  @override
   String get deadPlant => 'Dead plant';
 
   @override
@@ -1008,4 +1011,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String cacheClearedFor(String storeName) {
     return '';
   }
+
+  @override
+  String get showFieldsAs => '';
 }

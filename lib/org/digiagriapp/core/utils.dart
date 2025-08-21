@@ -116,6 +116,7 @@ class FemDefaultConfig {
   static bool allInfo = true;
   static bool mapRotation = false;
   static const chartDays = 7;
+  static const firstWindow = "list";
 }
 
 class FemUI {

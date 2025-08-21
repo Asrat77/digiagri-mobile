@@ -361,6 +361,8 @@
   "@machines": {},
   "map": "Karta",
   "@map": {},
+  "list": "",
+  "@list": {},
   "noMaterial": "Inget material",
   "@noMaterial": {},
   "experiment": "Experiment",
@@ -682,5 +684,9 @@
   "noCacheCleared": "Ingen cache rensad.",
   "@noCacheCleared": {},
   "cacheClearedFor": "",
-  "@cacheClearedFor": {}
+  "@cacheClearedFor": {},
+  "showFieldsAs": "",
+  "@showFieldsAs": {
+    "description": ""
+  }
 }

@@ -1,3 +1,4 @@
+import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
 import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/FemForms.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
@@ -31,6 +32,7 @@ class _FieldsListPageState extends State<FieldsListPage> {
     ExperimentsListAction(),
     //SamplingViewAction(),
   ];
+  var firstWindow;
 
   Widget? visibleWidget;
   AbstractToolbarAction? currentAction;
@@ -40,6 +42,8 @@ class _FieldsListPageState extends State<FieldsListPage> {
     FemProjectState projectState =
         Provider.of<FemProjectState>(context, listen: false);
 
+    firstWindow = GpPreferences()
+        .getStringSync(FemApi.APP_FIRST_WINDOW, FemDefaultConfig.firstWindow);
     if (projectState.getToken() == null) {
       visibleWidget = Center(
         child: SmashUI.errorWidget(AppLocalizations.of(context)!
@@ -47,8 +51,13 @@ class _FieldsListPageState extends State<FieldsListPage> {
       );
     } else {
       if (visibleWidget == null) {
-        visibleWidget = actionsList[0].getViewWidget(context);
-        currentAction = actionsList[0];
+        if (firstWindow == "map") {
+          visibleWidget = actionsList[1].getViewWidget(context);
+          currentAction = actionsList[1];
+        } else {
+          visibleWidget = actionsList[0].getViewWidget(context);
+          currentAction = actionsList[0];
+        }
       }
     }
     var inset = 15.0;
