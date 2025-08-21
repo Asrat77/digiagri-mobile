@@ -23,6 +23,7 @@ class PlantsOnMapViewer extends StatefulWidget {
   final FieldRow? row;
   final bool allPlants;
   final bool showRowSelector;
+  final bool doRowMultiSelection;
 
   const PlantsOnMapViewer({
     Key? key,
@@ -34,6 +35,7 @@ class PlantsOnMapViewer extends StatefulWidget {
     this.row,
     required this.allPlants,
     this.showRowSelector = true,
+    this.doRowMultiSelection = true,
   }) : super(key: key);
 
   @override
@@ -48,7 +50,7 @@ class _PlantsOnMapViewerState extends State<PlantsOnMapViewer> {
   List<FieldPole> _poleData = [];
   bool _isLoading = true;
   final Map<String, List<FieldPlant>> _rows2PlantMap = {};
-  String selectedRow = "";
+  List<String>? selectedRows;
 
   @override
   void initState() {
@@ -76,12 +78,15 @@ class _PlantsOnMapViewerState extends State<PlantsOnMapViewer> {
 
     if (widget.showRowSelector) {
       _rows2PlantMap.clear();
-      _rows2PlantMap[""] = [];
       for (FieldPlant plant in plants) {
         final rowId = plant.parentRowName;
         if (rowId != null) {
           _rows2PlantMap.putIfAbsent(rowId.toString(), () => []).add(plant);
         }
+      }
+      if (selectedRows == null) {
+        selectedRows =
+            List.from(_rows2PlantMap.keys); // Initialize with all rows selected
       }
     }
 
@@ -125,8 +130,13 @@ class _PlantsOnMapViewerState extends State<PlantsOnMapViewer> {
     ];
 
     var plantDataToUse = _plantData;
-    if (widget.showRowSelector && selectedRow != "") {
-      plantDataToUse = _rows2PlantMap[selectedRow] ?? [];
+    if (widget.showRowSelector) {
+      plantDataToUse = [];
+      for (String selectedRow in selectedRows!) {
+        if (_rows2PlantMap.containsKey(selectedRow)) {
+          plantDataToUse.addAll(_rows2PlantMap[selectedRow]!);
+        }
+      }
     }
 
     final plantMarkers = plantDataToUse
@@ -274,14 +284,13 @@ class _PlantsOnMapViewerState extends State<PlantsOnMapViewer> {
     );
 
     if (widget.showRowSelector && _rows2PlantMap.isNotEmpty) {
-      widget.fmap.setRowSelectorData((newValue) {
-        if (newValue != null) {
-          setState(() {
-            selectedRow = newValue;
-          });
-          widget.fmap.triggerRebuild(context);
-        }
-      }, _rows2PlantMap.keys.toList());
+      widget.fmap.setRowSelectorData((List<String> newValue) {
+        setState(() {
+          selectedRows = newValue;
+        });
+        widget.fmap.triggerRebuild(context);
+      }, _rows2PlantMap.keys.toList(), selectedRows!,
+          widget.doRowMultiSelection);
     }
 
     return Column(
