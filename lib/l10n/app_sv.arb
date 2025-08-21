@@ -674,5 +674,13 @@
   "toggleSelectionPanel": "Växla markeringspanel",
   "@toggleSelectionPanel": {},
   "deadPlant": "Död gröda",
-  "@deadPlant": {}
+  "@deadPlant": {},
+  "clearCache": "Rensa cache",
+  "@clearCache": {},
+  "cacheCompletelyCleared": "Cache rensad helt.",
+  "@cacheCompletelyCleared": {},
+  "noCacheCleared": "Ingen cache rensad.",
+  "@noCacheCleared": {},
+  "cacheClearedFor": "",
+  "@cacheClearedFor": {}
 }

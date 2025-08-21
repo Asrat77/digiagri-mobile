@@ -462,5 +462,28 @@
   "addLabel": "Add Label",
   "@addLabel": {},
   "toggleSelectionPanel": "Toggle Selection Panel",
-  "@toggleSelectionPanel": {}
+  "@toggleSelectionPanel": {},
+  "clearCache": "Clear Cache",
+  "@clearCache": {
+    "description": "Button label to clear the app's cache"
+  },
+  "cacheCompletelyCleared": "Complete cache cleared",
+  "@cacheCompletelyCleared": {
+    "description": "Message shown when the cache is completely cleared",
+    "placeholders": {}
+  },
+  "noCacheCleared": "No cache found to clear",
+  "@noCacheCleared": {
+    "description": "Message shown when there is no cache to clear"
+  },
+  "cacheClearedFor": "Cache cleared for {storeName}",
+  "@cacheClearedFor": {
+    "description": "Message shown when cache is cleared for a specific store",
+    "placeholders": {
+      "storeName": {
+        "type": "String",
+        "example": "MyStore"
+      }
+    }
+  }
 }

@@ -994,4 +994,18 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get toggleSelectionPanel => 'Toggle Selection Panel';
+
+  @override
+  String get clearCache => 'キャッシュをクリア';
+
+  @override
+  String get cacheCompletelyCleared => 'キャッシュが完全にクリアされました';
+
+  @override
+  String get noCacheCleared => 'クリアされたキャッシュはありません';
+
+  @override
+  String cacheClearedFor(String storeName) {
+    return '';
+  }
 }

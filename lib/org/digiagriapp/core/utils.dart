@@ -5,8 +5,10 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:DigiAgriApp/l10n/app_localizations.dart';
+import 'package:DigiAgriApp/main.dart';
 import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
 import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/CacheHandler.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/SelectExperimentThesisDialog.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/about.dart';
@@ -544,6 +546,42 @@ class FemUI {
       ),
       ListTile(
         leading: Icon(
+          Icons.cached,
+          color: c,
+          size: iconSize,
+        ),
+        title: SmashUI.normalText(
+          AppLocalizations.of(context)!.clearCache,
+          bold: true,
+          color: c,
+        ),
+        onLongPress: () async {
+          // this will propose to clear teh whole cache
+          await SmashCache().clear();
+
+          await SmashDialogs.showToast(
+              context, AppLocalizations.of(context)!.cacheCompletelyCleared,
+              durationSeconds: 3);
+        },
+        onTap: () async {
+          Navigator.of(context).pop();
+
+          String? storeName =
+              await DigiAgriCache.clearCacheBySelectionState(context);
+          if (storeName != null) {
+            await SmashDialogs.showToast(context,
+                AppLocalizations.of(context)!.cacheClearedFor(storeName),
+                durationSeconds: 3);
+          } else {
+            await SmashDialogs.showWarningDialog(
+              context,
+              AppLocalizations.of(context)!.noCacheCleared,
+            );
+          }
+        },
+      ),
+      ListTile(
+        leading: Icon(
           MdiIcons.informationOutline,
           color: c,
           size: iconSize,
@@ -625,7 +663,7 @@ class InsectPhotoUploaderView extends StatefulWidget {
 class InsectPhotoUploaderViewState extends State<InsectPhotoUploaderView> {
   int uploadState = 0; // 0 = uploading, 1 = done, 2 = error
   String? errorMessage = null;
-  String doneMessage = "No message available";
+  String doneMessage = "";
 
   @override
   void initState() {
@@ -665,6 +703,7 @@ class InsectPhotoUploaderViewState extends State<InsectPhotoUploaderView> {
       dataMap['geom'] =
           'POINT(${lastPosition.longitude} ${lastPosition.latitude})';
     }
+    doneMessage = AppLocalizations.of(context)!.noMessageAvailable;
 
     try {
       Map<String, dynamic>? errorMap = {};
@@ -853,10 +892,11 @@ class ProgressTileState extends State<ProgressTile> {
     if (error == null) {
       widget.orderNotifier.value = widget.orderNotifier.value + 1;
     }
-    setState(() {
-      isDone = true;
-      isStarted = false;
-    });
+    isDone = true;
+    isStarted = false;
+    if (mounted && context.mounted) {
+      setState(() {});
+    }
   }
 
   @override

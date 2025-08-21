@@ -1982,6 +1982,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Toggle Selection Panel'**
   String get toggleSelectionPanel;
+
+  /// Button label to clear the app's cache
+  ///
+  /// In en, this message translates to:
+  /// **'Clear Cache'**
+  String get clearCache;
+
+  /// Message shown when the cache is completely cleared
+  ///
+  /// In en, this message translates to:
+  /// **'Complete cache cleared'**
+  String get cacheCompletelyCleared;
+
+  /// Message shown when there is no cache to clear
+  ///
+  /// In en, this message translates to:
+  /// **'No cache found to clear'**
+  String get noCacheCleared;
+
+  /// Message shown when cache is cleared for a specific store
+  ///
+  /// In en, this message translates to:
+  /// **'Cache cleared for {storeName}'**
+  String cacheClearedFor(String storeName);
 }
 
 class _AppLocalizationsDelegate

@@ -676,5 +676,21 @@
   "errorAssigningLabelsFromFile": "Errore nell'assegnazione delle etichette dal file.",
   "@errorAssigningLabelsFromFile": {},
   "errorParsingCSVFile": "Errore analizzando il file CSV.",
-  "@errorParsingCSVFile": {}
+  "@errorParsingCSVFile": {},
+  "clearCache": "Pulisci cache",
+  "@clearCache": {},
+  "cacheCompletelyCleared": "Cache pulita completamente",
+  "@cacheCompletelyCleared": {},
+  "noCacheCleared": "Nessuna cache pulita",
+  "@noCacheCleared": {},
+  "cacheClearedFor": "Cache pulita per {storeName}",
+  "@cacheClearedFor": {
+    "description": "Message indicating that the cache for a specific store has been cleared.",
+    "placeholders": {
+      "storeName": {
+        "type": "String",
+        "example": "Campo1"
+      }
+    }
+  }
 }

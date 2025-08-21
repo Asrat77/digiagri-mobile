@@ -69,6 +69,9 @@ class FemProjectState extends ChangeNotifier {
 
   /// Perform a login with user and pwd to retrieve a token.
   Future<String?> login(BuildContext context) async {
+    // clear the complete cache when logging in
+    await SmashCache().clear();
+
     GpPreferences().remove(FemApi.FEMAPI_KEY_TOKEN);
     String? serverUser =
         GpPreferences().getStringSync(FemApi.FEMAPI_KEY_USERNAME, null);
@@ -100,7 +103,7 @@ class FemProjectState extends ChangeNotifier {
       setFemApi(femApi);
       setToken(token);
 
-      // also donwload sensors and devices
+      // also download sensors and devices
       List<RemoteBandData> remoteBands = await femApi.getRemoteBands();
       if (remoteBands.isNotEmpty) {
         var rmList = remoteBands.map((rm) => rm.toMap()).toList();

@@ -32,5 +32,27 @@
   "labelMoveConfirmed": "Movimiento de etiqueta de \"{sourceLabel}\" a \"{targetLabel}\" confirmado",
   "@labelMoveConfirmed": {},
   "processingLabelsForPlants": "Procesando etiquetas para {plantCount} plantas...",
-  "@processingLabelsForPlants": {}
+  "@processingLabelsForPlants": {},
+  "clearCache": "Limpiar caché",
+  "@clearCache": {
+    "description": "Etiqueta del botón para limpiar la caché de la aplicación"
+  },
+  "cacheCompletelyCleared": "Caché completamente limpiada",
+  "@cacheCompletelyCleared": {
+    "description": "Mensaje mostrado cuando la caché se ha limpiado completamente"
+  },
+  "noCacheCleared": "No se encontró caché para limpiar",
+  "@noCacheCleared": {
+    "description": "Mensaje mostrado cuando no hay caché para limpiar"
+  },
+  "cacheClearedFor": "Caché limpiada para {storeName}",
+  "@cacheClearedFor": {
+    "description": "Mensaje mostrado cuando la caché se ha limpiado para un nombre de tienda específica",
+    "placeholders": {
+      "storeName": {
+        "type": "String",
+        "example": "MiTienda"
+      }
+    }
+  }
 }

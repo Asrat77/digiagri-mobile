@@ -594,5 +594,13 @@
   "labelMoveConfirmed": "ラベルの移動：\"{sourceLabel}\"から\"{targetLabel}\"への移動が確認されました",
   "@labelMoveConfirmed": {},
   "processingLabelsForPlants": "{plantCount}個の植物のラベルを処理中...",
-  "@processingLabelsForPlants": {}
+  "@processingLabelsForPlants": {},
+  "clearCache": "キャッシュをクリア",
+  "@clearCache": {},
+  "cacheCompletelyCleared": "キャッシュが完全にクリアされました",
+  "@cacheCompletelyCleared": {},
+  "noCacheCleared": "クリアされたキャッシュはありません",
+  "@noCacheCleared": {},
+  "cacheClearedFor": "",
+  "@cacheClearedFor": {}
 }

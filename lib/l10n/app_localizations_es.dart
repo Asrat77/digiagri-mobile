@@ -1030,4 +1030,18 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get toggleSelectionPanel => 'Toggle Selection Panel';
+
+  @override
+  String get clearCache => 'Limpiar caché';
+
+  @override
+  String get cacheCompletelyCleared => 'Caché completamente limpiada';
+
+  @override
+  String get noCacheCleared => 'No se encontró caché para limpiar';
+
+  @override
+  String cacheClearedFor(String storeName) {
+    return 'Caché limpiada para $storeName';
+  }
 }
