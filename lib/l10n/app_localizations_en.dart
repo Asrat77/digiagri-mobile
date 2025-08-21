@@ -1032,4 +1032,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get clearCache => 'Clear Cache';
+
+  @override
+  String get cacheCompletelyCleared => 'Complete cache cleared';
+
+  @override
+  String get noCacheCleared => 'No cache found to clear';
+
+  @override
+  String cacheClearedFor(String storeName) {
+    return 'Cache cleared for $storeName';
+  }
 }

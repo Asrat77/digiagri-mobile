@@ -1060,4 +1060,15 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get clearCache => 'Pulisci cache';
+
+  @override
+  String get cacheCompletelyCleared => 'Cache pulita completamente';
+
+  @override
+  String get noCacheCleared => 'Nessuna cache pulita';
+
+  @override
+  String cacheClearedFor(String storeName) {
+    return 'Cache pulita per $storeName';
+  }
 }

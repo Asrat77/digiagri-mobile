@@ -559,7 +559,8 @@ class FemUI {
           // this will propose to clear teh whole cache
           await SmashCache().clear();
 
-          await SmashDialogs.showToast(context, "Complete cache cleared",
+          await SmashDialogs.showToast(
+              context, AppLocalizations.of(context)!.cacheCompletelyCleared,
               durationSeconds: 3);
         },
         onTap: () async {
@@ -568,13 +569,13 @@ class FemUI {
           String? storeName =
               await DigiAgriCache.clearCacheBySelectionState(context);
           if (storeName != null) {
-            await SmashDialogs.showToast(
-                context, "Cache cleared for $storeName",
+            await SmashDialogs.showToast(context,
+                AppLocalizations.of(context)!.cacheClearedFor(storeName),
                 durationSeconds: 3);
           } else {
             await SmashDialogs.showWarningDialog(
               context,
-              "No cache found to clear",
+              AppLocalizations.of(context)!.noCacheCleared,
             );
           }
         },
@@ -662,7 +663,7 @@ class InsectPhotoUploaderView extends StatefulWidget {
 class InsectPhotoUploaderViewState extends State<InsectPhotoUploaderView> {
   int uploadState = 0; // 0 = uploading, 1 = done, 2 = error
   String? errorMessage = null;
-  String doneMessage = "No message available";
+  String doneMessage = "";
 
   @override
   void initState() {
@@ -702,6 +703,7 @@ class InsectPhotoUploaderViewState extends State<InsectPhotoUploaderView> {
       dataMap['geom'] =
           'POINT(${lastPosition.longitude} ${lastPosition.latitude})';
     }
+    doneMessage = AppLocalizations.of(context)!.noMessageAvailable;
 
     try {
       Map<String, dynamic>? errorMap = {};

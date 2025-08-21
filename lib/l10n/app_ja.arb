@@ -596,5 +596,11 @@
   "processingLabelsForPlants": "{plantCount}個の植物のラベルを処理中...",
   "@processingLabelsForPlants": {},
   "clearCache": "キャッシュをクリア",
-  "@clearCache": {}
+  "@clearCache": {},
+  "cacheCompletelyCleared": "キャッシュが完全にクリアされました",
+  "@cacheCompletelyCleared": {},
+  "noCacheCleared": "クリアされたキャッシュはありません",
+  "@noCacheCleared": {},
+  "cacheClearedFor": "",
+  "@cacheClearedFor": {}
 }

@@ -676,5 +676,11 @@
   "deadPlant": "Död gröda",
   "@deadPlant": {},
   "clearCache": "Rensa cache",
-  "@clearCache": {}
+  "@clearCache": {},
+  "cacheCompletelyCleared": "Cache rensad helt.",
+  "@cacheCompletelyCleared": {},
+  "noCacheCleared": "Ingen cache rensad.",
+  "@noCacheCleared": {},
+  "cacheClearedFor": "",
+  "@cacheClearedFor": {}
 }

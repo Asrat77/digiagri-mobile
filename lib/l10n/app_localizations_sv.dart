@@ -1030,4 +1030,15 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get clearCache => 'Rensa cache';
+
+  @override
+  String get cacheCompletelyCleared => 'Cache rensad helt.';
+
+  @override
+  String get noCacheCleared => 'Ingen cache rensad.';
+
+  @override
+  String cacheClearedFor(String storeName) {
+    return '';
+  }
 }
