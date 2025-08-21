@@ -551,7 +551,7 @@ class FemUI {
           size: iconSize,
         ),
         title: SmashUI.normalText(
-          "Clear cache",
+          AppLocalizations.of(context)!.clearCache,
           bold: true,
           color: c,
         ),

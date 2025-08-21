@@ -1982,6 +1982,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Toggle Selection Panel'**
   String get toggleSelectionPanel;
+
+  /// Button label to clear the app's cache
+  ///
+  /// In en, this message translates to:
+  /// **'Clear Cache'**
+  String get clearCache;
 }
 
 class _AppLocalizationsDelegate

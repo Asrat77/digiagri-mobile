@@ -462,5 +462,9 @@
   "addLabel": "Add Label",
   "@addLabel": {},
   "toggleSelectionPanel": "Toggle Selection Panel",
-  "@toggleSelectionPanel": {}
+  "@toggleSelectionPanel": {},
+  "clearCache": "Clear Cache",
+  "@clearCache": {
+    "description": "Button label to clear the app's cache"
+  }
 }

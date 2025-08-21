@@ -1057,4 +1057,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get toggleSelectionPanel => 'Attiva/disattiva pannello di selezione';
+
+  @override
+  String get clearCache => 'Pulisci cache';
 }

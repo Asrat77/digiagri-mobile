@@ -1027,4 +1027,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get toggleSelectionPanel => 'Växla markeringspanel';
+
+  @override
+  String get clearCache => 'Rensa cache';
 }

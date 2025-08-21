@@ -676,5 +676,7 @@
   "errorAssigningLabelsFromFile": "Errore nell'assegnazione delle etichette dal file.",
   "@errorAssigningLabelsFromFile": {},
   "errorParsingCSVFile": "Errore analizzando il file CSV.",
-  "@errorParsingCSVFile": {}
+  "@errorParsingCSVFile": {},
+  "clearCache": "Pulisci cache",
+  "@clearCache": {}
 }

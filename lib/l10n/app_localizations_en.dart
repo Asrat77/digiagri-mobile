@@ -1029,4 +1029,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get toggleSelectionPanel => 'Toggle Selection Panel';
+
+  @override
+  String get clearCache => 'Clear Cache';
 }
