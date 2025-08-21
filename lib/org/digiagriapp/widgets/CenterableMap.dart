@@ -180,9 +180,17 @@ class CenterableMap extends SmashMapWidget {
                                   fontSize: 14)),
                     );
                   }).toList(),
-                  onChanged: _onRowChanged,
-                  icon: Icon(MdiIcons.landRowsHorizontal,
-                      color: SmashColors.mainDecorations, size: 20),
+                  onChanged: (String? newValue) {
+                    selectedRow = newValue;
+                    if (_onRowChanged != null) {
+                      _onRowChanged!(newValue);
+                    }
+                  },
+                  icon: Padding(
+                    padding: const EdgeInsets.only(left: 10.0),
+                    child: Icon(MdiIcons.landRowsHorizontal,
+                        color: SmashColors.mainDecorations, size: 20),
+                  ),
                   dropdownColor: Colors.white,
                   borderRadius: BorderRadius.circular(8),
                 ),
