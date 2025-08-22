@@ -609,6 +609,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get map => 'Karta';
 
   @override
+  String get list => '';
+
+  @override
   String get deadPlant => 'Död gröda';
 
   @override
@@ -1041,4 +1044,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String cacheClearedFor(String storeName) {
     return '';
   }
+
+  @override
+  String get showFieldsAs => '';
 }

@@ -1,4 +1,8 @@
 {
+  "map": "Mapa",
+  "@map": {},
+  "list": "Lista",
+  "@list": {},
   "noPlantsFound": "No se encontraron plantas.",
   "@noPlantsFound": {},
   "pleaseSelectAFieldFirst": "Por favor, selecciona un campo primero.",
@@ -54,5 +58,10 @@
         "example": "MiTienda"
       }
     }
+  },
+  "showFieldsAs": "",
+  "@showFieldsAs": {
+    "description": ""
   }
+
 }

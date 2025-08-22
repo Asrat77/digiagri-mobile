@@ -226,6 +226,7 @@
   "fieldsList": "Fields list",
   "machines": "Machines",
   "map": "Map",
+  "list": "List",
   "deadPlant": "Dead plant",
   "noMaterial": "No material",
   "experiment": "Experiment",
@@ -485,5 +486,9 @@
         "example": "MyStore"
       }
     }
+  },
+  "showFieldsAs": "Show fields as",
+  "@showFieldsAs": {
+    "description": "Message in visualization setting"
   }
 }

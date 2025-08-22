@@ -359,6 +359,8 @@
   "@machines": {},
   "map": "Mappa",
   "@map": {},
+  "list": "Lista",
+  "@list": {},
   "deadPlant": "Pianta morta",
   "@deadPlant": {},
   "noMaterial": "Nessun materiale",
@@ -692,5 +694,9 @@
         "example": "Campo1"
       }
     }
+  },
+  "showFieldsAs": "Mostra campi come",
+  "@showFieldsAs": {
+    "description": ""
   }
 }

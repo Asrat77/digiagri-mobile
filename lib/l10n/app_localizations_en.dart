@@ -611,6 +611,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get map => 'Map';
 
   @override
+  String get list => 'List';
+
+  @override
   String get deadPlant => 'Dead plant';
 
   @override
@@ -1043,4 +1046,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String cacheClearedFor(String storeName) {
     return 'Cache cleared for $storeName';
   }
+
+  @override
+  String get showFieldsAs => 'Show fields as';
 }

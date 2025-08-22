@@ -608,7 +608,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get machines => 'Machines';
 
   @override
-  String get map => 'Map';
+  String get map => 'Mapa';
+
+  @override
+  String get list => 'Lista';
 
   @override
   String get deadPlant => 'Dead plant';
@@ -1044,4 +1047,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String cacheClearedFor(String storeName) {
     return 'Caché limpiada para $storeName';
   }
+
+  @override
+  String get showFieldsAs => '';
 }

@@ -470,6 +470,7 @@ class VisualizationSettingsState extends State<VisualizationSettings>
   int? _chartDays = 7;
   bool? _allInfo = true;
   bool? _mapRotation = false;
+  String? _firstWindow = "list";
   String? _mapsBackgroundName = "OpenStreetMap";
   Widget? backgroundMapWidget;
   Widget? chartDaysWidget;
@@ -517,6 +518,8 @@ class VisualizationSettingsState extends State<VisualizationSettings>
         FemApi.APP_EXPAND_COLLAPSABLE, FemDefaultConfig.expandCollapsable);
     String? mapsBackgroundName = await GpPreferences().getString(
         FemMaps.KEY_BACKGROUND_MAP, FemApi.DEFAULT_BACKGROUND_MAP_NAME);
+    String? firstWindow = await GpPreferences()
+        .getString(FemApi.APP_FIRST_WINDOW, FemDefaultConfig.firstWindow);
     bool? mapRotation = await GpPreferences()
         .getBoolean(FemApi.MAP_ROTATION, FemDefaultConfig.mapRotation);
     bool? allInfo = await GpPreferences()
@@ -542,6 +545,7 @@ class VisualizationSettingsState extends State<VisualizationSettings>
       _chartDays = chartDays;
       _controller.text = chartDays.toString();
       _selectedLanguage = selLocale;
+      _firstWindow = firstWindow;
       localeNotifier.setLocale(_selectedLanguage);
     });
   }
@@ -1040,6 +1044,59 @@ class VisualizationSettingsState extends State<VisualizationSettings>
                                         child: Text(locale.languageCode),
                                       );
                                     }).toList()))
+                          ],
+                        )
+                      ]))),
+          SizedBox(
+              width: double.infinity,
+              child: Card(
+                  margin: SmashUI.defaultMargin(),
+                  color: FemColors.mainBackground,
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: <Widget>[
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Padding(
+                                padding: const EdgeInsets.only(left: 20.0),
+                                child: SmashUI.normalText(
+                                    AppLocalizations.of(context)!.showFieldsAs,
+                                    bold: true)),
+                            Padding(
+                                padding: const EdgeInsets.only(left: 20.0),
+                                child: DropdownButton<String>(
+                                    value: _firstWindow,
+                                    icon: const Icon(Icons.arrow_downward),
+                                    elevation: 16,
+                                    style: const TextStyle(
+                                        color: Colors.lightGreen),
+                                    underline: Container(
+                                      height: 2,
+                                      color: Colors.lightGreen,
+                                    ),
+                                    onChanged: (String? value) async {
+                                      if (value != null) {
+                                        await GpPreferences().setString(
+                                            FemApi.APP_FIRST_WINDOW,
+                                            value.toString());
+                                        setState(() {
+                                          _firstWindow = value;
+                                        });
+                                      }
+                                    },
+                                    items: [
+                                      DropdownMenuItem<String>(
+                                        value: "list",
+                                        child: Text(
+                                            AppLocalizations.of(context)!.list),
+                                      ),
+                                      DropdownMenuItem<String>(
+                                        value: "map",
+                                        child: Text(
+                                            AppLocalizations.of(context)!.map),
+                                      )
+                                    ]))
                           ],
                         )
                       ]))),

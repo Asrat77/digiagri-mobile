@@ -1232,6 +1232,12 @@ abstract class AppLocalizations {
   /// **'Map'**
   String get map;
 
+  /// No description provided for @list.
+  ///
+  /// In en, this message translates to:
+  /// **'List'**
+  String get list;
+
   /// No description provided for @deadPlant.
   ///
   /// In en, this message translates to:
@@ -2006,6 +2012,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cache cleared for {storeName}'**
   String cacheClearedFor(String storeName);
+
+  /// Message in visualization setting
+  ///
+  /// In en, this message translates to:
+  /// **'Show fields as'**
+  String get showFieldsAs;
 }
 
 class _AppLocalizationsDelegate

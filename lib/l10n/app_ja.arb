@@ -377,6 +377,8 @@
   "@machines": {},
   "map": "地図",
   "@map": {},
+  "list": "リスト",
+  "@list": {},
   "noMaterial": "資料がありません",
   "@noMaterial": {},
   "experiment": "実験",
@@ -602,5 +604,9 @@
   "noCacheCleared": "クリアされたキャッシュはありません",
   "@noCacheCleared": {},
   "cacheClearedFor": "",
-  "@cacheClearedFor": {}
+  "@cacheClearedFor": {},
+  "showFieldsAs": "",
+  "@showFieldsAs": {
+    "description": ""
+  }
 }
