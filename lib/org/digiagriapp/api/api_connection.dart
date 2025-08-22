@@ -137,6 +137,7 @@ class FemApi extends ApiUtils {
   static const APP_ALL_INFO = "true";
   static const DEFAULT_BACKGROUND_MAP_NAME = "ESRI Satellite";
   static const APP_FIRST_WINDOW = "list";
+  static const APP_ROW_FILTER = "multi";
   static const MAP_ROTATION = "false";
   static const CHART_DAYS_NUMBER = "chart_days";
   static const USER_LANG = "en";

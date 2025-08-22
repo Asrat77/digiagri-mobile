@@ -22,6 +22,18 @@ import 'package:smashlibs/generated/l10n.dart';
 import 'package:smashlibs/smashlibs.dart';
 import 'package:path/path.dart' hide context;
 import 'package:path_provider/path_provider.dart';
+import 'package:flutter/gestures.dart';
+
+class AppScrollBehavior extends MaterialScrollBehavior {
+  @override
+  Set<PointerDeviceKind> get dragDevices => {
+        PointerDeviceKind.touch,
+        PointerDeviceKind.mouse,
+        PointerDeviceKind.stylus,
+        PointerDeviceKind.unknown,
+        PointerDeviceKind.trackpad
+      };
+}
 
 class LocaleNotifier extends ChangeNotifier {
   Locale _locale = Locale("en");
@@ -149,6 +161,7 @@ class FemFieldsApp extends StatelessWidget {
         debugShowMaterialGrid: false,
         debugShowCheckedModeBanner: false,
         showPerformanceOverlay: false,
+        scrollBehavior: AppScrollBehavior(),
         home: WelcomeWidget(
           key: UniqueKey(),
         ),
