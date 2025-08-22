@@ -72,12 +72,12 @@ class DigiAgriCache implements ISmashCache {
   }
 
   @override
-  Future<void> clear({String? cacheName}) async {
+  Future<void> clear({String? storeName}) async {
     if (db == null) throw Exception('Cache database not initialized');
-    var store = await _getStore(cacheName ?? "default");
+    var store = await _getStore(storeName ?? "default");
     if (store != null) {
       await store.drop(db!);
-      storesMap.remove(cacheName ?? "default");
+      storesMap.remove(storeName ?? "default");
     }
     // and now also for each store in storesMap
     for (var store in storesMap.values) {
@@ -88,9 +88,9 @@ class DigiAgriCache implements ISmashCache {
   }
 
   @override
-  Future<dynamic> get(String key, {String? cacheName}) async {
+  Future<dynamic> get(String key, {String? storeName}) async {
     if (db == null) throw Exception('Cache database not initialized');
-    var store = await _getStore(cacheName ?? "default");
+    var store = await _getStore(storeName ?? "default");
     if (store != null) {
       var object = await store.record(key).get(db!);
       return object;
@@ -99,9 +99,9 @@ class DigiAgriCache implements ISmashCache {
   }
 
   @override
-  Future<void> put(String key, dynamic value, {String? cacheName}) async {
+  Future<void> put(String key, dynamic value, {String? storeName}) async {
     if (db == null) throw Exception('Cache database not initialized');
-    var store = await _getStore(cacheName ?? "default");
+    var store = await _getStore(storeName ?? "default");
     if (store != null) {
       await store.record(key).put(db!, value);
     }
