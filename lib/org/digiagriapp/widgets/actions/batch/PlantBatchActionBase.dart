@@ -13,6 +13,7 @@ import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
 import 'package:DigiAgriApp/l10n/app_localizations.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/PlantsOnMapViewer.dart';
 
 /// Base class for plant batch action widgets that provides common functionality
 /// for plant selection, map display, and data management.
@@ -248,10 +249,6 @@ abstract class PlantBatchActionBaseState<T extends PlantBatchActionBase>
     var geom = subfield?.geom ?? field.geom!;
     List<double> wsen = geom.bbox;
     var backgroundMap = await FemMaps.getMapFromPreferences();
-
-    final markers = createPlantMarkers(plants);
-    final poleMarkers = createPoleMarkers(poles);
-
     bool? mapRotation = await GpPreferences()
         .getBoolean(FemApi.MAP_ROTATION, FemDefaultConfig.mapRotation);
 
@@ -273,32 +270,54 @@ abstract class PlantBatchActionBaseState<T extends PlantBatchActionBase>
 
     fmap!.addPostLayer(backgroundMap);
     fmap!.addPostLayer(GpsPositionLayer());
-    fmap!.addPostLayer(MarkerLayer(key: UniqueKey(), markers: markers));
-    fmap!.addPostLayer(MarkerLayer(key: UniqueKey(), markers: poleMarkers));
 
-    fmap!.setExternalControls(
-      coloringOptions: ["None", "Thesis", "Material"],
-      selectedColoringCriteria: _selectedColoringCriteria,
-      colorByText: AppLocalizations.of(context)!.colorBy,
-      clickToOpenText: "",
-      onColoringCriteriaChanged: (newValue) {
-        if (newValue != null) {
-          setState(() {
-            _selectedColoringCriteria = newValue;
-            _criteriaColorMap.clear();
-            _isLegendVisible = (newValue != "None");
-          });
-        }
-      },
-      currentLegendVisibility: _isLegendVisible,
-      onToggleLegend: () {
-        setState(() {
-          _isLegendVisible = !_isLegendVisible;
-        });
+    // Build UI with PlantsOnMapViewer on the left and selection panel on the right
+    final mapViewer = PlantsOnMapViewer(
+      fmap: fmap!,
+      femApi: femApi,
+      farm: farm,
+      field: field,
+      subfield: subfield,
+      allPlants: true,
+      showRowSelector: true,
+      selectedPlantIds: selectedPlants.toSet(),
+      onPlantTap: (plant) {
+        togglePlantSelection(plant);
       },
     );
 
-    return buildMapContainer(plants);
+    return Padding(
+      padding: const EdgeInsets.all(8.0),
+      child: Stack(
+        children: [
+          Center(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Expanded(
+                  flex: _isSelectionPanelVisible ? 1 : 2,
+                  child: Padding(
+                    padding: EdgeInsets.only(
+                        right: _isSelectionPanelVisible ? 5.0 : 0.0),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius:
+                            const BorderRadius.all(Radius.circular(5)),
+                        border: Border.all(
+                            color: FemColors.mainDecorations, width: 2),
+                      ),
+                      child: mapViewer,
+                    ),
+                  ),
+                ),
+                if (_isSelectionPanelVisible) buildSelectionPanel(plants),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   /// Build the container that holds the map and selection list

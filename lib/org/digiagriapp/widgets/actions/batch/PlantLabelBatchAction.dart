@@ -10,7 +10,6 @@ import 'package:dart_jts/dart_jts.dart' as JTS;
 import 'package:flutter/material.dart';
 import 'package:DigiAgriApp/l10n/app_localizations.dart';
 import 'package:flutter_map/flutter_map.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:intl/intl.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
@@ -18,6 +17,7 @@ import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
 
 import 'PlantNavigationControls.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/PlantsOnMapViewer.dart';
 
 class PlantLabelBatchAction extends StatefulWidget {
   final Experiment experiment;
@@ -104,90 +104,7 @@ class PlantLabelBatchActionState extends State<PlantLabelBatchAction> {
     List<double> wsen = geom.bbox;
     var backgroundMap = await FemMaps.getMapFromPreferences();
 
-    final markers = plants.map((plant) {
-      var color;
-      if (plant.uneven_aged != null && plant.uneven_aged!) {
-        color = FemColors.mainDanger;
-      } else {
-        color = FemColors.mainDecorations;
-      }
-      return Marker(
-          key: ValueKey(plant.id),
-          width: 100.0,
-          height: 40.0,
-          point: LatLng(plant.geom!.coordinates[1], plant.geom!.coordinates[0]),
-          child: MouseRegion(
-              cursor: SystemMouseCursors.click,
-              child: GestureDetector(
-                onTap: () {
-                  if (fmap != null) {
-                    bounds = fmap!.getBounds();
-                  }
-                  setState(() {
-                    if (selectedPlant == plant.id) {
-                      selectedPlant = null;
-                    } else {
-                      selectedPlant = plant.id;
-                    }
-                  });
-                },
-                child: Row(
-                  children: [
-                    Container(
-                      decoration: new BoxDecoration(
-                        color: selectedPlant == plant.id ? color : Colors.white,
-                        shape: BoxShape.circle,
-                      ),
-                      width: 38,
-                      height: 38,
-                      child: plant.icon != null
-                          ? SvgPicture.asset(
-                              'assets/plant_icons/${plant.icon}',
-                              colorFilter: ColorFilter.mode(
-                                  selectedPlant == plant.id
-                                      ? FemColors.mainBackground
-                                      : color,
-                                  BlendMode.srcIn),
-                            )
-                          : Icon(
-                              MdiIcons.leaf,
-                              color: selectedPlant == plant.id
-                                  ? FemColors.mainBackground
-                                  : color,
-                            ),
-                    ),
-                    Container(
-                      height: 5,
-                    ),
-                    Text(
-                      plant.getLabel(),
-                      style: TextStyle(
-                        color: selectedPlant == plant.id
-                            ? FemColors.mainBackground
-                            : color,
-                        backgroundColor:
-                            selectedPlant == plant.id ? color : Colors.white,
-                      ),
-                    )
-                  ],
-                ),
-              )));
-    }).toList();
-
-    final pole_markers = poles.map((pole) {
-      return Marker(
-        key: ValueKey(pole.id),
-        width: 100.0,
-        height: 40.0,
-        point: LatLng(pole.geom!.coordinates[1], pole.geom!.coordinates[0]),
-        child: ConstrainedBox(
-            constraints: BoxConstraints.tight(const Size(1, 1)),
-            child: Container(
-                width: 50,
-                height: 50,
-                child: Icon(MdiIcons.minusThick, color: Colors.grey))),
-      );
-    }).toList();
+    // Markers and poles rendered by PlantsOnMapViewer
 
     final rowPolylines = rows.map((r) {
       final pts = (r.geom!.coordinates as List)
@@ -229,10 +146,7 @@ class PlantLabelBatchActionState extends State<PlantLabelBatchAction> {
     }
     fmap!.addPostLayer(backgroundMap);
     fmap!.addPostLayer(GpsPositionLayer());
-    fmap!.addPostLayer(
-        MarkerLayer(key: ValueKey("FEM_PLANTS_LAYER"), markers: markers));
-    fmap!.addPostLayer(
-        MarkerLayer(key: ValueKey("FEM_POLE_LAYER"), markers: pole_markers));
+    // Plants and poles layers are added by PlantsOnMapViewer
     fmap!.addPostLayer(PolylineLayer(
       key: ValueKey("FEM_ROW_LAYER"),
       polylines: rowPolylines,
@@ -256,7 +170,29 @@ class PlantLabelBatchActionState extends State<PlantLabelBatchAction> {
                             const BorderRadius.all(Radius.circular(5)),
                         border: Border.all(
                             color: FemColors.mainDecorations, width: 2)),
-                    child: fmap,
+                    child: PlantsOnMapViewer(
+                      fmap: fmap!,
+                      femApi: femApi,
+                      farm: farm,
+                      field: field,
+                      subfield: subfield,
+                      allPlants: true,
+                      showRowSelector: true,
+                      selectedPlantIds:
+                          selectedPlant != null ? {selectedPlant!} : const {},
+                      onPlantTap: (plant) {
+                        if (fmap != null) {
+                          bounds = fmap!.getBounds();
+                        }
+                        setState(() {
+                          if (selectedPlant == plant.id) {
+                            selectedPlant = null;
+                          } else {
+                            selectedPlant = plant.id;
+                          }
+                        });
+                      },
+                    ),
                   ),
                 ),
               ),

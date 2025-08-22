@@ -6,13 +6,12 @@ import 'package:DigiAgriApp/org/digiagriapp/widgets/CenterableMap.dart';
 import 'package:dart_jts/dart_jts.dart' as JTS;
 import 'package:flutter/material.dart';
 import 'package:DigiAgriApp/l10n/app_localizations.dart';
-import 'package:flutter_map/flutter_map.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:latlong2/latlong.dart';
+// Map layers and markers handled by PlantsOnMapViewer
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
 import 'dart:convert';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/PlantsOnMapViewer.dart';
 
 class PlantDeathsBatchAction extends StatefulWidget {
   const PlantDeathsBatchAction({Key? key}) : super(key: key);
@@ -84,21 +83,7 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction>
   }
 
   // Helper method to check if a plant has been assigned a material
-  bool _isPlantAssigned(int plantId) {
-    // Check classic panel material assignments
-    if (plantMaterialMap.containsKey(plantId)) {
-      return true;
-    }
-
-    // Check material tab assignments
-    for (var assignment in materialAssignments) {
-      if ((assignment['plantIds'] as List<int>).contains(plantId)) {
-        return true;
-      }
-    }
-
-    return false;
-  }
+  // Selection highlighting handled directly via selected IDs
 
   Widget _buildClassicPanel(
       List<FieldPlant> allPlants, Future<List<MaterialData>>? materialsFuture) {
@@ -429,111 +414,7 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction>
     List<double> wsen = geom.bbox;
     var backgroundMap = await FemMaps.getMapFromPreferences();
 
-    final markers = allPlants.map((plant) {
-      var color;
-      if (plant.uneven_aged != null && plant.uneven_aged!) {
-        color = FemColors.mainDanger;
-      } else {
-        color = FemColors.mainDecorations;
-      }
-      return Marker(
-        key: ValueKey(plant.id),
-        width: 100.0,
-        height: 40.0,
-        point: LatLng(plant.geom!.coordinates[1], plant.geom!.coordinates[0]),
-        child: MouseRegion(
-            cursor: SystemMouseCursors.click,
-            child: GestureDetector(
-              onTap: () {
-                if (fmap != null) {
-                  bounds = fmap!.getBounds();
-                }
-                setState(() {
-                  if (deadPlants.contains(plant.id)) {
-                    deadPlants.remove(plant.id);
-                    plantMaterialMap
-                        .remove(plant.id); // Keep for classic panel consistency
-                    if (_tabController.index == 0 &&
-                        _selectedPlantIdForMaterial == plant.id) {
-                      // Only manage _selectedPlantIdForMaterial for classic tab focus
-                      _selectedPlantIdForMaterial =
-                          deadPlants.isNotEmpty ? deadPlants.first : null;
-                    }
-                  } else {
-                    deadPlants.add(plant.id!);
-                    if (_tabController.index == 0) {
-                      // Only manage _selectedPlantIdForMaterial for classic tab focus
-                      _selectedPlantIdForMaterial = plant.id;
-                    }
-                  }
-                  // No automatic tab switching or complex _selectedPlantIdForMaterial logic for materials tab here
-                  // The materials tab will use the deadPlants list directly.
-                });
-              },
-              child: Row(
-                children: [
-                  Container(
-                    decoration: new BoxDecoration(
-                      color:
-                          deadPlants.contains(plant.id) ? color : Colors.white,
-                      shape: BoxShape.circle,
-                      border: _isPlantAssigned(plant.id!)
-                          ? Border.all(color: Colors.grey, width: 4)
-                          : deadPlants.contains(plant.id)
-                              ? null
-                              : Border.all(color: color, width: 1),
-                    ),
-                    width: 38,
-                    height: 38,
-                    child: plant.icon != null
-                        ? SvgPicture.asset(
-                            'assets/plant_icons/${plant.icon}',
-                            colorFilter: ColorFilter.mode(
-                                deadPlants.contains(plant.id)
-                                    ? FemColors.mainBackground
-                                    : color,
-                                BlendMode.srcIn),
-                          )
-                        : Icon(
-                            MdiIcons.leaf,
-                            color: deadPlants.contains(plant.id)
-                                ? FemColors.mainBackground
-                                : color,
-                          ),
-                  ),
-                  Container(
-                    width: 5,
-                  ),
-                  Text(
-                    plant.getLabel(),
-                    style: TextStyle(
-                      color: deadPlants.contains(plant.id)
-                          ? FemColors.mainBackground
-                          : FemColors.mainDecorations,
-                      backgroundColor: deadPlants.contains(plant.id)
-                          ? FemColors.mainDecorations
-                          : Colors.white,
-                    ),
-                  )
-                ],
-              ),
-            )),
-      );
-    }).toList();
-
-    final pole_markers = poles.map((pole) {
-      return Marker(
-        width: 100.0,
-        height: 40.0,
-        point: LatLng(pole.geom!.coordinates[1], pole.geom!.coordinates[0]),
-        child: ConstrainedBox(
-            constraints: BoxConstraints.tight(const Size(1, 1)),
-            child: Container(
-                width: 50,
-                height: 50,
-                child: Icon(MdiIcons.minusThick, color: Colors.grey))),
-      );
-    }).toList();
+    // Markers and poles are rendered by PlantsOnMapViewer
 
     bool? mapRotation = await GpPreferences()
         .getBoolean(FemApi.MAP_ROTATION, FemDefaultConfig.mapRotation);
@@ -554,10 +435,7 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction>
     }
     fmap!.addPostLayer(backgroundMap);
     fmap!.addPostLayer(GpsPositionLayer());
-    fmap!.addPostLayer(
-        MarkerLayer(key: ValueKey("FEM_PLANTS_LAYER"), markers: markers));
-    fmap!.addPostLayer(
-        MarkerLayer(key: ValueKey("FEM_POLE_LAYER"), markers: pole_markers));
+    // Plants and poles are handled by PlantsOnMapViewer
 
     return Padding(
       padding: const EdgeInsets.all(8.0),
@@ -577,7 +455,39 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction>
                             const BorderRadius.all(Radius.circular(5)),
                         border: Border.all(
                             color: FemColors.mainDecorations, width: 2)),
-                    child: fmap,
+                    child: PlantsOnMapViewer(
+                      fmap: fmap!,
+                      femApi: femApi,
+                      farm: farm,
+                      field: field,
+                      subfield: subfield,
+                      allPlants: true,
+                      showRowSelector: true,
+                      selectedPlantIds: deadPlants.toSet(),
+                      onPlantTap: (plant) {
+                        if (fmap != null) {
+                          bounds = fmap!.getBounds();
+                        }
+                        setState(() {
+                          if (deadPlants.contains(plant.id)) {
+                            deadPlants.remove(plant.id);
+                            plantMaterialMap.remove(plant.id);
+                            if (_tabController.index == 0 &&
+                                _selectedPlantIdForMaterial == plant.id) {
+                              _selectedPlantIdForMaterial =
+                                  deadPlants.isNotEmpty
+                                      ? deadPlants.first
+                                      : null;
+                            }
+                          } else {
+                            deadPlants.add(plant.id!);
+                            if (_tabController.index == 0) {
+                              _selectedPlantIdForMaterial = plant.id;
+                            }
+                          }
+                        });
+                      },
+                    ),
                   ),
                 ),
               ),

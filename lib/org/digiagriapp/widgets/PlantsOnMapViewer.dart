@@ -24,6 +24,10 @@ class PlantsOnMapViewer extends StatefulWidget {
   final bool allPlants;
   final bool showRowSelector;
   final bool? doRowMultiSelection;
+  // Optional set of selected plant IDs to highlight within the map
+  final Set<int>? selectedPlantIds;
+  // Optional callback invoked when a plant marker is tapped; if null, defaults to opening PlantPage
+  final void Function(FieldPlant plant)? onPlantTap;
 
   const PlantsOnMapViewer({
     Key? key,
@@ -36,6 +40,8 @@ class PlantsOnMapViewer extends StatefulWidget {
     required this.allPlants,
     this.showRowSelector = true,
     this.doRowMultiSelection = null,
+    this.selectedPlantIds,
+    this.onPlantTap,
   }) : super(key: key);
 
   @override
@@ -164,6 +170,8 @@ class _PlantsOnMapViewerState extends State<PlantsOnMapViewer> {
           final foregroundColor = (plant.uneven_aged ?? false)
               ? FemColors.mainDanger
               : FemColors.mainDecorations;
+          final bool isSelected =
+              widget.selectedPlantIds?.contains(plant.id) ?? false;
 
           switch (_selectedColoringCriteria) {
             case "Thesis":
@@ -209,34 +217,53 @@ class _PlantsOnMapViewerState extends State<PlantsOnMapViewer> {
                 cursor: SystemMouseCursors.click,
                 child: GestureDetector(
                   onTap: () async {
-                    selectionState.onPlantSelection(plant);
-                    FormUrlItemsSetterHelper.setPlantSilently(
-                        context, plant.id);
-                    final view = await PlantPage();
-                    Navigator.push(
-                        context, MaterialPageRoute(builder: (context) => view));
+                    if (widget.onPlantTap != null) {
+                      widget.onPlantTap!(plant);
+                    } else {
+                      selectionState.onPlantSelection(plant);
+                      FormUrlItemsSetterHelper.setPlantSilently(
+                          context, plant.id);
+                      final view = await PlantPage();
+                      Navigator.push(context,
+                          MaterialPageRoute(builder: (context) => view));
+                    }
                   },
                   child: Row(
                     children: [
                       Container(
                         decoration: BoxDecoration(
-                            color: backgroundColor, shape: BoxShape.circle),
+                            color:
+                                isSelected ? foregroundColor : backgroundColor,
+                            shape: BoxShape.circle,
+                            border: isSelected
+                                ? null
+                                : Border.all(color: foregroundColor, width: 1)),
                         width: 38,
                         height: 38,
                         child: plant.icon != null
                             ? SvgPicture.asset(
                                 'assets/plant_icons/${plant.icon}',
                                 colorFilter: ColorFilter.mode(
-                                    foregroundColor, BlendMode.srcIn),
+                                    isSelected
+                                        ? FemColors.mainBackground
+                                        : foregroundColor,
+                                    BlendMode.srcIn),
                               )
-                            : Icon(MdiIcons.leaf, color: foregroundColor),
+                            : Icon(MdiIcons.leaf,
+                                color: isSelected
+                                    ? FemColors.mainBackground
+                                    : foregroundColor),
                       ),
                       Container(width: 5),
                       Text(
                         plant.getLabel(),
                         style: TextStyle(
-                            color: FemColors.mainDecorations,
-                            backgroundColor: FemColors.mainBackground),
+                            color: isSelected
+                                ? FemColors.mainBackground
+                                : FemColors.mainDecorations,
+                            backgroundColor: isSelected
+                                ? foregroundColor
+                                : FemColors.mainBackground),
                       ),
                     ],
                   ),

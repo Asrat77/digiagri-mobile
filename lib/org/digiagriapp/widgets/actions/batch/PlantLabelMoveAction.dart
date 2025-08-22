@@ -6,9 +6,7 @@ import 'package:DigiAgriApp/org/digiagriapp/widgets/CenterableMap.dart';
 import 'package:dart_jts/dart_jts.dart' as JTS;
 import 'package:flutter/material.dart';
 import 'package:DigiAgriApp/l10n/app_localizations.dart';
-import 'package:flutter_map/flutter_map.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:latlong2/latlong.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/PlantsOnMapViewer.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
@@ -142,126 +140,7 @@ class MoveLabelState extends State<MoveLabel> {
     List<double> wsen = geom.bbox;
     var backgroundMap = await FemMaps.getMapFromPreferences();
 
-    final markers = plants.map((plant) {
-      var color;
-      if (plant.uneven_aged != null && plant.uneven_aged!) {
-        color = FemColors.mainDanger;
-      } else {
-        color = FemColors.mainDecorations;
-      }
-      return Marker(
-        key: ValueKey(plant.id),
-        width: 100.0,
-        height: 40.0,
-        point: LatLng(plant.geom!.coordinates[1], plant.geom!.coordinates[0]),
-        child: MouseRegion(
-            cursor: SystemMouseCursors.click,
-            child: GestureDetector(
-              onTap: () async {
-                if (fmap != null) {
-                  bounds = fmap!.getBounds();
-                }
-                setState(() {
-                  // Handle plant selection logic for move label
-                  if (selectedPlants.contains(plant.id)) {
-                    // Deselect if already selected
-                    selectedPlants.remove(plant.id);
-                    if (plant.parentRowName != null &&
-                        selectedRows.contains(plant.parentRowName)) {
-                      selectedRows.remove(plant.parentRowName);
-                    }
-                  } else {
-                    // Check if we're adding the second plant
-                    if (selectedPlants.length == 1) {
-                      // Second plant selected - show confirmation dialog
-                      selectedPlants.add(plant.id!);
-
-                      // Find the source and target plants
-                      FieldPlant sourcePlant = allPlants
-                          .firstWhere((p) => p.id == selectedPlants[0]);
-                      FieldPlant targetPlant = allPlants
-                          .firstWhere((p) => p.id == selectedPlants[1]);
-
-                      // Show confirmation dialog
-                      _showMoveLabelConfirmationDialog(
-                          sourcePlant, targetPlant);
-                    } else if (selectedPlants.isEmpty) {
-                      // First plant selected
-                      selectedPlants.add(plant.id!);
-                      if (plant.parentRowName != null) {
-                        selectedRows.add(plant.parentRowName!);
-                      }
-                    } else {
-                      // More than 2 plants - reset selection and start fresh
-                      selectedPlants.clear();
-                      selectedRows.clear();
-                      selectedPlants.add(plant.id!);
-                      if (plant.parentRowName != null) {
-                        selectedRows.add(plant.parentRowName!);
-                      }
-                    }
-                  }
-                });
-              },
-              child: Row(
-                children: [
-                  Container(
-                    decoration: new BoxDecoration(
-                      color: selectedPlants.contains(plant.id)
-                          ? color
-                          : Colors.white,
-                      shape: BoxShape.circle,
-                    ),
-                    width: 38,
-                    height: 38,
-                    child: plant.icon != null
-                        ? SvgPicture.asset(
-                            'assets/plant_icons/${plant.icon}',
-                            colorFilter: ColorFilter.mode(
-                                selectedPlants.contains(plant.id)
-                                    ? FemColors.mainBackground
-                                    : color,
-                                BlendMode.srcIn),
-                          )
-                        : Icon(
-                            MdiIcons.leaf,
-                            color: selectedPlants.contains(plant.id)
-                                ? FemColors.mainBackground
-                                : color,
-                          ),
-                  ),
-                  Container(
-                    width: 5,
-                  ),
-                  Text(
-                    plant.getLabel(),
-                    style: TextStyle(
-                      color: selectedPlants.contains(plant.id)
-                          ? FemColors.mainBackground
-                          : color,
-                      backgroundColor: selectedPlants.contains(plant.id)
-                          ? color
-                          : Colors.white,
-                    ),
-                  )
-                ],
-              ),
-            )),
-      );
-    }).toList();
-
-    final pole_markers = poles.map((pole) {
-      return Marker(
-          width: 100.0,
-          height: 40.0,
-          point: LatLng(pole.geom!.coordinates[1], pole.geom!.coordinates[0]),
-          child: ConstrainedBox(
-              constraints: BoxConstraints.tight(const Size(1, 1)),
-              child: Container(
-                  width: 50,
-                  height: 50,
-                  child: Icon(MdiIcons.minusThick, color: Colors.grey))));
-    }).toList();
+    // Markers are handled by PlantsOnMapViewer
 
     bool? mapRotation = await GpPreferences()
         .getBoolean(FemApi.MAP_ROTATION, FemDefaultConfig.mapRotation);
@@ -283,8 +162,7 @@ class MoveLabelState extends State<MoveLabel> {
 
     fmap!.addPostLayer(backgroundMap);
     fmap!.addPostLayer(GpsPositionLayer());
-    fmap!.addPostLayer(MarkerLayer(key: UniqueKey(), markers: markers));
-    fmap!.addPostLayer(MarkerLayer(key: UniqueKey(), markers: pole_markers));
+    // Plant and pole layers are handled by PlantsOnMapViewer
 
     return Padding(
       padding: const EdgeInsets.all(8.0),
@@ -292,7 +170,51 @@ class MoveLabelState extends State<MoveLabel> {
         decoration: BoxDecoration(
             borderRadius: const BorderRadius.all(Radius.circular(5)),
             border: Border.all(color: FemColors.mainDecorations, width: 2)),
-        child: fmap,
+        child: PlantsOnMapViewer(
+          fmap: fmap!,
+          femApi: femApi,
+          farm: farm,
+          field: field,
+          subfield: subfield,
+          allPlants: true,
+          showRowSelector: true,
+          selectedPlantIds: selectedPlants.toSet(),
+          onPlantTap: (plant) async {
+            if (fmap != null) {
+              bounds = fmap!.getBounds();
+            }
+            setState(() {
+              if (selectedPlants.contains(plant.id)) {
+                selectedPlants.remove(plant.id);
+                if (plant.parentRowName != null &&
+                    selectedRows.contains(plant.parentRowName)) {
+                  selectedRows.remove(plant.parentRowName);
+                }
+              } else {
+                if (selectedPlants.length == 1) {
+                  selectedPlants.add(plant.id!);
+                  FieldPlant sourcePlant =
+                      allPlants.firstWhere((p) => p.id == selectedPlants[0]);
+                  FieldPlant targetPlant =
+                      allPlants.firstWhere((p) => p.id == selectedPlants[1]);
+                  _showMoveLabelConfirmationDialog(sourcePlant, targetPlant);
+                } else if (selectedPlants.isEmpty) {
+                  selectedPlants.add(plant.id!);
+                  if (plant.parentRowName != null) {
+                    selectedRows.add(plant.parentRowName!);
+                  }
+                } else {
+                  selectedPlants.clear();
+                  selectedRows.clear();
+                  selectedPlants.add(plant.id!);
+                  if (plant.parentRowName != null) {
+                    selectedRows.add(plant.parentRowName!);
+                  }
+                }
+              }
+            });
+          },
+        ),
       ),
     );
   }
