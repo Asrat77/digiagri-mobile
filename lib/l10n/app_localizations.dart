@@ -2018,6 +2018,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show fields as'**
   String get showFieldsAs;
+
+  /// Message in visualization setting
+  ///
+  /// In en, this message translates to:
+  /// **'Rows filter as'**
+  String get rowsFilterAs;
+
+  /// Option to show rows as a single combobox
+  ///
+  /// In en, this message translates to:
+  /// **'Single combobox (select only one row at a time)'**
+  String get singleRowFilter;
+
+  /// Option to show rows as a multi combobox
+  ///
+  /// In en, this message translates to:
+  /// **'Multi combobox (select multiple rows at a time)'**
+  String get multiRowFilter;
 }
 
 class _AppLocalizationsDelegate

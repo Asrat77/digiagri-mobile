@@ -23,7 +23,7 @@ class PlantsOnMapViewer extends StatefulWidget {
   final FieldRow? row;
   final bool allPlants;
   final bool showRowSelector;
-  final bool doRowMultiSelection;
+  final bool? doRowMultiSelection;
 
   const PlantsOnMapViewer({
     Key? key,
@@ -35,7 +35,7 @@ class PlantsOnMapViewer extends StatefulWidget {
     this.row,
     required this.allPlants,
     this.showRowSelector = true,
-    this.doRowMultiSelection = true,
+    this.doRowMultiSelection = null,
   }) : super(key: key);
 
   @override
@@ -51,6 +51,8 @@ class _PlantsOnMapViewerState extends State<PlantsOnMapViewer> {
   bool _isLoading = true;
   final Map<String, List<FieldPlant>> _rows2PlantMap = {};
   List<String>? selectedRows;
+  String? _rowFilter;
+  bool? doRowMultiSelection;
 
   @override
   void initState() {
@@ -98,6 +100,12 @@ class _PlantsOnMapViewerState extends State<PlantsOnMapViewer> {
       error: errorMapPoles,
     );
 
+    GpPreferences()
+        .getString(FemApi.APP_ROW_FILTER)
+        .then((value) => setState(() {
+              _rowFilter = value ?? "multi";
+            }));
+
     if (mounted) {
       setState(() {
         _plantData = plants;
@@ -117,6 +125,14 @@ class _PlantsOnMapViewerState extends State<PlantsOnMapViewer> {
 
     if (!widget.allPlants) {
       return Expanded(child: widget.fmap);
+    }
+
+    if (widget.doRowMultiSelection != null) {
+      doRowMultiSelection = widget.doRowMultiSelection!;
+    } else if (_rowFilter == "single") {
+      doRowMultiSelection = false;
+    } else {
+      doRowMultiSelection = true;
     }
 
     final selectionState =
@@ -289,8 +305,7 @@ class _PlantsOnMapViewerState extends State<PlantsOnMapViewer> {
           selectedRows = newValue;
         });
         widget.fmap.triggerRebuild(context);
-      }, _rows2PlantMap.keys.toList(), selectedRows!,
-          widget.doRowMultiSelection);
+      }, _rows2PlantMap.keys.toList(), selectedRows!, doRowMultiSelection!);
     }
 
     return Column(

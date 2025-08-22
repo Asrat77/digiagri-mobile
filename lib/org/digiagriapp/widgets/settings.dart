@@ -471,6 +471,7 @@ class VisualizationSettingsState extends State<VisualizationSettings>
   bool? _allInfo = true;
   bool? _mapRotation = false;
   String? _firstWindow = "list";
+  String? _rowFilter = "multi";
   String? _mapsBackgroundName = "OpenStreetMap";
   Widget? backgroundMapWidget;
   Widget? chartDaysWidget;
@@ -520,6 +521,8 @@ class VisualizationSettingsState extends State<VisualizationSettings>
         FemMaps.KEY_BACKGROUND_MAP, FemApi.DEFAULT_BACKGROUND_MAP_NAME);
     String? firstWindow = await GpPreferences()
         .getString(FemApi.APP_FIRST_WINDOW, FemDefaultConfig.firstWindow);
+    String? rowFilter = await GpPreferences()
+        .getString(FemApi.APP_ROW_FILTER, FemDefaultConfig.rowFilter);
     bool? mapRotation = await GpPreferences()
         .getBoolean(FemApi.MAP_ROTATION, FemDefaultConfig.mapRotation);
     bool? allInfo = await GpPreferences()
@@ -546,6 +549,7 @@ class VisualizationSettingsState extends State<VisualizationSettings>
       _controller.text = chartDays.toString();
       _selectedLanguage = selLocale;
       _firstWindow = firstWindow;
+      _rowFilter = rowFilter;
       localeNotifier.setLocale(_selectedLanguage);
     });
   }
@@ -1268,6 +1272,61 @@ class VisualizationSettingsState extends State<VisualizationSettings>
               ),
             ),
           ),
+          SizedBox(
+              width: double.infinity,
+              child: Card(
+                  margin: SmashUI.defaultMargin(),
+                  color: FemColors.mainBackground,
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: <Widget>[
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Padding(
+                                padding: const EdgeInsets.only(left: 20.0),
+                                child: SmashUI.normalText(
+                                    AppLocalizations.of(context)!.rowsFilterAs,
+                                    bold: true)),
+                            Padding(
+                                padding: const EdgeInsets.only(left: 20.0),
+                                child: DropdownButton<String>(
+                                    value: _rowFilter,
+                                    icon: const Icon(Icons.arrow_downward),
+                                    elevation: 16,
+                                    style: const TextStyle(
+                                        color: Colors.lightGreen),
+                                    underline: Container(
+                                      height: 2,
+                                      color: Colors.lightGreen,
+                                    ),
+                                    onChanged: (String? value) async {
+                                      if (value != null) {
+                                        await GpPreferences().setString(
+                                            FemApi.APP_ROW_FILTER,
+                                            value.toString());
+                                        setState(() {
+                                          _rowFilter = value;
+                                        });
+                                      }
+                                    },
+                                    items: [
+                                      DropdownMenuItem<String>(
+                                        value: "multi",
+                                        child: Text(
+                                            AppLocalizations.of(context)!
+                                                .multiRowFilter),
+                                      ),
+                                      DropdownMenuItem<String>(
+                                        value: "single",
+                                        child: Text(
+                                            AppLocalizations.of(context)!
+                                                .singleRowFilter),
+                                      )
+                                    ]))
+                          ],
+                        )
+                      ]))),
           chartDaysWidget!,
           backgroundMapWidget!,
           SizedBox(
