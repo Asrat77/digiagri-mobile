@@ -1,18 +1,18 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
+// Removed: api_connection import not used here
 import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/CenterableMap.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/PlantsOnMapViewer.dart';
 import 'package:csv/csv.dart';
 import 'package:dart_jts/dart_jts.dart' as JTS;
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:DigiAgriApp/l10n/app_localizations.dart';
-import 'package:flutter_map/flutter_map.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:latlong2/latlong.dart';
+// Removed direct flutter_map and latlong usage in favor of PlantsOnMapViewer
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
@@ -29,7 +29,7 @@ class LabelFromFileActionState extends State<LabelFromFileAction> {
   late Future<List<FieldPlant>> plants;
   late Future<List<FieldPole>> poles;
   late FemSelectionState selectionState;
-  SmashMapWidget? fmap;
+  CenterableMap? fmap;
   JTS.Envelope? bounds;
   var subfield;
 
@@ -254,11 +254,7 @@ class LabelFromFileActionState extends State<LabelFromFileAction> {
     }
   }
 
-  // Helper method to check if a plant is in the assignments list
-  bool _isPlantAssigned(FieldPlant plant) {
-    return _assignments.any(
-        (assignment) => (assignment['plant'] as FieldPlant).id == plant.id);
-  }
+  // Removed styling based on assignments in map; assignments are shown in the panel
 
   Widget _buildControlsPanel(BuildContext context) {
     List<Map<String, dynamic>>? displayableCsvData =
@@ -414,118 +410,34 @@ class LabelFromFileActionState extends State<LabelFromFileAction> {
     }
 
     Field field = fields.firstWhere((f) => f.id == infield.id);
-    var geom;
-    if (subfield != null) {
-      geom = subfield.geom!;
-    } else {
-      geom = field.geom!;
+    var geom = (selectionState.subfield != null)
+        ? selectionState.subfield!.geom
+        : field.geom;
+    if (geom == null) {
+      return SmashUI.errorWidget(
+          AppLocalizations.of(context)!.couldNotLoadSubfieldGeometry);
     }
-    List<double> wsen = geom.bbox;
-    var backgroundMap = await FemMaps.getMapFromPreferences();
+    List<double> wsen = geom.bbox!;
 
-    final markers = allPlants.map((plant) {
-      var baseColor = (plant.uneven_aged != null && plant.uneven_aged!)
-          ? FemColors.mainDanger
-          : FemColors.mainDecorations;
-      bool isSelected =
-          _selectedPlant != null && _selectedPlant!.id == plant.id;
-      bool isAssigned = _isPlantAssigned(plant);
-
-      Color containerColor = isSelected ? baseColor : Colors.white;
-      Color iconColor = isSelected ? FemColors.mainBackground : baseColor;
-      Color labelTextColor =
-          isSelected ? FemColors.mainBackground : FemColors.mainDecorations;
-      Color labelBackgroundColor =
-          isSelected ? baseColor : Colors.white.withOpacity(0.7);
-
-      return Marker(
-        key: ValueKey(plant.id),
-        width: 100.0,
-        height: 40.0,
-        point: LatLng(plant.geom!.coordinates[1], plant.geom!.coordinates[0]),
-        child: GestureDetector(
-          onTap: () {
-            setState(() {
-              if (isSelected) {
-                _selectedPlant = null;
-              } else {
-                _selectedPlant = plant;
-              }
-            });
-          },
-          child: Row(
-            children: [
-              Container(
-                decoration: BoxDecoration(
-                  color: containerColor,
-                  shape: BoxShape.circle,
-                  border: !isSelected
-                      ? Border.all(
-                          color: isAssigned ? Colors.grey : baseColor,
-                          width: isAssigned ? 4 : 1)
-                      : null,
-                ),
-                width: 38,
-                height: 38,
-                child: plant.icon != null
-                    ? SvgPicture.asset(
-                        'assets/plant_icons/${plant.icon}',
-                        colorFilter:
-                            ColorFilter.mode(iconColor, BlendMode.srcIn),
-                      )
-                    : Icon(MdiIcons.leaf, color: iconColor),
-              ),
-              Container(width: 5),
-              Text(
-                plant.getLabel(),
-                style: TextStyle(
-                  color: labelTextColor,
-                  backgroundColor: labelBackgroundColor,
-                ),
-              )
-            ],
-          ),
-        ),
-      );
-    }).toList();
-
-    final pole_markers = poles.map((pole) {
-      return Marker(
-        width: 100.0,
-        height: 40.0,
-        point: LatLng(pole.geom!.coordinates[1], pole.geom!.coordinates[0]),
-        child: ConstrainedBox(
-            constraints: BoxConstraints.tight(const Size(1, 1)),
-            child: Container(
-                width: 50,
-                height: 50,
-                child: Icon(MdiIcons.minusThick, color: Colors.grey))),
-      );
-    }).toList();
-
-    bool? mapRotation = await GpPreferences()
-        .getBoolean(FemApi.MAP_ROTATION, FemDefaultConfig.mapRotation);
-
-    fmap = SmashMapWidget(key: UniqueKey());
+    // Initialize map
+    final bool mapRotation = FemDefaultConfig.mapRotation;
+    fmap = CenterableMap(key: UniqueKey());
     if (bounds != null) {
       fmap!.setInitParameters(
         maxZoom: 25,
         initBounds: bounds,
-        canRotate: mapRotation!,
+        canRotate: mapRotation,
       );
     } else {
       fmap!.setInitParameters(
         maxZoom: 25,
         initBounds: JTS.Envelope.fromCoordinates(
-            JTS.Coordinate(wsen[0], wsen[1]), JTS.Coordinate(wsen[2], wsen[3])),
+          JTS.Coordinate(wsen[0], wsen[1]),
+          JTS.Coordinate(wsen[2], wsen[3]),
+        ),
+        canRotate: mapRotation,
       );
     }
-    fmap!.addPostLayer(backgroundMap);
-    fmap!.addPostLayer(GpsPositionLayer());
-    fmap!.addPostLayer(
-        MarkerLayer(key: ValueKey("FEM_PLANTS_LAYER"), markers: markers));
-    fmap!.addPostLayer(
-        MarkerLayer(key: ValueKey("FEM_POLE_LAYER"), markers: pole_markers));
 
     return Padding(
       padding: const EdgeInsets.all(8.0),
@@ -541,11 +453,36 @@ class LabelFromFileActionState extends State<LabelFromFileAction> {
                   padding: const EdgeInsets.only(right: 5.0),
                   child: Container(
                     decoration: BoxDecoration(
-                        borderRadius:
-                            const BorderRadius.all(Radius.circular(5)),
-                        border: Border.all(
-                            color: FemColors.mainDecorations, width: 2)),
-                    child: fmap,
+                      borderRadius: const BorderRadius.all(Radius.circular(5)),
+                      border: Border.all(
+                        color: FemColors.mainDecorations,
+                        width: 2,
+                      ),
+                    ),
+                    child: PlantsOnMapViewer(
+                      fmap: fmap!,
+                      femApi: femApi,
+                      farm: farm,
+                      field: field,
+                      subfield: selectionState.subfield,
+                      allPlants: true,
+                      showRowSelector: false,
+                      selectedPlantIds: _selectedPlant != null
+                          ? {_selectedPlant!.id!}
+                          : const {},
+                      onPlantTap: (plant) {
+                        if (fmap != null) {
+                          bounds = fmap!.getBounds();
+                        }
+                        setState(() {
+                          if (_selectedPlant?.id == plant.id) {
+                            _selectedPlant = null;
+                          } else {
+                            _selectedPlant = plant;
+                          }
+                        });
+                      },
+                    ),
                   ),
                 ),
               ),

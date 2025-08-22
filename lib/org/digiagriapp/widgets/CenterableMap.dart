@@ -171,8 +171,7 @@ class CenterableMap extends SmashMapWidget {
                         var resp =
                             await SmashDialogs.showMultiSelectionComboDialog(
                                 mapBuilder.context!, "Select Rows", _rowIds!,
-                                selectedItems: selectedRows ?? [],
-                                dialogWidth: 300.0);
+                                selectedItems: selectedRows ?? []);
                         if (resp != null) {
                           selectedRows = resp;
                           if (_onRowChanged != null) {

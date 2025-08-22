@@ -3,11 +3,10 @@ import 'package:DigiAgriApp/org/digiagriapp/api/functions.dart';
 import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/CenterableMap.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/PlantsOnMapViewer.dart';
+import 'package:dart_jts/dart_jts.dart' as JTS;
 import 'package:flutter/material.dart';
-import 'package:flutter_map/flutter_map.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:latlong2/latlong.dart';
-import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
 
@@ -22,7 +21,8 @@ class _CopyMaterialWidgetState extends State<CopyMaterialWidget> {
   FieldPlant? fromPlant;
   FieldPlant? toPlant;
   late Future<List<FieldPlant>> plants;
-  final MapController mapController = MapController();
+  CenterableMap? fmap;
+  JTS.Envelope? bounds;
 
   @override
   void initState() {
@@ -71,104 +71,84 @@ class _CopyMaterialWidgetState extends State<CopyMaterialWidget> {
                   return Center(
                       child: Text(AppLocalizations.of(context)!.noPlantsFound));
                 }
-                final plantMarkers = snapshot.data!.map((p) {
-                  var color;
-                  if (p.uneven_aged != null && p.uneven_aged!) {
-                    color = FemColors.mainDanger;
-                  } else {
-                    color = FemColors.mainDecorations;
-                  }
-                  bool isSelected =
-                      fromPlant?.id == p.id || toPlant?.id == p.id;
-
-                  return Marker(
-                      width: 100.0,
-                      height: 40.0,
-                      point: LatLng(
-                          p.geom!.coordinates[1], p.geom!.coordinates[0]),
-                      child: GestureDetector(
-                        onTap: () {
-                          _onPlantSelected(p);
-                        },
-                        child: MouseRegion(
-                          cursor: SystemMouseCursors.click,
-                          child: Row(
-                            children: [
-                              Container(
-                                decoration: new BoxDecoration(
-                                  color: isSelected ? color : Colors.white,
-                                  shape: BoxShape.circle,
-                                ),
-                                width: 38,
-                                height: 38,
-                                child: p.icon != null
-                                    ? SvgPicture.asset(
-                                        'assets/plant_icons/${p.icon}',
-                                        colorFilter: ColorFilter.mode(
-                                            isSelected
-                                                ? FemColors.mainBackground
-                                                : color,
-                                            BlendMode.srcIn),
-                                      )
-                                    : Icon(
-                                        MdiIcons.leaf,
-                                        color: isSelected
-                                            ? FemColors.mainBackground
-                                            : color,
-                                      ),
-                              ),
-                              Container(
-                                height: 5,
-                              ),
-                              Text(
-                                p.getLabel(),
-                                style: TextStyle(
-                                  color: isSelected
-                                      ? FemColors.mainBackground
-                                      : color,
-                                  backgroundColor:
-                                      isSelected ? color : Colors.white,
-                                ),
-                              )
-                            ],
-                          ),
-                        ),
-                      ));
-                }).toList();
-
-                // Determine the center point - use subfield centroid if available, otherwise field centroid
+                // Setup CenterableMap and initial view
                 var geom =
-                    selectionState.subfield!.geom ?? selectionState.field!.geom;
+                    selectionState.subfield?.geom ?? selectionState.field!.geom;
                 if (geom == null) {
                   return SmashUI.errorWidget(AppLocalizations.of(context)!
                       .couldNotLoadSubfieldGeometry);
                 }
                 List<double> wsen = geom.bbox!;
 
-                return FlutterMap(
-                  mapController: mapController,
-                  options: MapOptions(
-                    initialCameraFit: CameraFit.bounds(
-                        bounds: LatLngBounds.fromPoints([
-                      LatLng(wsen[1], wsen[0]),
-                      LatLng(wsen[3], wsen[2]),
-                    ])),
+                // Use default map rotation setting to avoid async calls in build
+                bool mapRotation = FemDefaultConfig.mapRotation;
+
+                fmap = CenterableMap(key: UniqueKey());
+                if (bounds != null) {
+                  fmap!.setInitParameters(
+                    maxZoom: 25,
+                    initBounds: bounds,
+                    canRotate: mapRotation,
+                  );
+                } else {
+                  fmap!.setInitParameters(
+                    maxZoom: 25,
+                    initBounds: JTS.Envelope.fromCoordinates(
+                      JTS.Coordinate(wsen[0], wsen[1]),
+                      JTS.Coordinate(wsen[2], wsen[3]),
+                    ),
+                    canRotate: mapRotation,
+                  );
+                }
+
+                final projectState =
+                    Provider.of<FemProjectState>(context, listen: false);
+                final femApi = projectState.getFemApi();
+                if (femApi == null) {
+                  return SmashUI.errorWidget(
+                      AppLocalizations.of(context)!.unableToConnectToTheServer);
+                }
+
+                final selectedIds = <int>{
+                  if (fromPlant?.id != null) fromPlant!.id!,
+                  if (toPlant?.id != null) toPlant!.id!,
+                };
+
+                return Container(
+                  decoration: BoxDecoration(
+                      borderRadius: const BorderRadius.all(Radius.circular(5)),
+                      border: Border.all(
+                          color: FemColors.mainDecorations, width: 2)),
+                  child: Column(
+                    children: [
+                      Expanded(
+                        child: PlantsOnMapViewer(
+                          fmap: fmap!,
+                          femApi: femApi,
+                          farm: selectionState.farm,
+                          field: selectionState.field!,
+                          subfield: selectionState.subfield,
+                          allPlants: true,
+                          showRowSelector: false,
+                          selectedPlantIds: selectedIds,
+                          onPlantTap: (p) {
+                            if (fmap != null) {
+                              bounds = fmap!.getBounds();
+                            }
+                            _onPlantSelected(p);
+                          },
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.all(8.0),
+                        child: Text(
+                          AppLocalizations.of(context)!
+                              .clickOnTheLeafIconToSelectPlants,
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ],
                   ),
-                  children: [
-                    FutureBuilder<TileLayer>(
-                      future: FemMaps.getMapFromPreferences(),
-                      builder: (context, snapshot) {
-                        if (snapshot.hasData) {
-                          return snapshot.data!;
-                        } else {
-                          return Container();
-                        }
-                      },
-                    ),
-                    MarkerLayer(
-                      markers: plantMarkers,
-                    ),
-                  ],
                 );
               },
             )
@@ -266,15 +246,14 @@ class _CopyMaterialWidgetState extends State<CopyMaterialWidget> {
                   .errorRetrievingMaterials(error['error']));
           return;
         }
-        MaterialData? materialToCopy = materials.first;
-
-        if (materialToCopy == null) {
+        if (materials.isEmpty) {
           SmashDialogs.showErrorDialog(
               context,
               AppLocalizations.of(context)!
-                  .materialNotFound(materials.first.toString()));
+                  .materialNotFound(materialId.toString()));
           return;
         }
+        MaterialData materialToCopy = materials.first;
 
         if (materialToCopy.plant != null) {
           materialToCopy.plant?.add(toPlant!.id!);

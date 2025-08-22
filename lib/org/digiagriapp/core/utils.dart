@@ -870,22 +870,26 @@ class ProgressTileState extends State<ProgressTile> {
   bool isDone = false;
   bool isStarted = false;
   String? error;
+  VoidCallback? _orderListener;
 
   @override
   void initState() {
     if (widget.orderNotifier.value == widget.order) {
       process();
     } else {
-      widget.orderNotifier.addListener(() {
+      _orderListener = () {
+        if (!mounted) return;
         if (widget.orderNotifier.value == widget.order) {
           process();
         }
-      });
+      };
+      widget.orderNotifier.addListener(_orderListener!);
     }
     super.initState();
   }
 
   process() async {
+    if (!mounted) return;
     setState(() {
       isStarted = true;
     });
@@ -895,9 +899,19 @@ class ProgressTileState extends State<ProgressTile> {
     }
     isDone = true;
     isStarted = false;
-    if (mounted && context.mounted) {
+    if (mounted) {
       setState(() {});
     }
+  }
+
+  @override
+  void dispose() {
+    if (_orderListener != null) {
+      try {
+        widget.orderNotifier.removeListener(_orderListener!);
+      } catch (_) {}
+    }
+    super.dispose();
   }
 
   @override
