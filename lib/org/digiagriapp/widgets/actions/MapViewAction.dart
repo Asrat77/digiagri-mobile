@@ -5,6 +5,7 @@ import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/toolbaractions.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/fields/FieldPage.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/CenterableMap.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/FemForms.dart';
 import 'package:dart_jts/dart_jts.dart' as JTS;
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -22,12 +23,12 @@ class MapViewAction extends AbstractToolbarAction {
   }
 
   String getFemTabName() {
-    return "Map View";
+    return FemFormNames.FIELDS_MAP;
   }
 
   @override
   bool canAddNew() {
-    return false;
+    return true;
   }
 
   @override

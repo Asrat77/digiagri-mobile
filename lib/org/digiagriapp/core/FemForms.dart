@@ -29,6 +29,7 @@ class FemFormNames {
   static final THESISPLANT = "ThesisPlant";
   static final OBSERVATION = "Observation";
   static final MEASURE = "Measure";
+  static final FIELDS_MAP = "Field_map";
 }
 
 /// a map keeping reference between form name and icon
@@ -36,7 +37,7 @@ class FemFormNames {
 /// TODO update them as they are created
 Map FEM_ICONS = {
   FemFormNames.FIELDS: MdiIcons.landFields,
-  "Map View": MdiIcons.mapLegend,
+  FemFormNames.FIELDS_MAP: MdiIcons.mapLegend,
   "Sampling": MdiIcons.binoculars,
   "Images": MdiIcons.image,
   FemFormNames.MACHINERYS: MdiIcons.tractorVariant,
@@ -62,7 +63,7 @@ Map FEM_ICONS = {
 Map getFemTabNames(BuildContext context) {
   return {
     FemFormNames.FIELDS: AppLocalizations.of(context)!.field,
-    "Map View": AppLocalizations.of(context)!.mapView,
+    FemFormNames.FIELDS_MAP: AppLocalizations.of(context)!.mapView,
     "Sampling": AppLocalizations.of(context)!.sampling,
     "Images": AppLocalizations.of(context)!.images,
     FemFormNames.MACHINERYS: AppLocalizations.of(context)!.machinery,
@@ -144,6 +145,9 @@ class FemFormHelper extends AFormhelper {
 
   FemFormHelper(String formName,
       {bool exclude = false, List<String>? excludeKeys}) {
+    if (formName == FemFormNames.FIELDS_MAP) {
+      formName = FemFormNames.FIELDS;
+    }
     var formJsonString = FemForm.getFormByName(formName);
     this.exclude = exclude;
     this.excludeKeys = excludeKeys;
