@@ -1047,4 +1047,15 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get showFieldsAs => '';
+
+  @override
+  String get rowsFilterAs => 'Rows filter as';
+
+  @override
+  String get singleRowFilter =>
+      'Single combobox (select only one row at a time)';
+
+  @override
+  String get multiRowFilter =>
+      'Multi combobox (select multiple rows at a time)';
 }

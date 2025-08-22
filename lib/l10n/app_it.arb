@@ -698,5 +698,17 @@
   "showFieldsAs": "Mostra campi come",
   "@showFieldsAs": {
     "description": ""
+  },
+  "rowsFilterAs": "Filtro dei filari come",
+  "@rowsFilterAs": {
+    "description": ""
+  },
+  "singleRowFilter": "Combobox singolo (seleziona un filare alla volta)",
+  "@singleRowFilter": {
+    "description": ""
+  },
+  "multiRowFilter": "Combobox multiplo (seleziona più filari alla volta)",
+  "@multiRowFilter": {
+    "description": ""
   }
 }

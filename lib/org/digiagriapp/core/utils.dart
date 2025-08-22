@@ -117,6 +117,7 @@ class FemDefaultConfig {
   static bool mapRotation = false;
   static const chartDays = 7;
   static const firstWindow = "list";
+  static const rowFilter = "multi";
 }
 
 class FemUI {

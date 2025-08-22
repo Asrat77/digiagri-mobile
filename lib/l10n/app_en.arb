@@ -490,5 +490,17 @@
   "showFieldsAs": "Show fields as",
   "@showFieldsAs": {
     "description": "Message in visualization setting"
+  },
+  "rowsFilterAs": "Rows filter as",
+  "@rowsFilterAs": {
+    "description": "Message in visualization setting"
+  },
+  "singleRowFilter": "Single combobox (select only one row at a time)",
+  "@singleRowFilter": {
+    "description": "Option to show rows as a single combobox"
+  },
+  "multiRowFilter": "Multi combobox (select multiple rows at a time)",
+  "@multiRowFilter": {
+    "description": "Option to show rows as a multi combobox"
   }
 }

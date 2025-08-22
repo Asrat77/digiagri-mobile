@@ -1077,4 +1077,15 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get showFieldsAs => 'Mostra campi come';
+
+  @override
+  String get rowsFilterAs => 'Filtro dei filari come';
+
+  @override
+  String get singleRowFilter =>
+      'Combobox singolo (seleziona un filare alla volta)';
+
+  @override
+  String get multiRowFilter =>
+      'Combobox multiplo (seleziona più filari alla volta)';
 }
