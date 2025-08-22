@@ -150,6 +150,7 @@ class Field extends SerializableObj<Field> {
   int? id;
   String name = "";
   int? parentFarm;
+  int? type;
   int? soil;
   String? soilName;
   double? area;
@@ -174,6 +175,7 @@ class Field extends SerializableObj<Field> {
     if (id != null) {
       this.id = id;
       name = map["name"] ?? "";
+      type = map["type"] ?? null;
       soil = map["soil"] ?? null;
       soilName = map["soil_name"] ?? null;
       management = map["management"] ?? null;
@@ -232,6 +234,7 @@ class Field extends SerializableObj<Field> {
       "soil_name": soilName,
       "management": management,
       "management_name": managementName,
+      "type": type,
       "area": area,
       "farm": parentFarm,
       "image": imageB64,
@@ -253,6 +256,7 @@ class SubField extends SerializableObj<SubField> {
   double? area;
   int? management;
   String? managementName;
+  int? type;
   GeoJSONPolygon? geom;
   GeoJSONPoint? centroid;
   String? note;
@@ -275,6 +279,7 @@ class SubField extends SerializableObj<SubField> {
       area = map["area"];
       management = map["management"] ?? null;
       managementName = map["management_name"] ?? null;
+      type = map["type"] ?? null;
       note = map["note"] ?? null;
       var geomMap = map["geom"];
       if (geomMap != null) {
@@ -323,6 +328,7 @@ class SubField extends SerializableObj<SubField> {
       "name": name,
       "field": parentField,
       "area": area,
+      "type": type,
       "note": note,
       "geom": geom?.toJSON(),
       "centroid": centroid?.toJSON(),

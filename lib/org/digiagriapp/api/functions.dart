@@ -65,7 +65,7 @@ void convertMaterial(Map<String, dynamic> dataMap) {
 }
 
 void convertField(Map<String, dynamic> dataMap) {
-  checkNull(dataMap, ["soil", "management", "end_date", "note"]);
+  checkNull(dataMap, ["soil", "management", "end_date", "note", "type"]);
 }
 
 void convertPlant(Map<String, dynamic> dataMap) {
@@ -130,7 +130,7 @@ void convertFarm(Map<String, dynamic> dataMap) {
 }
 
 void convertSubfield(Map<String, dynamic> dataMap) {
-  checkNull(dataMap, ["management", "note", "end_date"]);
+  checkNull(dataMap, ["management", "note", "end_date", "type"]);
 }
 
 void convertExperiment(Map<String, dynamic> dataMap) {
