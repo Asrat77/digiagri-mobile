@@ -129,7 +129,7 @@ class _CopyMaterialWidgetState extends State<CopyMaterialWidget> {
                           field: selectionState.field!,
                           subfield: selectionState.subfield,
                           allPlants: true,
-                          showRowSelector: false,
+                          showRowSelector: true,
                           selectedPlantIds: selectedIds,
                           onPlantTap: (p) {
                             if (fmap != null) {

@@ -177,7 +177,7 @@ class PlantLabelBatchActionState extends State<PlantLabelBatchAction> {
                       field: field,
                       subfield: subfield,
                       allPlants: true,
-                      showRowSelector: false,
+                      showRowSelector: true,
                       selectedPlantIds:
                           selectedPlant != null ? {selectedPlant!} : const {},
                       onPlantTap: (plant) {

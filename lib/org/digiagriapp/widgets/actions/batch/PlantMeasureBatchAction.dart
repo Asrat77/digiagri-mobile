@@ -171,7 +171,7 @@ class PlantMeasureBatchActionState extends State<PlantMeasureBatchAction> {
                             field: field,
                             subfield: subfield,
                             allPlants: true,
-                            showRowSelector: false,
+                            showRowSelector: true,
                             selectedPlantIds: selectedPlant != null
                                 ? {selectedPlant!}
                                 : const {},

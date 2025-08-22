@@ -462,7 +462,7 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction>
                       field: field,
                       subfield: subfield,
                       allPlants: true,
-                      showRowSelector: false,
+                      showRowSelector: true,
                       selectedPlantIds: deadPlants.toSet(),
                       onPlantTap: (plant) {
                         if (fmap != null) {

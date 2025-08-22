@@ -466,7 +466,7 @@ class LabelFromFileActionState extends State<LabelFromFileAction> {
                       field: field,
                       subfield: selectionState.subfield,
                       allPlants: true,
-                      showRowSelector: false,
+                      showRowSelector: true,
                       selectedPlantIds: _selectedPlant != null
                           ? {_selectedPlant!.id!}
                           : const {},

@@ -279,7 +279,7 @@ abstract class PlantBatchActionBaseState<T extends PlantBatchActionBase>
       field: field,
       subfield: subfield,
       allPlants: true,
-      showRowSelector: false,
+      showRowSelector: true,
       selectedPlantIds: selectedPlants.toSet(),
       onPlantTap: (plant) {
         togglePlantSelection(plant);
