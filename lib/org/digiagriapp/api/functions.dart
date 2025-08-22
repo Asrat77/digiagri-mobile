@@ -208,6 +208,7 @@ List<FormItemTypeConverter> getFormItemTypeConvertersMeasures() {
     FormItemTypeConverter("valuetype", 12, "value", null, "tapcounter"),
     FormItemTypeConverter("valuetype", 13, "value", null, "tapcounter"),
     FormItemTypeConverter("valuetype", 14, "value", null, "tapcounter"),
+    FormItemTypeConverter("valuetype", 15, "value", null, "tapcounter"),
   ];
 
   return converters;
