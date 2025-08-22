@@ -28,6 +28,7 @@ class DataFunctions {
     FemFormNames.MEASURE: getMeasuresFunction,
     FemFormNames.THESISPLANT: getThesisPlantExperimentFunction,
     FemFormNames.THESIS: getThesisExperimentFunction,
+    FemFormNames.FIELDS_MAP: getFieldsFunction,
   };
   static final DATA_CREATOR_FUNCTION = {
     FemFormNames.FARMS: createFarmFunction,
@@ -45,6 +46,7 @@ class DataFunctions {
     FemFormNames.MEASURE: createMeasureFunction,
     FemFormNames.THESISPLANT: createThesisPlantFunction,
     FemFormNames.THESIS: CreateThesisFunction,
+    FemFormNames.FIELDS_MAP: createFieldFunction,
   };
   static final DATA_UPLOAD_FUNCTION = {
     FemFormNames.FARMS: uploadFarmFunction,
@@ -62,6 +64,7 @@ class DataFunctions {
     FemFormNames.MEASURE: uploadMeasureFunction,
     FemFormNames.THESISPLANT: uploadThesisPlantFunction,
     FemFormNames.THESIS: uploadThesisFunction,
+    FemFormNames.FIELDS_MAP: uploadFieldFunction,
   };
 
   static void setUrlSubstitutions(
