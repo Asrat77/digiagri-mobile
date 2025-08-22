@@ -177,6 +177,7 @@ class FieldInfoViewAction extends AbstractToolbarAction {
         farm: farm,
         field: field,
         allPlants: allPlants,
+        showRowSelector: false,
       );
     }
 

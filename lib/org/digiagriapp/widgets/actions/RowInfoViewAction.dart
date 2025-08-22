@@ -135,6 +135,7 @@ class RowInfoViewAction extends AbstractToolbarAction {
         subfield: subfield,
         row: row,
         allPlants: allPlants,
+        showRowSelector: false,
       );
     }
 

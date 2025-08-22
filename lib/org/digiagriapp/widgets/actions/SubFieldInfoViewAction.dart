@@ -155,6 +155,7 @@ class SubFieldInfoViewAction extends AbstractToolbarAction {
         field: field,
         subfield: subfield,
         allPlants: allPlants,
+        showRowSelector: false,
       );
     }
 
