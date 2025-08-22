@@ -16,6 +16,10 @@ class CenterableMap extends SmashMapWidget {
   // New members for legend visibility
   bool? _currentLegendVisibility;
   VoidCallback? _onToggleLegend;
+  List<String>? _rowIds;
+  List<String>? selectedRows;
+  ValueChanged<List<String>>? _onRowChanged;
+  bool _multiSelect = false;
 
   CenterableMap({Key? key, this.showCenterButton = true}) : super(key: key);
 
@@ -35,6 +39,14 @@ class CenterableMap extends SmashMapWidget {
     _clickToOpenText = clickToOpenText;
     _currentLegendVisibility = currentLegendVisibility;
     _onToggleLegend = onToggleLegend;
+  }
+
+  void setRowSelectorData(ValueChanged<List<String>>? onRowChanged,
+      List<String> rowIds, List<String> selectedRows, bool multiSelect) {
+    _rowIds = rowIds;
+    _onRowChanged = onRowChanged;
+    _multiSelect = multiSelect;
+    this.selectedRows = selectedRows;
   }
 
   @override
@@ -127,6 +139,92 @@ class CenterableMap extends SmashMapWidget {
                 dropdownColor: Colors.white,
                 borderRadius: BorderRadius.circular(8),
               ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    if (_rowIds != null && _rowIds!.isNotEmpty) {
+      stackChildren.add(
+        Padding(
+          padding: const EdgeInsets.only(bottom: 16.0, right: 16.0),
+          child: Align(
+            alignment: Alignment.bottomRight,
+            child: Container(
+              height: 40.0,
+              padding: EdgeInsets.symmetric(horizontal: 12.0),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20.0),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black26,
+                    blurRadius: 4.0,
+                    offset: Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: _multiSelect
+                  ? TextButton.icon(
+                      onPressed: () async {
+                        var resp =
+                            await SmashDialogs.showMultiSelectionComboDialog(
+                                mapBuilder.context!, "Select Rows", _rowIds!,
+                                selectedItems: selectedRows ?? [],
+                                dialogWidth: 300.0);
+                        if (resp != null) {
+                          selectedRows = resp;
+                          if (_onRowChanged != null) {
+                            _onRowChanged!(selectedRows!);
+                          }
+                        }
+                      },
+                      label: Padding(
+                        padding: const EdgeInsets.only(left: 10.0),
+                        child: Text("Select Rows",
+                            style: TextStyle(
+                                color: SmashColors.mainDecorations,
+                                fontSize: 14)),
+                      ),
+                      icon: Icon(MdiIcons.landRowsHorizontal,
+                          color: SmashColors.mainDecorations, size: 20),
+                    )
+                  : DropdownButtonHideUnderline(
+                      child: DropdownButton<String>(
+                        isDense: true,
+                        value: selectedRows != null ? selectedRows![0] : "",
+                        items: _rowIds!.map((String value) {
+                          return DropdownMenuItem<String>(
+                            value: value,
+                            child: value == ""
+                                ? Text("All Rows",
+                                    style: TextStyle(
+                                        color: SmashColors.mainDecorations,
+                                        fontSize: 14))
+                                : Text("Row $value",
+                                    style: TextStyle(
+                                        color: SmashColors.mainDecorations,
+                                        fontSize: 14)),
+                          );
+                        }).toList(),
+                        onChanged: (String? newValue) {
+                          if (newValue != null) {
+                            selectedRows = [newValue];
+                            if (_onRowChanged != null) {
+                              _onRowChanged!([newValue]);
+                            }
+                          }
+                        },
+                        icon: Padding(
+                          padding: const EdgeInsets.only(left: 10.0),
+                          child: Icon(MdiIcons.landRowsHorizontal,
+                              color: SmashColors.mainDecorations, size: 20),
+                        ),
+                        dropdownColor: Colors.white,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
             ),
           ),
         ),
