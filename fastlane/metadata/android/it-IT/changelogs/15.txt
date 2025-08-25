@@ -1,0 +1,7 @@
+- aggiunta cache per le richieste più pesanti
+- aggiunto filtro per le piante del filare utilizzando combobox sulla mappa
+- aggiunti nuovi valori per la visualizzazione tematica delle piante
+- nuova impostazione per la visualizzazione dei campi preferita (lista o mappa)
+- migliorato lo scorrimento nei widget
+- migliorato e uniformato codice sorgente
+- piccole correzioni di bug

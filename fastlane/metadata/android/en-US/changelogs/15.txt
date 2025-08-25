@@ -1,0 +1,7 @@
+- added cache for the most consuming requests
+- added plants row filter using combobox on the map
+- added new values for plants' thematic visualization
+- new setting for displaying favourite fields (list or map)
+- improved scroll in widgets
+- improved and standardised source code
+- small bug fixes
