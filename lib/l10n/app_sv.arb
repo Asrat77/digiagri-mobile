@@ -685,7 +685,7 @@
   "@noCacheCleared": {},
   "cacheClearedFor": "",
   "@cacheClearedFor": {},
-  "showFieldsAs": "",
+  "showFieldsAs": "Visa fält som",
   "@showFieldsAs": {
     "description": ""
   }
