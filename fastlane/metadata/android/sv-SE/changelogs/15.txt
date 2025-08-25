@@ -1,0 +1,7 @@
+- cache för de mest resurskrävande förfrågningarna har lagts till
+- filter för växtrader med hjälp av kombinationsruta på kartan har lagts till
+- nya värden för tematisk visualisering av grödor har lagts till
+- ny inställning för visning av favoritfält (lista eller karta)
+- förbättrad rullning i widgetar
+- förbättrad och standardiserad källkod
+- mindre buggfixar
