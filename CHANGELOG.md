@@ -1,6 +1,31 @@
 # DigiAgriApp multiplatform app changelog
 
 <!-- insertion marker -->
+## [v0.4.1](https://gitlab.com/digiagriapp/digiagriapp-mobile/tags/v0.4.1) - 2025-08-26
+
+<small>[Compare with v0.4.0](https://gitlab.com/digiagriapp/digiagriapp-mobile/compare/v0.4.0...v0.4.1)</small>
+
+### Added
+
+- added new valuetype in the conversion ([872fa75](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/872fa7532e6a41809c98b65a0414bfb9b610c5cf) by Luca Delucchi).
+- added missing field to check ([bdef026](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/bdef026ce58f244b447cf45a33201c713c54185b) by Luca Delucchi).
+- added capabilities to add fields from the fields' map ([9e09c32](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/9e09c322f509f8e3290616d7a087c0c209c4e355) by Luca Delucchi).
+- added multi or single combobox as setting parameter ([ea17a83](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/ea17a83497e5c72e53d77f1588353945ca8d61f8) by Luca Delucchi).
+- add possibility of multiselection row filter - with optional parameter ([ed93d15](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/ed93d15c4ea3fa1669f65ff634cd7d67ed6c8d80) by Andrea Antonello).
+- added new visualization setting to set if fields should be visualized as map or list ([f1f6f41](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/f1f6f41f060b3e71c13496220fd3ec5adcada232) by Luca Delucchi).
+- added more translations related to cache ([7b7bdff](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/7b7bdff418ebaf0af98a3ec5dff7e7fbca40d556) by Luca Delucchi).
+- added translation for 'Clear cache' ([d4a13dc](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/d4a13dcfaf4f81d82335874c188d04f6f5a9a0f6) by Luca Delucchi).
+- add rows filter to centerable map ([221949b](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/221949be7cb1733daa2d56cc1cb7d5ebfd3b2bc2) by Andrea Antonello).
+- added new values for thematic visualization of plants; automatic indentation and cleanup ([698d1fe](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/698d1fef04a787870d55d7c7969f49351dc67fbb) by Luca Delucchi).
+
+### Fixed
+
+- fix status of the combo ([984ef84](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/984ef844c84a13dbba8a879551cf0d04283e8d3c) by Andrea Antonello).
+
+### Removed
+
+- removed row selector from info view ([c389a1c](https://gitlab.com/digiagriapp/digiagriapp-mobile/commit/c389a1c170964885c04ac6c5d27d8932dfaa3f6f) by Luca Delucchi).
+
 ## [v0.4.0](https://gitlab.com/digiagriapp/digiagriapp-mobile/tags/v0.4.0) - 2025-07-13
 
 <small>[Compare with latest](https://gitlab.com/digiagriapp/digiagriapp-mobile/compare/v0,3,8...v.0.4.0)</small>
