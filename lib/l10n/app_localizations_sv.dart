@@ -1046,7 +1046,7 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get showFieldsAs => '';
+  String get showFieldsAs => 'Visa fält som';
 
   @override
   String get rowsFilterAs => 'Rows filter as';
