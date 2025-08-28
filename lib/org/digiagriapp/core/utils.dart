@@ -507,6 +507,30 @@ class FemUI {
                 size: iconSize,
               ),
               title: SmashUI.normalText(
+                AppLocalizations.of(context)!.takeFieldPicture,
+                bold: true,
+                color: c,
+              ),
+              onTap: () async {
+                Navigator.of(context).pop();
+
+                var defaultSensor = await GpPreferences()
+                    .getString(FemApi.FEMAPI_KEY_REMOTESENSOR_SELECTED, null);
+                var sensorDecode = jsonDecode(defaultSensor!);
+                if (defaultSensor != null && sensorDecode["id"] != -1) {
+                  await takeGeneralPicture(context);
+                } else {
+                  showLoadSensor(context);
+                }
+              },
+            ),
+            ListTile(
+              leading: Icon(
+                MdiIcons.camera,
+                color: c,
+                size: iconSize,
+              ),
+              title: SmashUI.normalText(
                 AppLocalizations.of(context)!.detectInsect,
                 bold: true,
                 color: c,
@@ -600,6 +624,11 @@ class FemUI {
   }
 
   static Future<void> takeInsectPicture(BuildContext context) async {
+    if (isDesktop()) {
+      await SmashDialogs.showWarningDialog(context,
+          AppLocalizations.of(context)!.itIsNotPossibleTakeImageFromDesktop);
+      return;
+    }
     var cameras = await getCameras();
     if (cameras.isEmpty) {
       await SmashDialogs.showErrorDialog(
@@ -642,6 +671,49 @@ class FemUI {
               context,
               MaterialPageRoute(
                   builder: (context) => InsectPhotoUploaderView(img)));
+        } else {
+          SmashDialogs.showToast(
+              context, AppLocalizations.of(context)!.noImageTaken,
+              durationSeconds: 3);
+        }
+      }
+    }
+  }
+
+  static Future<void> takeGeneralPicture(BuildContext context,
+      {FieldPlant? plant}) async {
+    if (isDesktop()) {
+      await SmashDialogs.showWarningDialog(context,
+          AppLocalizations.of(context)!.itIsNotPossibleTakeImageFromDesktop);
+      return;
+    }
+    var cameras = await getCameras();
+    if (cameras.isEmpty) {
+      await SmashDialogs.showErrorDialog(
+          context, AppLocalizations.of(context)!.noCameraFound);
+      return;
+    }
+
+    String resolutionValue = GpPreferences().getStringSync(
+            SmashPreferencesKeys.KEY_CAMERA_RESOLUTION,
+            CameraResolutions.MEDIUM) ??
+        CameraResolutions.MEDIUM;
+
+    if (context.mounted) {
+      String? img = await Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => AdvancedCameraWidget(
+              cameras,
+              cameraResolution: resolutionValue,
+            ),
+          ));
+      if (context.mounted) {
+        if (img != null && img.isNotEmpty && File(img).existsSync()) {
+          await Navigator.push(
+              context,
+              MaterialPageRoute(
+                  builder: (context) => GeneralPhotoUploaderView(img)));
         } else {
           SmashDialogs.showToast(
               context, AppLocalizations.of(context)!.noImageTaken,
@@ -774,6 +846,150 @@ class InsectPhotoUploaderViewState extends State<InsectPhotoUploaderView> {
     return Scaffold(
       appBar: AppBar(
         title: Text(AppLocalizations.of(context)!.detectInsectImageUpload),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(8.0),
+        child: finalWidget,
+      ),
+    );
+  }
+}
+
+class GeneralPhotoUploaderView extends StatefulWidget {
+  final String imagePath;
+  final FieldPlant? plant;
+
+  const GeneralPhotoUploaderView(this.imagePath,
+      {FieldPlant? this.plant, super.key});
+
+  @override
+  State<GeneralPhotoUploaderView> createState() =>
+      GeneralPhotoUploaderViewState();
+}
+
+class GeneralPhotoUploaderViewState extends State<GeneralPhotoUploaderView> {
+  int uploadState = 0; // 0 = uploading, 1 = done, 2 = error
+  String? errorMessage = null;
+  String doneMessage = "No message available";
+
+  @override
+  void initState() {
+    super.initState();
+
+    uploadImage();
+  }
+
+  Future<void> uploadImage() async {
+    var img = widget.imagePath;
+    var plant = widget.plant;
+    print("Uploading image: $img");
+    var imageBytes = ImageUtilities.bytesFromImageFile(img);
+    var ts = TimeUtilities.ISO8601_TS_FORMATTER.format(DateTime.now());
+    FemSelectionState selectionState =
+        Provider.of<FemSelectionState>(context, listen: false);
+    FemProjectState projectState =
+        Provider.of<FemProjectState>(context, listen: false);
+    var femApi = projectState.getFemApi();
+    var defaultBand = await GpPreferences()
+        .getString(FemApi.FEMAPI_KEY_REMOTEBAND_SELECTED, null);
+    var band = RemoteBandData().populateFromMap(jsonDecode(defaultBand!));
+    var defaultSensor = await GpPreferences()
+        .getString(FemApi.FEMAPI_KEY_REMOTESENSOR_SELECTED, null);
+    var sensor = RemoteBandData().populateFromMap(jsonDecode(defaultSensor!));
+
+    FemGpsState gpsState = Provider.of<FemGpsState>(context, listen: false);
+
+    var dataMap = {
+      'field_id': selectionState.field!.id,
+      'band_id': band.id,
+      'sensor_id': sensor.id,
+      'time': ts,
+      'image': base64Encode(imageBytes),
+    };
+    if (plant != null) {
+      dataMap['plant_id'] = plant.id;
+    }
+    var lastPosition = gpsState.lastPosition;
+    if (lastPosition != null && gpsState.hasFix()) {
+      dataMap['geom'] =
+          'POINT(${lastPosition.longitude} ${lastPosition.latitude})';
+    }
+
+    try {
+      Map<String, dynamic>? errorMap = {};
+      var response;
+      if (plant != null) {
+        response = await femApi!.postPlantImage(
+            dataMap, selectionState.farm.id, selectionState.field!.id, plant.id,
+            error: errorMap);
+      } else {
+        response = await femApi!.postFieldImage(
+            dataMap, selectionState.farm.id, selectionState.field!.id,
+            error: errorMap);
+      }
+      if (errorMap.isNotEmpty) {
+        errorMessage = errorMap["error"];
+        setState(() {
+          uploadState = 2;
+        });
+      } else {
+        var detail = response["detail"];
+        if (detail != null) {
+          doneMessage = detail.toString();
+          setState(() {
+            uploadState = 1;
+          });
+        } else {
+          doneMessage = AppLocalizations.of(context)!.imageUploadedNoResponse;
+          setState(() {
+            uploadState = 1;
+          });
+        }
+      }
+    } catch (e) {
+      errorMessage =
+          AppLocalizations.of(context)!.couldNotUploadPictureToServer +
+              ":: " +
+              e.toString();
+      setState(() {
+        uploadState = 2;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    Widget finalWidget = Container();
+    if (uploadState == 0) {
+      finalWidget = Center(
+        child: Column(
+          children: [
+            SmashCircularProgress(
+              label: AppLocalizations.of(context)!.uploadingImage,
+              doBold: true,
+              doTitle: true,
+            ),
+            Image.file(File(widget.imagePath)),
+          ],
+        ),
+      );
+    } else if (uploadState == 1) {
+      finalWidget = Center(
+        child: SmashUI.titleText(doneMessage,
+            color: FemColors.mainDecorations, bold: true),
+      );
+    } else if (uploadState == 2) {
+      if (errorMessage == null) {
+        errorMessage = AppLocalizations.of(context)!.unknownError;
+      }
+      finalWidget = Center(
+        child: SmashUI.titleText(errorMessage!,
+            color: FemColors.mainSelection, bold: true),
+      );
+    }
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(AppLocalizations.of(context)!.takeFieldPicture),
       ),
       body: Padding(
         padding: const EdgeInsets.all(8.0),

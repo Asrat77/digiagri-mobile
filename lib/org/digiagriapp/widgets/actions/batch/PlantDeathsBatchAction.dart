@@ -9,6 +9,7 @@ import 'package:DigiAgriApp/l10n/app_localizations.dart';
 // Map layers and markers handled by PlantsOnMapViewer
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:provider/provider.dart';
+import 'package:smashlibs/generated/l10n.dart';
 import 'package:smashlibs/smashlibs.dart';
 import 'dart:convert';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/PlantsOnMapViewer.dart';

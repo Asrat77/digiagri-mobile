@@ -34,7 +34,7 @@ class _ImageUploadButtonState extends State<ImageUploadButton> {
 
     if (!_isUploading) {
       return FloatingActionButton(
-        tooltip: AppLocalizations.of(context)!.addNewImage,
+        tooltip: AppLocalizations.of(context)!.uploadNewImage,
         onPressed: () async {
           _isUploading = true;
           setState(() {});
@@ -120,7 +120,7 @@ class _ImageUploadButtonState extends State<ImageUploadButton> {
           setState(() {});
         },
         child: Icon(
-          MdiIcons.plusCircleOutline,
+          MdiIcons.upload,
           color: FemColors.mainBackground,
           size: 36,
         ),

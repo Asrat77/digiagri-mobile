@@ -118,6 +118,7 @@ final _machineryUrl = _farmsUrl + '/machinerys/{}';
 // this url need the GET parameter 'plants' with a list of plants ID like '?plants=1,2,3,4'
 final _plantDead = _farmsUrl + '/plantdead/delete/';
 final _imagesPredictInsectsUrl = _baseUrl + '/images-predict-insects/';
+final _imagesUploadUrl = _baseUrl + '/images-upload/';
 final apiVersion = "v1";
 
 /// The main API object for the project.
@@ -731,6 +732,26 @@ class FemApi extends ApiUtils {
       {Map<String, dynamic>? error}) async {
     var url = _fieldImagesUrl
         .format([apiVersion, farmId.toString(), fieldId.toString()]);
+
+    dynamic response = await doPost(url, imageData, error: error);
+    return response;
+  }
+
+  Future<dynamic> postPlantImage(imageData, farmId, fieldId, plantId,
+      {Map<String, dynamic>? error}) async {
+    var url = _plantFieldImageUrl.format([
+      apiVersion,
+      farmId.toString(),
+      fieldId.toString(),
+      plantId.toString()
+    ]);
+
+    dynamic response = await doPost(url, imageData, error: error);
+    return response;
+  }
+
+  Future<dynamic> postImage(imageData, {Map<String, dynamic>? error}) async {
+    var url = _imagesUploadUrl.format([apiVersion]);
 
     dynamic response = await doPost(url, imageData, error: error);
     return response;

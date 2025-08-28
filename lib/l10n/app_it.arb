@@ -3,8 +3,8 @@
   "@setOperations": {},
   "addNew": "Aggiungi nuovo",
   "@addNew": {},
-  "addNewImage": "Aggiungi nuova immagine",
-  "@addNewImage": {},
+  "uploadNewImage": "Carica nuova immagine",
+  "@uploadNewImage": {},
   "address": "Indirizzo",
   "@address": {},
   "website": "Sito web",
@@ -710,5 +710,11 @@
   "multiRowFilter": "Combobox multiplo (seleziona più filari alla volta)",
   "@multiRowFilter": {
     "description": ""
-  }
+  },
+  "takePicture": "Scatta immagine",
+  "@takePicture": {},
+  "itIsNotPossibleTakeImageFromDesktop": "Non è possibile scattare immagine dal desktop",
+  "@itIsNotPossibleTakeImageFromDesktop": {},
+  "takeFieldPicture": "Scatta immagine del campo",
+  "@takeFieldPicture": {}
 }

@@ -9,6 +9,7 @@ import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
 import 'package:swipe_image_gallery/swipe_image_gallery.dart';
 import 'package:DigiAgriApp/l10n/app_localizations.dart';
+import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 
 class PlantImagesViewAction extends AbstractToolbarAction {
   @override
@@ -163,11 +164,28 @@ class PlantImagesViewAction extends AbstractToolbarAction {
                         AppLocalizations.of(context)!.noDataAvailable)),
           ),
         ),
-        Align(
-          alignment: Alignment.bottomRight,
-          child: Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: ImageUploadButton(farmId, field),
+        Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: Align(
+            alignment: Alignment.bottomRight,
+            child: Row(
+              children: [
+                FloatingActionButton(
+                  onPressed: () async {
+                    await FemUI.takeGeneralPicture(context);
+                  },
+                  child: Icon(
+                    MdiIcons.plusCircleOutline,
+                    color: FemColors.mainBackground,
+                    size: 36,
+                  ),
+                  tooltip: AppLocalizations.of(context)!.takeFieldPicture,
+                ),
+                SizedBox(width: 10),
+                ImageUploadButton(farmId, field)
+              ],
+              spacing: 2.0,
+            ),
           ),
         )
       ],
