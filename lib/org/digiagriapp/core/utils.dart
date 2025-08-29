@@ -524,6 +524,34 @@ class FemUI {
                 }
               },
             ),
+            Visibility(
+                visible: selectionState.plant != null,
+                child: Column(children: [
+                  ListTile(
+                    leading: Icon(
+                      MdiIcons.camera,
+                      color: c,
+                      size: iconSize,
+                    ),
+                    title: SmashUI.normalText(
+                      AppLocalizations.of(context)!.takePlantPicture,
+                      bold: true,
+                      color: c,
+                    ),
+                    onTap: () async {
+                      Navigator.of(context).pop();
+
+                      var defaultSensor = await GpPreferences().getString(
+                          FemApi.FEMAPI_KEY_REMOTESENSOR_SELECTED, null);
+                      var sensorDecode = jsonDecode(defaultSensor!);
+                      if (defaultSensor != null && sensorDecode["id"] != -1) {
+                        await takeGeneralPicture(context, selectionState.plant);
+                      } else {
+                        showLoadSensor(context);
+                      }
+                    },
+                  ),
+                ])),
             ListTile(
               leading: Icon(
                 MdiIcons.camera,
@@ -681,7 +709,7 @@ class FemUI {
   }
 
   static Future<void> takeGeneralPicture(BuildContext context,
-      {FieldPlant? plant}) async {
+      [FieldPlant? plant]) async {
     if (isDesktop()) {
       await SmashDialogs.showWarningDialog(context,
           AppLocalizations.of(context)!.itIsNotPossibleTakeImageFromDesktop);
@@ -713,7 +741,8 @@ class FemUI {
           await Navigator.push(
               context,
               MaterialPageRoute(
-                  builder: (context) => GeneralPhotoUploaderView(img)));
+                  builder: (context) =>
+                      GeneralPhotoUploaderView(img, plant: plant)));
         } else {
           SmashDialogs.showToast(
               context, AppLocalizations.of(context)!.noImageTaken,
@@ -900,17 +929,18 @@ class GeneralPhotoUploaderViewState extends State<GeneralPhotoUploaderView> {
     FemGpsState gpsState = Provider.of<FemGpsState>(context, listen: false);
 
     var dataMap = {
-      'field_id': selectionState.field!.id,
       'band_id': band.id,
       'sensor_id': sensor.id,
       'time': ts,
       'image': base64Encode(imageBytes),
     };
     if (plant != null) {
-      dataMap['plant_id'] = plant.id;
+      dataMap['plant_id'] = plant.id!;
+    } else {
+      dataMap['field_id'] = selectionState.field!.id!;
     }
     var lastPosition = gpsState.lastPosition;
-    if (lastPosition != null && gpsState.hasFix()) {
+    if (lastPosition != null && gpsState.hasFix() && plant == null) {
       dataMap['geom'] =
           'POINT(${lastPosition.longitude} ${lastPosition.latitude})';
     }

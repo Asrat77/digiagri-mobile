@@ -716,5 +716,7 @@
   "itIsNotPossibleTakeImageFromDesktop": "Non è possibile scattare immagine dal desktop",
   "@itIsNotPossibleTakeImageFromDesktop": {},
   "takeFieldPicture": "Scatta immagine del campo",
-  "@takeFieldPicture": {}
+  "@takeFieldPicture": {},
+  "takePlantPicture": "Scatta immagine della pianta",
+  "@takePlantPicture": {}
 }

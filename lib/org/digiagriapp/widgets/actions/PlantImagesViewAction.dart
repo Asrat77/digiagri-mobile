@@ -78,8 +78,9 @@ class PlantImagesViewAction extends AbstractToolbarAction {
 
     Map<String, dynamic> errorMap = {};
     // get images
-    List<FieldImage> imagesList =
-        await femApi.getFieldImageIds(farmId, field.id, error: errorMap);
+    List<FieldImage> imagesList = await femApi.getPlantImageIds(
+        farmId, field.id, plant.id,
+        subfieldId: subfield?.id, rowId: row?.id, error: errorMap);
 
     var token = await femApi.getToken();
 
@@ -172,7 +173,7 @@ class PlantImagesViewAction extends AbstractToolbarAction {
               children: [
                 FloatingActionButton(
                   onPressed: () async {
-                    await FemUI.takeGeneralPicture(context);
+                    await FemUI.takeGeneralPicture(context, plant);
                   },
                   child: Icon(
                     MdiIcons.plusCircleOutline,

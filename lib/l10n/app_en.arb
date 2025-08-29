@@ -514,5 +514,9 @@
   "takeFieldPicture": "Take field picture",
   "@takeFieldPicture": {
     "description": "Button label to take a picture of the field using the device camera"
+  },
+  "takePlantPicture": "Take plant picture",
+  "@takePlantPicture": {
+    "description": "Button label to take a picture of the plant using the device camera"
   }
 }

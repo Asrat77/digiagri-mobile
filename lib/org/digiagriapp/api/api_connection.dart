@@ -103,7 +103,7 @@ final _plantSubfieldRowExperimentsUrl =
 final _plantSubfieldRowThesisPlantUrl =
     _subfieldRowsPlantsUrl + '/thesisplants/{}';
 final _plantFieldImageUrl = _fieldPlantsUrl + '/images/{}';
-final _plantSubFieldImageUrl = _fieldPlantsUrl + '/images/{}';
+final _plantSubFieldImageUrl = _subfieldPlantsUrl + '/images/{}';
 final _plantFieldRowImageUrl = _fieldRowPlantsUrl + '/images/{}';
 final _plantSubFieldRowImageUrl = _subfieldRowsPlantsUrl + '/images/{}';
 final _plantChartUrl = _fieldPlantsUrl + '/chart/{}';
@@ -600,6 +600,7 @@ class FemApi extends ApiUtils {
           subfieldId.toString(),
           rowId.toString(),
           plantId.toString(),
+          ""
         ]);
       } else {
         // field row plant image
@@ -609,6 +610,7 @@ class FemApi extends ApiUtils {
           fieldId.toString(),
           rowId.toString(),
           plantId.toString(),
+          ""
         ]);
       }
     } else if (subfieldId != null) {
@@ -619,6 +621,7 @@ class FemApi extends ApiUtils {
         fieldId.toString(),
         subfieldId.toString(),
         plantId.toString(),
+        ""
       ]);
     } else {
       // field plant image
@@ -627,6 +630,7 @@ class FemApi extends ApiUtils {
         farmId.toString(),
         fieldId.toString(),
         plantId.toString(),
+        ""
       ]);
     }
     dynamic imageDataList = await doGet(url, error: error);
@@ -743,7 +747,8 @@ class FemApi extends ApiUtils {
       apiVersion,
       farmId.toString(),
       fieldId.toString(),
-      plantId.toString()
+      plantId.toString(),
+      ""
     ]);
 
     dynamic response = await doPost(url, imageData, error: error);

@@ -1071,4 +1071,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get takeFieldPicture => 'Take field picture';
+
+  @override
+  String get takePlantPicture => 'Take plant picture';
 }

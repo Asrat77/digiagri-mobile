@@ -1098,4 +1098,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get takeFieldPicture => 'Scatta immagine del campo';
+
+  @override
+  String get takePlantPicture => 'Scatta immagine della pianta';
 }

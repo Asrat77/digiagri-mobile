@@ -2054,6 +2054,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Take field picture'**
   String get takeFieldPicture;
+
+  /// Button label to take a picture of the plant using the device camera
+  ///
+  /// In en, this message translates to:
+  /// **'Take plant picture'**
+  String get takePlantPicture;
 }
 
 class _AppLocalizationsDelegate
