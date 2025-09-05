@@ -2060,6 +2060,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Take plant picture'**
   String get takePlantPicture;
+
+  /// Link text to reset the password
+  ///
+  /// In en, this message translates to:
+  /// **'Forgotten your password? Reset it'**
+  String get resetPassword;
 }
 
 class _AppLocalizationsDelegate

@@ -718,5 +718,9 @@
   "takeFieldPicture": "Scatta immagine del campo",
   "@takeFieldPicture": {},
   "takePlantPicture": "Scatta immagine della pianta",
-  "@takePlantPicture": {}
+  "@takePlantPicture": {},
+  "resetPassword": "Password dimenticata? Resettala qui.",
+  "@resetPassword": {
+    "description": "Testo per il link al reset della password"
+  }
 }
