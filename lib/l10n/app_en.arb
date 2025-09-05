@@ -1,7 +1,7 @@
 {
   "setOperations": "Set operations",
   "addNew": "Add new",
-  "addNewImage": "Add new image",
+  "uploadNewImage": "Upload new image",
   "address": "Address",
   "website": "Website",
   "email": "Email",
@@ -502,5 +502,21 @@
   "multiRowFilter": "Multi combobox (select multiple rows at a time)",
   "@multiRowFilter": {
     "description": "Option to show rows as a multi combobox"
+  },
+  "takePicture": "Take picture",
+  "@takePicture": {
+    "description": "Button label to take a picture using the device camera"
+  },
+  "itIsNotPossibleTakeImageFromDesktop": "It is not possible to take image from desktop",
+  "@itIsNotPossibleTakeImageFromDesktop": {
+    "description": "Message shown when trying to take a picture from a desktop device"
+  },
+  "takeFieldPicture": "Take field picture",
+  "@takeFieldPicture": {
+    "description": "Button label to take a picture of the field using the device camera"
+  },
+  "takePlantPicture": "Take plant picture",
+  "@takePlantPicture": {
+    "description": "Button label to take a picture of the plant using the device camera"
   }
 }

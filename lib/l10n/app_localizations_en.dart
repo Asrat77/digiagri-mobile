@@ -15,7 +15,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addNew => 'Add new';
 
   @override
-  String get addNewImage => 'Add new image';
+  String get uploadNewImage => 'Upload new image';
 
   @override
   String get address => 'Address';
@@ -1060,4 +1060,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get multiRowFilter =>
       'Multi combobox (select multiple rows at a time)';
+
+  @override
+  String get takePicture => 'Take picture';
+
+  @override
+  String get itIsNotPossibleTakeImageFromDesktop =>
+      'It is not possible to take image from desktop';
+
+  @override
+  String get takeFieldPicture => 'Take field picture';
+
+  @override
+  String get takePlantPicture => 'Take plant picture';
 }

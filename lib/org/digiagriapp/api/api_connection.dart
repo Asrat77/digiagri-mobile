@@ -102,7 +102,10 @@ final _plantSubfieldRowExperimentsUrl =
     _subfieldRowsPlantsUrl + '/experiments/{}';
 final _plantSubfieldRowThesisPlantUrl =
     _subfieldRowsPlantsUrl + '/thesisplants/{}';
-
+final _plantFieldImageUrl = _fieldPlantsUrl + '/images/{}';
+final _plantSubFieldImageUrl = _subfieldPlantsUrl + '/images/{}';
+final _plantFieldRowImageUrl = _fieldRowPlantsUrl + '/images/{}';
+final _plantSubFieldRowImageUrl = _subfieldRowsPlantsUrl + '/images/{}';
 final _plantChartUrl = _fieldPlantsUrl + '/chart/{}';
 final _remoteBands = _baseUrl + '/remote-bands/{}';
 final _farmRemoteSensors = _baseUrl + '/remote-sensors/{}';
@@ -115,6 +118,7 @@ final _machineryUrl = _farmsUrl + '/machinerys/{}';
 // this url need the GET parameter 'plants' with a list of plants ID like '?plants=1,2,3,4'
 final _plantDead = _farmsUrl + '/plantdead/delete/';
 final _imagesPredictInsectsUrl = _baseUrl + '/images-predict-insects/';
+final _imagesUploadUrl = _baseUrl + '/images-upload/';
 final apiVersion = "v1";
 
 /// The main API object for the project.
@@ -583,6 +587,131 @@ class FemApi extends ApiUtils {
     return url + "/";
   }
 
+  Future<List<FieldImage>> getPlantImageIds(farmId, fieldId, plantId,
+      {subfieldId, rowId, Map<String, dynamic>? error}) async {
+    var url;
+    if (rowId != null) {
+      if (subfieldId != null) {
+        // subfield row plant image
+        url = _plantSubFieldRowImageUrl.format([
+          apiVersion,
+          farmId.toString(),
+          fieldId.toString(),
+          subfieldId.toString(),
+          rowId.toString(),
+          plantId.toString(),
+          ""
+        ]);
+      } else {
+        // field row plant image
+        url = _plantFieldRowImageUrl.format([
+          apiVersion,
+          farmId.toString(),
+          fieldId.toString(),
+          rowId.toString(),
+          plantId.toString(),
+          ""
+        ]);
+      }
+    } else if (subfieldId != null) {
+      // subfield plant image
+      url = _plantSubFieldImageUrl.format([
+        apiVersion,
+        farmId.toString(),
+        fieldId.toString(),
+        subfieldId.toString(),
+        plantId.toString(),
+        ""
+      ]);
+    } else {
+      // field plant image
+      url = _plantFieldImageUrl.format([
+        apiVersion,
+        farmId.toString(),
+        fieldId.toString(),
+        plantId.toString(),
+        ""
+      ]);
+    }
+    dynamic imageDataList = await doGet(url, error: error);
+    if (error != null && error.isNotEmpty) {
+      return <FieldImage>[];
+    }
+    List<FieldImage> idsList = [];
+    if (imageDataList is List) {
+      for (var dataMap in imageDataList) {
+        if (dataMap is Map) {
+          var id = dataMap['id'];
+          var sensor = dataMap['sensor'];
+          var ts = dataMap['time'];
+          idsList.add(FieldImage()
+            ..id = id
+            ..sensor = sensor
+            ..timestamp = ts);
+        }
+      }
+    }
+    return idsList;
+  }
+
+  String getPlantImageUrl(farmId, fieldId, plantId, imageId,
+      {subfieldId, rowId}) {
+    var url;
+    if (rowId != null) {
+      if (subfieldId != null) {
+        // subfield row plant image
+        url = _plantSubFieldRowImageUrl.format([
+          apiVersion,
+          farmId.toString(),
+          fieldId.toString(),
+          subfieldId.toString(),
+          rowId.toString(),
+          plantId.toString(),
+          imageId.toString()
+        ]);
+      } else {
+        // field row plant image
+        url = _plantFieldRowImageUrl.format([
+          apiVersion,
+          farmId.toString(),
+          fieldId.toString(),
+          rowId.toString(),
+          plantId.toString(),
+          imageId.toString()
+        ]);
+      }
+    } else if (subfieldId != null) {
+      // subfield plant image
+      url = _plantSubFieldImageUrl.format([
+        apiVersion,
+        farmId.toString(),
+        fieldId.toString(),
+        subfieldId.toString(),
+        plantId.toString(),
+        imageId.toString()
+      ]);
+    } else {
+      // field plant image
+      url = _plantFieldImageUrl.format([
+        apiVersion,
+        farmId.toString(),
+        fieldId.toString(),
+        plantId.toString(),
+        imageId.toString()
+      ]);
+    }
+    String? baseUrl = getBaseUrl();
+    url = baseUrl! + "/" + url;
+
+    if (httpURL) {
+      url = "http://" + url;
+    } else {
+      url = "https://" + url;
+    }
+
+    return url + "/";
+  }
+
   /// Get the images of a field from the server.
   ///
   /// If [error] contains something after the call, then something went wrong, and the
@@ -607,6 +736,27 @@ class FemApi extends ApiUtils {
       {Map<String, dynamic>? error}) async {
     var url = _fieldImagesUrl
         .format([apiVersion, farmId.toString(), fieldId.toString()]);
+
+    dynamic response = await doPost(url, imageData, error: error);
+    return response;
+  }
+
+  Future<dynamic> postPlantImage(imageData, farmId, fieldId, plantId,
+      {Map<String, dynamic>? error}) async {
+    var url = _plantFieldImageUrl.format([
+      apiVersion,
+      farmId.toString(),
+      fieldId.toString(),
+      plantId.toString(),
+      ""
+    ]);
+
+    dynamic response = await doPost(url, imageData, error: error);
+    return response;
+  }
+
+  Future<dynamic> postImage(imageData, {Map<String, dynamic>? error}) async {
+    var url = _imagesUploadUrl.format([apiVersion]);
 
     dynamic response = await doPost(url, imageData, error: error);
     return response;

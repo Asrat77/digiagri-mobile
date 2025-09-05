@@ -116,11 +116,11 @@ abstract class AppLocalizations {
   /// **'Add new'**
   String get addNew;
 
-  /// No description provided for @addNewImage.
+  /// No description provided for @uploadNewImage.
   ///
   /// In en, this message translates to:
-  /// **'Add new image'**
-  String get addNewImage;
+  /// **'Upload new image'**
+  String get uploadNewImage;
 
   /// No description provided for @address.
   ///
@@ -2036,6 +2036,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Multi combobox (select multiple rows at a time)'**
   String get multiRowFilter;
+
+  /// Button label to take a picture using the device camera
+  ///
+  /// In en, this message translates to:
+  /// **'Take picture'**
+  String get takePicture;
+
+  /// Message shown when trying to take a picture from a desktop device
+  ///
+  /// In en, this message translates to:
+  /// **'It is not possible to take image from desktop'**
+  String get itIsNotPossibleTakeImageFromDesktop;
+
+  /// Button label to take a picture of the field using the device camera
+  ///
+  /// In en, this message translates to:
+  /// **'Take field picture'**
+  String get takeFieldPicture;
+
+  /// Button label to take a picture of the plant using the device camera
+  ///
+  /// In en, this message translates to:
+  /// **'Take plant picture'**
+  String get takePlantPicture;
 }
 
 class _AppLocalizationsDelegate

@@ -15,7 +15,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get addNew => '新規追加';
 
   @override
-  String get addNewImage => '新規画像を追加';
+  String get uploadNewImage => 'Upload new image';
 
   @override
   String get address => '宛先';
@@ -1025,4 +1025,17 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get multiRowFilter =>
       'Multi combobox (select multiple rows at a time)';
+
+  @override
+  String get takePicture => 'Take picture';
+
+  @override
+  String get itIsNotPossibleTakeImageFromDesktop =>
+      'It is not possible to take image from desktop';
+
+  @override
+  String get takeFieldPicture => 'Take field picture';
+
+  @override
+  String get takePlantPicture => 'Take plant picture';
 }

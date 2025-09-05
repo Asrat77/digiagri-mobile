@@ -4,6 +4,7 @@ import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/GenericListViewAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/PlantInfoViewAction.dart';
+import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/PlantImagesViewAction.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/actions/toolbaractions.dart';
 import 'package:DigiAgriApp/main.dart';
 import 'package:flutter/material.dart';
@@ -31,6 +32,7 @@ class _PlantPageState extends State<PlantPage> {
 
   var actionsList = <AbstractToolbarAction>[
     PlantInfoViewAction(),
+    PlantImagesViewAction(),
     GenericListViewAction(
       FemFormNames.MATERIAL,
     ),

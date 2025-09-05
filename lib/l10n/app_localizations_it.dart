@@ -15,7 +15,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get addNew => 'Aggiungi nuovo';
 
   @override
-  String get addNewImage => 'Aggiungi nuova immagine';
+  String get uploadNewImage => 'Carica nuova immagine';
 
   @override
   String get address => 'Indirizzo';
@@ -1088,4 +1088,17 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get multiRowFilter =>
       'Combobox multiplo (seleziona più filari alla volta)';
+
+  @override
+  String get takePicture => 'Scatta immagine';
+
+  @override
+  String get itIsNotPossibleTakeImageFromDesktop =>
+      'Non è possibile scattare immagine dal desktop';
+
+  @override
+  String get takeFieldPicture => 'Scatta immagine del campo';
+
+  @override
+  String get takePlantPicture => 'Scatta immagine della pianta';
 }
