@@ -3,7 +3,6 @@
  * Use of this source code is governed by a GPL3 license that can be
  * found in the LICENSE file.
  */
-
 import 'dart:convert';
 
 import 'package:DigiAgriApp/main.dart';
@@ -456,9 +455,12 @@ class ServerSettingsState extends State<ServerSettings> with AfterLayoutMixin {
                                       url + 'website/password_reset/';
                                   await launchUrlString(touUrl);
                                   await GpPreferences().setString(
-                                      FemApi.FEMAPI_KEY_PASSWORD, "");
+                                      FemApi.FEMAPI_KEY_PASSWORD,
+                                      FemDefaultConfig.password);
+                                  await GpPreferences()
+                                      .setString(FemApi.FEMAPI_KEY_TOKEN, "");
                                   setState(() {
-                                    _serverPwd = "";
+                                    _serverPwd = FemDefaultConfig.password;
                                   });
                                 },
                                 child: Text(
