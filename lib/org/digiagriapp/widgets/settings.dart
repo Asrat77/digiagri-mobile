@@ -257,13 +257,13 @@ class ServerSettingsState extends State<ServerSettings> with AfterLayoutMixin {
                                     res = _serverUrl;
                                   }
                                   await GpPreferences().setString(
-                                      FemApi.FEMAPI_KEY_BASEURL, res);
+                                      FemApi.FEMAPI_KEY_BASEURL, res!);
                                   setState(() {
                                     _serverUrl = res;
                                   });
                                 },
                                 validationFunction: (text) {
-                                  if (text.startsWith("http://") ||
+                                  if (text!.startsWith("http://") ||
                                       text.startsWith("https://")) {
                                     return null;
                                   } else {
@@ -300,7 +300,7 @@ class ServerSettingsState extends State<ServerSettings> with AfterLayoutMixin {
                                     res = _serverUser;
                                   }
                                   await GpPreferences().setString(
-                                      FemApi.FEMAPI_KEY_USERNAME, res);
+                                      FemApi.FEMAPI_KEY_USERNAME, res!);
                                   setState(() {
                                     _serverUser = res;
                                   });
@@ -342,7 +342,7 @@ class ServerSettingsState extends State<ServerSettings> with AfterLayoutMixin {
                                     res = _serverPwd;
                                   }
                                   await GpPreferences().setString(
-                                      FemApi.FEMAPI_KEY_PASSWORD, res);
+                                      FemApi.FEMAPI_KEY_PASSWORD, res!);
                                   setState(() {
                                     _serverPwd = res;
                                   });
@@ -460,7 +460,7 @@ class ServerSettingsState extends State<ServerSettings> with AfterLayoutMixin {
                                   await GpPreferences()
                                       .setString(FemApi.FEMAPI_KEY_TOKEN, "");
                                   setState(() {
-                                    _serverPwd = FemDefaultConfig.password;
+                                    _serverPwd = "";
                                   });
                                 },
                                 child: Text(
@@ -1623,7 +1623,7 @@ class CameraSettingState extends State<CameraSetting> {
                                 SmashPreferencesKeys.KEY_CAMERA_FRAME_W,
                                 int.parse(res));
                             setState(() {
-                              frameWidth = int.parse(res);
+                              frameWidth = int.parse(res!);
                             });
                           },
                           validationFunction: (text) {
@@ -1656,7 +1656,7 @@ class CameraSettingState extends State<CameraSetting> {
                                 SmashPreferencesKeys.KEY_CAMERA_FRAME_H,
                                 int.parse(res));
                             setState(() {
-                              frameHeight = int.parse(res);
+                              frameHeight = int.parse(res!);
                             });
                           },
                           validationFunction: (text) {
