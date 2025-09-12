@@ -1038,4 +1038,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get takePlantPicture => 'Take plant picture';
+
+  @override
+  String get resetPassword => 'Forgotten your password? Reset it';
 }

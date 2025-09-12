@@ -3,7 +3,6 @@
  * Use of this source code is governed by a GPL3 license that can be
  * found in the LICENSE file.
  */
-
 import 'dart:convert';
 
 import 'package:DigiAgriApp/main.dart';
@@ -20,6 +19,7 @@ import 'package:material_design_icons_flutter/material_design_icons_flutter.dart
 import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher_string.dart';
 
 /// The settings page containing a list of settings groups that
 /// can lead to the group settings pages.
@@ -139,6 +139,7 @@ class ServerSettings extends StatefulWidget {
 class ServerSettingsState extends State<ServerSettings> with AfterLayoutMixin {
   static var iconData = MdiIcons.cloudLock;
   bool isLoggingIn = false;
+  var femApi;
 
   String? _serverUrl;
   String? _serverUser;
@@ -256,13 +257,13 @@ class ServerSettingsState extends State<ServerSettings> with AfterLayoutMixin {
                                     res = _serverUrl;
                                   }
                                   await GpPreferences().setString(
-                                      FemApi.FEMAPI_KEY_BASEURL, res);
+                                      FemApi.FEMAPI_KEY_BASEURL, res!);
                                   setState(() {
                                     _serverUrl = res;
                                   });
                                 },
                                 validationFunction: (text) {
-                                  if (text.startsWith("http://") ||
+                                  if (text!.startsWith("http://") ||
                                       text.startsWith("https://")) {
                                     return null;
                                   } else {
@@ -299,7 +300,7 @@ class ServerSettingsState extends State<ServerSettings> with AfterLayoutMixin {
                                     res = _serverUser;
                                   }
                                   await GpPreferences().setString(
-                                      FemApi.FEMAPI_KEY_USERNAME, res);
+                                      FemApi.FEMAPI_KEY_USERNAME, res!);
                                   setState(() {
                                     _serverUser = res;
                                   });
@@ -341,7 +342,7 @@ class ServerSettingsState extends State<ServerSettings> with AfterLayoutMixin {
                                     res = _serverPwd;
                                   }
                                   await GpPreferences().setString(
-                                      FemApi.FEMAPI_KEY_PASSWORD, res);
+                                      FemApi.FEMAPI_KEY_PASSWORD, res!);
                                   setState(() {
                                     _serverPwd = res;
                                   });
@@ -439,6 +440,38 @@ class ServerSettingsState extends State<ServerSettings> with AfterLayoutMixin {
                                   "${AppLocalizations.of(context)!.lastValidConnectionAt} ${TimeUtilities.ISO8601_TS_FORMATTER.format(DateTime.now())}"),
                     ),
                   ),
+                  Padding(
+                      padding: const EdgeInsets.all(15.0),
+                      child: Visibility(
+                          visible: _serverUrl != null,
+                          child: Column(children: [
+                            InkWell(
+                                onTap: () async {
+                                  String url = _serverUrl!;
+                                  if (!url.endsWith('/')) {
+                                    url += '/';
+                                  }
+                                  String touUrl =
+                                      url + 'website/password_reset/';
+                                  await launchUrlString(touUrl);
+                                  await GpPreferences().setString(
+                                      FemApi.FEMAPI_KEY_PASSWORD,
+                                      FemDefaultConfig.password);
+                                  await GpPreferences()
+                                      .setString(FemApi.FEMAPI_KEY_TOKEN, "");
+                                  setState(() {
+                                    _serverPwd = "";
+                                  });
+                                },
+                                child: Text(
+                                  AppLocalizations.of(context)!.resetPassword,
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    color: Colors.blue,
+                                    decoration: TextDecoration.underline,
+                                  ),
+                                ))
+                          ])))
                 ],
               ),
             ),
@@ -1590,7 +1623,7 @@ class CameraSettingState extends State<CameraSetting> {
                                 SmashPreferencesKeys.KEY_CAMERA_FRAME_W,
                                 int.parse(res));
                             setState(() {
-                              frameWidth = int.parse(res);
+                              frameWidth = int.parse(res!);
                             });
                           },
                           validationFunction: (text) {
@@ -1623,7 +1656,7 @@ class CameraSettingState extends State<CameraSetting> {
                                 SmashPreferencesKeys.KEY_CAMERA_FRAME_H,
                                 int.parse(res));
                             setState(() {
-                              frameHeight = int.parse(res);
+                              frameHeight = int.parse(res!);
                             });
                           },
                           validationFunction: (text) {

@@ -126,7 +126,7 @@ class FemFieldsApp extends StatelessWidget {
               fontSize: SmashUI.BIG_SIZE,
             ),
           ),
-          bottomAppBarTheme: BottomAppBarTheme(
+          bottomAppBarTheme: BottomAppBarThemeData(
             color: FemColors.mainDecorations,
           ),
           tabBarTheme: TabBarThemeData(
