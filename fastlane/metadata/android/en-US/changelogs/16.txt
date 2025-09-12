@@ -1,0 +1,3 @@
+- added link to reset password
+- added capability to take image for plants
+- improved capability for field images
