@@ -24,7 +24,9 @@ git push --tags
 
 ## Update changelog
 
-After the release of a new tag it is needed to update the changelog file. To create the changelog automatically [git-changelog](https://github.com/pawamoy/git-changelog) it is used. To update the changelog file run
+After the release of a new tag it is needed to update the changelog file.
+To create the changelog automatically [git-changelog](https://github.com/pawamoy/git-changelog)
+it is used. To update the changelog file run
 
 ```bash
 git-changelog -io CHANGELOG.md
@@ -42,3 +44,14 @@ you can also use `pipx` to install the package without a Python environment.
 When a new tag is released F-Droid will compile it and release the newer version in their repository;
 this is the main repository for DigiAgriApp Android version.
 The F-Droid procedure can take up to 7 days to show the new release in their repository.
+
+## Add packages to a Release
+
+To add a new file to a release you need to upload the `zip` file of the
+compiled version with the following command.
+
+```bash
+curl --header "PRIVATE-TOKEN: {TOKEN}" --form "file=@{FILE}" "https://gitlab.com/api/v4/projects/37401866/uploads"
+```
+
+Please replace `{TOKEN}` and `{FILE}` with the right values.
