@@ -1,0 +1,3 @@
+- lade till länk för att återställa lösenordet
+- lade till förmåga att ta bild på grödor
+- förbättrad förmåga för fältbilder
