@@ -361,7 +361,7 @@
   "@machines": {},
   "map": "Karta",
   "@map": {},
-  "list": "",
+  "list": "Lista",
   "@list": {},
   "noMaterial": "Inget material",
   "@noMaterial": {},
@@ -683,10 +683,44 @@
   "@cacheCompletelyCleared": {},
   "noCacheCleared": "Ingen cache rensad.",
   "@noCacheCleared": {},
-  "cacheClearedFor": "",
+  "cacheClearedFor": "Cache tömd för {storeName}",
   "@cacheClearedFor": {},
   "showFieldsAs": "Visa fält som",
   "@showFieldsAs": {
     "description": ""
+  },
+  "resetPassword": "Glömt ditt lösenord? Återställ det",
+  "@resetPassword": {
+    "description": "Link text to reset the password"
+  },
+  "uploadNewImage": "Skicka upp ny bild",
+  "@uploadNewImage": {},
+  "itIsNotPossibleTakeImageFromDesktop": "Det är inte möjligt att ta bild från skrivbordet",
+  "@itIsNotPossibleTakeImageFromDesktop": {
+    "description": "Message shown when trying to take a picture from a desktop device"
+  },
+  "rowsFilterAs": "Rader filtreras som",
+  "@rowsFilterAs": {
+    "description": "Message in visualization setting"
+  },
+  "singleRowFilter": "Enkel kombinationsruta (välj endast en rad åt gången)",
+  "@singleRowFilter": {
+    "description": "Option to show rows as a single combobox"
+  },
+  "multiRowFilter": "Multipel kombinationsruta (välj flera rader samtidigt)",
+  "@multiRowFilter": {
+    "description": "Option to show rows as a multi combobox"
+  },
+  "takePicture": "Ta bild",
+  "@takePicture": {
+    "description": "Button label to take a picture using the device camera"
+  },
+  "takeFieldPicture": "Ta fältbild",
+  "@takeFieldPicture": {
+    "description": "Button label to take a picture of the field using the device camera"
+  },
+  "takePlantPicture": "Ta grödbild",
+  "@takePlantPicture": {
+    "description": "Button label to take a picture of the plant using the device camera"
   }
 }
