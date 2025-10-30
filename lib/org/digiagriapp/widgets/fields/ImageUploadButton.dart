@@ -16,8 +16,13 @@ import 'package:DigiAgriApp/l10n/app_localizations.dart';
 class ImageUploadButton extends StatefulWidget {
   final Field field;
   final int farmId;
-  const ImageUploadButton(this.farmId, this.field, {Key? key})
-      : super(key: key);
+  final FieldPlant? plant;
+  const ImageUploadButton(
+    this.farmId,
+    this.field,
+    this.plant, {
+    Key? key,
+  }) : super(key: key);
 
   @override
   State<ImageUploadButton> createState() => _ImageUploadButtonState();
@@ -71,39 +76,75 @@ class _ImageUploadButtonState extends State<ImageUploadButton> {
 
             var ts = TimeUtilities.ISO8601_TS_FORMATTER.format(DateTime.now());
             var dataMap = {
-              'field_id': widget.field.id,
               'band_id': band.id,
               'sensor_id': sensor.id,
               'time': ts,
               'image': base64Encode(imageBytes),
             };
-
+            if (widget.plant != null) {
+              dataMap['plant_id'] = widget.plant!.id!;
+            } else {
+              dataMap['field_id'] = widget.field.id!;
+            }
             try {
-              await femApi!
-                  .postFieldImage(dataMap, widget.farmId, widget.field.id)
-                  .then((response) {
-                if (response.statusCode == 200) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        AppLocalizations.of(context)!.imageSuccessfullyUploaded,
+              if (widget.plant != null) {
+                await femApi!
+                    .postPlantImage(dataMap, widget.farmId, widget.field.id,
+                        widget.plant!.id)
+                    .then((response) {
+                  if (response.statusCode == 200 ||
+                      response.statusCode == 201) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          AppLocalizations.of(context)!
+                              .imageSuccessfullyUploaded,
+                        ),
                       ),
-                    ),
-                  );
-                } else {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content:
-                          Text(AppLocalizations.of(context)!.anErrorOccurred),
-                      backgroundColor: Colors.red,
-                    ),
-                  );
-                  SmashDialogs.showToast(
-                    context,
-                    AppLocalizations.of(context)!.anErrorOccurred,
-                  );
-                }
-              });
+                    );
+                  } else {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content:
+                            Text(AppLocalizations.of(context)!.anErrorOccurred),
+                        backgroundColor: Colors.red,
+                      ),
+                    );
+                    SmashDialogs.showToast(
+                      context,
+                      AppLocalizations.of(context)!.anErrorOccurred,
+                    );
+                  }
+                });
+              } else {
+                await femApi!
+                    .postFieldImage(dataMap, widget.farmId, widget.field.id)
+                    .then((response) {
+                  if (response.statusCode == 200 ||
+                      response.statusCode == 201) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          AppLocalizations.of(context)!
+                              .imageSuccessfullyUploaded,
+                        ),
+                      ),
+                    );
+                  } else {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content:
+                            Text(AppLocalizations.of(context)!.anErrorOccurred),
+                        backgroundColor: Colors.red,
+                      ),
+                    );
+                    SmashDialogs.showToast(
+                      context,
+                      AppLocalizations.of(context)!.anErrorOccurred,
+                    );
+                  }
+                });
+              }
               _isUploading = false;
             } catch (e) {
               if (!mounted) return;

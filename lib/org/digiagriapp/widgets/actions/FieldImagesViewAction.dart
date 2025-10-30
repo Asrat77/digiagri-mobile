@@ -168,7 +168,7 @@ class FieldImagesViewAction extends AbstractToolbarAction {
                   tooltip: AppLocalizations.of(context)!.takeFieldPicture,
                 ),
                 SizedBox(width: 10),
-                ImageUploadButton(farmId, field)
+                ImageUploadButton(farmId, field, null)
               ],
               spacing: 2.0,
             ),
