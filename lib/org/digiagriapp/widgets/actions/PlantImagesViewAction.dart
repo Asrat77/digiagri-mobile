@@ -183,7 +183,7 @@ class PlantImagesViewAction extends AbstractToolbarAction {
                   tooltip: AppLocalizations.of(context)!.takeFieldPicture,
                 ),
                 SizedBox(width: 10),
-                ImageUploadButton(farmId, field)
+                ImageUploadButton(farmId, field, plant)
               ],
               spacing: 2.0,
             ),
