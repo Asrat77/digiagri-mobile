@@ -1104,4 +1104,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get resetPassword => 'Password dimenticata? Resettala qui.';
+
+  @override
+  String selectedPlantNumber(int count) {
+    return 'Numero di piante selezionate: $count';
+  }
 }

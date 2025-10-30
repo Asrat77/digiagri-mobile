@@ -2066,6 +2066,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Forgotten your password? Reset it'**
   String get resetPassword;
+
+  /// Text showing the number of selected plants
+  ///
+  /// In en, this message translates to:
+  /// **'Selected plant number: {count}'**
+  String selectedPlantNumber(int count);
 }
 
 class _AppLocalizationsDelegate

@@ -522,5 +522,15 @@
   "resetPassword": "Forgotten your password? Reset it",
   "@resetPassword": {
     "description": "Link text to reset the password"
+  },
+  "selectedPlantNumber": "Selected plant number: {count}",
+  "@selectedPlantNumber": {
+    "description": "Text showing the number of selected plants",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "10"
+      }
+    }
   }
 }

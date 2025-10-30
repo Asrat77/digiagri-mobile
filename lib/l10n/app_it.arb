@@ -722,5 +722,15 @@
   "resetPassword": "Password dimenticata? Resettala qui.",
   "@resetPassword": {
     "description": "Testo per il link al reset della password"
+  },
+  "selectedPlantNumber": "Numero di piante selezionate: {count}",
+  "@selectedPlantNumber": {
+    "description": "Messaggio che mostra il numero di piante selezionate",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "10"
+      }
+    }
   }
 }

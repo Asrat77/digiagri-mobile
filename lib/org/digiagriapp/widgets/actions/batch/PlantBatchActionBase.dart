@@ -27,6 +27,7 @@ abstract class PlantBatchActionBaseState<T extends PlantBatchActionBase>
   List<int> selectedPlants = [];
   List<int> allSelectedRows = [];
   List<int> selectedRows = [];
+  int plantCount = 0;
   late Future<List<Field>> fields;
   late Future<List<FieldPlant>> plants;
   late Future<List<FieldPole>> poles;
@@ -106,12 +107,14 @@ abstract class PlantBatchActionBaseState<T extends PlantBatchActionBase>
         if (!allSelectedRows.contains(plant.parentRowName)) {
           selectedRows.remove(plant.parentRowName!);
         }
+        plantCount--;
       } else {
         selectedPlants.add(plant.id!);
         allSelectedRows.add(plant.parentRowName!);
         if (!selectedRows.contains(plant.parentRowName)) {
           selectedRows.add(plant.parentRowName!);
         }
+        plantCount++;
       }
     });
   }
@@ -120,6 +123,7 @@ abstract class PlantBatchActionBaseState<T extends PlantBatchActionBase>
   void removePlantFromSelection(int plantId) {
     setState(() {
       selectedPlants.remove(plantId);
+      plantCount--;
     });
   }
 
@@ -287,37 +291,60 @@ abstract class PlantBatchActionBaseState<T extends PlantBatchActionBase>
     );
 
     return Padding(
-      padding: const EdgeInsets.all(8.0),
-      child: Stack(
-        children: [
-          Center(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
+        padding: const EdgeInsets.all(8.0),
+        child: Stack(children: [
+          Positioned.fill(
+            child: Column(
               children: [
                 Expanded(
-                  flex: _isSelectionPanelVisible ? 1 : 2,
-                  child: Padding(
-                    padding: EdgeInsets.only(
-                        right: _isSelectionPanelVisible ? 5.0 : 0.0),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        borderRadius:
-                            const BorderRadius.all(Radius.circular(5)),
-                        border: Border.all(
-                            color: FemColors.mainDecorations, width: 2),
-                      ),
-                      child: mapViewer,
+                  child: Center(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Expanded(
+                          flex: _isSelectionPanelVisible ? 1 : 2,
+                          child: Padding(
+                            padding: EdgeInsets.only(
+                                right: _isSelectionPanelVisible ? 5.0 : 0.0),
+                            child: Container(
+                              decoration: BoxDecoration(
+                                borderRadius:
+                                    const BorderRadius.all(Radius.circular(5)),
+                                border: Border.all(
+                                    color: FemColors.mainDecorations, width: 2),
+                              ),
+                              child: mapViewer,
+                            ),
+                          ),
+                        ),
+                        if (_isSelectionPanelVisible)
+                          buildSelectionPanel(plants),
+                      ],
                     ),
                   ),
                 ),
-                if (_isSelectionPanelVisible) buildSelectionPanel(plants),
+                if (plantCount > 0)
+                  Expanded(
+                      flex: 0,
+                      child: Center(
+                          child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Padding(
+                              padding: const EdgeInsets.all(1.0),
+                              child: Center(
+                                  child: SmashUI.titleText(
+                                AppLocalizations.of(context)!
+                                    .selectedPlantNumber(plantCount),
+                              )))
+                        ],
+                      )))
               ],
             ),
-          ),
-        ],
-      ),
-    );
+          )
+        ]));
   }
 
   /// Build the container that holds the map and selection list
@@ -462,20 +489,19 @@ abstract class PlantBatchActionBaseState<T extends PlantBatchActionBase>
     return Expanded(
       flex: 1,
       child: ListView(
-        children: selectedPlants
-            .asMap()
-            .map((index, plantId) => MapEntry(
-                  index,
-                  Column(
-                    children: [
-                      buildSelectedPlantTile(plants, plantId),
-                      if (index != selectedPlants.length - 1) const Divider(),
-                    ],
-                  ),
-                ))
-            .values
-            .toList(),
-      ),
+          children: selectedPlants
+              .asMap()
+              .map((index, plantId) => MapEntry(
+                    index,
+                    Column(
+                      children: [
+                        buildSelectedPlantTile(plants, plantId),
+                        if (index != selectedPlants.length - 1) const Divider(),
+                      ],
+                    ),
+                  ))
+              .values
+              .toList()),
     );
   }
 
