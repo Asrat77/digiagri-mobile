@@ -722,5 +722,15 @@
   "takePlantPicture": "Ta grödbild",
   "@takePlantPicture": {
     "description": "Button label to take a picture of the plant using the device camera"
+  },
+  "selectedPlantNumber": "Valde gröda nummer: {count}",
+  "@selectedPlantNumber": {
+    "description": "Text showing the number of selected plants",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "10"
+      }
+    }
   }
 }
