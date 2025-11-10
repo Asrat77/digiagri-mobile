@@ -1,0 +1,3 @@
+- Fixat uppladdning av bilder för grödor
+- Lagt till mening med grödans nummer för valda observationer och åtgärder
+- Fixat PlantNavigationControls-layout för skärmstorlek
