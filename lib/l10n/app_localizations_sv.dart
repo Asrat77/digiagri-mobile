@@ -15,7 +15,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get addNew => 'Lägg till ny';
 
   @override
-  String get uploadNewImage => 'Upload new image';
+  String get uploadNewImage => 'Skicka upp ny bild';
 
   @override
   String get address => 'Adress';
@@ -609,7 +609,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get map => 'Karta';
 
   @override
-  String get list => '';
+  String get list => 'Lista';
 
   @override
   String get deadPlant => 'Död gröda';
@@ -1042,41 +1042,41 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String cacheClearedFor(String storeName) {
-    return '';
+    return 'Cache tömd för $storeName';
   }
 
   @override
   String get showFieldsAs => 'Visa fält som';
 
   @override
-  String get rowsFilterAs => 'Rows filter as';
+  String get rowsFilterAs => 'Rader filtreras som';
 
   @override
   String get singleRowFilter =>
-      'Single combobox (select only one row at a time)';
+      'Enkel kombinationsruta (välj endast en rad åt gången)';
 
   @override
   String get multiRowFilter =>
-      'Multi combobox (select multiple rows at a time)';
+      'Multipel kombinationsruta (välj flera rader samtidigt)';
 
   @override
-  String get takePicture => 'Take picture';
+  String get takePicture => 'Ta bild';
 
   @override
   String get itIsNotPossibleTakeImageFromDesktop =>
-      'It is not possible to take image from desktop';
+      'Det är inte möjligt att ta bild från skrivbordet';
 
   @override
-  String get takeFieldPicture => 'Take field picture';
+  String get takeFieldPicture => 'Ta fältbild';
 
   @override
-  String get takePlantPicture => 'Take plant picture';
+  String get takePlantPicture => 'Ta grödbild';
 
   @override
-  String get resetPassword => 'Forgotten your password? Reset it';
+  String get resetPassword => 'Glömt ditt lösenord? Återställ det';
 
   @override
   String selectedPlantNumber(int count) {
-    return 'Selected plant number: $count';
+    return 'Valde gröda nummer: $count';
   }
 }
