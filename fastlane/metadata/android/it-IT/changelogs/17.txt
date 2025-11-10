@@ -1,0 +1,3 @@
+- corretto il caricamento delle immagini delle piante
+- aggiunta frase con i numeri delle piante per le osservazioni e le operazion selezionate
+- corretto il layout di PlantNavigationControls in base alle dimensioni dello schermo

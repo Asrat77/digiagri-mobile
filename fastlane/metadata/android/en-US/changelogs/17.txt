@@ -1,0 +1,3 @@
+- fixed upload of images for plant
+- added sentence with plants' number for selected observations and operations
+- fixed PlantNavigationControls layout for screen size
