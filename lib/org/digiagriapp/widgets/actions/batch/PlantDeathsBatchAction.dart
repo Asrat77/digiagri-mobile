@@ -438,75 +438,83 @@ class PlantDeathsBatchActionState extends State<PlantDeathsBatchAction>
     fmap!.addPostLayer(GpsPositionLayer());
     // Plants and poles are handled by PlantsOnMapViewer
 
+    Widget build_screen;
+    var children = [
+      Expanded(
+        flex: 1,
+        child: Padding(
+          padding: const EdgeInsets.only(right: 5.0),
+          child: Container(
+            decoration: BoxDecoration(
+                borderRadius: const BorderRadius.all(Radius.circular(5)),
+                border: Border.all(color: FemColors.mainDecorations, width: 2)),
+            child: PlantsOnMapViewer(
+              fmap: fmap!,
+              femApi: femApi,
+              farm: farm,
+              field: field,
+              subfield: subfield,
+              allPlants: true,
+              showRowSelector: true,
+              selectedPlantIds: deadPlants.toSet(),
+              onPlantTap: (plant) {
+                if (fmap != null) {
+                  bounds = fmap!.getBounds();
+                }
+                setState(() {
+                  if (deadPlants.contains(plant.id)) {
+                    deadPlants.remove(plant.id);
+                    plantMaterialMap.remove(plant.id);
+                    if (_tabController.index == 0 &&
+                        _selectedPlantIdForMaterial == plant.id) {
+                      _selectedPlantIdForMaterial =
+                          deadPlants.isNotEmpty ? deadPlants.first : null;
+                    }
+                  } else {
+                    deadPlants.add(plant.id!);
+                    if (_tabController.index == 0) {
+                      _selectedPlantIdForMaterial = plant.id;
+                    }
+                  }
+                });
+              },
+            ),
+          ),
+        ),
+      ),
+      Expanded(
+        flex: 1,
+        child: AnimatedBuilder(
+          animation: _tabController,
+          builder: (context, child) {
+            if (_tabController.index == 0) {
+              return _buildClassicPanel(allPlants, materialsFuture);
+            } else {
+              return _buildMaterialsPanel(allPlants, materialsFuture);
+            }
+          },
+        ),
+      ),
+    ];
+    if (ScreenUtilities.isPortrait(context) &&
+        !ScreenUtilities.isLargeScreen(context)) {
+      build_screen = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: children,
+      );
+    } else {
+      build_screen = Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: children,
+      );
+    }
     return Padding(
       padding: const EdgeInsets.all(8.0),
       child: Stack(children: [
         Center(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Expanded(
-                flex: 1,
-                child: Padding(
-                  padding: const EdgeInsets.only(right: 5.0),
-                  child: Container(
-                    decoration: BoxDecoration(
-                        borderRadius:
-                            const BorderRadius.all(Radius.circular(5)),
-                        border: Border.all(
-                            color: FemColors.mainDecorations, width: 2)),
-                    child: PlantsOnMapViewer(
-                      fmap: fmap!,
-                      femApi: femApi,
-                      farm: farm,
-                      field: field,
-                      subfield: subfield,
-                      allPlants: true,
-                      showRowSelector: true,
-                      selectedPlantIds: deadPlants.toSet(),
-                      onPlantTap: (plant) {
-                        if (fmap != null) {
-                          bounds = fmap!.getBounds();
-                        }
-                        setState(() {
-                          if (deadPlants.contains(plant.id)) {
-                            deadPlants.remove(plant.id);
-                            plantMaterialMap.remove(plant.id);
-                            if (_tabController.index == 0 &&
-                                _selectedPlantIdForMaterial == plant.id) {
-                              _selectedPlantIdForMaterial =
-                                  deadPlants.isNotEmpty
-                                      ? deadPlants.first
-                                      : null;
-                            }
-                          } else {
-                            deadPlants.add(plant.id!);
-                            if (_tabController.index == 0) {
-                              _selectedPlantIdForMaterial = plant.id;
-                            }
-                          }
-                        });
-                      },
-                    ),
-                  ),
-                ),
-              ),
-              Expanded(
-                flex: 1,
-                child: AnimatedBuilder(
-                  animation: _tabController,
-                  builder: (context, child) {
-                    if (_tabController.index == 0) {
-                      return _buildClassicPanel(allPlants, materialsFuture);
-                    } else {
-                      return _buildMaterialsPanel(allPlants, materialsFuture);
-                    }
-                  },
-                ),
-              ),
-            ],
-          ),
+          child: build_screen,
         ),
       ]),
     );
