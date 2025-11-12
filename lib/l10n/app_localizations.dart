@@ -2072,6 +2072,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Selected plant number: {count}'**
   String selectedPlantNumber(int count);
+
+  /// Select rows in map
+  ///
+  /// In en, this message translates to:
+  /// **'Select rows'**
+  String get selectRows;
+
+  /// All rows selected
+  ///
+  /// In en, this message translates to:
+  /// **'All rows'**
+  String get allRows;
+
+  /// Selected only a row
+  ///
+  /// In en, this message translates to:
+  /// **'Row {value}'**
+  String selectedRow(String value);
 }
 
 class _AppLocalizationsDelegate

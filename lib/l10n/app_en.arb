@@ -532,5 +532,23 @@
         "example": "10"
       }
     }
+  },
+  "selectRows": "Select rows",
+  "@selectRows": {
+    "description": "Select rows in map"
+  },
+  "allRows": "All rows",
+  "@allRows": {
+    "description": "All rows selected"
+  },
+  "selectedRow": "Row {value}",
+  "@selectedRow": {
+    "description": "Selected only a row",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "Row1"
+      }
+    }
   }
 }

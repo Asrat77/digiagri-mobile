@@ -52,7 +52,6 @@ class CenterableMap extends SmashMapWidget {
   @override
   Widget consumeBuild(SmashMapBuilder mapBuilder) {
     Widget mapWidget = super.consumeBuild(mapBuilder);
-
     List<Widget> stackChildren = [mapWidget];
     double currentLeftOffset = 16.0;
 
@@ -170,7 +169,10 @@ class CenterableMap extends SmashMapWidget {
                       onPressed: () async {
                         var resp =
                             await SmashDialogs.showMultiSelectionComboDialog(
-                                mapBuilder.context!, "Select Rows", _rowIds!,
+                                mapBuilder.context!,
+                                AppLocalizations.of(mapBuilder.context!)!
+                                    .selectRows,
+                                _rowIds!,
                                 selectedItems: selectedRows ?? []);
                         if (resp != null) {
                           selectedRows = resp;
@@ -181,7 +183,9 @@ class CenterableMap extends SmashMapWidget {
                       },
                       label: Padding(
                         padding: const EdgeInsets.only(left: 10.0),
-                        child: Text("Select Rows",
+                        child: Text(
+                            AppLocalizations.of(mapBuilder.context!)!
+                                .selectRows,
                             style: TextStyle(
                                 color: SmashColors.mainDecorations,
                                 fontSize: 14)),
@@ -197,11 +201,15 @@ class CenterableMap extends SmashMapWidget {
                           return DropdownMenuItem<String>(
                             value: value,
                             child: value == ""
-                                ? Text("All Rows",
+                                ? Text(
+                                    AppLocalizations.of(mapBuilder.context!)!
+                                        .allRows,
                                     style: TextStyle(
                                         color: SmashColors.mainDecorations,
                                         fontSize: 14))
-                                : Text("Row $value",
+                                : Text(
+                                    AppLocalizations.of(mapBuilder.context!)!
+                                        .selectedRow(value),
                                     style: TextStyle(
                                         color: SmashColors.mainDecorations,
                                         fontSize: 14)),

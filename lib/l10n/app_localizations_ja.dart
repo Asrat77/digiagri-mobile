@@ -1046,4 +1046,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String selectedPlantNumber(int count) {
     return 'Selected plant number: $count';
   }
+
+  @override
+  String get selectRows => 'Select rows';
+
+  @override
+  String get allRows => 'All rows';
+
+  @override
+  String selectedRow(String value) {
+    return 'Row $value';
+  }
 }

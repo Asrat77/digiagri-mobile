@@ -1109,4 +1109,15 @@ class AppLocalizationsIt extends AppLocalizations {
   String selectedPlantNumber(int count) {
     return 'Numero di piante selezionate: $count';
   }
+
+  @override
+  String get selectRows => 'Seleziona filari';
+
+  @override
+  String get allRows => 'Tutti i filari';
+
+  @override
+  String selectedRow(String value) {
+    return 'Filare $value';
+  }
 }
