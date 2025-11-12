@@ -152,128 +152,130 @@ class PlantLabelBatchActionState extends State<PlantLabelBatchAction> {
       polylines: rowPolylines,
     ));
 
-    return Padding(
-      padding: const EdgeInsets.all(8.0),
-      child: Stack(children: [
-        Center(
-            child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-              Expanded(
-                flex: 1,
-                child: Padding(
-                  padding: const EdgeInsets.only(right: 5.0),
-                  child: Container(
-                    decoration: BoxDecoration(
-                        borderRadius:
-                            const BorderRadius.all(Radius.circular(5)),
-                        border: Border.all(
-                            color: FemColors.mainDecorations, width: 2)),
-                    child: PlantsOnMapViewer(
-                      fmap: fmap!,
-                      femApi: femApi,
-                      farm: farm,
-                      field: field,
-                      subfield: subfield,
-                      allPlants: true,
-                      showRowSelector: true,
-                      selectedPlantIds:
-                          selectedPlant != null ? {selectedPlant!} : const {},
-                      onPlantTap: (plant) {
-                        if (fmap != null) {
-                          bounds = fmap!.getBounds();
-                        }
-                        setState(() {
-                          if (selectedPlant == plant.id) {
-                            selectedPlant = null;
-                          } else {
-                            selectedPlant = plant.id;
-                          }
-                        });
-                      },
-                    ),
-                  ),
-                ),
-              ),
-              Expanded(
-                flex: 1,
-                child: selectedPlant != null
-                    ? FutureBuilder<List>(
-                        future: futuresList,
-                        builder: (context, snapshot) {
-                          if (snapshot.hasError) {
-                            return SmashUI.errorWidget(
-                                snapshot.error.toString());
-                          } else if (snapshot.connectionState ==
-                                  ConnectionState.none ||
-                              snapshot.data == null ||
-                              snapshot.data!.length < 5) {
-                            return SmashCircularProgress(
-                                label:
-                                    AppLocalizations.of(context)!.loadingData);
-                          }
-                          var title = Text(
-                            "Create new thesis label\nfor plant id: $selectedPlant",
-                            softWrap: true,
-                          );
+    Widget build_screen;
+    var children = [
+      Expanded(
+        flex: 1,
+        child: Padding(
+          padding: const EdgeInsets.only(right: 5.0),
+          child: Container(
+            decoration: BoxDecoration(
+                borderRadius: const BorderRadius.all(Radius.circular(5)),
+                border: Border.all(color: FemColors.mainDecorations, width: 2)),
+            child: PlantsOnMapViewer(
+              fmap: fmap!,
+              femApi: femApi,
+              farm: farm,
+              field: field,
+              subfield: subfield,
+              allPlants: true,
+              showRowSelector: true,
+              selectedPlantIds:
+                  selectedPlant != null ? {selectedPlant!} : const {},
+              onPlantTap: (plant) {
+                if (fmap != null) {
+                  bounds = fmap!.getBounds();
+                }
+                setState(() {
+                  if (selectedPlant == plant.id) {
+                    selectedPlant = null;
+                  } else {
+                    selectedPlant = plant.id;
+                  }
+                });
+              },
+            ),
+          ),
+        ),
+      ),
+      Expanded(
+        flex: 1,
+        child: selectedPlant != null
+            ? FutureBuilder<List>(
+                future: futuresList,
+                builder: (context, snapshot) {
+                  if (snapshot.hasError) {
+                    return SmashUI.errorWidget(snapshot.error.toString());
+                  } else if (snapshot.connectionState == ConnectionState.none ||
+                      snapshot.data == null ||
+                      snapshot.data!.length < 5) {
+                    return SmashCircularProgress(
+                        label: AppLocalizations.of(context)!.loadingData);
+                  }
+                  var title = Text(
+                    "Create new thesis label\nfor plant id: $selectedPlant",
+                    softWrap: true,
+                  );
 
-                          final List<FieldRow> rowsList =
-                              snapshot.data![3] as List<FieldRow>;
-                          final List<FieldPlant> plantsList =
-                              snapshot.data![4] as List<FieldPlant>;
+                  final List<FieldRow> rowsList =
+                      snapshot.data![3] as List<FieldRow>;
+                  final List<FieldPlant> plantsList =
+                      snapshot.data![4] as List<FieldPlant>;
 
-                          return Column(
-                            children: [
-                              Expanded(
-                                child: GenericFormView(
-                                  key: Key(selectedPlant.toString()),
-                                  FemFormNames.THESISPLANT,
-                                  -1,
-                                  title: title.data!,
-                                  canEdit: true,
-                                  hideBackButton: true,
-                                  returnPop: false,
-                                  initialData: {
-                                    "start_date":
-                                        formatter.format(DateTime.now()),
-                                    "plant": selectedPlant,
-                                    "experiment": widget.experiment.id,
-                                    "thesis": widget.thesis.id,
-                                  },
-                                  excludeKeys: ["plant"],
-                                ),
-                              ),
-                              PlantNavigationControls(
-                                selectedPlantId: selectedPlant!,
-                                plants: plantsList,
-                                rows: rowsList,
-                                navigationMode: _navigationMode,
-                                onPlantSelected: (newPlantId) {
-                                  if (newPlantId != null) {
-                                    setState(() {
-                                      selectedPlant = newPlantId;
-                                    });
-                                  }
-                                },
-                                onNavigationModeChanged: (newMode) {
-                                  setState(() {
-                                    _navigationMode = newMode;
-                                  });
-                                },
-                              ),
-                            ],
-                          );
-                        })
-                    : Center(
-                        child: SmashUI.titleText(
-                          AppLocalizations.of(context)!
-                              .clickOnTheLeafIconToSelectPlants,
+                  return Column(
+                    children: [
+                      Expanded(
+                        child: GenericFormView(
+                          key: Key(selectedPlant.toString()),
+                          FemFormNames.THESISPLANT,
+                          -1,
+                          title: title.data!,
+                          canEdit: true,
+                          hideBackButton: true,
+                          returnPop: false,
+                          initialData: {
+                            "start_date": formatter.format(DateTime.now()),
+                            "plant": selectedPlant,
+                            "experiment": widget.experiment.id,
+                            "thesis": widget.thesis.id,
+                          },
+                          excludeKeys: ["plant"],
                         ),
                       ),
+                      PlantNavigationControls(
+                        selectedPlantId: selectedPlant!,
+                        plants: plantsList,
+                        rows: rowsList,
+                        navigationMode: _navigationMode,
+                        onPlantSelected: (newPlantId) {
+                          if (newPlantId != null) {
+                            setState(() {
+                              selectedPlant = newPlantId;
+                            });
+                          }
+                        },
+                        onNavigationModeChanged: (newMode) {
+                          setState(() {
+                            _navigationMode = newMode;
+                          });
+                        },
+                      ),
+                    ],
+                  );
+                })
+            : Center(
+                child: SmashUI.titleText(
+                  AppLocalizations.of(context)!
+                      .clickOnTheLeafIconToSelectPlants,
+                ),
               ),
-            ]))
-      ]),
+      ),
+    ];
+    if (ScreenUtilities.isPortrait(context) &&
+        !ScreenUtilities.isLargeScreen(context)) {
+      build_screen = Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: children);
+    } else {
+      build_screen = Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: children);
+    }
+    return Padding(
+      padding: const EdgeInsets.all(8.0),
+      child: Stack(children: [Center(child: build_screen)]),
     );
   }
 

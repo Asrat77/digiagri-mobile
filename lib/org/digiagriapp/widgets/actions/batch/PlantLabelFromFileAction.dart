@@ -438,60 +438,70 @@ class LabelFromFileActionState extends State<LabelFromFileAction> {
         canRotate: mapRotation,
       );
     }
-
+    Widget build_screen;
+    var children = [
+      Expanded(
+        flex: 1,
+        child: Padding(
+          padding: const EdgeInsets.only(right: 5.0),
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: const BorderRadius.all(Radius.circular(5)),
+              border: Border.all(
+                color: FemColors.mainDecorations,
+                width: 2,
+              ),
+            ),
+            child: PlantsOnMapViewer(
+              fmap: fmap!,
+              femApi: femApi,
+              farm: farm,
+              field: field,
+              subfield: selectionState.subfield,
+              allPlants: true,
+              showRowSelector: true,
+              selectedPlantIds:
+                  _selectedPlant != null ? {_selectedPlant!.id!} : const {},
+              onPlantTap: (plant) {
+                if (fmap != null) {
+                  bounds = fmap!.getBounds();
+                }
+                setState(() {
+                  if (_selectedPlant?.id == plant.id) {
+                    _selectedPlant = null;
+                  } else {
+                    _selectedPlant = plant;
+                  }
+                });
+              },
+            ),
+          ),
+        ),
+      ),
+      Expanded(
+        flex: 1,
+        child: _buildControlsPanel(context),
+      ),
+    ];
+    if (ScreenUtilities.isPortrait(context) &&
+        !ScreenUtilities.isLargeScreen(context)) {
+      build_screen = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: children,
+      );
+    } else {
+      build_screen = Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: children,
+      );
+    }
     return Padding(
       padding: const EdgeInsets.all(8.0),
       child: Stack(children: [
         Center(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Expanded(
-                flex: 1,
-                child: Padding(
-                  padding: const EdgeInsets.only(right: 5.0),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      borderRadius: const BorderRadius.all(Radius.circular(5)),
-                      border: Border.all(
-                        color: FemColors.mainDecorations,
-                        width: 2,
-                      ),
-                    ),
-                    child: PlantsOnMapViewer(
-                      fmap: fmap!,
-                      femApi: femApi,
-                      farm: farm,
-                      field: field,
-                      subfield: selectionState.subfield,
-                      allPlants: true,
-                      showRowSelector: true,
-                      selectedPlantIds: _selectedPlant != null
-                          ? {_selectedPlant!.id!}
-                          : const {},
-                      onPlantTap: (plant) {
-                        if (fmap != null) {
-                          bounds = fmap!.getBounds();
-                        }
-                        setState(() {
-                          if (_selectedPlant?.id == plant.id) {
-                            _selectedPlant = null;
-                          } else {
-                            _selectedPlant = plant;
-                          }
-                        });
-                      },
-                    ),
-                  ),
-                ),
-              ),
-              Expanded(
-                flex: 1,
-                child: _buildControlsPanel(context),
-              ),
-            ],
-          ),
+          child: build_screen,
         ),
       ]),
     );

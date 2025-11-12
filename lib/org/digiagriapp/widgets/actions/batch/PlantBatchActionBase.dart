@@ -289,7 +289,37 @@ abstract class PlantBatchActionBaseState<T extends PlantBatchActionBase>
         togglePlantSelection(plant);
       },
     );
-
+    Widget build_screen;
+    var children = [
+      Expanded(
+        flex: _isSelectionPanelVisible ? 1 : 2,
+        child: Padding(
+          padding: EdgeInsets.only(right: _isSelectionPanelVisible ? 5.0 : 0.0),
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: const BorderRadius.all(Radius.circular(5)),
+              border: Border.all(color: FemColors.mainDecorations, width: 2),
+            ),
+            child: mapViewer,
+          ),
+        ),
+      ),
+      if (_isSelectionPanelVisible) buildSelectionPanel(plants),
+    ];
+    if (ScreenUtilities.isPortrait(context) &&
+        !ScreenUtilities.isLargeScreen(context)) {
+      build_screen = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: children,
+      );
+    } else {
+      build_screen = Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: children,
+      );
+    }
     return Padding(
         padding: const EdgeInsets.all(8.0),
         child: Stack(children: [
@@ -298,30 +328,7 @@ abstract class PlantBatchActionBaseState<T extends PlantBatchActionBase>
               children: [
                 Expanded(
                   child: Center(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Expanded(
-                          flex: _isSelectionPanelVisible ? 1 : 2,
-                          child: Padding(
-                            padding: EdgeInsets.only(
-                                right: _isSelectionPanelVisible ? 5.0 : 0.0),
-                            child: Container(
-                              decoration: BoxDecoration(
-                                borderRadius:
-                                    const BorderRadius.all(Radius.circular(5)),
-                                border: Border.all(
-                                    color: FemColors.mainDecorations, width: 2),
-                              ),
-                              child: mapViewer,
-                            ),
-                          ),
-                        ),
-                        if (_isSelectionPanelVisible)
-                          buildSelectionPanel(plants),
-                      ],
-                    ),
+                    child: build_screen,
                   ),
                 ),
                 if (plantCount > 0)
