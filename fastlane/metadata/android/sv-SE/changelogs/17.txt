@@ -1,3 +1,4 @@
-- Fixat uppladdning av bilder för grödor
-- Lagt till mening med grödans nummer för valda observationer och åtgärder
-- Fixat PlantNavigationControls-layout för skärmstorlek
+- fixat uppladdning av bilder för grödor
+- lagt till mening med grödans nummer för valda observationer och åtgärder
+- fixat PlantNavigationControls-layout för skärmstorlek
+- förbättrad visualisering av massåtgärder för grödor
