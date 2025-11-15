@@ -177,10 +177,9 @@ class CenterableMap extends SmashMapWidget {
                 },
                 label: Padding(
                   padding: const EdgeInsets.only(left: 10.0),
-                  child: Text(
-                      AppLocalizations.of(mapBuilder.context!)!.selectRows,
-                      style: TextStyle(
-                          color: SmashColors.mainDecorations, fontSize: 14)),
+                  child: SmashUI.normalText(
+                    AppLocalizations.of(mapBuilder.context!)!.selectRows,
+                  ),
                 ),
                 icon: Icon(MdiIcons.landRowsHorizontal,
                     color: SmashColors.mainDecorations, size: 20),
@@ -191,20 +190,18 @@ class CenterableMap extends SmashMapWidget {
                   value: selectedRows != null ? selectedRows![0] : "",
                   items: _rowIds!.map((String value) {
                     return DropdownMenuItem<String>(
-                      value: value,
-                      child: value == ""
-                          ? Text(
-                              AppLocalizations.of(mapBuilder.context!)!.allRows,
-                              style: TextStyle(
-                                  color: SmashColors.mainDecorations,
-                                  fontSize: 14))
-                          : Text(
-                              AppLocalizations.of(mapBuilder.context!)!
-                                  .selectedRow(value),
-                              style: TextStyle(
-                                  color: SmashColors.mainDecorations,
-                                  fontSize: 14)),
-                    );
+                        value: value,
+                        child: value == ""
+                            ? SmashUI.normalText(
+                                AppLocalizations.of(mapBuilder.context!)!
+                                    .allRows,
+                                color: SmashColors.mainDecorations,
+                              )
+                            : SmashUI.normalText(
+                                AppLocalizations.of(mapBuilder.context!)!
+                                    .selectedRow(value),
+                                color: SmashColors.mainDecorations,
+                              ));
                   }).toList(),
                   onChanged: (String? newValue) {
                     if (newValue != null) {
