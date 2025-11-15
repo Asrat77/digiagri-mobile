@@ -142,100 +142,98 @@ class CenterableMap extends SmashMapWidget {
           ),
         ),
       );
+      currentLeftOffset += 120.0 + 16.0;
     }
 
     if (_rowIds != null && _rowIds!.isNotEmpty) {
-      stackChildren.add(
-        Padding(
-          padding: const EdgeInsets.only(bottom: 16.0, right: 16.0),
-          child: Align(
-            alignment: Alignment.bottomRight,
-            child: Container(
-              height: 40.0,
-              padding: EdgeInsets.symmetric(horizontal: 12.0),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(20.0),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black26,
-                    blurRadius: 4.0,
-                    offset: Offset(0, 2),
-                  ),
-                ],
-              ),
-              child: _multiSelect
-                  ? TextButton.icon(
-                      onPressed: () async {
-                        var resp =
-                            await SmashDialogs.showMultiSelectionComboDialog(
-                                mapBuilder.context!,
-                                AppLocalizations.of(mapBuilder.context!)!
-                                    .selectRows,
-                                _rowIds!,
-                                selectedItems: selectedRows ?? []);
-                        if (resp != null) {
-                          selectedRows = resp;
-                          if (_onRowChanged != null) {
-                            _onRowChanged!(selectedRows!);
-                          }
-                        }
-                      },
-                      label: Padding(
-                        padding: const EdgeInsets.only(left: 10.0),
-                        child: Text(
-                            AppLocalizations.of(mapBuilder.context!)!
-                                .selectRows,
-                            style: TextStyle(
-                                color: SmashColors.mainDecorations,
-                                fontSize: 14)),
-                      ),
-                      icon: Icon(MdiIcons.landRowsHorizontal,
-                          color: SmashColors.mainDecorations, size: 20),
-                    )
-                  : DropdownButtonHideUnderline(
-                      child: DropdownButton<String>(
-                        isDense: true,
-                        value: selectedRows != null ? selectedRows![0] : "",
-                        items: _rowIds!.map((String value) {
-                          return DropdownMenuItem<String>(
-                            value: value,
-                            child: value == ""
-                                ? Text(
-                                    AppLocalizations.of(mapBuilder.context!)!
-                                        .allRows,
-                                    style: TextStyle(
-                                        color: SmashColors.mainDecorations,
-                                        fontSize: 14))
-                                : Text(
-                                    AppLocalizations.of(mapBuilder.context!)!
-                                        .selectedRow(value),
-                                    style: TextStyle(
-                                        color: SmashColors.mainDecorations,
-                                        fontSize: 14)),
-                          );
-                        }).toList(),
-                        onChanged: (String? newValue) {
-                          if (newValue != null) {
-                            selectedRows = [newValue];
-                            if (_onRowChanged != null) {
-                              _onRowChanged!([newValue]);
-                            }
-                          }
-                        },
-                        icon: Padding(
-                          padding: const EdgeInsets.only(left: 10.0),
-                          child: Icon(MdiIcons.landRowsHorizontal,
-                              color: SmashColors.mainDecorations, size: 20),
-                        ),
-                        dropdownColor: Colors.white,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
+      var container = Container(
+        height: 40.0,
+        padding: EdgeInsets.symmetric(horizontal: 12.0),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20.0),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black26,
+              blurRadius: 4.0,
+              offset: Offset(0, 2),
             ),
-          ),
+          ],
         ),
+        child: _multiSelect
+            ? TextButton.icon(
+                onPressed: () async {
+                  var resp = await SmashDialogs.showMultiSelectionComboDialog(
+                      mapBuilder.context!,
+                      AppLocalizations.of(mapBuilder.context!)!.selectRows,
+                      _rowIds!,
+                      selectedItems: selectedRows ?? []);
+                  if (resp != null) {
+                    selectedRows = resp;
+                    if (_onRowChanged != null) {
+                      _onRowChanged!(selectedRows!);
+                    }
+                  }
+                },
+                label: Padding(
+                  padding: const EdgeInsets.only(left: 10.0),
+                  child: SmashUI.normalText(
+                    AppLocalizations.of(mapBuilder.context!)!.selectRows,
+                  ),
+                ),
+                icon: Icon(MdiIcons.landRowsHorizontal,
+                    color: SmashColors.mainDecorations, size: 20),
+              )
+            : DropdownButtonHideUnderline(
+                child: DropdownButton<String>(
+                  isDense: true,
+                  value: selectedRows != null ? selectedRows![0] : "",
+                  items: _rowIds!.map((String value) {
+                    return DropdownMenuItem<String>(
+                        value: value,
+                        child: value == ""
+                            ? SmashUI.normalText(
+                                AppLocalizations.of(mapBuilder.context!)!
+                                    .allRows,
+                                color: SmashColors.mainDecorations,
+                              )
+                            : SmashUI.normalText(
+                                AppLocalizations.of(mapBuilder.context!)!
+                                    .selectedRow(value),
+                                color: SmashColors.mainDecorations,
+                              ));
+                  }).toList(),
+                  onChanged: (String? newValue) {
+                    if (newValue != null) {
+                      selectedRows = [newValue];
+                      if (_onRowChanged != null) {
+                        _onRowChanged!([newValue]);
+                      }
+                    }
+                  },
+                  icon: Padding(
+                    padding: const EdgeInsets.only(left: 10.0),
+                    child: Icon(MdiIcons.landRowsHorizontal,
+                        color: SmashColors.mainDecorations, size: 20),
+                  ),
+                  dropdownColor: Colors.white,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
       );
+      if (ScreenUtilities.getWidth(mapBuilder.context!) > 415) {
+        stackChildren.add(Positioned(
+          left: currentLeftOffset,
+          bottom: 16.0,
+          child: container,
+        ));
+      } else {
+        stackChildren.add(Positioned(
+          right: 16.0,
+          top: 16.0,
+          child: container,
+        ));
+      }
     }
 
     return Stack(children: stackChildren);
