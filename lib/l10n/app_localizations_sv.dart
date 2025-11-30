@@ -1081,13 +1081,13 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get selectRows => 'Select rows';
+  String get selectRows => 'Välj rader';
 
   @override
-  String get allRows => 'All rows';
+  String get allRows => 'Alla rader';
 
   @override
   String selectedRow(String value) {
-    return 'Row $value';
+    return 'Rad $value';
   }
 }
