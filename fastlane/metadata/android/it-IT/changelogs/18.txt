@@ -1,0 +1,1 @@
+- risolto problema con le etichette dei form multicombo
