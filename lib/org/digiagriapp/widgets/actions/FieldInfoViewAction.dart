@@ -109,8 +109,11 @@ class FieldInfoViewAction extends AbstractToolbarAction {
             borderStrokeWidth: 2,
             label: label,
             labelStyle: TextStyle(
-                backgroundColor: Color.fromARGB(255, 230, 230, 230),
-                fontWeight: FontWeight.bold));
+              color: Color.fromARGB(255, 50, 50, 50),
+              backgroundColor: Color.fromARGB(255, 250, 250, 250),
+              fontWeight: FontWeight.bold,
+              letterSpacing: 1.2,
+            ));
         subfield_polygons.add(poly);
       }
     }
