@@ -276,7 +276,9 @@ class FemApi extends ApiUtils {
     if (fieldsList == null) {
       // If cache is empty, fetch from server
       fieldsList = await doGet(url, error: error);
-      await DigiAgriCache.putFarmData(url, farmId, fieldsList);
+      if (fieldsList != null) {
+        await DigiAgriCache.putFarmData(url, farmId, fieldsList);
+      }
     }
     if (fieldsList == null || (error != null && error.isNotEmpty)) {
       return <Field>[];
@@ -348,7 +350,9 @@ class FemApi extends ApiUtils {
     dynamic subfieldsList = await DigiAgriCache.getFieldData(url, fieldId);
     if (subfieldsList == null) {
       subfieldsList = await doGet(url, error: error);
-      await DigiAgriCache.putFieldData(url, fieldId, subfieldsList);
+      if (subfieldsList != null) {
+        await DigiAgriCache.putFieldData(url, fieldId, subfieldsList);
+      }
     }
     if (error != null && error.isNotEmpty) {
       return <SubField>[];
@@ -434,10 +438,12 @@ class FemApi extends ApiUtils {
         : await DigiAgriCache.getFieldData(url, fieldId);
     if (rowsList == null) {
       rowsList = await doGet(url, error: error);
-      if (subfieldId != null) {
-        await DigiAgriCache.putSubfieldData(url, subfieldId, rowsList);
-      } else {
-        await DigiAgriCache.putFieldData(url, fieldId, rowsList);
+      if (rowsList != null) {
+        if (subfieldId != null) {
+          await DigiAgriCache.putSubfieldData(url, subfieldId, rowsList);
+        } else {
+          await DigiAgriCache.putFieldData(url, fieldId, rowsList);
+        }
       }
     }
 
@@ -501,7 +507,9 @@ class FemApi extends ApiUtils {
     if (dataMap == null) {
       // If cache is empty, fetch from server
       dataMap = await doGet(url, error: error);
-      await DigiAgriCache.putFieldData(url, fieldId, dataMap);
+      if (dataMap != null) {
+        await DigiAgriCache.putFieldData(url, fieldId, dataMap);
+      }
     }
     if (error != null && error.isNotEmpty) {
       return <ChartData>[];
@@ -940,11 +948,17 @@ class FemApi extends ApiUtils {
     if (!url.endsWith("/")) {
       url = url + "/";
     }
-    dynamic plantsList = await DigiAgriCache.getFieldData(url, fieldId);
+    dynamic plantsList = subfieldId != null
+        ? await DigiAgriCache.getSubfieldData(url, subfieldId)
+        : await DigiAgriCache.getFieldData(url, fieldId);
     if (plantsList == null) {
       plantsList = await doGet(url, error: error);
       if (plantsList != null) {
-        await DigiAgriCache.putFieldData(url, fieldId, plantsList);
+        if (subfieldId != null) {
+          await DigiAgriCache.putSubfieldData(url, subfieldId, plantsList);
+        } else {
+          await DigiAgriCache.putFieldData(url, fieldId, plantsList);
+        }
       }
     }
     if (plantsList == null || (error != null && error.isNotEmpty)) {
@@ -1605,7 +1619,9 @@ class FemApi extends ApiUtils {
     dynamic observationList = await DigiAgriCache.getFieldData(url, fieldId);
     if (observationList == null) {
       observationList = await doGet(url, error: error);
-      await DigiAgriCache.putFieldData(url, fieldId, observationList);
+      if (observationList != null) {
+        await DigiAgriCache.putFieldData(url, fieldId, observationList);
+      }
     }
     if ((error != null && error.isNotEmpty) || observationList == null) {
       return <Observation>[];
