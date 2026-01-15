@@ -281,7 +281,7 @@ class CenterableMap extends SmashMapWidget {
     try {
       // Get current position
       Position position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.high,
+        desiredAccuracy: LocationAccuracy.best,
       );
 
       // Center the map on the user's location

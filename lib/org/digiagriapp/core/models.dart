@@ -159,8 +159,7 @@ class FemGpsState extends ChangeNotifier {
   init({GpsState? proxyGpsState}) {
     if (positionStream == null && !SmashPlatform.isDesktop()) {
       const LocationSettings locationSettings = LocationSettings(
-        accuracy: LocationAccuracy.high,
-        distanceFilter: 1,
+        accuracy: LocationAccuracy.best,
       );
 
       positionStream =
