@@ -65,7 +65,7 @@ class SubFieldInfoViewAction extends AbstractToolbarAction {
     var _isLandscape = ScreenUtilities.isLandscape(context);
 
     var femApi = projectState.getFemApi();
-    int n_material = 1;
+    Map actives_number = {};
     if (femApi == null) {
       return SmashUI.errorWidget(
           AppLocalizations.of(context)!.unableToConnectToTheServer);
@@ -184,14 +184,15 @@ class SubFieldInfoViewAction extends AbstractToolbarAction {
       ],
       ["ID", subfield.id, MdiIcons.formatTitle],
     ];
-    if (subfield.activeMaterials != null &&
-        subfield.activeMaterials!.isNotEmpty) {
-      n_material = field.activeMaterials!.length;
-      infoList.add([
-        AppLocalizations.of(context)!.activeMaterials,
-        subfield.activeMaterials!.join("\n"),
-        MdiIcons.sprout
-      ]);
+    for (MapEntry entry in field.activesMap.entries) {
+      if (!entry.key.contains("_id") &&
+          entry.value != null &&
+          entry.value.isNotEmpty) {
+        String label = entry.key.replaceAll("_", " ");
+        actives_number[label] = entry.value.length;
+        var icon = MdiIcons.sprout;
+        infoList.add([label.toCapitalized(), entry.value.join("\n"), icon]);
+      }
     }
     infoList += [
       if (subfield.managementName != null)
@@ -252,13 +253,13 @@ class SubFieldInfoViewAction extends AbstractToolbarAction {
       ]);
 
     var infoTiles = infoList
-        .map((e) => e[0] == "Active materials"
+        .map((e) => actives_number.containsKey(e[0])
             ? ListTile(
                 leading: Icon(e[2] as IconData,
                     size: 50, color: FemColors.mainDecorations),
                 title: FemUI.getListTileTitle(e[0] as String),
-                subtitle:
-                    FemUI.getListTileText(e[1].toString(), nlines: n_material),
+                subtitle: FemUI.getListTileText(e[1].toString(),
+                    nlines: actives_number[e[0]]),
                 visualDensity: VisualDensity(horizontal: 0, vertical: 2),
               )
             : ListTile(

@@ -146,9 +146,10 @@ abstract class PlantBatchActionBaseState<T extends PlantBatchActionBase>
                 : getColorForCriteria(thesisName, _criteriaColorMap);
             break;
           case "Material":
-            final materialName = plant.activeMaterials?.isNotEmpty ?? false
-                ? plant.activeMaterials!.first
-                : "Unknown Material";
+            final materialName =
+                plant.activesMap["active_materials"]?.isNotEmpty ?? false
+                    ? plant.activesMap["active_materials"]
+                    : "Unknown Material";
             backgroundColor = (materialName == "Unknown Material")
                 ? Colors.white
                 : getColorForCriteria(materialName, _criteriaColorMap);
@@ -517,7 +518,7 @@ abstract class PlantBatchActionBaseState<T extends PlantBatchActionBase>
     final plant = plants.firstWhere((p) => p.id == plantId);
     return ListTile(
       title: Text(
-          "${plant.getLabel()} (${plant.id!})\n ${plant.activeMaterials!}"),
+          "${plant.getLabel()} (${plant.id!})\n ${plant.activesMap["active_materials"]!}"),
       trailing: IconButton(
         onPressed: () => removePlantFromSelection(plantId),
         icon: const Icon(Icons.close),

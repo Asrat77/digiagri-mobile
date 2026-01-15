@@ -65,7 +65,7 @@ class RowInfoViewAction extends AbstractToolbarAction {
     var _isLandscape = ScreenUtilities.isLandscape(context);
 
     var femApi = projectState.getFemApi();
-    int n_material = 1;
+    Map actives_number = {};
     if (femApi == null) {
       return SmashUI.errorWidget(
           AppLocalizations.of(context)!.unableToConnectToTheServer);
@@ -167,13 +167,15 @@ class RowInfoViewAction extends AbstractToolbarAction {
       [AppLocalizations.of(context)!.rowName, row.name, MdiIcons.formatTitle],
       ["ID", row.id, MdiIcons.formatTitle],
     ];
-    if (row.activeMaterials != null && row.activeMaterials!.isNotEmpty) {
-      n_material = field.activeMaterials!.length;
-      infoList.add([
-        AppLocalizations.of(context)!.activeMaterials,
-        row.activeMaterials!.join("\n"),
-        MdiIcons.sprout
-      ]);
+    for (MapEntry entry in field.activesMap.entries) {
+      if (!entry.key.contains("_id") &&
+          entry.value != null &&
+          entry.value.isNotEmpty) {
+        String label = entry.key.replaceAll("_", " ");
+        actives_number[label] = entry.value.length;
+        var icon = MdiIcons.sprout;
+        infoList.add([label.toCapitalized(), entry.value.join("\n"), icon]);
+      }
     }
     infoList += [
       [AppLocalizations.of(context)!.length, row.length, MdiIcons.vectorLine],
@@ -213,13 +215,13 @@ class RowInfoViewAction extends AbstractToolbarAction {
       infoList.add(
           [AppLocalizations.of(context)!.note, row.note, MdiIcons.information]);
     var infoTiles = infoList
-        .map((e) => e[0] == "Active materials"
+        .map((e) => actives_number.containsKey(e[0])
             ? ListTile(
                 leading: Icon(e[2] as IconData,
                     size: 50, color: FemColors.mainDecorations),
                 title: FemUI.getListTileTitle(e[0] as String),
-                subtitle:
-                    FemUI.getListTileText(e[1].toString(), nlines: n_material),
+                subtitle: FemUI.getListTileText(e[1].toString(),
+                    nlines: actives_number[e[0]]),
               )
             : ListTile(
                 leading: Icon(e[2] as IconData,
