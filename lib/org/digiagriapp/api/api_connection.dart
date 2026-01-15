@@ -11,6 +11,7 @@ import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/FemForms.dart';
 import 'package:smashlibs/smashlibs.dart';
 
+final _serverVersionUrl = "version/";
 final _tokenUrlOld = "api/token-auth/";
 final _tokenUrl = "api/rest-auth/login/";
 final _userInfoUrl = "api/rest-auth/user/";
@@ -2328,6 +2329,18 @@ class FemApi extends ApiUtils {
     } else {
       return ThesisPlant()..populateFromMap(thesisPlant);
     }
+  }
+
+  Future<String> getServerVersion({Map<String, dynamic>? error}) async {
+    String url = _serverVersionUrl;
+    if (!url.endsWith("/")) {
+      url = url + "/";
+    }
+    dynamic version = await doGet(url, error: error);
+    if (version == null || (error != null && error.isNotEmpty)) {
+      return '';
+    }
+    return version['version'] ?? '';
   }
 }
 

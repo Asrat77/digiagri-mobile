@@ -2090,6 +2090,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Row {value}'**
   String selectedRow(String value);
+
+  /// Title for version mismatch dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Server and app version mismatch'**
+  String get versionMismatch;
+
+  /// Warning message for major version mismatch between server and app
+  ///
+  /// In en, this message translates to:
+  /// **'The server version ({serverVersion}) and the app version ({appVersion}) have a major version difference. Some features may not work properly. Please consider updating the app or contacting the server administrator.'**
+  String majorVersionMismatchWarning(String serverVersion, String appVersion);
+
+  /// Warning message for minor version mismatch between server and app
+  ///
+  /// In en, this message translates to:
+  /// **'The server version ({serverVersion}) and the app version ({appVersion}) have a minor version difference. Most features should work properly, but some issues may arise. Please consider updating the app or contacting the server administrator.'**
+  String minorVersionMismatchWarning(String serverVersion, String appVersion);
 }
 
 class _AppLocalizationsDelegate

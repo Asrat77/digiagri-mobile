@@ -389,6 +389,11 @@ class ServerSettingsState extends State<ServerSettings> with AfterLayoutMixin {
                                   }
 
                                   if (serverError == null) {
+                                    var serverVersion =
+                                        await FemApi().getServerVersion();
+                                    if (serverVersion != null) {
+                                      checkVersions(context, serverVersion);
+                                    }
                                     var defaultSensor = await GpPreferences()
                                         .getString(
                                             FemApi

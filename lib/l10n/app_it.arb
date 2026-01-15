@@ -750,5 +750,9 @@
         "example": "Row1"
       }
     }
-  }
+  },
+  "versionMismatch": "La versione del server e dell'app non corrispondono",
+  "majorVersionMismatchWarning": "La versione del server ({serverVersion}) e la versione dell'app ({appVersion}) differiscono di una versione maggiore. Alcune funzionalità potrebbero non funzionare correttamente. Si prega di considerare l'aggiornamento dell'app o contattare l'amministratore del server.",
+  "minorVersionMismatchWarning": "La versione del server ({serverVersion}) e la versione dell'app ({appVersion}) differiscono di una versione minore. La maggior parte delle funzionalità dovrebbe funzionare correttamente, ma potrebbero verificarsi alcuni problemi. Si prega di considerare l'aggiornamento dell'app o il contatto con l'amministratore del server."
+
 }

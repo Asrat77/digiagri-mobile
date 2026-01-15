@@ -1120,4 +1120,18 @@ class AppLocalizationsIt extends AppLocalizations {
   String selectedRow(String value) {
     return 'Filare $value';
   }
+
+  @override
+  String get versionMismatch =>
+      'La versione del server e dell\'app non corrispondono';
+
+  @override
+  String majorVersionMismatchWarning(String serverVersion, String appVersion) {
+    return 'La versione del server ($serverVersion) e la versione dell\'app ($appVersion) differiscono di una versione maggiore. Alcune funzionalità potrebbero non funzionare correttamente. Si prega di considerare l\'aggiornamento dell\'app o contattare l\'amministratore del server.';
+  }
+
+  @override
+  String minorVersionMismatchWarning(String serverVersion, String appVersion) {
+    return 'La versione del server ($serverVersion) e la versione dell\'app ($appVersion) differiscono di una versione minore. La maggior parte delle funzionalità dovrebbe funzionare correttamente, ma potrebbero verificarsi alcuni problemi. Si prega di considerare l\'aggiornamento dell\'app o il contatto con l\'amministratore del server.';
+  }
 }
