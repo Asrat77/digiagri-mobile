@@ -181,9 +181,10 @@ class _PlantsOnMapViewerState extends State<PlantsOnMapViewer> {
                   : getColorForCriteria(thesisName, _criteriaColorMap);
               break;
             case "Material":
-              final materialName = plant.activeMaterials?.isNotEmpty ?? false
-                  ? plant.activeMaterials!.first
-                  : "Unknown Material";
+              final materialName =
+                  plant.activesMap["active_materials"]?.isNotEmpty ?? false
+                      ? plant.activesMap["active_materials"]
+                      : "Unknown Material";
               backgroundColor = (materialName == "Unknown Material")
                   ? Colors.white
                   : getColorForCriteria(materialName, _criteriaColorMap);

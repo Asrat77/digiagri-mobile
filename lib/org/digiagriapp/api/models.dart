@@ -162,7 +162,7 @@ class Field extends SerializableObj<Field> {
   String? note;
   Map lastsMap = {};
   Map statsMap = {};
-  List<String>? activeMaterials;
+  Map activesMap = {};
   List<int>? activeMaterialsId;
 
   String getLabel() {
@@ -210,7 +210,7 @@ class Field extends SerializableObj<Field> {
           }
         } else if (key.startsWith("active_") && !key.endsWith("_id")) {
           if (value != null) {
-            activeMaterials = value.cast<String>();
+            activesMap[key] = value;
           }
         } else if (key.startsWith("active_") && key.endsWith("_id")) {
           if (value != null) {
@@ -242,7 +242,7 @@ class Field extends SerializableObj<Field> {
       "centroid": centroid?.toJSON(),
       "stats": statsMap,
       "lasts": lastsMap,
-      "active_materials": activeMaterials,
+      "actives": activesMap,
       "active_materials_id": activeMaterialsId
     };
   }
@@ -262,7 +262,7 @@ class SubField extends SerializableObj<SubField> {
   String? note;
   Map statsMap = {};
   Map lastsMap = {};
-  List<String>? activeMaterials;
+  Map activesMap = {};
   List<int>? activeMaterialsId;
 
   String getLabel() {
@@ -307,7 +307,7 @@ class SubField extends SerializableObj<SubField> {
           }
         } else if (key.startsWith("active_") && !key.endsWith("_id")) {
           if (value != null) {
-            activeMaterials = value.cast<String>();
+            activesMap[key] = value;
           }
         } else if (key.startsWith("active_") && key.endsWith("_id")) {
           if (value != null) {
@@ -336,7 +336,7 @@ class SubField extends SerializableObj<SubField> {
       "lasts": lastsMap,
       "management": management,
       "management_name": managementName,
-      "active_materials": activeMaterials,
+      "actives": activesMap,
       "active_materials_id": activeMaterialsId
     };
   }
@@ -353,7 +353,7 @@ class FieldRow extends SerializableObj<FieldRow> {
   String? note;
   Map statsMap = {};
   Map lastsMap = {};
-  List<String>? activeMaterials;
+  Map activesMap = {};
   List<int>? activeMaterialsId;
 
   String getLabel() {
@@ -388,7 +388,7 @@ class FieldRow extends SerializableObj<FieldRow> {
           }
         } else if (key.startsWith("active_") && !key.endsWith("_id")) {
           if (value != null) {
-            activeMaterials = value.cast<String>();
+            activesMap[key] = value;
           }
         } else if (key.startsWith("active_") && key.endsWith("_id")) {
           if (value != null) {
@@ -414,7 +414,7 @@ class FieldRow extends SerializableObj<FieldRow> {
       "geom": geom?.toJSON(),
       "stats": statsMap,
       "lasts": lastsMap,
-      "active_materials": activeMaterials,
+      "actives": activesMap,
       "active_materials_id": activeMaterialsId
     };
   }
@@ -435,7 +435,7 @@ class FieldPlant extends SerializableObj<FieldPlant> {
   String? note;
   Map statsMap = {};
   Map lastsMap = {};
-  List<String>? activeMaterials;
+  Map activesMap = {};
   List<int>? activeMaterialsId;
   String? icon;
   String? thesisName;
@@ -487,7 +487,7 @@ class FieldPlant extends SerializableObj<FieldPlant> {
           }
         } else if (key.startsWith("active_") && !key.endsWith("_id")) {
           if (value != null) {
-            activeMaterials = value.cast<String>();
+            activesMap[key] = value;
           }
         } else if (key.startsWith("active_") && key.endsWith("_id")) {
           if (value != null) {
@@ -517,7 +517,7 @@ class FieldPlant extends SerializableObj<FieldPlant> {
       "geom": geom?.toJSON(),
       "stats": statsMap,
       "lasts": lastsMap,
-      "active_materials": activeMaterials,
+      "actives": activesMap,
       "active_materials_id": activeMaterialsId,
       "thesis_name": thesisName,
       "experiment_name": experimentName,
