@@ -1677,16 +1677,16 @@ Future<void> checkVersions(BuildContext context, String serverVersion) async {
     // major version difference
     await SmashDialogs.showWarningDialog(
       context,
-      AppLocalizations.of(context)!
-          .majorVersionMismatchWarning(serverVersion, version),
+      AppLocalizations.of(context)!.majorVersionMismatchWarning(
+          serverVersion.replaceAll("v", ""), version),
       title: AppLocalizations.of(context)!.versionMismatch,
     );
   } else if (localVersionList[1] != serverVersionList[1]) {
     // minor version difference
     await SmashDialogs.showWarningDialog(
       context,
-      AppLocalizations.of(context)!
-          .minorVersionMismatchWarning(serverVersion, version),
+      AppLocalizations.of(context)!.minorVersionMismatchWarning(
+          serverVersion.replaceAll("v", ""), version),
       title: AppLocalizations.of(context)!.versionMismatch,
     );
   }
