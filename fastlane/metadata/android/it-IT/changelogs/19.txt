@@ -1,0 +1,5 @@
+- risolto il problema con la cache
+- migliorata la resa stilistica delle etichette nella mappa
+- migliorata la visualizzazione dei materiali attivi
+- modificato il valore di precisione GPS da alto a ottimale per funzionare con la posizione simulata
+- aggiunto un controllo della versione dell'app e del server per garantire la consistenza

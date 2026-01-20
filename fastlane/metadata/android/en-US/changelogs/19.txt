@@ -1,0 +1,5 @@
+- fixed cache issue
+- improved styling of labels on the map
+- improved display of active materials
+- changed GPS accuracy value from 'high' to 'best' to work with mocked location
+- added app and server version checking to ensure consistency
