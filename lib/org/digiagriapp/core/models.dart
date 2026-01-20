@@ -8,6 +8,7 @@ import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:flutter/material.dart' hide Form;
 import 'package:DigiAgriApp/l10n/app_localizations.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:provider/provider.dart';
 import 'package:smashlibs/smashlibs.dart';
 
 /// The project state model used with the provider to be available throughout the app.
@@ -98,7 +99,9 @@ class FemProjectState extends ChangeNotifier {
         return AppLocalizations.of(context)!.unableGetToken +
             "${e.toString()}.";
       }
-      FemApi femApi = FemApi();
+      FemProjectState femProjectState =
+          Provider.of<FemProjectState>(context, listen: false);
+      FemApi femApi = femProjectState.getFemApi()!;
       femApi.setConfiguration(config);
       setFemApi(femApi);
       setToken(token);

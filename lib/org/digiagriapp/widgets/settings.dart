@@ -389,8 +389,9 @@ class ServerSettingsState extends State<ServerSettings> with AfterLayoutMixin {
                                   }
 
                                   if (serverError == null) {
-                                    var serverVersion =
-                                        await FemApi().getServerVersion();
+                                    var serverVersion = await projectState
+                                        .getFemApi()!
+                                        .getServerVersion();
                                     if (serverVersion != null) {
                                       checkVersions(context, serverVersion);
                                     }
