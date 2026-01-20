@@ -3,7 +3,7 @@
 import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
-
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:DigiAgriApp/l10n/app_localizations.dart';
 import 'package:DigiAgriApp/main.dart';
 import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
@@ -1660,5 +1660,34 @@ class FormUrlItemsSetterHelper {
     }
 
     formUrlItemsState.setFormUrlItem(variableName, value);
+  }
+}
+
+Future<void> checkVersions(BuildContext context, String serverVersion) async {
+  PackageInfo packageInfo = await PackageInfo.fromPlatform();
+  String version = packageInfo.version;
+  var localVersionList =
+      version.replaceAll("v", "").split('.').map((e) => int.parse(e)).toList();
+  var serverVersionList = serverVersion
+      .replaceAll("v", "")
+      .split('.')
+      .map((e) => int.parse(e))
+      .toList();
+  if (localVersionList[0] != serverVersionList[0]) {
+    // major version difference
+    await SmashDialogs.showWarningDialog(
+      context,
+      AppLocalizations.of(context)!.majorVersionMismatchWarning(
+          serverVersion.replaceAll("v", ""), version),
+      title: AppLocalizations.of(context)!.versionMismatch,
+    );
+  } else if (localVersionList[1] != serverVersionList[1]) {
+    // minor version difference
+    await SmashDialogs.showWarningDialog(
+      context,
+      AppLocalizations.of(context)!.minorVersionMismatchWarning(
+          serverVersion.replaceAll("v", ""), version),
+      title: AppLocalizations.of(context)!.versionMismatch,
+    );
   }
 }

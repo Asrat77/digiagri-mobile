@@ -1090,4 +1090,17 @@ class AppLocalizationsSv extends AppLocalizations {
   String selectedRow(String value) {
     return 'Rad $value';
   }
+
+  @override
+  String get versionMismatch => 'Server and app version mismatch';
+
+  @override
+  String majorVersionMismatchWarning(String serverVersion, String appVersion) {
+    return 'The server version ($serverVersion) and the app version ($appVersion) have a major version difference. Some features may not work properly. Please consider updating the app or contacting the server administrator.';
+  }
+
+  @override
+  String minorVersionMismatchWarning(String serverVersion, String appVersion) {
+    return 'The server version ($serverVersion) and the app version ($appVersion) have a minor version difference. Most features should work properly, but some issues may arise. Please consider updating the app or contacting the server administrator.';
+  }
 }
