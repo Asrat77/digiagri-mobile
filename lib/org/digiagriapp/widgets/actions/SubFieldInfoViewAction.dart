@@ -182,9 +182,9 @@ class SubFieldInfoViewAction extends AbstractToolbarAction {
         subfield.name,
         MdiIcons.identifier
       ],
-      ["ID", subfield.id, MdiIcons.formatTitle],
+      ["ID", subfield.id, MdiIcons.identifier],
     ];
-    for (MapEntry entry in field.activesMap.entries) {
+    for (MapEntry entry in subfield.activesMap.entries) {
       if (!entry.key.contains("_id") &&
           entry.value != null &&
           entry.value.isNotEmpty) {
@@ -224,6 +224,8 @@ class SubFieldInfoViewAction extends AbstractToolbarAction {
           icon = MdiIcons.waterPump;
         } else if (entry.key.contains("observation")) {
           icon = MdiIcons.binoculars;
+        } else if (entry.key.contains("measure")) {
+          icon = MdiIcons.rulerSquareCompass;
         }
         infoList.add([label.toCapitalized(), entry.value, icon]);
       }

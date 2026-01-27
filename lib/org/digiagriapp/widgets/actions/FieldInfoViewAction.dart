@@ -225,7 +225,7 @@ class FieldInfoViewAction extends AbstractToolbarAction {
         fieldview,
         MdiIcons.formatTitle
       ],
-      ["ID", field.id, MdiIcons.formatTitle],
+      ["ID", field.id, MdiIcons.identifier],
     ];
     for (MapEntry entry in field.activesMap.entries) {
       if (!entry.key.contains("_id") &&
@@ -265,6 +265,8 @@ class FieldInfoViewAction extends AbstractToolbarAction {
           icon = MdiIcons.waterPump;
         } else if (entry.key.contains("observation")) {
           icon = MdiIcons.binoculars;
+        } else if (entry.key.contains("measure")) {
+          icon = MdiIcons.rulerSquareCompass;
         }
         infoList.add([label.toCapitalized(), entry.value, icon]);
       }

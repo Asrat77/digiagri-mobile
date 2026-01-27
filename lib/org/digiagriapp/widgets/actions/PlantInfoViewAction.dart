@@ -190,13 +190,13 @@ class PlantInfoViewAction extends AbstractToolbarAction {
           [
             AppLocalizations.of(context)!.subfieldName,
             subfield.name,
-            MdiIcons.identifier
+            MdiIcons.formatTitle
           ],
         if (row != null)
           [
             AppLocalizations.of(context)!.rowName,
             row.name,
-            MdiIcons.identifier
+            MdiIcons.formatTitle
           ],
       ];
     }
@@ -206,17 +206,17 @@ class PlantInfoViewAction extends AbstractToolbarAction {
           [
             AppLocalizations.of(context)!.plantName,
             plant.name,
-            MdiIcons.identifier
+            MdiIcons.formatTitle
           ],
       if (plant?.labelname != null)
         if (plant!.labelname!.isNotEmpty)
           [
             AppLocalizations.of(context)!.plantLabel,
             plant.labelname,
-            MdiIcons.identifier
+            MdiIcons.formatTitle
           ],
     ];
-    for (MapEntry entry in field.activesMap.entries) {
+    for (MapEntry entry in plant!.activesMap.entries) {
       if (!entry.key.contains("_id") &&
           entry.value != null &&
           entry.value.isNotEmpty) {
@@ -227,24 +227,24 @@ class PlantInfoViewAction extends AbstractToolbarAction {
       }
     }
     infoList += [
-      ["ID", plant?.id, MdiIcons.formatTitle],
-      if (plant?.thesisName != null)
-        if (plant!.thesisName!.isNotEmpty)
+      ["ID", plant.id, MdiIcons.identifier],
+      if (plant.thesisName != null)
+        if (plant.thesisName!.isNotEmpty)
           [
             AppLocalizations.of(context)!.thesis,
             plant.thesisName,
-            MdiIcons.formatTitle
+            MdiIcons.microscope
           ],
-      if (plant?.experimentName != null)
-        if (plant!.experimentName!.isNotEmpty)
+      if (plant.experimentName != null)
+        if (plant.experimentName!.isNotEmpty)
           [
             AppLocalizations.of(context)!.experiment,
             plant.experimentName,
-            MdiIcons.formatTitle
+            MdiIcons.microscope
           ],
     ];
 
-    for (MapEntry entry in plant!.lastsMap.entries) {
+    for (MapEntry entry in plant.lastsMap.entries) {
       if (!entry.key.contains("_id")) {
         String label = entry.key.replaceAll("_", " ");
         var icon = MdiIcons.information;
@@ -256,11 +256,13 @@ class PlantInfoViewAction extends AbstractToolbarAction {
           icon = MdiIcons.waterPump;
         } else if (entry.key.contains("observation")) {
           icon = MdiIcons.binoculars;
+        } else if (entry.key.contains("measure")) {
+          icon = MdiIcons.rulerSquareCompass;
         }
         infoList.add([label.toCapitalized(), entry.value, icon]);
       }
     }
-    for (MapEntry entry in plant!.statsMap.entries) {
+    for (MapEntry entry in plant.statsMap.entries) {
       if (entry.value != null && entry.value > 0) {
         String label = entry.key.replaceAll("_", " ");
         var icon = MdiIcons.information;

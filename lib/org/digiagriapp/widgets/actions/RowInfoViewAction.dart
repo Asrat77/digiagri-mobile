@@ -165,9 +165,9 @@ class RowInfoViewAction extends AbstractToolbarAction {
     }
     infoList += [
       [AppLocalizations.of(context)!.rowName, row.name, MdiIcons.formatTitle],
-      ["ID", row.id, MdiIcons.formatTitle],
+      ["ID", row.id, MdiIcons.identifier],
     ];
-    for (MapEntry entry in field.activesMap.entries) {
+    for (MapEntry entry in row.activesMap.entries) {
       if (!entry.key.contains("_id") &&
           entry.value != null &&
           entry.value.isNotEmpty) {
@@ -193,6 +193,8 @@ class RowInfoViewAction extends AbstractToolbarAction {
           icon = MdiIcons.waterPump;
         } else if (entry.key.contains("observation")) {
           icon = MdiIcons.binoculars;
+        } else if (entry.key.contains("measure")) {
+          icon = MdiIcons.rulerSquareCompass;
         }
         infoList.add([label.toCapitalized(), entry.value, icon]);
       }
