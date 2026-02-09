@@ -73,11 +73,16 @@ class Farm extends SerializableObj<Farm> {
   String? naturalName;
   String? imageB64;
   String name = "";
+  String? turmi_id;
   String? address;
+  String? zone;
+  String? woreda;
+  String? kebele;
   String? website;
   String? email;
   String? phone;
   GeoJSONPoint? geom;
+  GeoJSONMultiPolygon? boundary;
   String? short_code;
   String? ref;
   String? region;
@@ -99,13 +104,21 @@ class Farm extends SerializableObj<Farm> {
       naturalName = map["natural_name"] ?? "";
       imageB64 = map["image"] ?? "";
       name = map["name"] ?? "";
+      turmi_id = map["turmi_id"] ?? "";
       address = map["address"] ?? "";
+      zone = map["zone"] ?? "";
+      woreda = map["woreda"] ?? "";
+      kebele = map["kebele"] ?? "";
       website = map["website"] ?? "";
       email = map["email"] ?? "";
       phone = map["phone"] ?? "";
       var geomMap = map["geom"];
       if (geomMap != null) {
         geom = GeoJSONPoint.fromMap(geomMap);
+      }
+      var boundaryMap = map["boundary"];
+      if (boundaryMap != null) {
+        boundary = GeoJSONMultiPolygon.fromMap(boundaryMap);
       }
       short_code = map["short_code"] ?? "";
       ref = map["ref"] ?? "";
@@ -128,11 +141,16 @@ class Farm extends SerializableObj<Farm> {
       "natural_name": naturalName,
       "image": imageB64,
       "name": name,
+      "turmi_id": turmi_id,
       "address": address,
+      "zone": zone,
+      "woreda": woreda,
+      "kebele": kebele,
       "website": website,
       "email": email,
       "phone": phone,
       "geom": geom?.toJSON(),
+      "boundary": boundary?.toJSON(),
       "short_code": short_code,
       "ref": ref,
       "region": region,

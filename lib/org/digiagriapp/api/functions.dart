@@ -110,9 +110,13 @@ void convertIrrigation(Map<String, dynamic> dataMap) {
 
 void convertFarm(Map<String, dynamic> dataMap) {
   checkNull(dataMap, [
+    "turmi_id",
     "municipality",
     "users",
     "address",
+    "zone",
+    "woreda",
+    "kebele",
     "website",
     "email",
     "phone",
@@ -121,8 +125,8 @@ void convertFarm(Map<String, dynamic> dataMap) {
     "ref",
     "region",
     "postal_code",
-    "municipality",
-    "geom"
+    "geom",
+    "boundary"
   ]);
 
   convertToIntList(dataMap, "users");

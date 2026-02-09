@@ -206,11 +206,69 @@ class FemApi extends ApiUtils {
     if (formsData.isNotEmpty) {
       List<dynamic> dataList = formsData['data'];
       return dataList.map((formMap) {
-        var name = formMap['formname'];
-        return FemForm(name, jsonEncode(formMap));
+        final mutableFormMap =
+            _deepMutableJson(formMap) as Map<String, dynamic>;
+        _localizeFormLabels(mutableFormMap);
+        var name = mutableFormMap['formname'];
+        return FemForm(name, jsonEncode(mutableFormMap));
       }).toList();
     }
     return <FemForm>[];
+  }
+
+  dynamic _deepMutableJson(dynamic value) {
+    if (value is Map) {
+      final output = <String, dynamic>{};
+      value.forEach((key, val) {
+        output[key.toString()] = _deepMutableJson(val);
+      });
+      return output;
+    }
+    if (value is List) {
+      return value.map((e) => _deepMutableJson(e)).toList();
+    }
+    return value;
+  }
+
+  void _localizeFormLabels(Map<String, dynamic> formMap) {
+    if (formMap["formname"] != "Farm") {
+      return;
+    }
+
+    final formItems = formMap["formitems"];
+    if (formItems is! List) {
+      return;
+    }
+
+    for (final item in formItems) {
+      if (item is! Map) {
+        continue;
+      }
+      final key = item["key"]?.toString();
+      if (key == null) {
+        continue;
+      }
+
+      if (key == "municipality") {
+        item["label"] = "Municipality (legacy)";
+        item["type"] = "hidden";
+        item["isurlitem"] = false;
+        item.remove("values");
+      } else if (key == "region") {
+        item["label"] = "Region";
+      } else if (key == "zone") {
+        item["label"] = "Zone";
+      } else if (key == "woreda") {
+        item["label"] = "Woreda";
+      } else if (key == "kebele") {
+        item["label"] = "Kebele";
+      } else if (key == "turmi_id") {
+        item["label"] = "TURMI ID";
+      } else if (key == "boundary") {
+        item["label"] = "Farm boundary";
+        item["type"] = "multipolygon";
+      }
+    }
   }
 
   /// Get the list of farms from the server.

@@ -129,8 +129,7 @@ class FemForm {
       var formJson = GpPreferences().getStringSync(fullPrefsName);
       return formJson;
     }
-    // TODO using translation
-    throw Exception("No form for name '${name}' available.");
+    return null;
   }
 }
 
@@ -151,6 +150,10 @@ class FemFormHelper extends AFormhelper {
     var formJsonString = FemForm.getFormByName(formName);
     this.exclude = exclude;
     this.excludeKeys = excludeKeys;
+    if (formJsonString == null) {
+      throw Exception(
+          "No form for name '${formName}' available. Please log in and sync forms.");
+    }
 
     var tm = TagsManager();
     tm.readTags(tagsString: formJsonString);

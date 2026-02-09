@@ -1,0 +1,51 @@
+@startuml
+title DigiAgriApp - High Level Architecture
+
+package "UI" {
+  [WelcomeWidget]
+  [FemHomePage]
+  [FieldsListPage]
+  [FieldPage]
+  [SubfieldPage]
+  [RowPage]
+  [PlantPage]
+  [Settings]
+  [ExperimentPage]
+}
+
+package "Core" {
+  [FemProjectState]
+  [GenericReloader]
+  [FemGpsState]
+  [GpsState]
+  [FemSelectionState]
+  [SmashMapState]
+  [GeometryEditorState]
+  [FormUrlItemsState]
+  [CameraState]
+}
+
+package "API" {
+  [FemApi]
+  [ApiUtils]
+  [Models]
+}
+
+package "Storage" {
+  [GpPreferences]
+  [SmashCache]
+}
+
+[WelcomeWidget] --> [FemHomePage]
+[FemHomePage] --> [FieldsListPage]
+[FemHomePage] --> [Settings]
+[FemHomePage] --> [CreateAccountView]
+
+[FemProjectState] --> [FemApi]
+[FemApi] --> [ApiUtils]
+[FemApi] --> [Models]
+
+[WelcomeWidget] --> [GpPreferences]
+[WelcomeWidget] --> [SmashCache]
+
+@enduml

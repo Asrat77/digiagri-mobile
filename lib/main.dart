@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:ui';
 
 import 'package:DigiAgriApp/org/digiagriapp/api/api_connection.dart';
 import 'package:DigiAgriApp/org/digiagriapp/api/models.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/CacheHandler.dart';
+import 'package:DigiAgriApp/org/digiagriapp/core/cache_handler_web.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/FemForms.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/GenericFormView.dart';
 import 'package:DigiAgriApp/org/digiagriapp/core/models.dart';
@@ -11,6 +13,7 @@ import 'package:DigiAgriApp/org/digiagriapp/core/utils.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/CreateAccountView.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/fields/FieldsListPage.dart';
 import 'package:DigiAgriApp/org/digiagriapp/widgets/settings.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:DigiAgriApp/l10n/app_localizations.dart';
 import 'package:geolocator/geolocator.dart';
@@ -21,7 +24,6 @@ import 'package:sembast/sembast_io.dart' as SBIO;
 import 'package:smashlibs/generated/l10n.dart';
 import 'package:smashlibs/smashlibs.dart';
 import 'package:path/path.dart' hide context;
-import 'package:path_provider/path_provider.dart';
 import 'package:flutter/gestures.dart';
 
 class AppScrollBehavior extends MaterialScrollBehavior {
@@ -63,6 +65,15 @@ class LocaleNotifier extends ChangeNotifier {
 }
 
 void main() {
+  FlutterError.onError = (FlutterErrorDetails details) {
+    FlutterError.presentError(details);
+  };
+  PlatformDispatcher.instance.onError = (error, stack) {
+    FlutterError.reportError(
+      FlutterErrorDetails(exception: error, stack: stack),
+    );
+    return true;
+  };
   runApp(MultiProvider(providers: [
     ChangeNotifierProvider(
       create: (context) => LocaleNotifier(),
@@ -294,10 +305,16 @@ class WelcomeWidgetState extends State<WelcomeWidget>
       await GpPreferences().initialize();
 
       // also init the cache
-      await SmashCache().init(DigiAgriCache());
+      if (kIsWeb) {
+        await SmashCache().init(WebDigiAgriCache());
+      } else {
+        await SmashCache().init(DigiAgriCache());
+      }
 
       return null;
-    } on Exception {
+    } on Exception catch (error, stackTrace) {
+      debugPrint("GpPreferences initialize failed: $error");
+      debugPrint("GpPreferences stack: $stackTrace");
       var msg = AppLocalizations.of(context)!.errorWhileReadingPreferences;
       return msg;
     }
@@ -335,126 +352,125 @@ class _FemHomePageState extends State<FemHomePage> {
   @override
   Widget build(BuildContext context) {
     return Consumer<GenericReloader>(builder: (context, provObject, child) {
-      FemProjectState projectState =
-          Provider.of<FemProjectState>(context, listen: false);
-      _screenWidth = ScreenUtilities.getWidth(context);
-      Widget? mainWidget;
-      if (projectState.getToken() == null) {
-        mainWidget = Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Center(
-                child: SmashUI.errorWidget(
-                  AppLocalizations.of(context)!
-                      .pleaseLoginToTheServerInTheSettingsPageToUseTheApp,
-                ),
-              ),
-              Center(
-                child: TextButton(
-                  style: TextButton.styleFrom(backgroundColor: Colors.green),
-                  child: Text(
-                    AppLocalizations.of(context)!.goToLogInSettingsPage,
-                    style: TextStyle(
-                        color: Colors.white, fontWeight: FontWeight.bold),
+      return Consumer<FemProjectState>(builder: (context, projectState, child) {
+        _screenWidth = ScreenUtilities.getWidth(context);
+        Widget? mainWidget;
+        if (projectState.getToken() == null) {
+          mainWidget = Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Center(
+                  child: SmashUI.errorWidget(
+                    AppLocalizations.of(context)!
+                        .pleaseLoginToTheServerInTheSettingsPageToUseTheApp,
                   ),
-                  onPressed: () async {
-                    Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (context) => const ServerSettings()));
-                  },
                 ),
-              ),
-              Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(8.0),
+                Center(
                   child: TextButton(
-                    style: TextButton.styleFrom(backgroundColor: Colors.grey),
-                    child: SmashUI.normalText(
-                      AppLocalizations.of(context)!.registerNewUser,
-                      color: FemColors.mainBackground,
-                      bold: true,
+                    style: TextButton.styleFrom(backgroundColor: Colors.green),
+                    child: Text(
+                      AppLocalizations.of(context)!.goToLogInSettingsPage,
+                      style: TextStyle(
+                          color: Colors.white, fontWeight: FontWeight.bold),
                     ),
                     onPressed: () async {
                       Navigator.push(
                           context,
                           MaterialPageRoute(
-                              builder: (context) => CreateAccountPage()));
+                              builder: (context) => const ServerSettings()));
                     },
                   ),
                 ),
-              ),
-            ]);
-      } else {
-        mainWidget = farmWidget(projectState);
-      }
+                Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: TextButton(
+                      style: TextButton.styleFrom(backgroundColor: Colors.grey),
+                      child: SmashUI.normalText(
+                        AppLocalizations.of(context)!.registerNewUser,
+                        color: FemColors.mainBackground,
+                        bold: true,
+                      ),
+                      onPressed: () async {
+                        Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (context) => CreateAccountPage()));
+                      },
+                    ),
+                  ),
+                ),
+              ]);
+        } else {
+          mainWidget = farmWidget(projectState);
+        }
 
-      return Scaffold(
-        appBar: AppBar(
-          title: Padding(
-            padding: const EdgeInsets.only(top: 5.0, bottom: 5.0),
-            child: SmashUI.titleText(APP_NAME,
-                bold: true, color: FemColors.mainBackground),
+        return Scaffold(
+          appBar: AppBar(
+            title: Padding(
+              padding: const EdgeInsets.only(top: 5.0, bottom: 5.0),
+              child: SmashUI.titleText(APP_NAME,
+                  bold: true, color: FemColors.mainBackground),
+            ),
+            actions: [
+              Tooltip(
+                message: "Add a new farm",
+                child: IconButton(
+                  icon: Icon(Icons.add_circle_outline_outlined),
+                  onPressed: () async {
+                    FemProjectState projectState =
+                        Provider.of<FemProjectState>(context, listen: false);
+
+                    var femApi = projectState.getFemApi();
+
+                    var error = <String, dynamic>{};
+                    int? id = await femApi!.getUserId(error: error);
+                    if (error.isNotEmpty) {
+                      var msg = error["error"];
+                      SmashDialogs.showErrorDialog(context, msg);
+                      return;
+                    }
+
+                    await Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) => GenericFormView(
+                                  FemFormNames.FARMS,
+                                  -1,
+                                  canEdit: true,
+                                  editMode: true,
+                                  doScaffold: true,
+                                  initialData: {
+                                    "manager": [id],
+                                    "users": [id]
+                                  },
+                                  excludeKeys: [
+                                    "manager",
+                                    "users",
+                                  ],
+                                )));
+
+                    setState(() {});
+                  },
+                ),
+              ),
+            ],
           ),
-          actions: [
-            Tooltip(
-              message: "Add a new farm",
-              child: IconButton(
-                icon: Icon(Icons.add_circle_outline_outlined),
-                onPressed: () async {
-                  FemProjectState projectState =
-                      Provider.of<FemProjectState>(context, listen: false);
-
-                  var femApi = projectState.getFemApi();
-
-                  var error = <String, dynamic>{};
-                  int? id = await femApi!.getUserId(error: error);
-                  if (error.isNotEmpty) {
-                    var msg = error["error"];
-                    SmashDialogs.showErrorDialog(context, msg);
-                    return;
-                  }
-
-                  await Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (context) => GenericFormView(
-                                FemFormNames.FARMS,
-                                -1,
-                                canEdit: true,
-                                editMode: true,
-                                doScaffold: true,
-                                initialData: {
-                                  "manager": [id],
-                                  "users": [id]
-                                },
-                                excludeKeys: [
-                                  "manager",
-                                  "users",
-                                  "municipality"
-                                ],
-                              )));
-
-                  setState(() {});
-                },
+          body: mainWidget,
+          drawer: Drawer(
+              child: ListView(
+            children: [
+              Container(
+                margin: const EdgeInsets.only(bottom: 20),
+                color: FemColors.mainBackground,
+                child: DrawerHeader(child: Image.asset("assets/logo.png")),
               ),
-            ),
-          ],
-        ),
-        body: mainWidget,
-        drawer: Drawer(
-            child: ListView(
-          children: [
-            Container(
-              margin: const EdgeInsets.only(bottom: 20),
-              color: FemColors.mainBackground,
-              child: DrawerHeader(child: Image.asset("assets/logo.png")),
-            ),
-            Column(children: FemUI.getDrawerTilesList(context)),
-          ],
-        )),
-      );
+              Column(children: FemUI.getDrawerTilesList(context)),
+            ],
+          )),
+        );
+      });
     });
   }
 
@@ -515,13 +531,31 @@ class _FemHomePageState extends State<FemHomePage> {
       }
 
       List<Widget> infos = [];
-      if (farm.address != null) {
+      final addressParts = <String>[];
+      if (farm.address != null && farm.address!.isNotEmpty) {
+        addressParts.add(farm.address!);
+      }
+      if (farm.kebele != null && farm.kebele!.isNotEmpty) {
+        addressParts.add(farm.kebele!);
+      }
+      if (farm.woreda != null && farm.woreda!.isNotEmpty) {
+        addressParts.add(farm.woreda!);
+      } else if (farm.municipality != null && farm.municipality!.isNotEmpty) {
+        addressParts.add(farm.municipality!);
+      }
+      if (farm.zone != null && farm.zone!.isNotEmpty) {
+        addressParts.add(farm.zone!);
+      }
+      if (farm.region != null && farm.region!.isNotEmpty) {
+        addressParts.add(farm.region!);
+      }
+      if (addressParts.isNotEmpty) {
         String text =
-            "${AppLocalizations.of(context)!.address}: ${farm.address}";
-        if (farm.municipality != null) {
-          text = text + ", ${farm.municipality}";
-        }
+            "${AppLocalizations.of(context)!.address}: ${addressParts.join(", ")}";
         infos.add(SmashUI.normalText(text));
+      }
+      if (farm.turmi_id != null && farm.turmi_id!.isNotEmpty) {
+        infos.add(SmashUI.normalText("TURMI ID: ${farm.turmi_id}"));
       }
       if (farm.website != null) {
         infos.add(SmashUI.normalText(

@@ -403,6 +403,9 @@ class ServerSettingsState extends State<ServerSettings> with AfterLayoutMixin {
                                     if (defaultSensor == null) {
                                       showLoadSensor(context);
                                     }
+                                    if (mounted) {
+                                      Navigator.of(context).pop();
+                                    }
                                   }
                                   GenericReloader reloader =
                                       Provider.of<GenericReloader>(context,

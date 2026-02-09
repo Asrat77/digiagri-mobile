@@ -1,6 +1,6 @@
 [submodule "smashlibs"]
 	path = smashlibs
-	url = https://github.com/moovida/smashlibs.git
+	url = https://github.com/Asrat77/smashlibs
 [submodule "flutter"]
 	path = flutter
 	url = https://github.com/flutter/flutter
